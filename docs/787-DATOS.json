@@ -1,10 +1,22 @@
 {
  "version": 1,
- "fuente": "docs/787-PASAR-LOS-TIPOS-AL-MOLDE-NUEVO.md. Hecho por Claude el 27-nov-2026 con las cinco tandas (docs/notas-diseno/694-tanda-1.md a -5.md) y su repaso (694-repaso.md) contra _GESTOR de la cuenta común del 26-nov-2026. Los tipos se buscan por su nombre exacto.",
+ "fuente": "docs/787-PASAR-LOS-TIPOS-AL-MOLDE-NUEVO.md. Hecho por Claude el 27-nov-2026 con las cinco tandas (docs/notas-diseno/694-tanda-1.md a -5.md) y su repaso (694-repaso.md) contra _GESTOR de la cuenta común del 26-nov-2026. Los tipos se buscan por su nombre exacto. Ampliado el 29-nov-2026 con el tema 795 (tipos de informe y tipos repetidos), acordado con Francisco ese día.",
  "unirTipos": [
   {
    "desaparece": "Certificado de desempeño de la función tutorial",
    "seQueda": "FUNCIÓN TUTORIAL"
+  },
+  {
+   "desaparece": "PETICIÓN INFORME",
+   "seQueda": "INFORME ALUMNADO"
+  },
+  {
+   "desaparece": "DATOS PERSONAL INTERINO",
+   "seQueda": "Alta y actualización de datos"
+  },
+  {
+   "desaparece": "INFORME UNGENCIAS",
+   "seQueda": "INFORME URGENCIAS"
   }
  ],
  "unirTiposDocumento": [
@@ -15,7 +27,32 @@
  ],
  "tiposDocumentoNuevos": [
   "EXPEDIENTE DE TRASLADO",
-  "INFORME VALORACIÓN"
+  "INFORME VALORACIÓN",
+  "INFORME ALUMNADO",
+  "INFORME EDITORIAL",
+  "INFORME DESEMPEÑO",
+  "INFORME URGENCIAS"
+ ],
+ "cambiarTipoDocumento": [
+  {
+   "clase": "correo",
+   "tipo": "INFORME EDITORIAL",
+   "nombre": "Informe Editoriales",
+   "campo": "adjuntar",
+   "de": "INFORME",
+   "a": "INFORME EDITORIAL"
+  },
+  {
+   "clase": "documento",
+   "tipo": "CERTIFICADO PERSONAL",
+   "nombre": "Informe de la Dirección sobre el desempeño",
+   "campo": "tipoDocumento",
+   "de": "INFORME",
+   "a": "INFORME DESEMPEÑO"
+  }
+ ],
+ "borrarTiposDocumento": [
+  "INFORME"
  ],
  "recorridos": {
   "MATRICULA": {
@@ -141,11 +178,38 @@
    "envia": true,
    "aquien": "Interesado",
    "via": "Correo electrónico"
+  },
+  "INFORME ALUMNADO": {
+   "entra": false,
+   "firma": "Dirección",
+   "registro": true,
+   "envia": true,
+   "aquien": "Quien lo pide",
+   "via": "Correo electrónico"
+  },
+  "INFORME EDITORIAL": {
+   "entra": false,
+   "firma": "Nadie",
+   "registro": false,
+   "envia": true,
+   "aquien": "Quien lo pide",
+   "via": "Correo electrónico"
+  },
+  "INFORME DESEMPEÑO": {
+   "entra": false,
+   "firma": "Dirección",
+   "registro": true,
+   "envia": true,
+   "aquien": "Quien lo pide",
+   "via": "Correo electrónico"
+  },
+  "INFORME URGENCIAS": {
+   "entra": true,
+   "registro": true
   }
  },
  "sinRecorridoAProposito": [
   "COMUNICACION",
-  "INFORME",
   "CREDENCIAL IPASEN"
  ],
  "aQuienSeEspera": [
@@ -153,7 +217,8 @@
   "Jefatura de Estudios",
   "Centro de origen",
   "Orientación",
-  "Equipo educativo"
+  "Equipo educativo",
+  "Quien hace el informe"
  ],
  "campos": [
   {
@@ -581,13 +646,13 @@
   ],
   "INFORME EDITORIAL": [
    {
-    "texto": "Sacar el informe en BD Alumnado y guardarlo",
-    "papel": "INFORME",
-    "comoSeHace": "En BD Alumnado, «Informe Editorial»."
+    "texto": "Recibir la petición de la editorial",
+    "comoSeHace": "Llega por correo; se marca a mano."
    },
    {
-    "texto": "Enviar el informe a la editorial",
-    "comoSeHace": "Con «Enviar ▾», el correo «Informe Editoriales»; se marca a mano."
+    "texto": "Hacer el informe y enviarlo a la editorial",
+    "papel": "INFORME EDITORIAL",
+    "comoSeHace": "Sacar de BD Alumnado («Informe Editorial») el número de alumnos matriculados por nivel y añadirlo aquí con «Añadir uno ya hecho…». Se envía con el correo «Informe Editoriales»."
    }
   ],
   "PROGRAMA DE TRÁNSITO": [
@@ -614,8 +679,47 @@
    {
     "texto": "Pedir a los tutores el documento de nacionalidad"
    }
+  ],
+  "INFORME URGENCIAS": [
+   {
+    "texto": "Recibir el informe de urgencias",
+    "papel": "INFORME URGENCIAS"
+   },
+   {
+    "texto": "Enviar el informe a Dirección",
+    "comoSeHace": "Con «Enviar ▾»; se marca a mano."
+   },
+   {
+    "texto": "Enviar el informe a Orientación",
+    "soloSi": {
+     "campo": "Clase del tercero",
+     "valores": [
+      "Alumnado"
+     ]
+    },
+    "comoSeHace": "Con «Enviar ▾»; se marca a mano. Si un día no hace falta, se borra en ese asunto."
+   }
+  ],
+  "INFORME ALUMNADO": [
+   {
+    "texto": "Recibir la solicitud",
+    "papel": "SOLICITUD"
+   },
+   {
+    "texto": "Pedir el informe a quien lo hace",
+    "esperaA": "Quien hace el informe",
+    "comoSeHace": "Con «Enviar ▾», a quien lo vaya a escribir: el tutor, «Sus profesores» (el equipo educativo), Orientación, Jefatura de Estudios o Dirección."
+   },
+   {
+    "texto": "Enviar el informe",
+    "papel": "INFORME ALUMNADO",
+    "comoSeHace": "Lo escribe otra persona del centro: cuando llegue, se añade aquí con «Añadir uno ya hecho…». Lo firma Dirección, se registra de salida y se envía a quien lo pide."
+   }
   ]
  },
+ "guiasQueSustituyen": [
+  "INFORME ALUMNADO"
+ ],
  "guiaCopiada": [
   {
    "tipo": "IPASEN TUTOR LEGAL",
@@ -633,14 +737,11 @@
   "CERT. EXP. BACH",
   "CONVALIDACION MATERIA",
   "DOCUMENTACION",
-  "INFORME URGENCIAS",
   "PEDIDO",
   "CERTIFICADO ACTIVIDADES EXTRAESCOLARES",
   "COM. PRODUCTIVIDAD",
-  "DATOS PERSONAL INTERINO",
   "DESEMPEÑO FUNCIONES",
   "FLEXIBILIDAD",
-  "INFORME UNGENCIAS",
   "CONSTITUCION JUNTA ELECTORAL",
   "INFORME FINAL ETAPA",
   "PROTOCOLO CONDUCTAS SUICIDAS",
@@ -650,7 +751,6 @@
   "CERTIFICADO",
   "INFORMACION PERSONAL",
   "INSTANCIA DIRECTOR",
-  "PETICIÓN INFORME",
   "RECLAMACION",
   "SANCION",
   "ALTAS CAPACIDADES",
