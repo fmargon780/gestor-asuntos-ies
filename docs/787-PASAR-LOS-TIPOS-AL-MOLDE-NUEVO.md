@@ -15,18 +15,19 @@ ver si podemos de alguna forma agilizar en algunos casos el traspaso al molde nu
 Qué se ve:
 - En Herramientas sale un bloque **«Pasar los tipos al molde nuevo»**. Al abrirlo enseña, sin cambiar
   nada, la lista de lo que va a cambiar: los tipos que pasan con su guía nueva (con el número de
-  tareas de cada uno), los que pasan con la guía vacía, los dos tipos que se unen, los tipos de
-  documento que se crean o se unen, los recorridos que se ponen, los datos nuevos y los correos que
+  tareas de cada uno), los que pasan con la guía vacía, los tipos que se unen, los tipos de
+  documento que se crean, se unen o se quitan, los recorridos que se ponen, los datos nuevos y los correos que
   cambian. Y aparte, **«No encontrado»** y **«Se salta»** (lo que ya estaba hecho o ya tenía algo
   escrito).
 - Un solo botón, **«Pasarlos»**, con una confirmación. Lo hace todo de una vez y dice lo que ha hecho.
 - Una vez hecho, el bloque no vuelve a salir.
 
 Qué cambia:
-- **54 tipos** pasan a «Sin hitos»: 23 con guía escrita (70 tareas en total), IPASEN TUTOR LEGAL con
-  la guía de IPASEN ALUMNADO, y 30 con la guía vacía, que se escribe el primer día que se usen.
-- «Certificado de desempeño de la función tutorial» se une con FUNCIÓN TUTORIAL, que se queda y
-  sigue con sus hitos por ahora.
+- **51 tipos** pasan a «Sin hitos»: 24 con guía escrita, IPASEN TUTOR LEGAL con la guía de IPASEN
+  ALUMNADO, y 26 con la guía vacía, que se escribe el primer día que se usen. INFORME ALUMNADO, que ya
+  estaba en el molde nuevo, cambia su guía (tema 795, abajo). En total, 76 tareas.
+- Se unen cuatro parejas de tipos: «Certificado de desempeño de la función tutorial» con FUNCIÓN
+  TUTORIAL, y las tres del tema 795 (abajo). El que se queda sigue con sus hitos si los tenía.
 - **Los asuntos abiertos no cambian.** Solo los nuevos. Los hitos de antes se quedan guardados, sin usarse.
 - Los 14 tipos largos (los de más tareas) no se tocan: se harán uno a uno.
 - Todo lo que cambia, tipo por tipo, está en `docs/787-DATOS.json`. Sale de las cinco tandas
@@ -50,15 +51,58 @@ Lo que cambia respecto a las tandas, por el repaso contra el código (`docs/nota
 - Correo nuevo de la conformidad: «Adjunto le enviamos la conformidad con el servicio de limpieza
   del mes de {Mes del servicio}.», a la empresa, con copia al correo del centro.
 
+## Lo que añade el tema 795 (acordado con Francisco el 29-nov-2026)
+
+Título llano del tema: **Ordenar los tipos de informe y los repetidos.** Para qué: dar a cada clase
+de informe su propio tipo de documento, con apellido, y unir los tipos de asunto que están repetidos.
+
+Lo que escribió Francisco (idea 780, 27-nov-2026): «Sería mejor tener tantos tipos de documentos
+Informe como tipos de informe haya y habría que añadirle "un apellido" al informe». La idea 788
+(de Claude) apuntaba los tipos de asunto repetidos.
+
+- **Se unen tres parejas de tipos de asunto** (se queda el segundo): PETICIÓN INFORME con INFORME
+  ALUMNADO; DATOS PERSONAL INTERINO con «Alta y actualización de datos»; INFORME UNGENCIAS (personal)
+  con INFORME URGENCIAS (alumnado). Las carpetas abiertas de las dos primeras no cambian de nombre
+  (ya se llamaban igual); las de INFORME UNGENCIAS sí. **El tipo que se queda admite también las
+  clases de tercero del que desaparece**: INFORME ALUMNADO, Alumnado y Administraciones; INFORME
+  URGENCIAS, Alumnado y Personal. Francisco, de urgencias: son trámites distintos («El del alumnado
+  hay que derivarlo a dirección y seguramente también a orientación. El del profesor se enviaría a
+  dirección»), pero solo cambia una tarea, así que van en un tipo con «Solo si» («1»).
+- **Cuatro tipos de documento nuevos**, cada uno con su recorrido:
+  - INFORME ALUMNADO: lo hacemos (lo escribe otra persona del centro y se añade con «Añadir uno ya
+    hecho…») · firma Dirección · se registra de salida · a quien lo pide por correo electrónico.
+  - INFORME EDITORIAL: lo hacemos (sale de BD Alumnado) · sin firma · no se registra · a quien lo
+    pide por correo electrónico («Sí, sin registro de salida»).
+  - INFORME DESEMPEÑO: lo hacemos con la plantilla «Informe de la Dirección sobre el desempeño» ·
+    firma Dirección · se registra de salida · a quien lo pide por correo electrónico («Sí»).
+  - INFORME URGENCIAS: nos llega · se registra de entrada («Sí»).
+- **«INFORME» a secas va a la papelera.** Ya no se ofrece; los documentos guardados con él conservan
+  su nombre. Antes, lo que lo usaba pasa a su tipo nuevo: la plantilla de documento «Informe de la
+  Dirección sobre el desempeño» pasa a INFORME DESEMPEÑO y el correo «Informe Editoriales» adjunta
+  INFORME EDITORIAL.
+- **Guías nuevas** (sustituyen a las de las tandas y a la que ya tenía INFORME ALUMNADO):
+  - INFORME URGENCIAS: «Recibir el informe de urgencias» (papel INFORME URGENCIAS) · «Enviar el
+    informe a Dirección» · «Enviar el informe a Orientación», solo si el tercero es alumnado («Sí»).
+  - INFORME ALUMNADO: «Recibir la solicitud» (papel SOLICITUD) · «Pedir el informe a quien lo hace»
+    (después se espera a «Quien hace el informe»; lo puede escribir el tutor, sus profesores,
+    Orientación, Jefatura de Estudios o Dirección: se elige en «Enviar ▾») · «Enviar el informe»
+    (papel INFORME ALUMNADO). Hoy esa guía tenía dos tareas con el mismo papel («Emisión» y
+    «Envío»): con el recorrido basta una («Sí, también lo puede elaborar Jefatura de Estudios o
+    Dirección»; «puede también ser elaborado por el Equipo Educativo»).
+  - INFORME EDITORIAL: «Recibir la petición de la editorial» · «Hacer el informe y enviarlo a la
+    editorial» (papel INFORME EDITORIAL).
+- Lo que se ve en el bloque de Herramientas: las tres uniones nuevas, los cuatro tipos de documento,
+  «INFORME» en lo que se quita y las tres guías, en la misma lista previa. No hay pantalla nueva.
+
 ## Pantalla de prueba
 - No se pidió. Lo que se ve es el bloque de Herramientas descrito arriba, como el de «Aplicar el plan
   de las guías» (fila 551).
 
 ## Qué NO se hace en esta tarea
 - Los 14 tipos largos (se diseñan uno a uno, después).
-- Unir otros tipos de asunto repetidos (apuntado en el repaso).
-- El recorrido «nos llega y lo devolvemos resuelto» (idea 777), elegir quién firma (778), los tipos
-  de informe (780) y la conformidad creada sola cada mes (784).
+- El recorrido «nos llega y lo devolvemos resuelto» (idea 777), elegir quién firma (778) y la conformidad
+  creada sola cada mes (784).
+- «Certificado a petición del personal» (desactivado) no se une con CERTIFICADO PERSONAL.
 
 ## Notas técnicas de Claude
 - **Necesita las filas 779, 781, 782, 783, 785 y 786.**
@@ -70,10 +114,22 @@ Lo que cambia respecto a las tandas, por el repaso contra el código (`docs/nota
   400 líneas, apuntados en su `js/cargar-piezas-N.js`.
 - **Los tipos se buscan por su nombre exacto** (`t.tipo`), nunca por nombre corto ni alias: 24
   nombres los comparten dos tipos del centro (no usar `AulaConvivencia.buscarTipo`).
+- **Tema 795, en el código:** `TiposUnir.unir` (fila 207) hoy no pasa al tipo que se queda las
+  clases de tercero del que desaparece, y el asunto de un alumno quedaría como de un organismo
+  (`categoria` en `js/tipos-unir.js`). Arreglarlo en `TiposUnir.unir` mismo, para el botón «Unir con
+  otro tipo» de Ajustes también: antes de pasar los asuntos, el que se queda suma a sus `categorias`
+  las del que desaparece (`Nombres.categoriasDe`), sin repetir. Claves nuevas de los datos:
+  `cambiarTipoDocumento` (en `_GESTOR/plantillas.json`, la plantilla de esa `clase`, `tipo` y
+  `nombre`: su `campo` pasa de `de` a `a` solo si vale `de`; si no, «No encontrado»),
+  `borrarTiposDocumento` (después de `cambiarTipoDocumento`, como «Borrar» de Ajustes:
+  `App.borrarTipoDocumento` sin preguntar, a la papelera; antes, cualquier `papel` o `tipoDocumento`
+  de `guias.json`, `tareas-comunes.json` o plantillas que aún lo nombre sale en la lista previa como
+  «Sigue usando INFORME») y `guiasQueSustituyen` (esos tipos reciben su guía de `guias` aunque ya
+  tengan una lista de tareas escrita; la de antes va a la copia de seguridad).
 - Orden: (1) `unirTipos` con `TiposUnir.unir` (renombra las carpetas de los asuntos abiertos: si
   falla a medias, ámbar y se sigue; el resto no depende de ello); (2) `unirTiposDocumento` (lista,
   recorrido con `RecorridoTipo.mover`, plantillas y campos que nombren el viejo); (3)
-  `tiposDocumentoNuevos`; (4) `recorridos`, solo a los tipos que no tengan ya uno
+  `tiposDocumentoNuevos`, `cambiarTipoDocumento` y `borrarTiposDocumento`; (4) `recorridos`, solo a los tipos que no tengan ya uno
   (`RecorridoTipo.tiene`); los de `sinRecorridoAProposito` no se tocan; (5) `aQuienSeEspera`: cada
   nombre se busca en la lista de «A quién esperamos» sin mayúsculas ni tildes («Familia» es `tutor`)
   y, si no está, se crea como hace «+ Nuevo…»; (6) `campos`: los nuevos se crean y se cuelgan de sus
@@ -107,11 +163,22 @@ Lo que cambia respecto a las tandas, por el repaso contra el código (`docs/nota
 - En Ajustes, el tipo de documento OFICIO dice «Firma: Secretaría, con visto bueno de Dirección · se
   registra de salida · a Otro centro u organismo por Correo electrónico»; CREDENCIAL IPASEN sigue
   sin recorrido.
+- Tema 795: PETICIÓN INFORME, DATOS PERSONAL INTERINO e INFORME UNGENCIAS ya no están; INFORME
+  ALUMNADO admite Alumnado y Administraciones, e INFORME URGENCIAS, Alumnado y Personal.
+- En Ajustes, «INFORME» ya no está en los tipos de documento; INFORME EDITORIAL dice «Firma: Nadie ·
+  no se registra · a Quien lo pide por Correo electrónico».
+- Un asunto nuevo de INFORME URGENCIAS de un alumno tiene tres tareas; el de una persona del
+  personal, dos (sin «Enviar el informe a Orientación»).
+- Un asunto nuevo de INFORME ALUMNADO tiene tres tareas; la segunda lleva «Después se espera a: Quien
+  hace el informe».
+- En «Unir con otro tipo» de Ajustes, unir un tipo de Personal en uno de Alumnado deja el que se
+  queda con las dos clases.
 - El bloque ya no sale en Herramientas.
 
 ## Qué mirar al terminar
 - En la demostración: abrir el bloque y leer la lista; pulsar «Pasarlos».
 - Crear un asunto de matrícula, uno de permiso y uno de beca y mirar sus tareas.
+- Crear un asunto de INFORME URGENCIAS para un alumno y otro para un profesor y mirar sus tareas.
 - En el instituto, con los datos de verdad: abrir el bloque y mirar «No encontrado» antes de pulsar.
 
 ## Revisión y respuestas durante el trabajo
