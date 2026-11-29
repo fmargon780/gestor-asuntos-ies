@@ -11,7 +11,7 @@
    6. «Datos»: plegado, la línea con ⧉; abierto, los tres recuadros, «Ver todo», «Elegir qué se ve plegado», «+ Añadir campo»
       y «Abierto el…» al pie. Empresa: «La empresa»; grupo: «El grupo» y sin «Contacto».
    7. «Quién lo pide» y «Por qué vía» en «Campos de este asunto»: salen en el que los tiene rellenos, no en el que no.
-   8. Un documento de la carpeta se ve a la derecha tapando los bloques, con el hito a la izquierda; «← Carpeta» lo cierra.
+   8. Un documento de la carpeta se ve en el centro (fila 804), sin tapar los bloques; «Cerrar el documento» lo cierra.
    9. Una nota en «Registro» queda la primera. */
 import { chromium } from 'playwright';
 
@@ -142,10 +142,10 @@ await abrirBloque('Documentos de la carpeta');
 await pagina.waitForTimeout(400);
 await pagina.locator('#ficha-documentos .ficha-documento-fila .ficha-documento-nombre, #ficha-documentos .ficha-documento-fila .ficha-documento', { hasText: 'Fuente Lucena' }).first().click();
 await pagina.waitForTimeout(1800);
-await comprobar('8. se ve a la derecha tapando los bloques; el hito sigue a la izquierda',
-  pagina.evaluate(() => ({ visor: !!document.querySelector('#trabajo-der > .en-trabajo:not(.oculto)'), bloques: document.getElementById('ficha-plegables').offsetParent === null, hito: !!document.getElementById('ficha-guia').offsetParent })),
+await comprobar('8. se ve en la columna central (fila 804), sin tapar los bloques; el hito sigue a la izquierda',
+  pagina.evaluate(() => ({ visor: !!document.querySelector('#trabajo-doc > .en-trabajo:not(.oculto)'), bloques: document.getElementById('ficha-plegables').offsetParent !== null || document.getElementById('trabajo-columnas').classList.contains('tira-der'), hito: !!document.getElementById('ficha-guia').offsetParent || document.getElementById('trabajo-columnas').classList.contains('tira-izq') })),
   { visor: true, bloques: true, hito: true });
-await pagina.evaluate(() => { const b = Array.from(document.querySelectorAll('#trabajo-der button')).filter((x) => /Carpeta|Volver/.test(x.textContent) && x.offsetParent)[0]; if (b) b.click(); });
+await pagina.evaluate(() => { const b = Array.from(document.querySelectorAll('#trabajo-doc button')).filter((x) => /Carpeta|Volver|Cerrar el documento/.test(x.textContent) && x.offsetParent)[0]; if (b) b.click(); });
 await pagina.waitForTimeout(600);
 await comprobar('8. «← Carpeta» lo cierra y vuelven los bloques', pagina.evaluate(() => document.getElementById('ficha-plegables').offsetParent !== null), true);
 

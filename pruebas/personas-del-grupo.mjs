@@ -110,7 +110,7 @@ await pagina.locator('.pg-tabla tbody tr').nth(1).locator('.pg-abrir').click();
 await pagina.waitForTimeout(2000);
 await comprobar('2. pulsar la fecha abre el documento de esa persona, con su nombre dentro',
   pagina.evaluate(() => [document.body.classList.contains('con-word-visor'), (document.getElementById('word-visor').textContent || '').indexOf('Iker Delgado Prieto') !== -1]), [true, true]);
-await comprobar('2. el documento se abre a la derecha, tapando los bloques (fila 637; antes en «Trabajo»), y el hito sigue a la izquierda', pagina.evaluate(() => [document.getElementById('trabajo-der').classList.contains('con-documento'), !!document.querySelector('#trabajo-izq #ficha-guia')]), [true, true]);
+await comprobar('2. el documento se abre en la columna central (fila 804) y el hito sigue a la izquierda', pagina.evaluate(() => [document.getElementById('trabajo-columnas').classList.contains('con-doc'), !!document.querySelector('#trabajo-izq #ficha-guia')]), [true, true]);
 await pagina.evaluate(() => document.querySelector('.word-visor-cerrar').click());
 await pagina.evaluate(() => FichaTarjetas.abrir('relacionados'));
 
