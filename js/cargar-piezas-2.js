@@ -51,6 +51,9 @@
     'js/material-datos.js',
     // Fila 751 (parte 2): precios y proveedores; antes de la pantalla (el estado los lleva).
     'js/material-precios.js',
+    // Fila 752 (parte 3): pedir comparando proveedores. Lógica pura y creación del asunto y su documento, antes de la pantalla.
+    'js/material-pedido-datos.js',
+    'js/material-pedido-crear.js',
     'js/material-pantalla.js',
     'js/material-cuadros.js',
     'js/material-catalogo.js',
@@ -58,6 +61,8 @@
     'js/material-precios-ui.js',
     'js/material-proveedores.js',
     'js/material-peticiones.js',
+    'js/material-pedir.js',
+    'js/material-pedidos.js',
     'js/notas.js',
     // Fila 89, docs/COPIA-SIN-INTERNET.md: leer un dato estático (JSON o
     // binario) tanto por http(s) (fetch) como abierto desde el disco
@@ -79,6 +84,7 @@
     'js/contexto-documentos.js',
     'js/documentos-sueltos-sugerencias.js',
     'js/documentos-sueltos-lector.js',
+    'js/documentos-sueltos-numero.js',   // fila 760: «Es de» en «Por clasificar»; va después del lector
     'js/verificacion.js',
     'js/registro.js',
     'js/registro-sellado.js',
@@ -120,6 +126,7 @@
     // App.abrirFicha) y de js/ficha-menus.js (usa FichaMenus.montar).
     // Fila 98 (docs/COPIAR-LA-RUTA-DE-LA-CARPETA.md): el botón «Ruta» que
     // pone js/ficha-nombre-acciones.js, y su bloque en Ajustes → El centro.
+    'js/ruta-chromebook.js',   // fila 770: «Ruta» y «Abrir en Drive» en un Chromebook
     'js/copiar-ruta.js',
     'js/extracto-documento.js',   // fila 627: «Extracto» de cada documento, al lado de «Ruta»
     'js/largo-de-rutas.js',
@@ -257,6 +264,7 @@
     'js/texto-condicional-cuadro.js',
     'js/plantillas-ajustes-centro.js',   // fila 560: «Datos del centro y firma», antes que js/plantillas-ajustes.js
     'js/plantillas-ajustes.js',
+    'js/plantilla-correo-pantalla.js',   // fila 771: la ventana de la plantilla de correo a toda la pantalla; la usan plantillas-ajustes.js y su editor en línea
     'js/plantillas-ajustes-editor.js',   // fila 560: el editor en línea, después de js/plantillas-ajustes.js
     'js/asunto-extracto-ajustes.js',   // fila 627: la tarjeta «Asunto y extracto» y el extracto de cada tipo de documento
     // Fila 270: «Guardar como plantilla nueva» (lo usan los cuadros de Correo y de Séneca).

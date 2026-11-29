@@ -166,6 +166,7 @@
       /* Fila 245: un campo «solo aquí» lleva su marca y su «⋮»
          (js/campo-desde-el-asunto.js). */
       if (f.rotulo) return '<div class="ficha-dato ficha-dato-hito"><span class="ficha-rotulo-hito">' + U.escapar(f.rotulo) + '</span><span></span></div>';
+      if (f.calidad && window.PersonaCalidad) return PersonaCalidad.filaHtml(f);   /* fila 773: «En calidad de» de la persona elegida */
       if (f.elegir && window.FichaCamposListaVacia) return FichaCamposListaVacia.filaHtml(f);   /* fila 592 */
       if (f.soloAqui) {
         return '<div class="ficha-dato ficha-dato-aqui"><span>' + U.escapar(f.titulo) +
@@ -275,6 +276,7 @@
     if (sitioLlamada && window.Llamadas && Llamadas.botonCabecera) sitioLlamada.appendChild(Llamadas.botonCabecera());   /* fila 639: «Apuntar llamada», antes de «Ruta» */
     var sitioRuta = $('ficha-ruta');
     if (sitioRuta && window.RutaCarpetas) sitioRuta.appendChild(RutaCarpetas.boton(a, N.modoActual));   /* fila 637: a la vista, junto a «Archivar» */
+    if (sitioRuta && window.RutaChromebook && RutaChromebook.activo()) sitioRuta.appendChild(RutaChromebook.botonDrive(a));   /* fila 770 */
     pintarAcciones(a, abierto);
     N.pintarNotas(a, abierto);
     N.pintarAvisoDeTipo(a, tipo);
@@ -319,18 +321,21 @@
          línea del hito (js/hito-mesa-linea.js); aquí solo queda el vencimiento del asunto. */
       if (window.EstadoHito) EstadoHito.alAbrirFicha(a);
 
+      /* Fila 775: sin fecha límite no se enseña nada (el plazo se pone desde «⋯» › «Poner plazo…»). */
       var et = Plazos.etiquetaVencimiento(a.ficha.limite);
-      var bplazo = document.createElement('button');
-      bplazo.type = 'button';
-      bplazo.className = 'boton-vencimiento' + (et.clase ? ' ' + et.clase : '');
-      bplazo.textContent = et.texto;
-      bplazo.setAttribute('data-ayuda-clave', 'poner-o-cambiar-la-fecha-limite');
-      bplazo.onclick = async function (ev) {
-        try { await App.editarPlazo(a, ev.currentTarget); } finally { App.repintarAccionesFicha(); }
-      };
-      caja.appendChild(bplazo);
-
+      var bplazo = a.ficha.limite ? document.createElement('button') : null;
+      if (bplazo) {
+        bplazo.type = 'button';
+        bplazo.className = 'boton-vencimiento' + (et.clase ? ' ' + et.clase : '');
+        bplazo.textContent = et.texto;
+        bplazo.setAttribute('data-ayuda-clave', 'poner-o-cambiar-la-fecha-limite');
+        bplazo.onclick = async function (ev) {
+          try { await App.editarPlazo(a, ev.currentTarget); } finally { App.repintarAccionesFicha(); }
+        };
+        caja.appendChild(bplazo);
+      }
     }
+    if (App.revelarPonerPlazo) App.revelarPonerPlazo(a, abierto);
 
     /* "Comunicar" (js/correo.js) entra aquí, y "Archivar"/"Reabrir" se
        queda el último, pegado al borde derecho. */
