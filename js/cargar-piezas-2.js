@@ -60,6 +60,7 @@
     'js/material-falta.js',
     'js/material-precios-ui.js',
     'js/material-proveedores.js',
+    'js/material-peticiones.js',
     'js/material-pedir.js',
     'js/material-pedidos.js',
     'js/notas.js',
