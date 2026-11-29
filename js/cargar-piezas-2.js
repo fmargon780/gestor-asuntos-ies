@@ -60,6 +60,7 @@
     'js/material-falta.js',
     'js/material-precios-ui.js',
     'js/material-proveedores.js',
+    'js/material-peticiones.js',
     'js/material-pedir.js',
     'js/material-pedidos.js',
     // Fila 754 (parte 5): comprobar lo recibido y la factura. El bloque «Pedido y factura» lo pinta js/ficha-tarjetas.js.
