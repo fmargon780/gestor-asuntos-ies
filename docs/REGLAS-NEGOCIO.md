@@ -456,3 +456,8 @@ Detalle y pantalla aprobada: `docs/notas-diseno/692.md`, `docs/pantallas/692.htm
 
 - (29-nov-2026, tema 625) **Al entrar, el nombre se elige de la lista de «Quién usa la aplicación»**, sin «Otro…» ni casilla para escribirlo (salvo con la lista vacía); a una persona nueva la da de alta Administración en Ajustes. Francisco (aviso del 11-nov-2026): «El nombre de los usuarios del programa al inicio no debería estar sujeto al capricho de cómo escribe cada uno su nombre ese día»; a la instrucción (fila 814): «Está bien».
 - (29-nov-2026, tema 625) **Los nombres repetidos se unen en Ajustes** con «Es la misma persona que…»: la app reconoce a la persona en sus encargos, notas privadas del tablón, «Entendido» y columnas de Inicio; lo ya escrito sigue con el nombre de entonces (eligió «1»: en esta idea).
+
+## Tablón más cómodo (tema 488, 29-nov-2026)
+
+- (29-nov-2026, tema 488) **Escribir una nota no mueve la página:** se escribe en una línea y se pega con Intro; día, hora, aviso, «Solo para mí» y color van en un cuadro flotante «Más», cada casilla con su nombre. Cada nota enseña hasta tres renglones y quién la escribió y cuándo; una casilla la marca hecha y, al pulsarla, se abre entera con sus botones a la vista (desaparece el ⋮). Origen: aviso de Francisco del 27-oct-2026 («Revisar la usabilidad de las notas del tablón»); a la propuesta: «Todo bien. Adelante»; sin pantalla de prueba («2»); a la instrucción (fila 815): «Adelante».
+- (29-nov-2026, tema 488) **El aviso con hora sale también como aviso de Windows**, si el ordenador da permiso; si no, solo la ventana de la app, como hasta ahora. Solo con la app abierta en alguna pestaña.
