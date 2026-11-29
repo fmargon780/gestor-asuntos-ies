@@ -2,7 +2,7 @@
    demo/datos-material.js — el material de oficina de la copia de pruebas
    (fila 750, docs/583-COMPRAS-DE-MATERIAL.md): categorías con sus características,
    artículos (con la cartulina A3 azul satinado y la A4 azul mate, para ver que son
-   dos) y unas líneas de «Lo que falta». Todo inventado.
+   dos), un artículo que ya no se compra (con precio), una categoría vacía y unas líneas de «Lo que falta». Todo inventado.
    `Demo.material.construir()` lo llama js/demo/datos.js.
    ============================================================ */
 (function () {
@@ -23,7 +23,8 @@
       categoria('ctoner', 'Tóner y tinta', ['Impresora', 'Color']),
       categoria('carchivo', 'Archivo', ['Tipo', 'Formato'], true),
       categoria('cpequeno', 'Pequeño material', ['Tipo', 'Medida'], true),
-      categoria('ccartulina', 'Cartulina', ['Formato', 'Color', 'Acabado', 'Gramaje'])
+      categoria('ccartulina', 'Cartulina', ['Formato', 'Color', 'Acabado', 'Gramaje']),
+      categoria('cfundas', 'Fundas', ['Tamaño', 'Color'])     /* fila 801: una categoría vacía, para ver «Borrar la categoría» */
     ];
     var arts = [
       ['a1', 'cpapel', ['A4', '80 g', 'Blanco'], 'paquete de 500 hojas'],
@@ -39,8 +40,9 @@
       ['a11', 'cpequeno', ['Grapas', '24/6'], 'caja de 1000'],
       ['a12', 'ccartulina', ['A3', 'Azul', 'Satinado', '180 g'], 'paquete de 50'],
       ['a13', 'ccartulina', ['A4', 'Azul', 'Mate', '180 g'], 'paquete de 100'],
-      ['a14', 'ccartulina', ['A4', 'Rojo', 'Mate', '180 g'], 'paquete de 100']
-    ].map(function (a) { return { id: a[0], cat: a[1], v: a[2], u: a[3] }; });
+      ['a14', 'ccartulina', ['A4', 'Rojo', 'Mate', '180 g'], 'paquete de 100'],
+      ['a15', 'cpapel', ['A4', '80 g', 'Reciclado'], 'paquete de 500 hojas', true]   /* fila 801: ya no se compra (y tiene precio) */
+    ].map(function (a) { var x = { id: a[0], cat: a[1], v: a[2], u: a[3] }; if (a[4]) x.baja = true; return x; });
     var unidades = [];
     arts.forEach(function (a) {
       var c = cats.filter(function (k) { return k.id === a.cat; })[0];
@@ -74,7 +76,8 @@
       ['a2', 'Suministros Escolares Dobla, S.L.', 4.6, 30, 'Correo'], ['a5', 'Suministros Escolares Dobla, S.L.', 18.5, 20, 'Correo'],
       ['a7', 'Papelería La Esquina, S.L.', 14.9, 45, 'Llamada'], ['a12', 'Suministros Escolares Dobla, S.L.', 9.2, 10, 'Correo'],
       ['a13', 'Papelería La Esquina, S.L.', 8.1, 10, 'Llamada'],
-      ['a9', 'Suministros Dobla Norte, S.L.', 31.5, 60, 'Llamada']      /* sin correo en «Personas y empresas» (fila 753) */
+      ['a9', 'Suministros Dobla Norte, S.L.', 31.5, 60, 'Llamada'],     /* sin correo en «Personas y empresas» (fila 753) */
+      ['a15', 'Papelería La Esquina, S.L.', 2.6, 40, 'Llamada']         /* el artículo que ya no se compra (fila 801) */
     ].map(function (q, i) { return { id: 'p' + i, a: q[0], p: q[1], i: q[2], f: dia(q[3]), o: q[4] }; });
     await Copias.guardar(App.E.gestor, 'material-precios.json', {
       precios: P,

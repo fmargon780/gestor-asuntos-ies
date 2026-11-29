@@ -58,7 +58,7 @@
       var m = Material.mejorPrecio(l.a);
       return '<tr class="' + (marcadas.indexOf(l.id) !== -1 ? 'elegida' : '') + '"><td><input type="checkbox" data-marca="' + esc(l.id) + '"' +
         (marcadas.indexOf(l.id) !== -1 ? ' checked' : '') + ' aria-label="Marcar"></td>' +
-        '<td>' + esc(a ? Material.nombreDe(cat, a) : '(artículo que ya no está)') + '</td>' +
+        '<td>' + esc(a ? Material.nombreDe(cat, a) : '(artículo que ya no está)') + (a && a.baja ? ' <span class="material-chip">ya no se compra</span>' : '') + '</td>' +
         '<td>' + (c ? '<span class="material-chip">' + esc(c.nombre) + '</span>' : '') + '</td>' +
         '<td>' + esc(l.para) + '</td>' +
         '<td class="material-num"><input type="number" class="campo material-cantidad" min="1" step="1" value="' + l.c + '" data-cant="' + esc(l.id) + '"> ' + esc(a ? a.u : '') + '</td>' +

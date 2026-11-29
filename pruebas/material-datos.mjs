@@ -79,5 +79,31 @@ const nd = M.anadirDestino(falta, 'Dpto. de Lengua');
 comprobar('5j. un destino nuevo se añade; otra vez, con otras mayúsculas, no', [nd.ok, M.anadirDestino(falta, 'dpto. de lengua').yaEstaba, M.destinosDe(falta).length], [true, true, 5]);
 comprobar('5k. un fichero roto no rompe la lectura', [M.normalizarCatalogo({ categorias: 'x', articulos: [null, { id: 'a' }] }).articulos.length, M.normalizarFalta({ lineas: [null, 3] }).lineas.length], [0, 0]);
 
+console.log('--- corregir el catálogo (fila 801) ---');
+const papel = M.crearCategoria(cat, { nombre: 'Papel', car: ['Formato', 'Color'], sin: false }).categoria;
+const pa = M.crearArticulo(cat, { cat: papel.id, v: ['A4', 'Blanco'], u: 'paquete' }).articulo;
+const pb = M.crearArticulo(cat, { cat: papel.id, v: ['A3', 'Blanco'], u: 'paquete' }).articulo;
+comprobar('6a. cambiar el nombre de una categoría cambia el nombre de sus artículos', (() => { const r = M.cambiarCategoria(cat, papel.id, { nombre: 'Folios', car: ['Formato', 'Color'], sin: false }); return [r.ok, M.nombreDe(cat, pa)]; })(), [true, 'Folios A4 Blanco']);
+comprobar('6b. no deja poner el nombre de otra categoría (otras mayúsculas) y no cambia nada', (() => { const r = M.cambiarCategoria(cat, papel.id, { nombre: 'cartulina', car: ['Formato'], sin: false }); return [r.ok, r.error, papel.nombre, papel.car]; })(), [false, 'Ya hay una categoría que se llama «cartulina».', 'Folios', ['Formato', 'Color']]);
+comprobar('6c. dejar el mismo nombre (otras mayúsculas) vale: no cuenta contra sí misma', M.cambiarCategoria(cat, papel.id, { nombre: 'FOLIOS', car: ['Formato', 'Color'], sin: false }).ok, true);
+comprobar('6d. sin nombre o sin características no se cambia', [M.cambiarCategoria(cat, papel.id, { nombre: ' ', car: ['A'] }).ok, M.cambiarCategoria(cat, papel.id, { nombre: 'X', car: [] }).ok], [false, false]);
+comprobar('6e. una categoría con artículos no se borra', M.borrarCategoria(cat, papel.id).ok, false);
+M.ponerBaja(cat, pa.id, true); M.ponerBaja(cat, pb.id, true);
+comprobar('6f. ni aunque solo tenga de los que ya no se compran', M.borrarCategoria(cat, papel.id).ok, false);
+const vacia = M.crearCategoria(cat, { nombre: 'Etiquetas', car: ['Tamaño'], sin: false }).categoria;
+comprobar('6g. una categoría vacía se borra y deja su lápida', (() => { const r = M.borrarCategoria(cat, vacia.id); return [r.ok, !!M.categoriaDe(cat, vacia.id), cat.borradas]; })(), [true, false, [vacia.id]]);
+comprobar('6h. una copia vieja no resucita la categoría borrada', M.normalizarCatalogo({ categorias: [{ id: vacia.id, nombre: 'Etiquetas', car: ['Tamaño'] }, { id: 'otra', nombre: 'Otra', car: ['A'] }], borradas: [vacia.id] }).categorias.map((c) => c.id), ['otra']);
+comprobar('6i. «ya no se compra» no sale en el buscador ni en la cuenta', [M.buscar(cat, 'folios a4').length, M.articulosDe(cat, papel.id, false).length, M.articulosDe(cat, papel.id, true).length], [0, 0, 2]);
+comprobar('6j. y se conserva al releer; «volver a comprarlo» lo devuelve', (() => { const n = M.normalizarCatalogo(JSON.parse(JSON.stringify(cat))); const baja = n.articulos.filter((a) => a.baja).length; M.ponerBaja(cat, pa.id, false); return [baja, 'baja' in pa, M.buscar(cat, 'folios a4').length]; })(), [2, false, 1]);
+const pc = M.crearArticulo(cat, { cat: papel.id, v: ['A5', 'Blanco'], u: 'paquete' }).articulo;
+comprobar('6k. cambiar un artículo conserva su id y cambia su nombre', (() => { const r = M.cambiarArticulo(cat, pc.id, { cat: papel.id, v: ['A5', 'Crema'], u: 'Paquete' }); return [r.ok, r.articulo.id === pc.id, M.nombreDe(cat, pc), papel.vals.Color.indexOf('Crema') !== -1]; })(), [true, true, 'FOLIOS A5 Crema', true]);
+comprobar('6l. no deja dejarlo igual que otro, y dejarlo como estaba sí vale', [M.cambiarArticulo(cat, pc.id, { cat: papel.id, v: ['a4', 'blanco'], u: 'paquete' }).error, M.cambiarArticulo(cat, pc.id, { cat: papel.id, v: ['A5', 'Crema'], u: 'paquete' }).ok], ['Ese artículo ya existe: FOLIOS A4 Blanco', true]);
+comprobar('6m. cambiarlo de categoría lo pasa a la otra', (() => { const r = M.cambiarArticulo(cat, pc.id, { cat: grapas.id, v: ['Clips', '32'], u: 'caja' }); return [r.ok, pc.cat === grapas.id, M.nombreDe(cat, pc), M.articulosDe(cat, papel.id, true).length]; })(), [true, true, 'Clips 32', 2]);
+comprobar('6n. sin «se compra por» o sin valores no se cambia', [M.cambiarArticulo(cat, pc.id, { cat: grapas.id, v: ['Clips', '32'], u: '' }).ok, M.cambiarArticulo(cat, pc.id, { cat: grapas.id, v: ['', ''], u: 'caja' }).ok], [false, false]);
+const asuntos = { 'A26-0001': { pedido: { lineas: [{ a: 'otro' }, { a: pb.id }] } }, 'A26-0002': {} };
+comprobar('6o. tiene uso si hay precio, petición de precio o pedido', [M.tieneUso('x1', { precios: [{ a: 'x1' }] }, {}), M.tieneUso('x2', { peticiones: [{ a: 'x2' }] }, {}), M.tieneUso(pb.id, { precios: [] }, asuntos), M.tieneUso(pa.id, { precios: [{ a: 'x1' }], peticiones: [] }, asuntos)], [true, true, true, false]);
+comprobar('6p. borrar un artículo lo quita y deja su lápida; una copia vieja no lo resucita', (() => { const r = M.borrarArticulo(cat, pa.id); const n = M.normalizarCatalogo({ articulos: [{ id: pa.id, cat: papel.id, v: ['A4'], u: 'x' }], borrados: cat.borrados }); return [r.ok, !!M.articuloDe(cat, pa.id), cat.borrados.indexOf(pa.id) !== -1, n.articulos.length]; })(), [true, false, true, 0]);
+comprobar('6q. las líneas de «Lo que falta» de un artículo', M.lineasDe({ lineas: [{ id: 'l1', a: 'x' }, { id: 'l2', a: 'y' }, { id: 'l3', a: 'x' }] }, 'x').map((l) => l.id), ['l1', 'l3']);
+
 if (fallos) { console.log('\n' + fallos + ' fallo(s)'); process.exit(1); }
 console.log('\nTodo bien.');
