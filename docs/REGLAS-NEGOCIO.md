@@ -429,3 +429,7 @@ Detalle y pantalla aprobada: `docs/notas-diseno/692.md`, `docs/pantallas/692.htm
 ## Ver un documento sin tapar los datos (tema 796, 29-nov-2026)
 
 - (29-nov-2026, tema 796) **Con un documento abierto, la vista del asunto tiene tres columnas:** las tareas a la izquierda, más estrechas; el documento en el centro, la más ancha; y los bloques de siempre a la derecha, con «Datos» abierto. «← Carpeta» pasa a «Cerrar el documento»; «Solo el documento» deja el documento a todo el ancho. En pantalla estrecha las tareas se pliegan en una tira «Tareas». Francisco: «Me parece bien»; a la instrucción (fila 804): «Ok. Está bien».
+
+## Horarios del centro (tema 797, 29-nov-2026)
+
+- (29-nov-2026, tema 797) **El horario de atención al público y el horario lectivo son datos del centro:** se escriben una vez en la configuración del centro del Centro de datos y salen solos en los documentos y correos que los piden; si están vacíos, la app pregunta al generar, como antes.
