@@ -121,7 +121,7 @@ console.log('--- 5. «Proveedores» ---');
 await p.click('#pestana-material');
 await p.waitForSelector('#material-pestanas .material-pestana');
 await p.click('[data-pestana=proveedores]');
-const dobla = await p.evaluate(() => { const tr = [...document.querySelectorAll('.material-tabla tbody tr')].find((t) => /Dobla/.test(t.textContent)); return [...tr.querySelectorAll('td')].slice(3, 5).map((t) => t.textContent.trim()); });
+const dobla = await p.evaluate(() => { const tr = [...document.querySelectorAll('.material-tabla tbody tr')].find((t) => /Escolares Dobla/.test(t.textContent)); return [...tr.querySelectorAll('td')].slice(3, 5).map((t) => t.textContent.trim()); });
 await comprobar('5a. «Facturado en el año» suma la base y «Pedido sin facturar» deja de contar ese pedido', dobla, ['11.880,00 €', '1.250,60 €']);
 
 await comprobar('6. consola sin errores', Promise.resolve(errores), []);
