@@ -401,3 +401,11 @@ Después de los pasos de `docs/TE-TOCA.md` (fila 411):
 - (fila 646, 25-nov-2026) «Coger de Por clasificar»: comprobar la ✕ del cuadro del nombre al venir de la lista, y la tarea de añadir documento en un asunto con el hito cerrado de verdad (no debe salir el botón).
 
 - (Fila 770) Solo en el Chromebook de Francisco: pulsar «Ruta» en un asunto, abrir «Adjuntar» en Séneca o en Gmail, pegar en la lupa y ver que sale la carpeta; pulsar «Abrir en Drive» y ver que Drive enseña la carpeta del asunto. [solo en: tu Chromebook]
+
+- (Fila 772) Con el script de Gmail actualizado (fila 799): enviar un correo con negrita, una lista y una tabla y ver cómo llega a la bandeja; abrir el PDF CORREO que queda en el asunto y mirar que lleva la negrita y la tabla con sus líneas; «Copiar Cuerpo» y pegar en Gmail. [solo en: la app real]
+
+- (Fila 779) En el centro real: «Cargar las plantillas del centro» y mirar que «Devolución de libros de gratuidad» queda una vez en ANULACIÓN MATRÍCULA y otra en TRAS. MATR. VIVA, y ya no en TRASLADO; generar el certificado desde un asunto de anulación y ver que dice «que causa baja en este centro». (La demostración no tiene el tipo TRAS. MATR. VIVA ni asuntos de anulación; el reparto entre tipos lo cubre `pruebas/tipos-nombre.mjs`, apartado 3b.) [solo en: la app real]
+
+- (Fila 782) Con un envío real por la Ventanilla Electrónica: poner un tipo con «A quién: Otro centro u organismo» y «Por dónde: Ventanilla Electrónica», registrar de salida el documento firmado y ver que «Enviado» se marca solo y la tarea queda hecha. (La demostración no tiene carpeta real: lo cubre `pruebas/tarea-de-papel.mjs`, apartado 25b.) [solo en: el instituto]
+
+- (Fila 783) En el centro real, con una guía «sin hitos» que tenga una tarea de papel seguida de «Copia a otra carpeta»: registrar el papel y ver que el fichero aparece en la carpeta y la tarea queda hecha; sin permiso sobre la carpeta, ver «Dar permiso». (La demostración no tiene carpetas reales; lo cubre `pruebas/guia-como-lista-de-tareas.mjs`, apartado 11.) [solo en: el instituto]

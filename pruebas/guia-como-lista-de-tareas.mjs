@@ -63,7 +63,16 @@ const fila = (n) => pagina.locator('#gsh-lista .gsh-fila').nth(n);
 const der = pagina.locator('#gsh-der');   /* fila 737: la tarea elegida, a la derecha */
 await comprobar('3. «Cuándo se hace» ofrece «Siempre» y «Solo si el tercero es…»', fila(1).click().then(() => der.locator('.cuando-campo option').allTextContents()).then((l) => l.slice(0, 2)), ['Siempre', 'Solo si el tercero es…']);
 await der.locator('.cuando-campo').selectOption({ label: 'Solo si el tercero es…' });
+await der.locator('#gsh-d-copiar').check();
+await comprobar('3. «Copia a otra carpeta el papel de la tarea de encima» enseña la carpeta y el nombre', [await der.locator('#gsh-copiar-form .tcp-elegir').count(), await der.locator('#gsh-copiar-form .tcp-patron').count(), /papel de la tarea de encima/.test(await der.locator('#gsh-copiar-form').innerText())], [1, 1, true]);
+await comprobar('3. y la lista marca que encima no hay una tarea de papel', pagina.locator('#gsh-lista .gsh-fila').nth(1).locator('.gsh-marca-aviso').count(), 1);
+await der.locator('#gsh-d-copiar').uncheck();
+await comprobar('3. al desmarcarla, el formulario se va', der.locator('#gsh-copiar-form .tcp-form').count(), 0);
 await comprobar('3. salen las clases de tercero del tipo', der.locator('.cuando-valor').evaluateAll((l) => l.map((x) => x.value)), await pagina.evaluate((t) => SoloSi.clasesDelTipo(t), TIPO));
+await der.locator('.cuando-campo').selectOption({ label: 'Solo si el alumno es de…' });
+await comprobar('3. «Solo si el alumno es de…» ofrece las tres enseñanzas y su nota', [await der.locator('.cuando-valor').evaluateAll((l) => l.map((x) => x.value)), await der.locator('.cuando-nota').first().innerText()],
+  [['E.S.O.', 'Bachillerato', 'Formación Profesional'], 'En el asunto, si el alumno es de otra enseñanza, esto no sale.']);
+await der.locator('.cuando-campo').selectOption({ label: 'Solo si el tercero es…' });
 await der.locator('.cuando-valor[value="' + CLASE + '"]').check();   /* «Avisar al personal»: solo si el tercero es de su clase (sale) */
 await fila(2).click();
 await pagina.click('#gsh-subir');
@@ -123,6 +132,21 @@ await comprobar('8. con un tercero de otra clase la tarea no sale; con la suya, 
   const v = (valor) => ({ campos: { [SoloSi.CAMPO_TERCERO]: valor }, camposLista: { [SoloSi.CAMPO_TERCERO]: [c, otra] } });
   return [SoloSi.estado(si, v(c)), SoloSi.estado(si, v(otra)), SoloSi.estado(si, { campos: {}, camposLista: v(c).camposLista }), SoloSi.etiqueta(si)];
 }, [CLASE, OTRA]), ['sale', 'quita', 'falta', 'Solo si el tercero es ' + CLASE]);
+
+console.log('--- «Solo si»: la enseñanza del alumno (fila 781) ---');
+await comprobar('8b. con un alumno de ESO sale, de Bachillerato no, sin unidad «falta», y la etiqueta', pagina.evaluate(() => {
+  const si = SoloSi.normalizar({ campo: SoloSi.CAMPO_ENSENANZA, valores: ['E.S.O.'] });
+  const v = (valor) => ({ campos: valor ? { [SoloSi.CAMPO_ENSENANZA]: valor } : {}, camposLista: { [SoloSi.CAMPO_ENSENANZA]: SoloSi.ENSENANZAS } });
+  return [SoloSi.estado(si, v('E.S.O.')), SoloSi.estado(si, v('Bachillerato')), SoloSi.estado(si, v('')), SoloSi.etiqueta(si)];
+}), ['sale', 'quita', 'falta', 'Solo si el alumno es de E.S.O.']);
+await comprobar('8b. la enseñanza sale de la unidad (la Diversificación cuenta como E.S.O.)', pagina.evaluate(() =>
+  ['3º ESO A', '1º Bachillerato B', '2º FP Básica', '2º PMAR', 'sin número', ''].map((u) => SoloSi.ensenanzaDeUnidad(u))),
+  ['E.S.O.', 'Bachillerato', 'Formación Profesional', 'E.S.O.', '', '']);
+await comprobar('8b. en un asunto, la enseñanza de la unidad de su ficha', pagina.evaluate((k) => {
+  const a = SoloSi.asuntoDeClave(k);
+  const con = (g) => { a.ficha = Object.assign({}, a.ficha, { grupo: g }); const v = SoloSi.valoresDe(a); return [v.campos[SoloSi.CAMPO_ENSENANZA] || '', v.camposLista[SoloSi.CAMPO_ENSENANZA].length]; };
+  return [con('3º ESO A'), con('1º Bachillerato B')];
+}, NUEVO), [['E.S.O.', 3], ['Bachillerato', 3]]);
 
 console.log('--- «Solo si» con un dato de lista: «Falta: …» se rellena ahí mismo ---');
 await pagina.evaluate(async (t) => {
@@ -188,6 +212,57 @@ await comprobar('10. y no enseña la lista de tareas guardada como un hito', pag
 await pagina.click('#cuadro-aceptar');
 await pagina.waitForTimeout(800);
 await comprobar('10. al guardar la guía de hitos, la lista de tareas guardada se conserva', pagina.evaluate(async (t) => { await GuiasDelCentro.ponerAlDia(); App.E.tipos.filter((x) => x.tipo === t)[0].sinHitos = true; const n = AsuntoSinHitosGuia.tareasDe(GuiasDelCentro.pasosDe(t)).length; App.E.tipos.filter((x) => x.tipo === t)[0].sinHitos = false; return n; }, TIPO), 5);
+
+console.log('--- «Solo si» por enseñanza, con la unidad que da el Centro de datos (fila 781) ---');
+await comprobar('8c. un tercero que no es alumno sigue con «Falta» (sin unidad)', pagina.evaluate(() => SoloSi.estado(SoloSi.normalizar({ campo: SoloSi.CAMPO_ENSENANZA, valores: ['E.S.O.'] }), SoloSi.valoresDe(SoloSi.asuntoDeClave(App.E.listaAbiertos[0].nombre)))), 'falta');
+await comprobar('8c. un alumno recién abierto lo pide al Centro de datos y la enseñanza llega sola', pagina.evaluate(async () => {
+  const a = Gestor.asuntos().filter((x) => /Jimenez Rubio/i.test(x.nombre))[0];
+  const si = SoloSi.normalizar({ campo: SoloSi.CAMPO_ENSENANZA, valores: ['E.S.O.'] });
+  const antes = SoloSi.estado(si, SoloSi.valoresDe(SoloSi.asuntoDeClave(a.nombre)));
+  let despues = antes;
+  for (let i = 0; i < 40 && despues === 'falta'; i++) { await new Promise((r) => setTimeout(r, 100)); despues = SoloSi.estado(si, SoloSi.valoresDe(SoloSi.asuntoDeClave(a.nombre))); }
+  return [antes, despues];
+}), ['falta', 'sale']);
+
+console.log('--- «Copiar a otra carpeta» tras una tarea de papel (fila 783) ---');
+const cop = await pagina.evaluate(async ([t, k]) => {
+  App.E.tipos.filter((x) => x.tipo === t)[0].sinHitos = true;
+  await RecorridoTipo.poner('OFICIO COPIA', { entra: false, firma: 'Nadie', registro: true, envia: false });
+  const pasos = GuiasDelCentro.pasosDe(t);
+  const lista = pasos.filter((p) => p.listaDeTareas)[0];
+  lista.guion = [{ id: 'gp1', texto: 'Hacer el oficio', papel: 'OFICIO COPIA' },
+    { id: 'gc1', texto: 'Copiar a Ausencias', accion: 'copiar', receta: { carpeta: 'Ausencias', carpetaId: 'cp-783', patron: 'Registro {nombre}' } }];
+  await GuiasDelCentro.guardarPasos(t, pasos);
+  /* Un asunto nuevo del tipo: la tarea de copiar nace con su receta. */
+  const a = App.E.listaAbiertos.filter((x) => x.nombre === k)[0];
+  await Hitos.cambiar((d) => { const e = d.porAsunto[k]; if (e) e.hitos = e.hitos.filter((h) => !h.listaDeTareas); return d; });
+  await AsuntoSinHitos.crear(k, t);
+  await AsuntoSinHitosGuia.llevar(t, GuiasDelCentro.pasosDe(t));
+  const destino = await App.E.archivo.getDirectoryHandle('Ausencias', { create: true });
+  await TareaCopiar.recordar({ carpetaId: 'cp-783' }, destino);
+  await Carpetas.escribirBytes(a.handle, '261105 OFICIO D26-95001.pdf', new Uint8Array([37, 80, 68, 70]), 'application/pdf');
+  const h = AsuntoSinHitos.hitoDe(await Hitos.hitosDe(k));
+  const lineas = () => Hitos.guionDe(a, AsuntoSinHitos.hitoDe([]) || h);
+  const g0 = Hitos.guionDe(a, h);
+  const ids = g0.map((g) => [g.texto, g.accion, g.receta && g.receta.carpeta || '']);
+  const gPapel = g0.filter((g) => g.papel)[0];
+  await TareaPapel.asignar(a, h, gPapel, { numero: 'D26-95001', nombre: '261105 OFICIO D26-95001.pdf', firmas: 0 });
+  await DocumentosDatos.anotar(k, 'D26-95001', { tipo: 'OFICIO COPIA', fecha: U.hoyIso(), firmas: 0, registros: [], campos: [], texto: '' });
+  const estadoCopia = async () => {
+    const h2 = AsuntoSinHitos.hitoDe(await Hitos.hitosDe(k)), g = Hitos.guionDe(a, h2).filter((x) => x.accion === 'copiar')[0];
+    const l = []; for await (const [n] of destino.entries()) l.push(n);
+    return [!!g.hecho, (g.copia && g.copia.texto) || '', l.length];
+  };
+  await TareaPapel.sincronizar(a, h);
+  const antes = await estadoCopia();
+  await DocumentosDatos.anotar(k, 'D26-95001', { registros: [{ ano: 2026, sentido: 'salida', modo: 'normal', numero: 1, codigo: 'S26-0001' }] });
+  await TareaPapel.sincronizar(a, AsuntoSinHitos.hitoDe(await Hitos.hitosDe(k)));
+  const despues = await estadoCopia();
+  return { ids, antes, despues };
+}, [TIPO, NUEVO]);
+await comprobar('11. el asunto nuevo recibe la tarea de copiar con su receta', cop.ids, [['Hacer el oficio', '', ''], ['Copiar a Ausencias', 'copiar', 'Ausencias']]);
+await comprobar('11. antes de registrar el papel no se copia nada', cop.antes, [false, '', 0]);
+await comprobar('11. al registrarse el papel se copia y la tarea queda hecha con su línea', [cop.despues[0], /^Copiado a Ausencias como «Registro .*\.pdf».$/.test(cop.despues[1]), cop.despues[2]], [true, true, 1]);
 
 await comprobar('sin errores de consola', Promise.resolve(errores), []);
 console.log(fallos ? '\n' + fallos + ' FALLOS' : '\nTodo bien');
