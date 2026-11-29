@@ -376,6 +376,7 @@ Detalle y pantalla aprobada: `docs/notas-diseno/692.md`, `docs/pantallas/692.htm
 - (25-nov-2026, tema 583) **Cada pedido es un asunto COMPRA nuevo** con su documento de pedido; un pedido ya enviado no se amplía. Una factura puede juntar varios pedidos del mismo proveedor.
 - (25-nov-2026, tema 583) **Precios sin IVA; IVA al 21 %.** Tope del contrato menor de suministros que vigila la app: 15.000 € sin IVA por proveedor y año natural (aviso desde el 80 %).
 - (25-nov-2026, tema 583) La factura se sigue metiendo en Séneca: la app no lo sustituye.
+- (29-nov-2026, tema 792) **El catálogo se corrige sin perder historia:** el nombre de una categoría y los datos de un artículo se pueden cambiar (los pedidos ya hechos conservan su nombre); un artículo que deja de comprarse se marca «ya no se compra» y conserva sus precios y pedidos; borrar solo vale para errores: un artículo sin precios, peticiones ni pedidos, o una categoría vacía. Avisos de Diego («debería poderse editar el nombre de las categorías») y de Francisco («que los productos del catalogo se puedan editar, borrar (si nos equivocamos) y descatalogar»).
 
 ## La app desde un Chromebook (tema 757, 26-nov-2026)
 
