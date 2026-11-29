@@ -72,7 +72,7 @@ nuevo va en su propio asunto TRAS. MATR. VIVA.
    “Comunicación a la Inspección de la resolución”, por la Ventanilla Electrónica.»
 10. **Grabar la medida en Séneca** · sin papel. Cómo se hace: «En los 30 días hábiles siguientes
     (Orden de 20 de junio de 2011, art. 12.3).»
-11. **Abrir el traslado de matrícula** · sin papel · después se espera a Dirección. Cómo se hace:
+11. **Abrir el traslado de matrícula** · sin papel. Cómo se hace:
     «Cuando Dirección diga cuál es el centro nuevo, “Nuevo asunto” TRAS. MATR. VIVA.»
 
 **Tipos de documento nuevos**, con su recorrido:
@@ -279,7 +279,7 @@ adjunta copia de la resolución.
 
 ## Qué NO se hace en esta tarea
 
-- Quién busca el centro nuevo: no se sabe; la tarea 11 espera a Dirección.
+- Quién busca el centro nuevo: no se sabe; la tarea 11 se hace cuando Dirección lo diga.
 - El recurso de alzada: lo resuelve la Delegación; no tiene tarea.
 - SANCION y EXPULSIÓN DEL CENTRO: no cambian.
 - Los asuntos abiertos: siguen como están.
