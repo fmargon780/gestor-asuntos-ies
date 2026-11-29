@@ -197,6 +197,8 @@ Cada una con su fecha y de dónde sale.
 - (10-nov-2026, tema 519) Un solo tipo para todas las bajas de matrícula, con el dato «Motivo de la baja» y los pasos de cada motivo con «Solo si»; el primero, «Traslado al extranjero» (ESO). Los demás supuestos en que un alumno deja el centro durante el curso se diseñan uno a uno (filas 586 a 591) («debemos diseñar todos los supuestos en los que un alumno deja de ser alumno del centro durante el curso»).
 - (10-nov-2026, tema 519) La guía cubre solo la parte de Administración: recibir el encargo de Dirección, preparar la resolución, firma de Dirección, registro de salida, baja en Séneca y comunicar (familia y, si se inició el protocolo de absentismo, Servicios Sociales) («Solo nuestra parte»).
 - (10-nov-2026, tema 519) Los anexos I y II son plantillas del tipo para sacarlas cuando Dirección las pida, no pasos de la guía; lo que rellena la familia va como líneas en blanco.
+- (29-nov-2026, tema 598) **BAJA MATRICULA pasa al molde nuevo** con un segundo motivo, **«A petición del alumno»**, que vale para ESO (desde los 16 años) y para Bachillerato (sin norma propia: mismo camino, avisando de que la anulación no gasta el año). La solicitud y la aceptación de Dirección son un solo papel (SOLICITUD-RESOLUCIÓN); se añade el certificado de devolución de libros en ESO. Francisco: «Me parece bien»; a la instrucción (fila 807): «Está bien».
+- (29-nov-2026, tema 598) **La resolución de baja es del tipo de documento RESOLUCIÓN BAJA** (lo hacemos · firma Dirección · registro de salida · a la familia por correo), porque RESOLUCION es un papel que nos llega.
 
 ## Carpetas en Google Drive
 
