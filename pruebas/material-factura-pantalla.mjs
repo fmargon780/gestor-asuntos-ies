@@ -57,6 +57,16 @@ await poner('#ficha-pedido [data-fi]', '2.15');
 await p.locator('#ficha-pedido [data-fc]').nth(1).fill('2'); await p.locator('#ficha-pedido [data-fc]').nth(1).press('Tab'); await p.waitForTimeout(700);
 await p.locator('#ficha-pedido [data-fi]').nth(1).fill('18.5'); await p.locator('#ficha-pedido [data-fi]').nth(1).press('Tab'); await p.waitForTimeout(700);
 await comprobar('2b. con todo facturado, la línea corta dice «recibido 19 de 20» y la otra «✓ cuadra»', await estados(), ['recibido 19 de 20', '✓ cuadra']);
+/* Devuelta por Claude (29-nov-2026): el Tabulador no pierde la casilla al repintar, los importes llevan sus ceros y la tabla cabe a 1536 px. */
+await comprobar('2b2. los importes llevan sus dos decimales (18.50, no 18.5)', p.evaluate(() => [...document.querySelectorAll('#ficha-pedido [data-fi]')].map((c) => c.value)), ['2.15', '18.50']);
+await p.locator('#ficha-pedido [data-fc]').nth(1).fill('2');
+await p.locator('#ficha-pedido [data-fc]').nth(1).press('Tab');
+await p.waitForTimeout(900);
+await comprobar('2b3. tras Tabulador y repintar, el cursor sigue en una casilla del bloque (no se pierde)', p.evaluate(() => { const a = document.activeElement; return !!(a && a.tagName === 'INPUT' && a.closest('#ficha-pedido')); }), true);
+await p.setViewportSize({ width: 1536, height: 900 });
+await p.waitForTimeout(400);
+await comprobar('2b4. a 1536 px la tabla cabe entera, sin cortarse por la derecha', p.evaluate(() => { const c = document.getElementById('ficha-pedido'); return c.scrollWidth <= c.clientWidth + 1; }), true);
+await p.setViewportSize({ width: 1700, height: 1100 });
 await poner('#mf-num', 'F-2026-77');
 await poner('#mf-base', '77.85');
 await poner('#mf-iva', '16.35');

@@ -43,9 +43,17 @@ var FacturaFicha = (function () {
     return salida;
   }
 
+  /* Un importe se enseña siempre con dos decimales («18,50», no «18,5»): `dosDecimales` lo pide así. Cada casilla lleva su
+     `data-clave` para que, al repintar tras guardar, `U.conservandoLoEscrito` le devuelva el foco (Tabulador sigue de casilla en casilla). */
+  function dosDecimales(v) {
+    if (v == null || v === '') return '';
+    var n = Number(v);
+    return isFinite(n) ? n.toFixed(2) : String(v);
+  }
+
   function celdaNum(clase, k, valor, ancho, paso) {
-    return '<input type="number" min="0"' + (paso ? ' step="' + paso + '"' : '') + ' class="campo" data-' + clase + '="' + esc(k) + '" value="' +
-      esc(valor == null ? '' : String(valor)) + '" style="width:' + ancho + 'px">';
+    return '<input type="number" min="0"' + (paso ? ' step="' + paso + '"' : '') + ' class="campo" data-' + clase + '="' + esc(k) + '" data-clave="mf-' + clase + '-' + esc(k) + '" value="' +
+      esc(paso ? dosDecimales(valor) : (valor == null ? '' : String(valor))) + '" style="width:' + ancho + 'px">';
   }
 
   function filasHtml(res, principal) {
@@ -97,8 +105,8 @@ var FacturaFicha = (function () {
       '<table class="material-tabla mf-tabla"><thead><tr><th>Artículo</th><th>Pedido</th><th>Recibido</th><th>Facturado: cantidad</th><th>Facturado: precio sin IVA</th>' +
       '<th>Importe facturado</th><th style="width:26%">Comparación</th></tr></thead><tbody>' + filasHtml(res, nombre) + '</tbody></table>' +
       '<h4 class="mf-titulo">Factura</h4><div class="mf-factura">' + campo('num', 'Nº', 'text', factura.num, ' autocomplete="off"') + campo('f', 'Fecha', 'date', factura.f) +
-      campo('base', 'Base imponible', 'number', factura.base, ' step="0.01"') + campo('iva', 'IVA', 'number', factura.iva, ' step="0.01"') +
-      campo('tot', 'Total', 'number', factura.tot, ' step="0.01"') + '</div>' +
+      campo('base', 'Base imponible', 'number', dosDecimales(factura.base), ' step="0.01"') + campo('iva', 'IVA', 'number', dosDecimales(factura.iva), ' step="0.01"') +
+      campo('tot', 'Total', 'number', dosDecimales(factura.tot), ' step="0.01"') + '</div>' +
       '<p class="mf-checks">' + (checks || '<span class="suave">Cuando llegue la factura, escribe lo que pone en cada línea y aquí sus importes.</span>') + '</p>' +
       '<p class="mf-veredicto">' + veredicto + '</p>' +
       '<div class="material-acciones"><button type="button" class="boton" id="mf-reponer"' + (res.pendientes && !yaRepuesto ? '' : ' disabled') + '>Volver a pedir lo no recibido' +

@@ -72,3 +72,11 @@
 .mf-checks { margin: 8px 0; }
 .mf-veredicto { font-size: 16px; margin: 6px 0 10px; }
 .mf-juntar { margin: 0 0 8px; }
+/* Fila 754 (devuelta): con «Pedido y factura» abierto, la columna derecha de la ficha gana ancho (la tabla entra entera); la tabla
+   nunca se corta (se desplaza sola si aun así no cabe); «quitar de esta factura» es un enlace como los demás. */
+@media (min-width: 1101px) {
+  .trabajo-columnas:has(.ficha-plegable[data-tarjeta="pedido"].abierto) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+}
+.mf-bloque { overflow-x: auto; }
+.mf-bloque .mf-tabla th:last-child { min-width: 150px; }
+.mf-bloque .boton-enlace { border: 0; background: none; color: var(--azul); padding: 2px 4px; text-decoration: underline; cursor: pointer; font: inherit; }
