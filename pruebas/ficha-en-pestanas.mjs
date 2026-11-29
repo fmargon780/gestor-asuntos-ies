@@ -118,7 +118,7 @@ for (const [ancho, alto] of [[1905, 1000], [1280, 800]]) {
   await cabecera(pagina, 'Documentos de la carpeta').click();
   await pagina.locator('#ficha-documentos button.ficha-documento', { hasText: DOCS[0] }).click();
   await pagina.waitForSelector('body.con-visor');
-  await comprobar('3. el documento tapa los bloques', pagina.locator('#trabajo-der.con-documento #ficha-plegables').isVisible(), false);
+  await comprobar('3. el documento no tapa los bloques (fila 804: columna central)', [await pagina.locator('#trabajo-columnas.con-doc #trabajo-doc #visor-lateral').isVisible(), await pagina.locator('#ficha-plegables').isVisible()], [true, true]);
   await pagina.waitForTimeout(300);
   await pagina.keyboard.press('Escape');
   await pagina.waitForTimeout(200);

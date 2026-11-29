@@ -144,25 +144,25 @@ for (const [ancho, alto] of [[1905, 1000], [1600, 900]]) {
   /* 5. */
   await abrirBloque(pagina, 'Documentos de la carpeta');
   await pagina.locator('#ficha-documentos button.ficha-documento', { hasText: DOCS[2] }).click();
-  await pagina.waitForSelector('#trabajo-der #visor-lateral.en-trabajo');
+  await pagina.waitForSelector('#trabajo-doc #visor-lateral.en-trabajo');
   await pagina.waitForTimeout(300);
-  await comprobar('5. el documento se abre en la columna derecha', pagina.locator('#trabajo-der #visor-lateral').isVisible(), true);
-  await comprobar('5. tapando los bloques', pagina.locator('#trabajo-der.con-documento #ficha-plegables').isVisible(), false);
-  await comprobar('5. con «← Carpeta» arriba', pagina.locator('#visor-volver').isVisible(), true);
+  await comprobar('5. el documento se abre en la columna central (fila 804)', pagina.locator('#trabajo-doc #visor-lateral').isVisible(), true);
+  await comprobar('5. sin tapar los bloques (fila 804)', pagina.locator('#ficha-plegables').isVisible(), true);
+  await comprobar('5. con «Cerrar el documento» arriba', pagina.locator('#visor-volver').innerText(), 'Cerrar el documento');
   await comprobar('5. el hito sigue a la izquierda', hitoEnMesa(pagina), 'm1');
   const dentro = await caja(pagina, '#visor-lateral');
-  const derecha = await caja(pagina, '#trabajo-der');
+  const derecha = await caja(pagina, '#trabajo-doc');
   await comprobar('5. y el visor llena la columna', Math.abs(dentro.w - derecha.w) < 6 && dentro.x >= derecha.x - 1, true);
   await comprobar('5. la página no se estrecha', pagina.evaluate(() => getComputedStyle(document.getElementById('aplicacion')).paddingRight), '0px');
   await pagina.click('#visor-volver');
   await pagina.waitForTimeout(200);
-  await comprobar('5. «← Carpeta» devuelve los bloques (con la carpeta como estaba, abierta)', [await pagina.locator('#ficha-plegables').isVisible(), await pagina.locator('#ficha-documentos').isVisible()], [true, true]);
+  await comprobar('5. «Cerrar el documento» deja las dos columnas (con la carpeta como estaba, abierta)', [await pagina.locator('#ficha-plegables').isVisible(), await pagina.locator('#ficha-documentos').isVisible()], [true, true]);
   await comprobar('5. y cierra el visor', pagina.evaluate(() => document.body.classList.contains('con-visor')), false);
   await pagina.locator('#ficha-documentos button.ficha-documento', { hasText: DOCS[1] }).click();
-  await pagina.waitForSelector('#trabajo-der #visor-lateral.en-trabajo');
+  await pagina.waitForSelector('#trabajo-doc #visor-lateral.en-trabajo');
   await pagina.keyboard.press('Escape');
   await pagina.waitForTimeout(200);
-  await comprobar('5. Escape cierra primero el visor y devuelve los bloques', [await pagina.locator('#ficha-plegables').isVisible(), await hitoEnMesa(pagina)], [true, 'm1']);
+  await comprobar('5. Escape cierra primero el visor y vuelven las dos columnas', [await pagina.locator('#ficha-plegables').isVisible(), await hitoEnMesa(pagina)], [true, 'm1']);
   /* Con otro bloque abierto, abrir un documento lo tapa; al cerrarlo, el bloque sigue abierto. */
   await abrirBloque(pagina, 'Documentos de la carpeta');   /* se pliega */
   await abrirBloque(pagina, 'Registro');
@@ -171,10 +171,11 @@ for (const [ancho, alto] of [[1905, 1000], [1600, 900]]) {
     await Visor.abrir(await c.getFileHandle('260903 DNI.pdf'), '260903 DNI.pdf', {});
   }, ASUNTO);
   await pagina.waitForTimeout(300);
-  await comprobar('5. con otro bloque abierto, el documento también se ve a la derecha', [await bloquesAbiertos(pagina), await pagina.locator('#trabajo-der #visor-lateral').isVisible()], [['notas'], true]);
+  await comprobar('5. con otro bloque abierto, el documento se ve en el centro y «Datos» se abre', [await bloquesAbiertos(pagina), await pagina.locator('#trabajo-doc #visor-lateral').isVisible()], [['datos', 'notas'], true]);
   await pagina.click('#visor-volver');
   await pagina.waitForTimeout(200);
-  await comprobar('5. y al cerrarlo, el bloque de antes sigue abierto', bloquesAbiertos(pagina), ['notas']);
+  await comprobar('5. y al cerrarlo, los bloques siguen como estaban', bloquesAbiertos(pagina), ['datos', 'notas']);
+  await abrirBloque(pagina, 'Datos');
   await abrirBloque(pagina, 'Registro');
   await abrirBloque(pagina, 'Documentos de la carpeta');
 
