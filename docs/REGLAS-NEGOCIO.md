@@ -433,3 +433,8 @@ Detalle y pantalla aprobada: `docs/notas-diseno/692.md`, `docs/pantallas/692.htm
 ## Horarios del centro (tema 797, 29-nov-2026)
 
 - (29-nov-2026, tema 797) **El horario de atención al público y el horario lectivo son datos del centro:** se escriben una vez en la configuración del centro del Centro de datos y salen solos en los documentos y correos que los piden; si están vacíos, la app pregunta al generar, como antes.
+
+## Relación del grupo para firmar (tema 533, 29-nov-2026)
+
+- (29-nov-2026, tema 533) **La relación para firmar es un documento del asunto de grupo**, no una exportación: una plantilla de Word con el campo variable «Tabla de las personas del grupo», cuyas columnas de datos se rellenan solas y las demás («Sí», «No», «Firma») salen en blanco; una página por unidad y un solo Word para todo el grupo. Origen: aviso de Diego (idea 527), «Relación de alumno por unidad desde 3º de la ESO en adelante, con la firma de si/no participa». Francisco: «Me parece bien tu propuesta»; a la instrucción (fila 806): «Está bien».
+- (29-nov-2026, tema 533) **La app trae hecha la plantilla «Relación del grupo para firmar»** (Apellidos y nombre, Sí, No, Firma), propuesta de Claude aceptada («Sí»). «Exportar la lista» del filtro del alumnado no cambia.
