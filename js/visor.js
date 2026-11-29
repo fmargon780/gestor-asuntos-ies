@@ -207,7 +207,7 @@
       panel.classList.remove('oculto');
       document.body.classList.add('con-visor');
       nombreAbierto = nombre || fichero.name;
-      if (window.FichaTrabajoVisor) FichaTrabajoVisor.alAbrir();   /* fila 425 (804): en la columna central de la vista del asunto; ya con su nombre, para marcar su fila */
+      if (window.FichaTrabajoVisor) FichaTrabajoVisor.alAbrir('visor-lateral');   /* fila 425 (804): en la columna central de la vista del asunto; ya con su nombre, para marcar su fila */
       pintarDocumento();
       marcador = opts.marcador || null;
       avisar();

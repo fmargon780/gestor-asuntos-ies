@@ -108,7 +108,7 @@ var WordVisor = (function () {
     hoja.innerHTML = '<p class="explica">Abriendo…</p>';
     capa.classList.remove('oculto');
     document.body.classList.add('con-word-visor');
-    if (window.FichaTrabajoVisor) FichaTrabajoVisor.alAbrir();   /* fila 425: en la columna derecha de «Trabajo» */
+    if (window.FichaTrabajoVisor) FichaTrabajoVisor.alAbrir('word-visor');   /* fila 425: en la columna derecha de «Trabajo» */
     try {
       var docx = await librerias();
       hoja.innerHTML = '';

@@ -79,7 +79,7 @@ async function abrirFicha(pagina) {
   await pagina.waitForTimeout(500);
 }
 
-const caja = (pagina, sel) => pagina.evaluate((s) => { const e = document.querySelector(s); const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, r: r.right, visible: r.width > 0 && r.height > 0 }; }, sel);
+const caja = (pagina, sel) => pagina.evaluate((s) => { const e = document.querySelector(s); if (!e) return { x: 0, y: 0, w: 0, h: 0, r: 0, visible: false }; const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, r: r.right, visible: r.width > 0 && r.height > 0 }; }, sel);
 const visible = async (pagina, sel) => (await caja(pagina, sel)).visible;
 const bloquesAbiertos = (pagina) => pagina.evaluate(() => Array.from(document.querySelectorAll('#ficha-plegables .ficha-plegable.abierto')).map((b) => b.dataset.tarjeta));
 const marcada = (pagina) => pagina.evaluate(() => Array.from(document.querySelectorAll('#ficha-documentos .ficha-documento-fila.documento-abierto')).map((f) => f.dataset.doc));
@@ -186,6 +186,12 @@ for (const [ancho, alto] of [[1905, 1000], [1366, 768], [1000, 800]]) {
     [await visible(pagina, '#trabajo-doc #word-visor'), conTiras[1] ? await visible(pagina, '#trabajo-tira-der') : await visible(pagina, '#ficha-plegables'), (await bloquesAbiertos(pagina)).indexOf('datos') !== -1], [true, true, true]);
   await comprobar('5. su botón dice «Cerrar el documento» y hay «Solo el documento»',
     [await pagina.locator('#word-visor .word-visor-volver').innerText(), await pagina.locator('#word-visor .boton-solo-doc').innerText()], ['Cerrar el documento', 'Solo el documento']);
+  await abrirPdf(pagina, DOCS[2]);
+  await pagina.waitForTimeout(300);
+  await comprobar('5. abrir un PDF con el Word abierto lo sustituye (uno solo en el centro)', [await visible(pagina, '#trabajo-doc #visor-lateral'), await visible(pagina, '#trabajo-doc #word-visor')], [true, false]);
+  await pagina.evaluate(async () => { await WordVisor.abrir({ blob: new Blob(['x']), nombre: '260904 PRUEBA.docx', carpeta: null }); });
+  await pagina.waitForTimeout(300);
+  await comprobar('5. y al revés: un Word sustituye al PDF', [await visible(pagina, '#trabajo-doc #visor-lateral'), await visible(pagina, '#trabajo-doc #word-visor')], [false, true]);
   await pagina.click('#word-visor .word-visor-volver');
   await pagina.waitForTimeout(250);
   await comprobar('5. cerrarlo devuelve las dos columnas', [await visible(pagina, '#trabajo-doc'), await visible(pagina, '#trabajo-izq')], [false, true]);

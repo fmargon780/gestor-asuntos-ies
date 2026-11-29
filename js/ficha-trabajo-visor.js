@@ -156,7 +156,15 @@ var FichaTrabajoVisor = (function () {
     if (hay && window.requestAnimationFrame) requestAnimationFrame(function () { medir(); if (window.FichaTarjetas && FichaTarjetas.ajustarAlto) FichaTarjetas.ajustarAlto(); });
   }
 
-  function alAbrir() { ubicar(); }
+  /* Un solo documento en la columna central: al abrir uno, se cierra el otro (el PDF o imagen si entra un Word, y al revés). */
+  function alAbrir(quien) {
+    var otro = quien === 'word-visor' ? $('visor-lateral') : quien === 'visor-lateral' ? $('word-visor') : null;
+    if (otro && abierto(otro) && otro.classList.contains('en-trabajo')) {
+      if (otro.id === 'word-visor' && window.WordVisor) WordVisor.cerrar();
+      else if (window.Visor) Visor.cerrar();
+    }
+    ubicar();
+  }
 
   /* Se conserva por quien lo llamaba al cambiar de pestaña a mano; ya no hay nada que olvidar. */
   function olvidar() {}
