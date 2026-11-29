@@ -69,3 +69,22 @@
 .mp-bien { color: #2e7d46; }
 .mp-otro { margin-top: 10px; max-width: 280px; }
 .mp-pedido { margin-bottom: 14px; }
+
+/* Fila 754: el bloque «Pedido y factura» del asunto COMPRA (js/material-factura.js). */
+.mf-bloque .mf-tabla td.mf-dif { background: #fdecea; }
+.mf-bloque .mf-pedido td { background: #f6f8fb; }
+.mf-bien { color: #17663a; }
+.mf-mal { color: #b42318; }
+.mf-titulo { margin: 14px 0 6px; font-size: 14px; }
+.mf-factura { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; align-items: end; }
+.mf-checks { margin: 8px 0; }
+.mf-veredicto { font-size: 16px; margin: 6px 0 10px; }
+.mf-juntar { margin: 0 0 8px; }
+/* Fila 754 (devuelta): con «Pedido y factura» abierto, la columna derecha de la ficha gana ancho (la tabla entra entera); la tabla
+   nunca se corta (se desplaza sola si aun así no cabe); «quitar de esta factura» es un enlace como los demás. */
+@media (min-width: 1101px) {
+  .trabajo-columnas:has(.ficha-plegable[data-tarjeta="pedido"].abierto) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+}
+.mf-bloque { overflow-x: auto; }
+.mf-bloque .mf-tabla th:last-child { min-width: 150px; }
+.mf-bloque .boton-enlace { border: 0; background: none; color: var(--azul); padding: 2px 4px; text-decoration: underline; cursor: pointer; font: inherit; }
