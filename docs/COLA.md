@@ -18,7 +18,7 @@ Las filas 1 a 142 y de la 144 a la 146 están **HECHAS**. Sus documentos siguen 
 | 360 | Archivar un asunto tarda de 3 a 11 s de media y hasta un minuto (`asunto.archivar`, 13-16 oct); ver por qué y acortarlo; sale del informe de la fila 359 | EN TEMA 364 (18-oct-2026) | |
 | 361 | Tres guardados «sin remedio» de `asuntos.json` (13 y 15-oct, ordenador `8fq896`) y más de 100 reintentos al día: saber si se perdió algo y por qué fallan; sale del informe de la fila 359 | EN TEMA 364 (18-oct-2026) | |
 | 388 | Aviso de usuario: mejora en «Ficha de un asunto» | EN TEMA 395 (21-oct-2026) | aviso completo: https://drive.google.com/file/d/1P_ls-gktufMCnwJ-YDoU4S9p97-8voX_/view?usp=drivesdk |
-| 395 | Tema: Documentos del centro tal como son. Para qué: que al convertir un documento del centro en plantilla salga igual que el original, con sus tablas y cuadros, y que se puedan dar de alta los impresos propios del centro, como las actas de la mesa electoral.[orden: 13 · al final del plan] | EN DISEÑO (29-nov-2026) | Ideas que entran: 388, 474 y 685 (actas de la mesa electoral, `docs/685-ACTAS-MESA-ELECTORAL.md`). Idea 474 sumada el 27-oct-2026. · en conversación desde 29-nov-2026 23:28 |
+| 395 | Tema: Documentos del centro tal como son. Para qué: que al convertir un documento del centro en plantilla salga igual que el original, con sus tablas y cuadros, y que se puedan dar de alta los impresos propios del centro, como las actas de la mesa electoral.[orden: 13 · al final del plan] | EN DISEÑO (29-nov-2026) | Ideas que entran: 388, 474 y 685 (actas de la mesa electoral, `docs/685-ACTAS-MESA-ELECTORAL.md`) · en conversación desde 29-nov-2026 23:28 |
 
 ## Lo que queda por hablar con Francisco (resumen; detalle completo en `docs/HISTORIA.md`)
 
