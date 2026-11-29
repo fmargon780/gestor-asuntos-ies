@@ -58,4 +58,6 @@ Francisco, a la propuesta: «Me parece bien».
 - En el Chromebook: la tira «Tareas».
 
 ## Revisión y respuestas durante el trabajo
-- (las apunta Claude Code, para Claude)
+- (29-nov-2026, Claude Code) Segundo revisor, primera vuelta: RECHAZADA. Dos puntos: (a) un PDF y un Word abiertos a la vez se apilaban en el centro → corregido: abrir uno cierra el otro (con prueba); (b) el adjunto de una nota de directivo del Registro se abre en el lector lateral aparte (`Lector`), que esta fila no toca (la instrucción habla del visor de PDF e imágenes y del Word) → se deja como está y se dice aquí; si Francisco lo quiere también en el centro, es una fila nueva.
+- Segunda vuelta (revisor nuevo): APROBADA. Puntos 1, 3, 5, 6, 7, 8, 9 y 10: coincide. Punto 4: coincide con PDF y Word (una imagen no la ha visto: no hay imágenes en la demostración). Punto 2: coincide desde una tarea; desde el bloque «Registro» no lo he podido ver (la demostración no trae documentos que abran el visor desde ahí).
+- Lo que la app hace y el texto no pide, visto por los revisores y sin tocar: la barra lateral de la izquierda se encoge sola con un PDF (ya lo hacía) y con un Word se queda ancha, y entonces la columna derecha sale estrecha (el correo del tutor se parte en «Datos»); a 1000 px la cabecera del asunto solapa «← Volver» con la etiqueta del tipo (ya era así con dos columnas apiladas).
