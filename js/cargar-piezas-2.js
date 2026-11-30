@@ -57,6 +57,8 @@
     'js/material-pantalla.js',
     'js/material-cuadros.js',
     'js/material-catalogo.js',
+    // Fila 801 (docs/792-CORREGIR-EL-CATALOGO.md): cambiar, dejar de comprar y borrar artículos y categorías.
+    'js/material-catalogo-cambiar.js',
     'js/material-falta.js',
     'js/material-precios-ui.js',
     'js/material-proveedores.js',

@@ -1,1 +1,1 @@
-Última pasada completa: 26-nov-2026 20:37 (Madrid) · 18 min · verde (435 pruebas, la nueva ruta-chromebook incluida) · commit 968e8cb (rama de la fila 770)
+Última pasada completa: 29-nov-2026 23:40 (Madrid) · 37 min (con otra sesión en marcha) · con fallos (3 en la tanda; 2 adaptadas a la fila 804, 1 por la fila 782: fila 816) · commit 044faa12 (rama de la fila 804)

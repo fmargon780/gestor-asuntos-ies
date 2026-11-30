@@ -43,11 +43,7 @@
 .boton-solo-doc { display: none; flex: 0 0 auto; padding: 5px 10px; font-size: 13px; }
 .en-trabajo .boton-solo-doc { display: inline-block; }
 /* «Solo el documento»: el documento a todo el ancho. */
-.trabajo-columnas.con-doc.solo-doc { grid-template-columns: minmax(0, 1fr); }
-.trabajo-columnas.con-doc.solo-doc > .trabajo-doc { grid-column: 1; }
-.trabajo-columnas.con-doc.solo-doc > .trabajo-izq,
-.trabajo-columnas.con-doc.solo-doc > .trabajo-der,
-.trabajo-columnas.con-doc.solo-doc > .trabajo-tira { display: none; }
+
 /* Pantalla estrecha: las tareas (y, más estrecha aún, los bloques) en una tira que se abre por encima del documento. */
 .trabajo-columnas.con-doc.tira-izq { grid-template-columns: 34px minmax(0, 1fr) minmax(280px, 0.8fr); }
 .trabajo-columnas.con-doc.tira-izq.tira-der { grid-template-columns: 34px minmax(0, 1fr) 34px; }
@@ -69,6 +65,18 @@
 }
 .trabajo-columnas.con-doc.tira-izq.izq-abierta > .trabajo-izq { left: 38px; }
 .trabajo-columnas.con-doc.tira-der.der-abierta > .trabajo-der { right: 38px; }
+
+/* «Solo el documento» gana a las tiras y a sus paneles abiertos (con la tira «Tareas» puesta, la rejilla de la tira ganaba y el documento quedaba en 34 px). */
+.trabajo-columnas.con-doc.solo-doc,
+.trabajo-columnas.con-doc.solo-doc.tira-izq,
+.trabajo-columnas.con-doc.solo-doc.tira-der,
+.trabajo-columnas.con-doc.solo-doc.tira-izq.tira-der { grid-template-columns: minmax(0, 1fr); }
+.trabajo-columnas.con-doc.solo-doc > .trabajo-doc { grid-column: 1; }
+.trabajo-columnas.con-doc.solo-doc > .trabajo-izq,
+.trabajo-columnas.con-doc.solo-doc > .trabajo-der,
+.trabajo-columnas.con-doc.solo-doc > .trabajo-tira,
+.trabajo-columnas.con-doc.solo-doc.tira-izq.izq-abierta > .trabajo-izq,
+.trabajo-columnas.con-doc.solo-doc.tira-der.der-abierta > .trabajo-der { display: none; }
 
 /* Los documentos de la carpeta, al lado de un hito: su marca y la casilla de adjuntar. */
 .ficha-documento-fila > .ficha-documento-marca { display: none; flex: 0 0 auto; margin: 0 2px 0 0; cursor: pointer; }

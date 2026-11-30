@@ -124,7 +124,7 @@ for (const [ancho, alto] of [[1905, 1000], [1366, 768], [1000, 800]]) {
     [await pagina.locator('#visor-volver').innerText(), await pagina.evaluate(() => document.body.innerText.indexOf('← Carpeta') === -1)], ['Cerrar el documento', true]);
 
   /* 3. */
-  if (ancho >= 1500) {
+  if (ancho >= 1100) {
     await pagina.locator('#visor-lateral .boton-solo-doc').click();
     await pagina.waitForTimeout(200);
     const solo = await caja(pagina, '#trabajo-doc'), c = await caja(pagina, '#trabajo-columnas');
@@ -132,7 +132,7 @@ for (const [ancho, alto] of [[1905, 1000], [1366, 768], [1000, 800]]) {
       [Math.abs(solo.w - c.w) < 3, await visible(pagina, '#trabajo-izq'), await visible(pagina, '#trabajo-der'), await pagina.locator('#visor-lateral .boton-solo-doc').innerText()], [true, false, false, 'Ver tareas y datos']);
     await pagina.locator('#visor-lateral .boton-solo-doc').click();
     await pagina.waitForTimeout(200);
-    await comprobar('3. «Ver tareas y datos» las devuelve', [await visible(pagina, '#trabajo-izq'), await visible(pagina, '#trabajo-der'), await pagina.locator('#visor-lateral .boton-solo-doc').innerText()], [true, true, 'Solo el documento']);
+    await comprobar('3. «Ver tareas y datos» las devuelve (o vuelve la tira)', [await visible(pagina, '#trabajo-izq'), await visible(pagina, '#trabajo-der'), await pagina.locator('#visor-lateral .boton-solo-doc').innerText()], [!tiraIzq, !tiraDer, 'Solo el documento']);
   }
 
   /* 4. */
