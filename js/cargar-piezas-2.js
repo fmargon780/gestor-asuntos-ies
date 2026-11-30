@@ -320,6 +320,7 @@
     // de App.abrirFicha que ya usa js/correo.js.
     'js/docx.js',
     'js/word-faltan.js',
+    'js/word-paginar.js',   // fila 818: el Word partido en hojas; antes de js/word-visor.js
     'js/word-visor.js',
     'js/exportar-datos.js',   // fila 241: los datos de la exportación; antes de js/exportar-ventana.js
     'js/exportar-hoja.js',
