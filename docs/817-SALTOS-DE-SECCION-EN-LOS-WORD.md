@@ -67,3 +67,8 @@ versión 30-nov-2026 · 05:42:
 ## Revisión y respuestas durante el trabajo
 
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- 30-nov-2026, tarea pequeña, sin revisor aparte: la sesión compara lo hecho con la instrucción.
+- Coincide: `groupByPageBreaks` (`js/lib/docx-preview.min.js`, con comentario «CAMBIO PROPIO … fila 817») abre hoja nueva solo si el trozo acaba en salto de página, cambia el tamaño u orientación, o la sección siguiente no es `continuous` (sin tipo = página siguiente). `ignoreLastRenderedPageBreak` no se toca. Cada sección sigue en su `<article>` con sus columnas.
+- Coincide: prueba nueva `pruebas/saltos-de-seccion.mjs` con las cuatro muestras: 1, 1, 3 y 2 hojas (la segunda apaisada). Sin el arreglo falla en las dos primeras.
+- Ojo: `dos-columnas.docx` lleva 1, 2 y **2** columnas (la última sección también es de dos), no 1, 2 y 1 como decía la nota; la prueba comprueba lo que trae el fichero.
+- No lo he podido ver: el Word real de «Comunicación de matriculación» (no está en el repositorio) ni «Guardar PDF» / «Imprimir» a ojo; usan el mismo pintado.
