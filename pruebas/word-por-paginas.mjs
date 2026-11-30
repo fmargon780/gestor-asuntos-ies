@@ -133,6 +133,11 @@ const numeros = await pagina.evaluate(() => Array.from(window.__cont.querySelect
 comprobar('   en orden, del 1 al 90', numeros.join(','), Array.from({ length: 90 }, (_, i) => i + 1).join(','));
 await quitar();
 
+/* 4b. «Repetir como fila de encabezado» sin el atributo `val` (así lo escribe Word): también se repite. */
+r = await hojas(muestra('tabla-larga-y-titulos.docx'), [['<w:tblHeader w:val="true"/>', '<w:tblHeader/>']]);
+comprobar('fila de títulos sin `val` → se repite en cada hoja con tabla', r.filasPorHoja.filter((f) => f.length).every((f) => f[0] === 'T'), true);
+await quitar();
+
 /* 5. Tabuladores: puntos hasta los 16 cm y «Centrado a 8 cm». */
 r = await hojas(muestra('tabuladores.docx'));
 comprobar('tabuladores → 1 hoja', r.hojas, 1);

@@ -33,6 +33,7 @@ body.con-word-visor { overflow: hidden; }
   body.con-word-visor .word-visor-barra { display: none; }
   body.con-word-visor .word-visor-hoja { overflow: visible; padding: 0; }
   body.con-word-visor .word-visor-hoja section.docx { box-shadow: none; margin: 0; page-break-after: always; }
+  body.con-word-visor .word-visor-hoja section.docx:last-of-type { page-break-after: auto; }
   @page { margin: 0; }
 }
 
