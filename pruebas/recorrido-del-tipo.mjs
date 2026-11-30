@@ -37,7 +37,15 @@ await pagina.evaluate(async () => {
 });
 
 console.log('--- 1. los tipos se ponen de acuerdo ---');
-const r1 = await pagina.evaluate(() => RecorridoTipoAcuerdo.pasada({ forzar: true }).then((r) => ({ unidos: r.unidos, anadidos: r.anadidos })));
+/* La pasada devuelve null mientras corre la de entrada o hay un guardado en cola: se espera a que pueda y se repite. */
+const r1 = await pagina.evaluate(async () => {
+  for (let i = 0; i < 100; i++) {
+    const r = await RecorridoTipoAcuerdo.pasada({ forzar: true });
+    if (r) return { unidos: r.unidos, anadidos: r.anadidos };
+    await new Promise((f) => setTimeout(f, 300));
+  }
+  return null;
+});
 await comprobar('se unen los dos de antes', r1.unidos.sort(), ['CERTIFICACION → CERTIFICADO', 'RESOLUCIÓN → RESOLUCION']);
 const tipos = await pagina.evaluate(() => App.E.tiposDocumento.slice());
 await comprobar('un solo RESOLUCION y un solo CERTIFICADO, sin los de antes',
@@ -76,10 +84,10 @@ await comprobar('la firma ofrece las seis opciones', pagina.locator('#rt-firma o
 await pagina.selectOption('#rt-firma', 'Dirección');
 await pagina.locator('#rt-registro').check();
 await pagina.locator('#rt-envia').check();
-await comprobar('«A quién» ofrece las cinco', pagina.locator('#rt-aquien option').allTextContents(),
-  ['Familia', 'Interesado', 'Quien lo pide', 'Tutor/a del grupo', 'Personas relacionadas']);
-await comprobar('«Por dónde» ofrece solo las vías de envío',
-  pagina.locator('#rt-via option').allTextContents(), ['iPasen', 'Correo electrónico', 'Correo postal', 'En mano', 'Tablón']);
+await comprobar('«A quién» ofrece las seis (la última, «Otro centro u organismo», fila 782)', pagina.locator('#rt-aquien option').allTextContents(),
+  ['Familia', 'Interesado', 'Quien lo pide', 'Tutor/a del grupo', 'Personas relacionadas', 'Otro centro u organismo']);
+await comprobar('«Por dónde» ofrece las vías de envío y la Ventanilla Electrónica (fila 782)',
+  pagina.locator('#rt-via option').allTextContents(), ['iPasen', 'Correo electrónico', 'Correo postal', 'En mano', 'Tablón', 'Ventanilla Electrónica']);
 await pagina.selectOption('#rt-aquien', 'Tutor/a del grupo');
 await pagina.selectOption('#rt-via', 'iPasen');
 await comprobar('los pasos cambian al momento', pagina.locator('#rt-pasos').textContent(), 'Generado › Firmado › Registrado › Enviado');
