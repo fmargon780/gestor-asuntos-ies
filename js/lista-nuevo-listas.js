@@ -63,7 +63,7 @@ window.ListaNuevoListas = (function () {
     Array.prototype.forEach.call(document.querySelectorAll('select.paso-responsable'), function (s) {
       if (tieneNuevoOpcion(s)) LN.ponerOpcion(s, r.id, r.nombre, antesDeLosPapeles);
     });
-    Array.prototype.forEach.call(document.querySelectorAll('select.paso-toca-a'), function (s) {
+    Array.prototype.forEach.call(document.querySelectorAll('select.paso-toca-a, select.gsh-espera-a'), function (s) {
       if (tieneNuevoOpcion(s)) LN.ponerOpcion(s, r.id, r.nombre);
     });
     if (deLaGuia && !deLaGuia.some(function (x) { return x.id === r.id; })) {
@@ -212,7 +212,7 @@ window.ListaNuevoListas = (function () {
 
   /* ---------- a quién atiende cada desplegable ---------- */
 
-  LN.registrar('select.paso-responsable, select.paso-toca-a', nuevoResponsable);
+  LN.registrar('select.paso-responsable, select.paso-toca-a, select.gsh-espera-a', nuevoResponsable);
   LN.registrar('select.paso-tipo-documento', nuevoTipoDocumento);
   LN.registrar('select.cuando-campo', nuevoCampoDeLista);
 

@@ -259,6 +259,9 @@ var GuiasGuion = (function () {
       if (papel) base.papel = papel;
       /* Fila 723: una tarea de papel que nos llega queda esperando a la familia cuando se envía otro papel del asunto (js/aula-convivencia-espera.js). */
       if (papel && g && g.esperaAlEnviar) base.esperaAlEnviar = true;
+      /* Fila 785: «Después se espera a» (js/guia-espera-a.js): el id de a quién se espera al hacer la tarea. */
+      var esperaA = String((g && g.esperaA) || '').trim();
+      if (esperaA) base.esperaA = esperaA;
       if (g && g.comun) base.comun = String(g.comun);   /* fila 531: viene de la lista común de tareas (js/comunes.js) */
       /* Fila 138: algo que hay que reunir. */
       if (g && (g.reunir === 'documento' || g.reunir === 'dato')) {

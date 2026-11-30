@@ -51,6 +51,7 @@ La descripción «CASO …» solo se ve en «⋯» → «Cambiar el asunto»; el
 | Copiar tras una tarea de papel (fila 783) | `pruebas/guia-como-lista-de-tareas.mjs`, apartados 3 y 11: la guía de un tipo «sin hitos» con «Hacer el oficio» (papel OFICIO COPIA, que se registra) seguida de «Copiar a Ausencias»; antes del registro no se copia, tras el registro aparece el fichero en la carpeta y la tarea queda hecha |
 | «Añadir uno ya hecho…» (fila 786) | `pruebas/tarea-de-papel.mjs`, apartados 8, 8b y 32: el menú de «Generar documento ▾» de una tarea de papel que hacemos lleva «Añadir uno ya hecho…» detrás de «Otra plantilla…», abre la ventana de añadir con el tipo puesto; con una sola plantilla también es menú |
 | Mucha gente y mucho archivo | Inicio con decenas de asuntos; «Archivo» con tres cursos |
+| «Después se espera a» (fila 785) | `pruebas/espera-despues.mjs`: el editor de la guía (desplegable y marca ⏳); una tarea sin papel que espera al marcarla y se hace con «Ya ha llegado»; una nota enviada que espera en vez de quedar hecha; «Recibir…» que espera al hacerse la de encima; `pruebas/aula-convivencia.mjs`, apartados 17b y 18, para la expulsión al aula |
 
 ## Todavía sin caso (se añadirán cuando una fila los necesite)
 Un asunto con 30 tareas · un asunto cerrado y reabierto · documentos Word en cantidad · tipo desactivado, plantilla sin uso, campo de lista vacío con «Solo si» y

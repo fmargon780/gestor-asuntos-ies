@@ -72,3 +72,7 @@ textarea.gsh-como { min-height: 40vh; resize: vertical; line-height: 1.45; displ
 .gsh-mandos .boton-peligro { margin-left: auto; }
 .gsh-marca-copiar { background: #e1f1e6; }
 .gsh-marca-aviso { background: #fff3cd; }
+
+/* Fila 785: «Después se espera a» bajo «Cuándo se hace», y su marca en la lista. */
+.gsh-espera { margin-top: 12px; }
+.gsh-marca-espera { background: #fff4d6; color: #5c4400; }

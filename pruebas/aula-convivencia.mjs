@@ -28,8 +28,8 @@ const TIPO = 'EXPULSIÓN AULA CONVICENCIA';
 
 console.log('--- El tipo y su guía ---');
 await comprobar('1. el tipo está marcado «Sin hitos» y no cambia de nombre ni de alias', pagina.evaluate((t) => { const x = App.E.tipos.filter((y) => y.tipo === t)[0]; return [x.sinHitos === true, x.alias]; }, TIPO), [true, ['EXPULSIÓN CASA']]);
-await comprobar('2. la guía es una lista de tres tareas, una de ellas sin papel', pagina.evaluate((t) => { const p = GuiasDelCentro.pasosDe(t).filter((x) => x.listaDeTareas); return p.length + ':' + p[0].guion.map((g) => g.texto + '|' + (g.papel || '') + '|' + (g.esperaAlEnviar ? 'e' : '')).join('/'); }, TIPO),
-  '1:Nota a la familia|NOTA AULA CONVIVENCIA|/Recibir la parte firmada y el compromiso|FIRMADO AULA CONVIVENCIA|e/Grabar en Séneca la medida, con los días y las fechas||');
+await comprobar('2. la guía es una lista de tres tareas, una de ellas sin papel', pagina.evaluate((t) => { const p = GuiasDelCentro.pasosDe(t).filter((x) => x.listaDeTareas); return p.length + ':' + p[0].guion.map((g) => g.texto + '|' + (g.papel || '') + '|' + (g.esperaA || '')).join('/'); }, TIPO),
+  '1:Nota a la familia|NOTA AULA CONVIVENCIA|/Recibir la parte firmada y el compromiso|FIRMADO AULA CONVIVENCIA|tutor/Grabar en Séneca la medida, con los días y las fechas||');
 await comprobar('3. los pasos de la guía de antes se guardan sin usarse', pagina.evaluate((t) => GuiasDelCentro.todas()[t].filter((p) => !p.listaDeTareas).length, TIPO), 3);
 await comprobar('4. los dos datos del asunto se piden al crear', pagina.evaluate(async (t) => { const c = await Campos.leer(App.E.gestor); return (c.porTipo[t] || []).map((e) => { const p = c.propios.filter((x) => x.id === e.id)[0]; return p ? p.nombre + ':' + p.clase + ':' + (e.sinPedirAlCrear ? 'general' : 'crear') : '?'; }); }, TIPO), ['Primer día:fecha:crear', 'Días lectivos:numero:crear']);
 await comprobar('5. los dos tipos de documento están, con su recorrido', pagina.evaluate(() => ['NOTA AULA CONVIVENCIA', 'FIRMADO AULA CONVIVENCIA'].map((t) => App.E.tiposDocumento.indexOf(t) !== -1 && RecorridoTipo.tiene(t) && RecorridoTipo.resumen(t))),
@@ -82,6 +82,8 @@ await comprobar('16. el asunto sin datos pide «Primer día» y «Días lectivos
 console.log('--- La espera al enviar la nota ---');
 const esperaDe = (k) => pagina.evaluate(async (c) => { const h = (await Hitos.hitosDe(c)).filter((x) => x.listaDeTareas)[0], l = Hitos.guionDe(null, h); return l.map((g) => g.espera ? [g.espera.quien, g.espera.desde === U.hoyIso(), !!g.espera.volver && g.espera.volver > U.hoyIso()] : null); }, k);
 await comprobar('17. al principio, ninguna tarea espera', esperaDe(NUEVO), [null, null, null]);
+await comprobar('17b. con la nota sin hacer, enviar otro papel no pone a esperar nada (fila 785: espera a que se haga la de encima)', pagina.evaluate(async (k) => PapelEsperaRecibir.alEnviar(App.E.listaAbiertos.filter((x) => x.nombre === k)[0]), NUEVO), 0);
+await pagina.evaluate(async (k) => { const h = (await Hitos.hitosDe(k)).filter((x) => x.listaDeTareas)[0]; await Hitos.marcarGuion(k, h.id, Hitos.guionDe(null, h)[0].id, { hecho: true }); }, NUEVO);
 await pagina.evaluate(async (k) => { await PapelEsperaRecibir.alEnviar(App.E.listaAbiertos.filter((x) => x.nombre === k)[0]); }, NUEVO);
 await comprobar('18. al enviar un papel, solo «Recibir la parte firmada» queda esperando a la familia, con un día por delante', esperaDe(NUEVO), [null, ['tutor', true, true], null]);
 await pagina.evaluate(async (k) => { await PapelEsperaRecibir.alEnviar(App.E.listaAbiertos.filter((x) => x.nombre === k)[0]); }, NUEVO);

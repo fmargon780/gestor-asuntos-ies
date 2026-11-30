@@ -101,6 +101,7 @@ var AulaConvivencia = (function () {
     var guion = d.tareas.map(function (t) {
       var g = { id: t.id, texto: t.texto, comoSeHace: t.comoSeHace };
       if (t.papel) g.papel = t.papel;
+      if (t.esperaA) g.esperaA = t.esperaA;   /* fila 785: «Después se espera a» (antes `esperaAlEnviar`, fila 723) */
       if (t.esperaAlEnviar) g.esperaAlEnviar = true;
       return g;
     });
