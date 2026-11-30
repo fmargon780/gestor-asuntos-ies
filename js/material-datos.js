@@ -8,7 +8,9 @@
        categoría: { id, nombre, car: [características], sin: true si el
                     nombre del artículo NO empieza por el de la categoría,
                     vals: { característica: [valores de su lista] } }
-       artículo:  { id, cat, v: [un valor por característica], u: «se compra por» }
+       artículo:  { id, cat, v: [un valor por característica], u: «se compra por», baja: true si ya no se compra }
+       borradas, borrados: ids de categorías y artículos borrados (lápidas, fila 801: lo borrado no
+                    resucita aunque otro ordenador traiga una copia vieja).
    - `material-falta.json`: { lineas, quitadas, destinos }
        línea: { id, a: id de artículo, c: cantidad, para, q: quién, f: fecha ISO }
        quitadas: ids de líneas quitadas (lápidas: una línea quitada no resucita).
@@ -48,12 +50,16 @@ var Material = (function () {
 
   function normalizarCatalogo(d) {
     d = d || {};
+    var borradas = lista(d.borradas).map(texto).filter(Boolean), borrados = lista(d.borrados).map(texto).filter(Boolean);
     return {
-      categorias: lista(d.categorias).map(categoriaOk).filter(Boolean),
-      articulos: lista(d.articulos).filter(function (a) { return a && texto(a.id) && texto(a.cat); }).map(function (a) {
-        return { id: texto(a.id), cat: texto(a.cat), v: lista(a.v).map(texto), u: texto(a.u) };
+      categorias: lista(d.categorias).map(categoriaOk).filter(function (c) { return c && borradas.indexOf(c.id) === -1; }),
+      articulos: lista(d.articulos).filter(function (a) { return a && texto(a.id) && texto(a.cat) && borrados.indexOf(texto(a.id)) === -1; }).map(function (a) {
+        var x = { id: texto(a.id), cat: texto(a.cat), v: lista(a.v).map(texto), u: texto(a.u) };
+        if (a.baja) x.baja = true;
+        return x;
       }),
-      unidades: lista(d.unidades).map(texto).filter(Boolean)
+      unidades: lista(d.unidades).map(texto).filter(Boolean),
+      borradas: borradas, borrados: borrados
     };
   }
 
@@ -102,9 +108,10 @@ var Material = (function () {
     return ya === null ? { valor: v, yaEstaba: false } : { valor: ya, yaEstaba: true };
   }
 
-  function nombreLibre(cat, nombre) {
+  /* `salvo`: la categoría que se está renombrando (su propio nombre no cuenta como repetido). */
+  function nombreLibre(cat, nombre, salvo) {
     var k = clave(nombre);
-    return !lista(cat.categorias).some(function (c) { return clave(c.nombre) === k; });
+    return !lista(cat.categorias).some(function (c) { return c.id !== salvo && clave(c.nombre) === k; });
   }
 
   /* Características escritas «Formato, Gramaje, Color»: sin repetidas ni vacías. */
@@ -148,10 +155,11 @@ var Material = (function () {
     return { ok: true, categoria: c };
   }
 
-  function articuloIgual(cat, catId, v) {
+  /* `salvo`: el artículo que se está cambiando (no cuenta como repetido de sí mismo). */
+  function articuloIgual(cat, catId, v, salvo) {
     var k = lista(v).map(clave).join('|');
     return lista(cat.articulos).filter(function (a) {
-      return a.cat === catId && lista(a.v).map(clave).join('|') === k;
+      return a.id !== salvo && a.cat === catId && lista(a.v).map(clave).join('|') === k;
     })[0] || null;
   }
 
@@ -184,11 +192,92 @@ var Material = (function () {
     var palabras = clave(escrito).split(/\s+/).filter(Boolean);
     if (!palabras.length) return [];
     return lista(cat.articulos).filter(function (a) {
+      if (a.baja) return false;   /* fila 801: lo que ya no se compra no se ofrece */
       var c = categoriaDe(cat, a.cat);
       var m = clave((c ? c.nombre + ' ' : '') + nombreDe(cat, a));
       return palabras.every(function (p) { return m.indexOf(p) !== -1; });
     }).sort(function (x, y) { return porNombre(nombreDe(cat, x), nombreDe(cat, y)); }).slice(0, maximo || 8);
   }
+
+  /* ==========================================================
+     CORREGIR EL CATÁLOGO (fila 801, docs/792-CORREGIR-EL-CATALOGO.md; puro)
+     ========================================================== */
+
+  /* Los artículos de una categoría: con `conBaja`, también los que ya no se compran. */
+  function articulosDe(cat, catId, conBaja) {
+    return lista(cat.articulos).filter(function (a) { return a.cat === catId && (conBaja || !a.baja); });
+  }
+
+  /* Cambiar el nombre y las características de una categoría (todo o nada: si algo no vale, no se toca nada). */
+  function cambiarCategoria(cat, id, o) {
+    var c = categoriaDe(cat, id), nombre = texto(o.nombre), car = lista(o.car).map(texto).filter(Boolean);
+    if (!c) return { ok: false, error: 'No encuentro la categoría.' };
+    if (!nombre) return { ok: false, error: 'Escribe el nombre de la categoría.' };
+    if (!car.length) return { ok: false, error: 'Escribe al menos una característica.' };
+    if (!nombreLibre(cat, nombre, id)) return { ok: false, error: 'Ya hay una categoría que se llama «' + nombre + '».' };
+    c.nombre = nombre;
+    return cambiarCaracteristicas(cat, id, car, o.sin);
+  }
+
+  /* Solo una categoría sin ningún artículo (tampoco de los que ya no se compran) se borra. */
+  function borrarCategoria(cat, id) {
+    var c = categoriaDe(cat, id);
+    if (!c) return { ok: false, error: 'No encuentro la categoría.' };
+    if (articulosDe(cat, id, true).length) return { ok: false, error: 'La categoría tiene artículos: no se puede borrar.' };
+    cat.categorias = cat.categorias.filter(function (k) { return k.id !== id; });
+    if (lista(cat.borradas).indexOf(id) === -1) cat.borradas = lista(cat.borradas).concat([id]);
+    return { ok: true };
+  }
+
+  /* Cambiar un artículo (también de categoría): conserva su id, así que sus precios y pedidos no se mueven. */
+  function cambiarArticulo(cat, id, o) {
+    var a = articuloDe(cat, id), c = categoriaDe(cat, o.cat);
+    if (!a) return { ok: false, error: 'No encuentro el artículo.' };
+    if (!c) return { ok: false, error: 'Elige la categoría.' };
+    var v = c.car.map(function (k, i) { return texto(lista(o.v)[i]); }), u = texto(o.u);
+    if (!v.some(Boolean) || !u) return { ok: false, error: 'Rellena las características y cómo se compra.' };
+    var igual = articuloIgual(cat, c.id, v, id);
+    if (igual) return { ok: false, error: 'Ese artículo ya existe: ' + nombreDe(cat, igual), existente: igual };
+    c.car.forEach(function (k, i) {
+      if (!v[i]) return;
+      var ya = igualA(c.vals[k], v[i]);
+      if (ya === null) c.vals[k] = lista(c.vals[k]).concat([v[i]]).sort(porNombre);
+      else v[i] = ya;
+    });
+    var unidad = igualA(cat.unidades, u);
+    if (unidad === null) cat.unidades = cat.unidades.concat([u]).sort(porNombre); else u = unidad;
+    a.cat = c.id; a.v = v; a.u = u;
+    return { ok: true, articulo: a };
+  }
+
+  function ponerBaja(cat, id, baja) {
+    var a = articuloDe(cat, id);
+    if (!a) return { ok: false, error: 'No encuentro el artículo.' };
+    if (baja) a.baja = true; else delete a.baja;
+    return { ok: true, articulo: a };
+  }
+
+  /* ¿Tiene precios, peticiones de precio o pedidos? `precios` = lo de material-precios.json; `asuntos` = el registro. */
+  function tieneUso(id, precios, asuntos) {
+    var p = precios || {};
+    if (lista(p.precios).some(function (x) { return x && x.a === id; })) return true;
+    if (lista(p.peticiones).some(function (x) { return x && x.a === id; })) return true;
+    return Object.keys(asuntos || {}).some(function (n) {
+      var ped = asuntos[n] && asuntos[n].pedido;
+      return !!ped && lista(ped.lineas).some(function (l) { return l && l.a === id; });
+    });
+  }
+
+  /* Borrar un artículo (un error de alta). Quien llama ya comprobó `tieneUso`. */
+  function borrarArticulo(cat, id) {
+    if (!articuloDe(cat, id)) return { ok: false, error: 'No encuentro el artículo.' };
+    cat.articulos = cat.articulos.filter(function (a) { return a.id !== id; });
+    if (lista(cat.borrados).indexOf(id) === -1) cat.borrados = lista(cat.borrados).concat([id]);
+    return { ok: true };
+  }
+
+  /* Las líneas de «Lo que falta» de un artículo. */
+  function lineasDe(falta, id) { return lista(falta.lineas).filter(function (l) { return l.a === id; }); }
 
   /* ==========================================================
      LO QUE FALTA (puro)
@@ -286,6 +375,8 @@ var Material = (function () {
     categoriaDe: categoriaDe, articuloDe: articuloDe, nombreDe: nombreDe, igualA: igualA, resolverValor: resolverValor,
     caracteristicasDe: caracteristicasDe, crearCategoria: crearCategoria, cambiarCaracteristicas: cambiarCaracteristicas,
     crearArticulo: crearArticulo, articuloIgual: articuloIgual, buscar: buscar,
+    articulosDe: articulosDe, cambiarCategoria: cambiarCategoria, borrarCategoria: borrarCategoria, cambiarArticulo: cambiarArticulo,
+    ponerBaja: ponerBaja, tieneUso: tieneUso, borrarArticulo: borrarArticulo, lineasDe: lineasDe,
     /* lo que falta */
     destinosDe: destinosDe, anadirDestino: anadirDestino, apuntar: apuntar, ponerCantidad: ponerCantidad, quitar: quitar, sinQuitadas: sinQuitadas,
     /* puntos para las partes siguientes del tema 583 */

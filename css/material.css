@@ -70,6 +70,10 @@
 .mp-otro { margin-top: 10px; max-width: 280px; }
 .mp-pedido { margin-bottom: 14px; }
 
+/* Fila 801: lo que ya no se compra, en gris; «Borrar la categoría» abajo a la izquierda del cuadro. */
+.material-tabla tr.material-baja td { color: #8a8f98; }
+.material-borrar-cat { margin: 12px 0 0; text-align: left; }
+.material-borrar-cat .boton-enlace { border: 0; background: none; color: #c0392b; padding: 2px 0; text-decoration: underline; cursor: pointer; font: inherit; }
 /* Fila 754: el bloque «Pedido y factura» del asunto COMPRA (js/material-factura.js). */
 .mf-bloque .mf-tabla td.mf-dif { background: #fdecea; }
 .mf-bloque .mf-pedido td { background: #f6f8fb; }
