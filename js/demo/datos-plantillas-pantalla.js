@@ -44,7 +44,8 @@
     }
     await carta('Carta con membrete.docx', 'CARTA DE MATRÍCULA', true);
     await carta('Carta sin membrete.docx', 'CARTA SIN MEMBRETE', false);
-    try {
+    /* Con `&membrete=1` (y solo con él: con un logo guardado, el PDF sellado tarda más y mueve otras pruebas). */
+    if (/(^|[?&])membrete=1(&|$)/.test(location.search)) try {
       var lienzo = document.createElement('canvas'); lienzo.width = 200; lienzo.height = 200;
       var cx = lienzo.getContext('2d'); cx.fillStyle = '#1f6f4a'; cx.fillRect(0, 0, 200, 200); cx.fillStyle = '#fff'; cx.fillRect(60, 60, 80, 80);
       var png = await new Promise(function (r) { lienzo.toBlob(r, 'image/png'); });

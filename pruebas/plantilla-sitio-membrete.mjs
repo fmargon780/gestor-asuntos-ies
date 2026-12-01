@@ -16,7 +16,7 @@ const pagina = await navegador.newPage({ viewport: { width: 1280, height: 900 } 
 pagina.on('console', (m) => { if (m.type() === 'error' && m.text().indexOf('favicon') === -1) errores.push(m.text()); });
 pagina.on('pageerror', (e) => errores.push('EXCEPCIÓN: ' + e.message));
 await pagina.addInitScript("try { localStorage.setItem('gestor.novedadesVistas', 'todo'); } catch (e) {}");
-await pagina.goto(BASE + '?demo=1&auto=1');
+await pagina.goto(BASE + '?demo=1&auto=1&membrete=1');
 await pagina.waitForSelector('#franja-demo', { timeout: 30000 });
 await pagina.waitForTimeout(2500);
 const p = pagina;
