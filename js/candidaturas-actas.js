@@ -10,7 +10,7 @@
    cada vez lo pone `hueco`, que llama `TablasDatos.prepararDocumento` para los huecos {{TABLA ACTA …}} y {{DATO ACTA …}}:
      MIEMBROS, CANDIDATURAS (las admitidas del sector, por apellidos; en madres y padres, con la asociación), VOTOS
      (una fila por candidatura y «Votos en blanco», con la columna de votos vacía), ELEGIDOS (tantas filas en blanco como
-     puestos: los mismos cruces que las papeletas), DIA, HORA y NORMA. Lo que falta sale en blanco para escribirlo a mano.
+     puestos: los mismos cruces que las papeletas), CURSO, DIA, HORA y NORMA. Lo que falta sale en blanco para escribirlo a mano.
    Sin contexto (alguien genera el acta con «Generar documento»), todo sale en blanco.
    ============================================================ */
 var CandidaturasActas = (function () {
@@ -69,6 +69,11 @@ var CandidaturasActas = (function () {
     return f.length ? 'Al acta de ' + sector + ' le falta: ' + f.join(', ') + '. Saldrá en blanco.' : '';
   }
 
+  function cursoLargo() {
+    var p = String(U.cursoActual() || '').split('-');
+    return p.length === 2 ? '20' + p[0] + '-20' + p[1] : String(U.cursoActual() || '');
+  }
+
   function diaLargo(iso) {
     var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if (!m) return String(iso || '');
@@ -83,6 +88,7 @@ var CandidaturasActas = (function () {
     var que = m[2].toUpperCase(), familias = !!c && c.sector === 'Madres y padres', x = (c && c.datos) || { dia: '', hora: '', miembros: [] };
     var cands = (c && c.candidatos) || [];
     if (que === 'DIA') return { texto: x.dia ? diaLargo(x.dia) : RAYA };
+    if (que === 'CURSO') return { texto: (c && c.curso) || '_____-_____' };
     if (que === 'HORA') return { texto: x.hora || '_____' };
     if (que === 'NORMA') return { texto: (c && c.norma) || RAYA };
     if (que === 'MIEMBROS') {
@@ -231,7 +237,7 @@ var CandidaturasActas = (function () {
       for (var i = 0; i < Candidaturas.SECTORES.length; i++) {
         var s = Candidaturas.SECTORES[i];
         var p = await plantillaDe(s);
-        contexto = { sector: s, datos: r.datos.sectores[s], norma: r.datos.norma.trim(),
+        contexto = { sector: s, curso: cursoLargo(), datos: r.datos.sectores[s], norma: r.datos.norma.trim(),
           candidatos: CandidaturasPapeletas.admitidasDe(cands, s, centro.grupos),
           puestos: CandidaturasPapeletas.crucesDe(s, centro.unidades, !!previo.designada) };
         var g = await PlantillasDocumento.generar(a, p, 'abierto');

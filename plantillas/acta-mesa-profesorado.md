@@ -12,7 +12,7 @@ vistoBueno:
 
 ::: ACTA DE CONSTITUCIÓN DE LA MESA ELECTORAL Y DE ELECCIÓN DE REPRESENTANTES DEL PROFESORADO
 
-:: Elecciones al Consejo Escolar · Curso {{CURSO}}
+:: Elecciones al Consejo Escolar · Curso {{DATO ACTA CURSO}}
 
 En el Centro {{CENTRO}} y siendo las {{DATO ACTA HORA}} horas del día {{DATO ACTA DIA}}, se reúnen, bajo la presidencia de {{FIRMANTE}}, Director/a:firmante del centro, el profesorado que abajo se relaciona:
 
@@ -32,7 +32,7 @@ Procediéndose a:
 
 {{TABLA ACTA VOTOS}}
 
-5.- En consecuencia, han sido elegidos/as como representantes del profesorado en el Consejo Escolar:
+5.- En consecuencia, son las personas elegidas como representantes del profesorado en el Consejo Escolar:
 
 {{TABLA ACTA ELEGIDOS}}
 
@@ -40,11 +40,11 @@ Procediéndose a:
 
 7.- {{DATO ACTA NORMA}}
 
-Y sin más asuntos que tratar, se levanta la sesión a las ______ horas del día indicado, lo que como Secretario/a de la Mesa Electoral certifico, con el Vº.Bº. del Presidente/a de la misma.
+Y sin más asuntos que tratar, se levanta la sesión a las ______ horas del día indicado, lo que como Secretaría de la Mesa Electoral certifico, con el Vº.Bº. de la Presidencia de la misma.
 
 ~
 
-| **EL/LA PRESIDENTE/A (Vº.Bº.)** | **EL/LA SECRETARIO/A DE LA MESA** |
+| **LA PRESIDENCIA (Vº.Bº.)** | **LA SECRETARÍA DE LA MESA** |
 | Fdo.: {{FIRMANTE}} | Fdo.: ______________________ |
 
 ~
