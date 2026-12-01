@@ -51,3 +51,7 @@ mide 1122,5 px y algo del visor más la hoja pasa del alto de la página impresa
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- 1-dic-2026. Hecho en `css/word-visor.css` (`@media print`: sin `padding`/`margin` en `body`, `#word-visor` y `.docx-wrapper`; cada hoja con `overflow: hidden` y `break-inside: avoid`) y caso nuevo 7b en `pruebas/word-por-paginas.mjs`, que falla sin el cambio. Primera versión de la prueba no reproducía el fallo: en `?demo=1&auto=1` el `body` no lleva `demo-activo`; ahora la prueba pone la franja.
+- Revisor local (agente aparte): coincide. El PDF A4 con el visor abierto tiene tantas páginas como `section.docx` (4, 5 y 4 en `pie-pagina-x-de-y`, `tabla-larga-y-titulos` y `texto-largo`), con y sin franja; cada «Página N de 4» en su página; al cerrar el visor la app vuelve a verse normal. En pantalla la barra del visor («Guardar PDF», «Imprimir», «Cerrar») queda tapada por la franja de demostración: no lo toca esta fila (solo `@media print`), ya era así; no comparado a la vista con la versión anterior.
+- No lo he podido ver: el cuadro real de imprimir del navegador (solo `page.pdf` de Playwright). Lo mira Francisco.
+- Publicación: no se pudo comprobar `gestor-asuntos-ies.github.io` (el proxy de la sesión no llega a ese host).
