@@ -34,6 +34,11 @@ body.con-word-visor { overflow: hidden; }
   body.con-word-visor .word-visor-hoja { overflow: visible; padding: 0; }
   body.con-word-visor .word-visor-hoja section.docx { box-shadow: none; margin: 0; page-break-after: always; }
   body.con-word-visor .word-visor-hoja section.docx:last-of-type { page-break-after: auto; }
+  /* Fila 820: sin el hueco que deja arriba la franja fija (demostración, «solo consultar»), que se esconde al imprimir
+     pero dejaba su `padding-top` empujando la hoja 1; y cada hoja con su alto justo, sin partirse ni pasarse. */
+  body.con-word-visor { padding: 0 !important; margin: 0 !important; overflow: visible; }
+  body.con-word-visor #word-visor, body.con-word-visor .word-visor-hoja .docx-wrapper { padding: 0 !important; margin: 0 !important; }
+  body.con-word-visor .word-visor-hoja section.docx { overflow: hidden; break-inside: avoid; }
   @page { margin: 0; }
 }
 

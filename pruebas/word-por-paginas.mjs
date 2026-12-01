@@ -186,6 +186,33 @@ const pdf = await pagina.evaluate(async (b64) => {
 comprobar('PDF del Word de 4 hojas: 4 páginas', pdf.length, 4);
 comprobar('   todas A4 (595 x 842 puntos, con un punto de margen)', pdf.every(([w, h]) => Math.abs(w - 595.3) < 1 && Math.abs(h - 841.9) < 1), true);
 
+/* 7b. Fila 820: «Imprimir» saca tantas páginas como hojas, también con la franja de arriba (la de demostración
+   deja un hueco en el `body` que, al imprimir, empujaba la hoja 1 y su pie caía solo en otra página). */
+const impresas = await pagina.evaluate(async (b64) => {
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  WordVisor.abrir({ blob: new Blob([bytes]), nombre: 'pie-pagina-x-de-y.docx', soloVer: true });
+  await new Promise((r) => { const t = setInterval(() => { if (document.querySelectorAll('#word-visor section.docx').length) { clearInterval(t); r(); } }, 50); });
+  return document.querySelectorAll('#word-visor section.docx').length;
+}, muestra('pie-pagina-x-de-y.docx'));
+/* La franja fija de arriba (demostración o «solo consultar») deja un hueco en el `body`: se pone como en la app. */
+await pagina.evaluate(() => {
+  document.documentElement.style.setProperty('--franja-demo-alto', '40px');
+  document.documentElement.style.setProperty('--franja-consulta-alto', '30px');
+  document.body.classList.add('demo-activo', 'solo-consulta');
+});
+await pagina.emulateMedia({ media: 'print' });
+const pdfImpreso = await pagina.pdf({ format: 'A4', preferCSSPageSize: true });
+await pagina.emulateMedia({ media: 'screen' });
+const paginasImpresas = (pdfImpreso.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+comprobar('imprimir un Word de ' + impresas + ' hojas: ' + impresas + ' páginas impresas', paginasImpresas, impresas);
+comprobar('   (el visor tiene 4 hojas)', impresas, 4);
+await pagina.evaluate(() => {
+  WordVisor.cerrar();
+  document.body.classList.remove('demo-activo', 'solo-consulta');
+  document.documentElement.style.setProperty('--franja-demo-alto', '0px');
+  document.documentElement.style.setProperty('--franja-consulta-alto', '0px');
+});
+
 /* 8. Lo de la fila 817 sigue igual. */
 const base817 = [['seccion-continua.docx', 1], ['dos-columnas.docx', 1], ['saltos-que-si-cambian.docx', 3], ['apaisada.docx', 2]];
 for (const [f, n] of base817) {
