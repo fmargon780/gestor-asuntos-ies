@@ -346,6 +346,7 @@
     'js/convertir-en-plantilla-propuestas.js',
     'js/docx-crear.js',
     'js/pdf-a-parrafos.js',
+    'js/pdf-a-tablas.js',   // fila 812
     'js/convertir-en-plantilla.js',
     'js/plantilla-seleccion.js',
     'js/plantilla-retocar.js',

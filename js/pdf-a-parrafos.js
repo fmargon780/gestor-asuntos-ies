@@ -12,7 +12,7 @@
    crece hacia arriba, como en pdf.js; `alto` es el tamaño de la letra).
 
      renglones(pagina)   -> los trozos de la misma altura, de izquierda a derecha
-     parrafos(paginas)   -> [{ texto, centrado, tamano, titulo, repetido, pagina }]
+     parrafos(paginas)   -> [{ texto, centrado, tamano, titulo, repetido, pagina, y }]
      sinTexto(paginas)   -> menos de 40 caracteres entre todas
      tieneTabla(paginas) -> tres o más renglones seguidos con tres o más
                             trozos separados por huecos anchos y alineados
@@ -108,7 +108,7 @@ var PdfAParrafos = (function () {
       });
       var centro = pagina.ancho / 2;
       var centrado = g.rs.every(function (r) { return Math.abs((r.x0 + r.x1) / 2 - centro) <= 10 && (r.x1 - r.x0) < 0.85 * anchoCuerpo; });
-      return { texto: texto, centrado: centrado, tamano: g.rs[0].alto, pagina: numero };
+      return { texto: texto, centrado: centrado, tamano: g.rs[0].alto, pagina: numero, y: g.rs[0].y };
     });
   }
 

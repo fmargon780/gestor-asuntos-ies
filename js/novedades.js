@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '812', fecha: '2026-12-01', texto: 'Al convertir en plantilla un PDF que no tiene su Word, sus tablas y recuadros con líneas salen también en el Word, con sus filas y columnas.' },
   { id: '785', fecha: '2026-11-30', texto: 'En la guía de un tipo de asunto, cada tarea puede decir «Después se espera a» (Familia, Tercero…). Al hacerla en un asunto, no queda hecha: queda esperando a esa persona, con su día para volver a mirarla, y se hace con «Ya ha llegado». Una tarea de recibir un papel empieza a esperar cuando se hace la tarea de encima.' },
   { id: '819', fecha: '2026-12-01', texto: '«Ver» una plantilla de Word enseña ya el membrete (con el logo si está marcado) y el pie del centro, como saldrá al generar. Si el Word no tiene sitio para el membrete, lo avisa arriba, y en «Cambiar» hay un botón «Poner el membrete» que se lo pone.' },
   { id: '818', fecha: '2026-11-30', texto: 'Un Word de varias páginas ya se ve en la app partido en hojas como en Word, cada una con su encabezado y su pie («Página 1 de 4», «Página 2 de 4»…), con las filas de títulos de una tabla repetidas arriba y los tabuladores con sus puntos en su sitio. «Guardar PDF», «Imprimir», «Convertir en plantilla» y «Retocar» usan esas mismas hojas: el PDF sale con una página por hoja. Algún corte puede caer una o dos líneas antes o después que en Word.' },

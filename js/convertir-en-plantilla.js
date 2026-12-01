@@ -145,13 +145,17 @@ var ConvertirEnPlantilla = (function () {
     var paginas = await PdfAParrafos.leer(pdf);
     if (PdfAParrafos.sinTexto(paginas)) throw avisoAmbar(AVISO_ESCANEADO);
     if (await PdfAParrafos.tieneCasillas(pdf)) throw avisoAmbar(AVISO_IMPRESO);
-    if (PdfAParrafos.tieneTabla(paginas)) {
+    /* Fila 812: las tablas y los recuadros con líneas se rehacen; si no se pueden leer, el texto sale como siempre. */
+    var formas = null;
+    try { formas = await PdfATablas.leer(pdf); } catch (e) { formas = null; }
+    var montado = PdfATablas.montar(paginas, formas);
+    if (PdfAParrafos.tieneTabla(montado.paginasSinTabla)) {
       var sigue = await U.preguntar('Esto parece una tabla',
-        '<p>Parece que este documento tiene una tabla. La tabla no se puede copiar: saldrá como renglones de texto.</p>', 'Seguir');
+        '<p>Parte de este documento parece una tabla sin líneas. Esa parte saldrá como renglones de texto.</p>', 'Seguir');
       if (!sigue) { var c = new Error('cancelado'); c.cancelado = true; throw c; }
     }
-    var parrafos = PdfAParrafos.parrafos(paginas);
-    return { buffer: DocxCrear.crear(parrafos), usaGemelo: false, desdePdf: true, pdfBuffer: pdf, parrafosPdf: parrafos,
+    return { buffer: DocxCrear.crear(montado.bloques), usaGemelo: false, desdePdf: true, pdfBuffer: pdf,
+             parrafosPdf: montado.repetidos.map(function (r) { return { repetido: r }; }), conTablas: montado.hayTablas,
              modificado: fichero.lastModified, nombreWord: null };
   }
 

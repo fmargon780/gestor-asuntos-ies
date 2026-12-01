@@ -53,6 +53,11 @@ La descripción «CASO …» solo se ve en «⋯» → «Cambiar el asunto»; el
 | Mucha gente y mucho archivo | Inicio con decenas de asuntos; «Archivo» con tres cursos |
 | «Después se espera a» (fila 785) | `pruebas/espera-despues.mjs`: el editor de la guía (desplegable y marca ⏳); una tarea sin papel que espera al marcarla y se hace con «Ya ha llegado»; una nota enviada que espera en vez de quedar hecha; «Recibir…» que espera al hacerse la de encima; `pruebas/aula-convivencia.mjs`, apartados 17b y 18, para la expulsión al aula |
 
+## Documentos
+| Caso | Cómo verlo |
+|---|---|
+| PDF sin Word con tabla y recuadro con líneas (fila 812) | asunto «Aguilar Ponce, Pablo» → Documentos → «RELACION» → ⋮ → «Convertir en plantilla»: tabla de 4 × 3 con la última fila unida y un recuadro (con `?demo=1&auto=1`) |
+
 ## Todavía sin caso (se añadirán cuando una fila los necesite)
 Un asunto con 30 tareas · un asunto cerrado y reabierto · documentos Word en cantidad · tipo desactivado, plantilla sin uso, campo de lista vacío con «Solo si» y
 plazos en festivo o en el cambio de curso · los listados de Séneca en Latin-1 con `;` y fechas `dd/mm/aaaa` (los de la demostración se escriben en UTF-8).
