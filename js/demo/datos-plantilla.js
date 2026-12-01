@@ -156,7 +156,7 @@
     [['Alumno', 'Curso', 'Grupo'], ['Marina Aguilar', '1 de la ESO', '1 A'], ['Pablo Aguilar', '3 de la ESO', '3 A'], ['Noa Castro', 'Sin curso asignado', '']].forEach(function (fila, i) {
       fila.forEach(function (celda, k) { if (celda) pl.drawText(celda, { x: xsL[k] + 6, y: ysL[i] - 16, size: 11, font: letraL }); });
     });
-    pl.drawRectangle({ x: 50, y: 520, width: 495, height: 70, borderWidth: 0.8 });
+    pl.drawRectangle({ x: 50, y: 520, width: 495, height: 70, borderWidth: 0.8, color: PDFLib.rgb(1, 1, 1), borderColor: PDFLib.rgb(0, 0, 0) });
     pl.drawText('Este documento no vale sin el sello del centro.', { x: 60, y: 560, size: 11, font: letraL });
     pl.drawText('Fecha: ' + fechaEnLetra(o.hace(3)), { x: 50, y: 480, size: 11, font: letraL });
     await conNumero(o.pabloClave, carpeta, o.hace(3), 'RELACION', 'pdf', await conLineas.save(), 'application/pdf');
