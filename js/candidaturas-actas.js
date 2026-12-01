@@ -123,9 +123,10 @@ var CandidaturasActas = (function () {
   /* Los nombres que conoce la app (alumnado, tutores legales, personal), para la casilla que busca. */
   async function nombresConocidos() {
     var salida = [], visto = {};
-    for (var i = 0; i < ['ALUMNADO', 'PERSONAL', 'TUTORES LEGALES'].length; i++) {
+    var listas = ['PERSONAL', 'TUTORES LEGALES', 'ALUMNADO'];
+    for (var i = 0; i < listas.length; i++) {
       try {
-        var f = await Datos.cargar(App.E.datos, ['ALUMNADO', 'PERSONAL', 'TUTORES LEGALES'][i]);
+        var f = await Datos.cargar(App.E.datos, listas[i]);
         (f.lista || []).forEach(function (p) {
           var n = natural(p.nombre);
           if (n && !visto[n]) { visto[n] = true; salida.push(n); }
