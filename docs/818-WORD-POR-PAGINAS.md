@@ -24,7 +24,7 @@ acordó hacerlo en dos pasos del mismo asunto, y a la propuesta de abajo dijo «
 
 - La app parte el Word en hojas del tamaño de su página (A4, apaisada…) según lo que cabe, como
   Word. Vale en todos los sitios donde la app enseña un Word: el visor, la muestra de una plantilla,
-  «Convertir en plantilla», «Retocar», la bandeja, «Guardar PDF», «Imprimir» y los PDF de
+  «Convertir en plantilla», «Retocar», la bandeja, «Guardar PDF» y los PDF de
   «Generar para todos».
 - Un párrafo que no cabe entero se parte por líneas y sigue en la hoja siguiente.
 - Una fila de tabla pasa entera a la hoja siguiente. Si la tabla tiene fila de títulos (en Word,
@@ -48,6 +48,7 @@ acordó hacerlo en dos pasos del mismo asunto, y a la propuesta de abajo dijo «
 - Los campos que Word calcula solo, como la fecha (`DATE`): siguen enseñando lo que guardó el Word.
   Claude propuso no arreglarlo y Francisco no lo pidió.
 - Corregir el Word dentro de la app sigue BLOQUEADO (fila 165).
+- (Decidido por Francisco el 1-dic-2026) Que «Imprimir», con el cuadro de imprimir del navegador, dé las mismas hojas que se ven: con un Word de 5 hojas salen 6 páginas. Va aparte, en la fila 820. Esta tarea sale sin eso y no se programa nada más para arreglarlo.
 
 ## Notas técnicas de Claude
 
@@ -115,3 +116,4 @@ acordó hacerlo en dos pasos del mismo asunto, y a la propuesta de abajo dijo «
 
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
 - (30-nov-2026, sesión de la fila 818) Hecho en la rama `claude/charming-turing-vwlkbj`: `js/word-paginar.js` (nuevo), cambios en `js/word-visor.js`, `js/lib/docx-preview.min.js` (comentarios «CAMBIO PROPIO … fila 818»), `css/word-visor.css`, Word de demostración `js/demo/datos-word-largo.js` y `pruebas/word-por-paginas.mjs`. Primer revisor: RECHAZADA (la fila de títulos de la tabla no se repetía cuando Word escribe `tblHeader` sin `val`); arreglado. Segundo revisor: RECHAZADA solo en «Imprimir»: 6 páginas para 5 hojas con `page.pdf` A4 (el pie de la hoja 1 cae en una página casi vacía). Todo lo demás BIEN. Pista: mirar si cada hoja (1122,5 px) más algo del visor pasa del alto de página al imprimir; sin ver con el cuadro real. Sin tocar: el visor sale en una columna estrecha en «Trabajo» y hay que desplazar la hoja de lado (ya era así); el visor activa la partición de palabras con guion (ya era así).
+- (1-dic-2026, Claude en el chat, por decisión de Francisco) La fila 818 sale sin «Imprimir». Los dos revisores aprobaron todo lo demás y el único rechazo era «Imprimir»; no se repite el revisor porque el sistema niega a las sesiones arrancar el servidor local (como en las filas 754 y 804). La sustituye la mirada de Claude con Chrome en la dirección de prueba. Retomar desde la rama `claude/confident-pascal-1hv22u` (commit bddcc745, con `main` fusionado). No reproducir «Imprimir».
