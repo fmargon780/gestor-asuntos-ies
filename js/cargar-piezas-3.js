@@ -275,6 +275,7 @@
     // Fila 724: «Crear varios desde una lista» con el aviso de la intranet. Después de js/aula-convivencia.js y de js/asuntos-nuevo-crear.js.
     'js/aula-aviso-leer.js',
     'js/aula-aviso-pantalla.js',
+    'js/espera-despues.js',   // fila 785: «Después se espera a» (antes de js/papel-espera-recibir.js)
     'js/papel-espera-recibir.js',
     // Fila 306: las actividades extraescolares. Después de js/encargos.js, js/asunto-de-grupo.js, js/personas-del-grupo.js y js/ficha-tarjetas.js.
     'js/actividades.js',
@@ -338,6 +339,7 @@
     'js/tarea-espera.js',   // fila 702: la espera es de la tarea, con su día para volver a mirar (antes de js/asunto-sin-hitos-falta.js)
     'js/asunto-sin-hitos-falta.js',   // fila 701: «Falta: <dato>» en una tarea, que se rellena ahí mismo
     'js/guia-sin-hitos-mapa.js',   // fila 737: el recorrido del papel y «Ver la guía para»
+    'js/guia-espera-a.js',   // fila 785: «Después se espera a» en el editor de la guía
     'js/guia-sin-hitos.js',   // fila 701: el editor de la guía como lista de tareas (usa Guias, GuiasCuando y GuiasGuion)
     'js/generar-enviar-cabecera.js',   // fila 695: «Generar documento ▾» y «Enviar ▾» de la cabecera del asunto (después de js/ficha-menus.js)
     'js/tarea-hecha.js',   // fila 671

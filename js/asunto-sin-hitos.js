@@ -242,10 +242,12 @@ var AsuntoSinHitos = (function () {
       var casilla = el.querySelector('.ash-casilla');
       if (casilla && puede) casilla.onchange = function () {
         var hecha = casilla.checked;
-        guardar(casilla, 'guardar la tarea', function () {
-          return Hitos.marcarGuion(a.nombre, h.id, g.id, { hecho: hecha }).then(function () {
-            return apuntar(a, g, hecha ? 'hecha' : 'sin hacer');
-          });
+        guardar(casilla, 'guardar la tarea', async function () {
+          /* Fila 785: si la guía dice «Después se espera a…», la tarea no queda hecha: queda esperando (js/espera-despues.js). */
+          if (hecha && window.EsperaDespues && await EsperaDespues.alMarcar(a, h, g)) return;
+          await Hitos.marcarGuion(a.nombre, h.id, g.id, { hecho: hecha });
+          await apuntar(a, g, hecha ? 'hecha' : 'sin hacer');
+          if (hecha && window.PapelEsperaRecibir) await PapelEsperaRecibir.alEnviar(a);   /* fila 785: lo que espera a que esta se haga */
         });
       };
       var comoBoton = el.querySelector('.ash-como-boton');

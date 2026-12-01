@@ -72,6 +72,7 @@ var GuiaSinHitos = (function () {
           : '<span class="gsh-marca gsh-marca-aviso">📁 Encima no hay una tarea de papel: no copia</span>');
       }
       if (c) m.push('<span class="gsh-marca gsh-marca-solo-si">' + esc(SoloSi.etiqueta(c)) + '</span>');
+      if (window.GuiaEsperaA && GuiaEsperaA.etiqueta(g)) m.push('<span class="gsh-marca gsh-marca-espera">' + esc(GuiaEsperaA.etiqueta(g)) + '</span>');   /* fila 785 */
       if (String(g.comoSeHace || '').trim()) m.push('<span class="gsh-marca">Cómo se hace</span>');
       return m.length ? '<div class="gsh-marcas">' + m.join('') + '</div>' : '';
     }
@@ -174,7 +175,8 @@ var GuiaSinHitos = (function () {
         '<div class="gsh-grupo"><label class="etiqueta" for="gsh-d-frase">' + (rot ? 'Rótulo' : 'Frase') + '</label><input class="campo" id="gsh-d-frase" value="' + esc(g.texto) + '"></div>' +
         (rot ? '' : '<div class="gsh-dos-grupos"><div class="gsh-grupo"><label class="etiqueta">Papel</label>' +
           (window.TareaPapelPintar ? TareaPapelPintar.selectorHTML('gsh-papel', g.papel, 'Papel de la tarea ' + numeroDe(elegida)) : '') +
-          '<div id="gsh-recorrido"></div></div><div class="gsh-grupo" id="gsh-cuando-sitio"></div></div>' +
+          '<div id="gsh-recorrido"></div></div><div class="gsh-grupo"><div id="gsh-cuando-sitio"></div>' +
+          (window.GuiaEsperaA ? '<div class="gsh-espera">' + GuiaEsperaA.selectorHTML(g) + '</div>' : '') + '</div></div>' +   /* fila 785: «Después se espera a» */
           '<div class="gsh-grupo"><label class="etiqueta" for="gsh-d-como">Cómo se hace <span class="gsh-opcional">(opcional)</span></label>' +   /* fila 707 */
           '<textarea class="campo gsh-como" id="gsh-d-como" placeholder="Explicación, pasos, ruta de Séneca o normativa">' + esc(g.comoSeHace) + '</textarea></div>' +
           (window.TareaCopiarEditor ? '<div class="gsh-grupo"><label class="rt-opcion"><input type="checkbox" id="gsh-d-copiar"' + (g.accion === 'copiar' ? ' checked' : '') + '> Copia a otra carpeta el papel de la tarea de encima</label>' +
@@ -200,6 +202,7 @@ var GuiaSinHitos = (function () {
           $('gsh-cuando-sitio').appendChild(bloque);
           bloque.addEventListener('change', alCambiarCuando);
         }
+        if (window.GuiaEsperaA) GuiaEsperaA.enganchar($('gsh-d-espera'), g, pintarLista);
         var cop = $('gsh-d-copiar');
         if (cop) {
           var ponerForm = function () {
@@ -227,6 +230,7 @@ var GuiaSinHitos = (function () {
       guardarCopiaMostrada();
       tareas.forEach(function (g) {
         g.texto = String(g.texto || '').trim();
+        if (window.GuiaEsperaA) GuiaEsperaA.limpiar(g);
         if (g.rotulo) { delete g.papel; delete g.comoSeHace; delete g.soloSi; return; }
         var como = String(g.comoSeHace || '').trim();
         if (como) g.comoSeHace = como; else delete g.comoSeHace;
