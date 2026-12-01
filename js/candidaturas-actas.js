@@ -191,8 +191,8 @@ var CandidaturasActas = (function () {
     }
     $('act-norma').oninput = function () { estado.norma = this.value; avisos(); };
     Candidaturas.SECTORES.forEach(function (s, i) {
-      $('act-dia-' + i).onchange = function () { estado.sectores[s].dia = this.value; avisos(); };
-      $('act-hora-' + i).onchange = function () { estado.sectores[s].hora = this.value; avisos(); };
+      $('act-dia-' + i).oninput = $('act-dia-' + i).onchange = function () { estado.sectores[s].dia = this.value; avisos(); };
+      $('act-hora-' + i).oninput = $('act-hora-' + i).onchange = function () { estado.sectores[s].hora = this.value; avisos(); };
       $('act-nuevo-' + i).onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); anadir(i); } };
       pintarMiembros(i);
     });
