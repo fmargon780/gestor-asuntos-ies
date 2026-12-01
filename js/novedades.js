@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '813', fecha: '2026-12-01', texto: 'En las elecciones al Consejo Escolar, «Actas» (junto a «Papeletas») saca el acta de la mesa electoral de cada sector, con las candidaturas admitidas, los miembros de la mesa, el día y la hora, y la tabla de votos; los votos y los elegidos se rellenan en la mesa.' },
   { id: '812', fecha: '2026-12-01', texto: 'Al convertir en plantilla un PDF que no tiene su Word, sus tablas y recuadros con líneas salen también en el Word, con sus filas y columnas.' },
   { id: '785', fecha: '2026-11-30', texto: 'En la guía de un tipo de asunto, cada tarea puede decir «Después se espera a» (Familia, Tercero…). Al hacerla en un asunto, no queda hecha: queda esperando a esa persona, con su día para volver a mirarla, y se hace con «Ya ha llegado». Una tarea de recibir un papel empieza a esperar cuando se hace la tarea de encima.' },
   { id: '819', fecha: '2026-12-01', texto: '«Ver» una plantilla de Word enseña ya el membrete (con el logo si está marcado) y el pie del centro, como saldrá al generar. Si el Word no tiene sitio para el membrete, lo avisa arriba, y en «Cambiar» hay un botón «Poner el membrete» que se lo pone.' },
