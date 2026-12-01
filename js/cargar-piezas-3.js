@@ -226,6 +226,9 @@
     'js/repaso-donde.js',   // fila 659
     'js/repaso-donde-aplicar.js',
     'js/repaso-donde-pantalla.js',
+    'js/molde-nuevo.js',   // fila 787
+    'js/molde-nuevo-aplicar.js',
+    'js/molde-nuevo-pantalla.js',
     'js/tipos-y-su-uso.js',   // fila 543
     'js/tipos-y-su-uso-enviar.js',
     'js/campos-calculados-pasos.js',
