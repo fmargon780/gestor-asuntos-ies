@@ -53,4 +53,6 @@ Lo que verá y hará quien use la app:
 - En su «Cambiar», pulsar «Poner el membrete» y volver a «Ver»: membrete con el logo.
 
 ## Revisión y respuestas durante el trabajo
-- (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- Revisor local (agente aparte, `?demo=1&auto=1`): APROBADA. Coincide: «Ver» con sitio enseña membrete con logo; sin logo, derecha en blanco; «Ver» sin sitio, línea ámbar; «Cambiar» sin sitio, línea y botón «Poner el membrete» (aviso verde, desaparecen, «Ver» ya lo enseña); «Cambiar» con sitio, nada; generar con la plantilla arreglada, sale el membrete con logo. Consola limpia.
+- No lo he podido ver: la publicación en la web real (la red de la sesión bloquea las direcciones); y en la app real, el aviso y el botón con la carta de matrícula de verdad.
+- Para ver el logo en la demo hay que añadir `&membrete=1` a la dirección (con logo guardado siempre, `grupo-generar` fallaba por tiempos).
