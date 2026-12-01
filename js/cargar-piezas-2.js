@@ -336,6 +336,7 @@
     'js/plantillas-documento-ajustes.js',
     'js/plantillas-uso.js',
     'js/plantillas-fichero.js',
+    'js/plantilla-sitio-membrete.js',   // fila 819
     'js/plantillas-descargar.js',   // fila 748
     'js/plantillas-fuera-de-uso.js',
     'js/plantillas-pantalla.js',

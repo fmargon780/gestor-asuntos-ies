@@ -35,6 +35,21 @@
     await docx('Justificante común.docx', 'JUSTIFICANTE');
     /* Fila 434: una plantilla de documento del tipo MATRICULA, para ver «Generar documento» en hitos que no traen la suya. */
     await docx('Resguardo de matrícula.docx', 'RESGUARDO DE MATRÍCULA');
+    /* Fila 819: una carta con sitio para el membrete y otra sin él, las dos con «Con el logo del centro» marcado, y un logo guardado. */
+    async function carta(nombre, titulo, conSitio) {
+      var ps = [];
+      if (conSitio) ps.push(P.p([P.r('{{MEMBRETE}}')]));
+      ps.push(P.p([P.r(titulo, true)], true), P.p([P.r('Estimada Sra.: {{NOMBRE NATURAL}} queda matriculada en este centro.')]));
+      await Carpetas.escribirBytes(carpeta, nombre, P.docx(ps), P.WORD);
+    }
+    await carta('Carta con membrete.docx', 'CARTA DE MATRÍCULA', true);
+    await carta('Carta sin membrete.docx', 'CARTA SIN MEMBRETE', false);
+    try {
+      var lienzo = document.createElement('canvas'); lienzo.width = 200; lienzo.height = 200;
+      var cx = lienzo.getContext('2d'); cx.fillStyle = '#1f6f4a'; cx.fillRect(0, 0, 200, 200); cx.fillStyle = '#fff'; cx.fillRect(60, 60, 80, 80);
+      var png = await new Promise(function (r) { lienzo.toBlob(r, 'image/png'); });
+      if (window.Membrete && !(await Membrete.logoGuardado())) await Membrete.guardarLogo(png);
+    } catch (e) { /* sin logo guardado, el membrete sale con la derecha en blanco */ }
     await Plantillas.guardar(App.E.gestor, function (actual) {
       function fila(tipo, categoria, nombre, fichero, tipoDocumento) {
         actual.documentos.push({ id: Plantillas.idNuevoDocumento(), tipo: tipo, categoria: categoria, nombre: nombre, fichero: fichero,
@@ -45,6 +60,9 @@
       fila('FACTURA', 'EMPRESAS', 'Justificante de pago', 'Justificante común.docx', 'JUSTIFICANTE');
       fila('SEGURO ESCOLAR', 'ALUMNADO', 'Justificante de cobro', 'Justificante común.docx', 'JUSTIFICANTE');
       fila('MATRICULA', 'ALUMNADO', 'Resguardo de matrícula', 'Resguardo de matrícula.docx', 'JUSTIFICANTE');
+      fila('MATRICULA', 'ALUMNADO', 'Carta con membrete', 'Carta con membrete.docx', 'CARTA');
+      fila('MATRICULA', 'ALUMNADO', 'Carta sin membrete', 'Carta sin membrete.docx', 'CARTA');
+      actual.documentos.slice(-2).forEach(function (x) { x.conLogoCentro = true; });
       return actual;
     });
     /* Fila 321: con `&fueradeuso=1`, «Certificado de notas» (Word, en la tarea de generar de su hito) y «Acuse de recibo del parte»
