@@ -46,8 +46,5 @@ Y sin más asuntos que tratar, se levanta la sesión a las ______ horas del día
 
 | **LA PRESIDENCIA (Vº.Bº.)** | **LA SECRETARÍA DE LA MESA** |
 | Fdo.: {{FIRMANTE}} | Fdo.: ______________________ |
-
-~
-
 | **EL O LOS RECLAMANTES** | **DEMÁS COMPONENTES DE LA MESA** |
 | Fdo.: ______________________ | Fdo.: ______________________ |
