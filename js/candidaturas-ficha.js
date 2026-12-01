@@ -71,6 +71,7 @@ var CandidaturasFicha = (function () {
         '<button type="button" class="boton" id="cand-anadir"' + off + '>+ Añadir candidatura</button>' +
         '<span class="cand-lista-menu" id="cand-lista-menu"></span>' +
         '<button type="button" class="boton" id="cand-papeletas"' + off + '>Papeletas</button>' +
+        '<button type="button" class="boton" id="cand-actas"' + off + '>Actas</button>' +
       '</div>' +
       '<div class="cand-bloques">' + bloques.join('') + '</div>';
   }
@@ -274,6 +275,8 @@ var CandidaturasFicha = (function () {
     if (anadir) anadir.onclick = anadirSinDocumento;
     var papeletas = $('cand-papeletas');
     if (papeletas) papeletas.onclick = function () { if (window.CandidaturasPapeletas) CandidaturasPapeletas.hacer(actual); };
+    var actas = $('cand-actas');   /* fila 813 */
+    if (actas) actas.onclick = function () { if (window.CandidaturasActas) CandidaturasActas.hacer(actual); };
     var menuLista = $('cand-lista-menu');
     if (menuLista && window.CandidaturasLista) menuLista.appendChild(menuDeLista(a));
     Array.prototype.forEach.call(caja.querySelectorAll('.cand-fila'), function (fila) {

@@ -117,7 +117,8 @@ App.IDENTIDAD_LISTA = {
   pendientesRegistro: function (p) { return typeof p === 'string' ? p : ((p && p.nombre) || ''); },
   encargos: function (e) { return (e && e.id) || ''; },   /* fila 289 */
   avisosActividad: function (x) { return (x && x.cuando) || ''; },   /* fila 309 */
-  candidaturas: function (c) { return (c && c.id) || ''; }   /* fila 347 */
+  candidaturas: function (c) { return (c && c.id) || ''; },   /* fila 347 */
+  actasMesa: function (x) { return (x && x.id) || ''; }   /* fila 813 */
 };
 
 App.unirPorIdentidad = function (a, b, identidad) {

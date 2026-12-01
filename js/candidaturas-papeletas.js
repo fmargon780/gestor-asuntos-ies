@@ -236,7 +236,8 @@ var CandidaturasPapeletas = (function () {
   }
 
   return {
-    hacer: hacer, olvidar: function () { recordado = {}; }, pdfDe: pdfDe, crucesDe: crucesDe, admitidasDe: admitidasDe, porHoja: porHoja, textoMarca: textoMarca,
+    hacer: hacer, olvidar: function () { recordado = {}; }, delAlumnado: delAlumnado,
+    recordadoDe: function (a) { return (a && recordado[a.nombre]) || {}; },   /* fila 813: «La AMPA ha designado representante» que se marcó al sacar las papeletas */ pdfDe: pdfDe, crucesDe: crucesDe, admitidasDe: admitidasDe, porHoja: porHoja, textoMarca: textoMarca,
     TIPO_DOCUMENTO: TIPO_DOCUMENTO
   };
 })();

@@ -226,6 +226,14 @@ var TablasDatos = (function () {
         else valores.datosTablas[U.normalizar(h)] = delLibro.texto;
         continue;
       }
+      /* Fila 813 (js/candidaturas-actas.js): las actas de la mesa electoral. */
+      if (window.CandidaturasActas && /^(tabla|dato)\s+acta\b/i.test(h)) {
+        var delActa = CandidaturasActas.hueco(h) || CandidaturasActas.huecoDe(h, null);
+        if (!delActa) continue;
+        if (delActa.tabla) buffer = (await Docx.ponerTabla(buffer, h, delActa.tabla.cabecera, delActa.tabla.filas)).bytes;
+        else valores.datosTablas[U.normalizar(h)] = delActa.texto;
+        continue;
+      }
       if (/^especialidad$/i.test(h)) {
         var esp = await especialidadDe(persona);
         if (!esp) { faltan.push('Especialidad'); esp = Docx.MARCA_FALTA('Especialidad'); }
