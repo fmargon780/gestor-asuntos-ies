@@ -96,3 +96,5 @@ modelo, sin nombres de personas, y la norma de este año están en `docs/685-ACT
 
 ## Revisión y respuestas durante el trabajo
 
+
+- (1-dic-2026) Decisiones técnicas: los datos de cada acta (día, hora, miembros, norma) se guardan en la lista `actasMesa` de la ficha del asunto, también al cancelar la ventana. La AMPA designada se toma de lo que se marcó al sacar las papeletas (sin casilla nueva en esta ventana). El curso sale como `{{DATO ACTA CURSO}}` (el del centro) porque el asunto de elecciones no lleva «Año académico». Las plantillas no usan «elegidos/as» ni «Presidente/a» para que el motor no pregunte el sexo de la persona del asunto. El bloque de firmas lleva «no partir la fila» (`scripts/hacer-plantillas.mjs`); solo se regeneraron las cuatro actas.

@@ -875,6 +875,16 @@ membrete, solo nombres, firma de la Presidencia de la Junta Electoral (cargo en 
 `CandidaturasLista.guardarPdf`), solo admitidas, 10 por hoja hasta 8 admitidas y 8 con más. «Es de la AMPA» en el ⋮ de madres y padres guarda `ampa`
 en la candidatura. Prueba: `pruebas/candidaturas-papeletas.mjs`.
 
+**Actas de la mesa electoral (fila 813, `docs/813-ACTAS-DE-LA-MESA-ELECTORAL.md`).** «Actas» (junto a «Papeletas») abre la ventana de `js/candidaturas-actas.js`
+(`CandidaturasActas`): «Norma de esta convocatoria» (punto 7 del acta; sin ella, «Hacer las actas» apagado) y, por sector, día, hora y miembros (casilla con
+`<datalist>` de alumnado, tutores y personal, o texto libre). Se guarda en el asunto en la lista `actasMesa` (`{id:'norma',texto}` y `{id:sector,dia,hora,miembros}`;
+`App.IDENTIDAD_LISTA.actasMesa` y `js/conflictos.js`), también al cancelar. «Hacer las actas» pone en el centro las cuatro plantillas (`plantillas/acta-mesa-*.md`, tipo
+ELECCIONES CONSEJO ESCOLAR, tipo de documento ACTA; si el centro no las tiene, las copia del índice) y genera una por sector con `PlantillasDocumento.generar`; los huecos
+`{{TABLA ACTA MIEMBROS|CANDIDATURAS|VOTOS|ELEGIDOS}}` y `{{DATO ACTA CURSO|DIA|HORA|NORMA}}` los resuelve `CandidaturasActas.hueco` desde `TablasDatos.prepararDocumento`
+con el contexto del sector que pone `hacer`; sin contexto (generada desde «Generar documento») salen en blanco. Puestos: `CandidaturasPapeletas.crucesDe` (con
+«La AMPA ha designado representante» si se marcó al sacar las papeletas, `recordadoDe`). Las plantillas evitan formas como «elegidos/as» o «Presidente/a» (el motor las
+trata como género de la persona del asunto y preguntaría el sexo). Prueba: `pruebas/candidaturas-actas.mjs`.
+
 **«Nuevo asunto» más simple** (12-nov-2026, fila 629, `docs/629-NUEVO-ASUNTO-MAS-SIMPLE.md`): fijos solo la fecha de inicio, el tipo y el tercero, en una fila de tres
 recuadros (`.nuevo-tres-recuadros`, `css/nuevo-asunto-simple.css`); sin título, sin rótulos de departamento (`TiposOrgano.agruparParrilla` retirada), sin el desplegable
 de unidad (`js/nuevo-unidad.js` borrado) y sin «Se creará esta carpeta» (`#vista-nombre` sigue en el DOM, oculto; los avisos de carpeta larga y de número que no llega sí se ven).
