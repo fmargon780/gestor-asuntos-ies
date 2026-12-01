@@ -2,7 +2,7 @@
 
 **Título llano:** Que la app proponga el asunto igual en correos y documentos
 **Para qué:** que todo lo que llega, correo o documento, pase por la misma comprobación, y la tarjeta diga a qué asunto va y por qué.
-**Partes del tema 793:** Que la app avise si llega una factura que ya tenemos (fila 810) · Que la app proponga el asunto igual en correos y documentos
+**Partes del tema 793:** Que la app avise si llega una factura que ya tenemos (fila 810) · Que la app proponga el asunto igual en correos y documentos · Que la app guarde en su sitio lo que devuelve la Ventanilla (fila 826)
 
 ## Lo que escribió Francisco
 
