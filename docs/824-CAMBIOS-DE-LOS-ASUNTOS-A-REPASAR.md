@@ -1,4 +1,4 @@
-# 817 — Los cambios de los asuntos, para repasarlos en la guía
+# 824 — Los cambios de los asuntos, para repasarlos en la guía
 
 **Título llano:** Lo que se cambia en un asunto se apunta y se repasa en la guía
 **Para qué:** que lo que se cambia en un asunto se quede en ese asunto, que la app apunte la diferencia con su guía, y que esas diferencias se repasen aparte para decidir si pasan a la guía.
