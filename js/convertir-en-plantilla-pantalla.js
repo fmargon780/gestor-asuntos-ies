@@ -134,7 +134,9 @@ var ConvertirEnPlantillaPantalla = (function () {
 
   /* La línea fija de arriba: de qué se parte, si no es un .docx tal cual. */
   function avisoDeOrigen() {
-    if (st.orig.desdePdf) return '<div class="cep-aviso-gemelo">Este PDF no tiene su Word: he copiado solo el texto. Las tablas y los recuadros no se copian.</div>';
+    if (st.orig.desdePdf) return '<div class="cep-aviso-gemelo">' + (st.orig.conTablas
+      ? 'Este PDF no tiene su Word: he copiado el texto y las tablas y los recuadros que tienen líneas.'
+      : 'Este PDF no tiene su Word: he copiado solo el texto. Las tablas y los recuadros no se copian.') + '</div>';
     return st.orig.usaGemelo ? '<div class="cep-aviso-gemelo">He encontrado el Word de este PDF y uso ese.</div>' : '';
   }
 

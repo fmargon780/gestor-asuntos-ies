@@ -123,17 +123,24 @@ se selecciona un trozo y se cambia por otro texto, por un dato o «se pregunta c
 
 Con un PDF sin gemelo, la entrada funciona y `leerPdfSinWord` (`js/convertir-en-plantilla.js`) mira, por este
 orden: sin texto (menos de 40 caracteres) → aviso ámbar «imagen escaneada» y no abre; con casillas
-(pdf-lib) → aviso ámbar «impreso con casillas»; con tabla → pregunta («Seguir»/«Cancelar»); si vale,
+(pdf-lib) → aviso ámbar «impreso con casillas»; con columnas de texto sin líneas fuera de las tablas → pregunta («Seguir»/«Cancelar»: «Parte de este documento parece una tabla sin líneas…»); si vale,
 `PdfAParrafos.parrafos` (`js/pdf-a-parrafos.js`: renglones por altura, párrafo si el salto no pasa de 1,5 veces
 la letra, guion de corte unido, centrado a ±10 puntos, título = primer centrado que no se repite, lo repetido
 en todas las páginas una vez y marcado) y `DocxCrear.crear` (`js/docx-crear.js`: Calibri 11, título centrado,
 negrita, a 16; resto justificado) dan un Word nuevo que es «el original» de la fila 280 (un párrafo del Word por
 párrafo del PDF, así que los índices de «Quitar» valen). `Prop.proponer({ desdePdf, repetidos })` añade a «Quitar»
 lo repetido y los sellos (`Firmado digitalmente`, `CSV`, código de registro…). La pantalla enseña una línea fija
-(«Este PDF no tiene su Word: he copiado solo el texto…») y, en «El original» del paso 2, el PDF de verdad
+(«Este PDF no tiene su Word: he copiado solo el texto…», o «…el texto y las tablas y los recuadros que tienen líneas» si salió alguna) y, en «El original» del paso 2, el PDF de verdad
 pintado con pdf.js (canvas, no el `<iframe>` del visor: se comprueba igual en un navegador sin visor de PDF).
-Copia de pruebas: `JUSTIFICANTE` (2 páginas) y `LISTADO` (tabla) en el asunto de Pablo. Pruebas:
-`pruebas/convertir-en-plantilla-pdf.mjs` y `pruebas/convertir-en-plantilla-pdf-pantalla.mjs`.
+**Tablas y recuadros (fila 812, `docs/812-TABLAS-AL-CONVERTIR-UN-PDF.md`)**: `PdfATablas` (`js/pdf-a-tablas.js`) lee con pdf.js
+las órdenes de dibujo de cada página (`getOperatorList`: trazos y rectángulos rectos, también rellenos delgados; los recortes no cuentan) y
+saca las líneas horizontales y verticales (`formasDe`); las líneas que se tocan forman una rejilla (`rejillas`: xs, ys, celdas con
+`cols`/`filas` si falta la línea de en medio; un marco de adorno que ocupa más del 85 % de la hoja se ignora; una sola celda es un
+recuadro). `montar` mete cada trozo de texto en su celda (`PdfAParrafos.parrafos` por celda), deja el de fuera en párrafos y ordena todo
+por página y altura. `DocxCrear.crear` acepta `{ tabla: { anchos, filas } }` (bordes finos, `gridSpan`, `vMerge`, `<w:p/>` detrás). Si
+no se pueden leer las líneas, sale solo el texto como antes. «Quitar» (repetidos) sigue alineado con los párrafos del Word.
+Copia de pruebas: `JUSTIFICANTE` (2 páginas), `LISTADO` (columnas sin líneas) y `RELACION` (tabla con una celda unida y un recuadro) en el asunto de Pablo. Pruebas:
+`pruebas/convertir-en-plantilla-pdf.mjs`, `pruebas/pdf-a-tablas.mjs` y `pruebas/convertir-en-plantilla-pdf-pantalla.mjs`.
 
 ## «Generar para todos»: muestra, PDF de cada persona y «Ref.» (7-oct-2026, fila 294, `docs/TRABAJO-EN-BLOQUE-PDF-Y-REGISTRO.md`)
 

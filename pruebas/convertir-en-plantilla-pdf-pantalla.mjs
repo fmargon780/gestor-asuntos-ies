@@ -102,7 +102,7 @@ await abrirFicha('Aguilar Ponce, Pablo');
 await (await entrada('LISTADO')).click();
 await pagina.waitForSelector('#capa:not(.oculto)');
 await comprobar('4. pregunta por la tabla, con «Seguir» y «Cancelar»', [(await pagina.locator('#cuadro-cuerpo').innerText()).replace(/\s+/g, ' ').trim(), await pagina.locator('#cuadro-aceptar').textContent(), await pagina.locator('#cuadro-cancelar').textContent()],
-  ['Parece que este documento tiene una tabla. La tabla no se puede copiar: saldrá como renglones de texto.', 'Seguir', 'Cancelar']);
+  ['Parte de este documento parece una tabla sin líneas. Esa parte saldrá como renglones de texto.', 'Seguir', 'Cancelar']);
 await pagina.click('#cuadro-cancelar');
 await pagina.waitForTimeout(1000);
 await comprobar('4. «Cancelar»: no se abre nada', pagina.locator('#convertir-plantilla').count(), 0);
@@ -112,6 +112,32 @@ await pagina.click('#cuadro-aceptar');
 await pagina.waitForSelector('#convertir-plantilla .cep-linea, #convertir-plantilla .cep-lineas', { timeout: 30000 });
 await comprobar('4. «Seguir»: se abre la pantalla (con su línea de «solo el texto»)', pagina.locator('.cep-aviso-gemelo').first().textContent().then((t) => /he copiado solo el texto/.test(t)), true);
 await pagina.click('.cep-pie-botones >> text=Cancelar');
+await pagina.waitForSelector('#convertir-plantilla', { state: 'detached' });
+
+console.log('--- 4b. una tabla con líneas y un recuadro (fila 812) ---');
+await abrirFicha('Aguilar Ponce, Pablo');
+await (await entrada('RELACION')).click();
+await pagina.waitForSelector('#convertir-plantilla .cep-doc table', { timeout: 30000 });
+await pagina.waitForTimeout(2000);
+await comprobar('4b. con tablas con líneas no se pregunta nada y la línea fija lo dice', pagina.locator('.cep-aviso-gemelo').first().textContent(),
+  'Este PDF no tiene su Word: he copiado el texto y las tablas y los recuadros que tienen líneas.');
+await comprobar('4b. el Word nuevo tiene dos tablas: la de 4 filas × 3 columnas y el recuadro de una celda', pagina.evaluate(() => Array.from(document.querySelectorAll('.cep-doc table')).map((t) => [t.rows.length, t.rows[0].cells.length])), [[4, 3], [1, 1]]);
+await comprobar('4b. el texto de cada celda en su sitio, y la última fila con Curso y Grupo unidos', pagina.evaluate(() => {
+  const t = document.querySelector('.cep-doc table');
+  return [Array.from(t.rows).map((f) => Array.from(f.cells).map((c) => c.textContent.trim())), t.rows[3].cells[1].colSpan];
+}), [[['Alumno', 'Curso', 'Grupo'], ['Marina Aguilar', '1 de la ESO', '1 A'], ['Pablo Aguilar', '3 de la ESO', '3 A'], ['Noa Castro', 'Sin curso asignado']], 2]);
+await comprobar('4b. el recuadro lleva su texto y el de fuera sigue en párrafos', pagina.evaluate(() => [
+  document.querySelectorAll('.cep-doc table')[1].textContent.trim(), /Fecha: /.test(document.querySelector('.cep-doc').textContent)]), ['Este documento no vale sin el sello del centro.', true]);
+await pagina.fill('#cep-nombre-plantilla', 'Relación de ejemplo');
+await pagina.selectOption('#cep-tipo-doc', { index: 1 });   /* el nombre «RELACION» no es de ningún tipo de documento */
+await pagina.click('text=Ver cómo queda');
+await pagina.waitForSelector('.cep-paso2 .cep-col');
+await pagina.waitForSelector('.cep-col canvas.cep-pdf-pagina', { timeout: 30000 });
+await pagina.waitForSelector('.cep-col[data-col="1"] table', { state: 'attached', timeout: 30000 });
+await comprobar('4b. en «El original» se ve el PDF (una página) y a la derecha, las dos tablas', [await pagina.locator('.cep-col').nth(0).locator('canvas.cep-pdf-pagina').count(), await pagina.locator('.cep-col').nth(1).locator('table').count()], [1, 2]);
+await pagina.keyboard.press('Escape');
+await pagina.waitForSelector('#capa:not(.oculto)');
+await pagina.click('#cuadro-aceptar');
 await pagina.waitForSelector('#convertir-plantilla', { state: 'detached' });
 
 console.log('--- 5. un PDF escaneado ---');
