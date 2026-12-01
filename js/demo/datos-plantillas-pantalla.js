@@ -60,8 +60,8 @@
       fila('FACTURA', 'EMPRESAS', 'Justificante de pago', 'Justificante común.docx', 'JUSTIFICANTE');
       fila('SEGURO ESCOLAR', 'ALUMNADO', 'Justificante de cobro', 'Justificante común.docx', 'JUSTIFICANTE');
       fila('MATRICULA', 'ALUMNADO', 'Resguardo de matrícula', 'Resguardo de matrícula.docx', 'JUSTIFICANTE');
-      fila('MATRICULA', 'ALUMNADO', 'Carta con membrete', 'Carta con membrete.docx', 'CARTA');
-      fila('MATRICULA', 'ALUMNADO', 'Carta sin membrete', 'Carta sin membrete.docx', 'CARTA');
+      fila('BAJA MEDICA', 'PERSONAL', 'Carta con membrete', 'Carta con membrete.docx', 'CARTA');
+      fila('BAJA MEDICA', 'PERSONAL', 'Carta sin membrete', 'Carta sin membrete.docx', 'CARTA');
       actual.documentos.slice(-2).forEach(function (x) { x.conLogoCentro = true; });
       return actual;
     });
