@@ -38,7 +38,7 @@ Sobre la propuesta de Claude: «Me parece bien». Que entren también los datos 
 
 ## Qué NO se hace en esta tarea
 - Los asuntos con hitos: siguen con su casilla de llevar los cambios a la guía.
-- Los 14 tipos largos, uno a uno: siguen en el tema 694, después de la fila 787.
+- Los 14 tipos largos, uno a uno: idea 825, después de la fila 787.
 
 ## Notas técnicas de Claude
 - Necesita la fila 787 (regla «una sola cosa abierta» de `docs/PLAN-2026-11.md`).
@@ -65,7 +65,7 @@ Sobre la propuesta de Claude: «Me parece bien». Que entren también los datos 
 - El enlace de cada asunto abre ese asunto.
 
 ## Qué mirar al terminar
-- En un asunto real de lista de tareas, añadir una tarea; después abrir la guía de su tipo y ver la línea del cambio. [solo en: el instituto]
+- Claude, con Chrome en la dirección de prueba: en un asunto de lista de tareas, añadir una tarea; después abrir la guía de su tipo y ver la línea del cambio.
 - Pasar ese cambio a la guía y ver que la tarea ya está en la guía.
 
 ## Revisión y respuestas durante el trabajo

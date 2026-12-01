@@ -419,6 +419,7 @@ Detalle y pantalla aprobada: `docs/notas-diseno/692.md`, `docs/pantallas/692.htm
 - (27-nov-2026, tema 694) **CREDENCIAL IPASEN no lleva recorrido**: sale de Séneca y la tarea tiene que seguir diciendo «Añadir documento».
 - (27-nov-2026, tema 694) **En la tarea de un papel que hacemos nosotros se puede «Añadir uno ya hecho…»** (los que salen de Séneca o escribe otra persona del centro). Propuesta de Claude, aceptada («1»). Fila 786.
 - (27-nov-2026, tema 694) Un plazo que era de un hito va **escrito en la frase de la tarea** (admisión: «en 2 días hábiles»): el plazo sigue siendo del asunto.
+- (30-nov-2026, tema 694) **Lo que se cambia en un asunto de lista de tareas se queda en ese asunto**, y la app lo apunta (tarea añadida, frase cambiada, tarea de la guía borrada, dato añadido, plantilla usada con «Otra plantilla…») con el asunto, quién y el día. Se repasa en el editor de la guía de su tipo, «Cambios hechos en los asuntos», con «Pasar a la guía» o «Dejarlo en su asunto»; Ajustes dice «N cambios por repasar»; nada en Inicio. Los asuntos con hitos siguen con su casilla. A la propuesta: «Me parece bien»; datos y plantillas dentro: «1»; en estos asuntos desaparecen «¿Dónde se guarda?» al añadir un dato y «Pasar al tipo»: «1»; sin pantalla de prueba: «1»; a la instrucción (fila 824, 1-dic-2026): «Está bien».
 
 ## Tipos de informe y tipos repetidos (tema 795, 29-nov-2026)
 
