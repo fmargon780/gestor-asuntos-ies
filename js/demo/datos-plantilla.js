@@ -143,8 +143,10 @@
       fila.forEach(function (celda, k) { pt.drawText(celda, { x: [50, 230, 420][k], y: 700 - i * 16, size: 11, font: letraT }); });
     });
     await conNumero(o.pabloClave, carpeta, o.hace(1), 'LISTADO', 'pdf', await tabla.save(), 'application/pdf');
+    /* Fila 818: un Word de varias páginas, para ver cómo se parte en hojas. */
+    if (window.Demo.wordLargo) await window.Demo.wordLargo.escribir(carpeta);
   }
 
   window.Demo = window.Demo || {};
-  window.Demo.plantilla = { construir: construir, construirPdf: construirPdf, docx: docx, p: p, r: r, WORD: WORD };
+  window.Demo.plantilla = { construir: construir, construirPdf: construirPdf, docx: docx, p: p, r: r, WORD: WORD, zip: zip };
 })();
