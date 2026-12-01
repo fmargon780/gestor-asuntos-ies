@@ -1,1 +1,1 @@
-Última pasada completa: 29-nov-2026 23:40 (Madrid) · 37 min (con otra sesión en marcha) · con fallos (3 en la tanda; 2 adaptadas a la fila 804, 1 por la fila 782: fila 816) · commit 044faa12 (rama de la fila 804)
+Última pasada completa: 1-dic-2026 (Madrid) · 38 min · verde (445 de 445) · rama de la fila 818

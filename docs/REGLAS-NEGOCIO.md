@@ -461,3 +461,8 @@ Detalle y pantalla aprobada: `docs/notas-diseno/692.md`, `docs/pantallas/692.htm
 
 - (29-nov-2026, tema 488) **Escribir una nota no mueve la página:** se escribe en una línea y se pega con Intro; día, hora, aviso, «Solo para mí» y color van en un cuadro flotante «Más», cada casilla con su nombre. Cada nota enseña hasta tres renglones y quién la escribió y cuándo; una casilla la marca hecha y, al pulsarla, se abre entera con sus botones a la vista (desaparece el ⋮). Origen: aviso de Francisco del 27-oct-2026 («Revisar la usabilidad de las notas del tablón»); a la propuesta: «Todo bien. Adelante»; sin pantalla de prueba («2»); a la instrucción (fila 815): «Adelante».
 - (29-nov-2026, tema 488) **El aviso con hora sale también como aviso de Windows**, si el ordenador da permiso; si no, solo la ventana de la app, como hasta ahora. Solo con la app abierta en alguna pestaña.
+
+## El Word en la app, como en Word (filas 817 y 818, 30-nov-2026)
+
+- (30-nov-2026, filas 817 y 818) **Lo que enseña la app de un Word, y el PDF que guarda, tienen las mismas páginas que el Word:** un salto de sección continuo no parte la hoja, el texto se parte en hojas según lo que cabe, con encabezado, pie y «Página X de Y» en cada una, y los tabuladores con sus puntos. Algún corte puede caer una o dos líneas antes o después que en Word. Se hace en dos pasos del mismo asunto: Francisco, «Prefiero meterlo todo junto para no tener siempre cosas pendiente de un mismo asunto»; aceptó los dos pasos («Ok. Como tu digas»).
+- (30-nov-2026, fila 818) Los campos que Word calcula solo, como la fecha, enseñan lo que guardó el Word: no se arreglan.
