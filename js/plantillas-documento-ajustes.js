@@ -238,12 +238,15 @@
       /* Fila 149: con o sin el logo del centro en el membrete (sin la clave, con). */
       '<label class="pd-con-logo"><input type="checkbox" id="pd-con-logo"' +
         (existente && existente.conLogoCentro === false ? '' : ' checked') + '> Con el logo del centro</label>' +
-      '<p class="nota">En el membrete, a la derecha (Ajustes → El centro → Membrete). Sin marcar, esa parte sale en blanco.</p>';
+      '<p class="nota">En el membrete, a la derecha (Ajustes → El centro → Membrete). Sin marcar, esa parte sale en blanco.</p>' +
+      (existente ? '<div id="pd-sitio-membrete"></div>' : '');
 
     function enganchar() {
     $('pd-categoria').onchange = function () {
       $('pd-tipo').innerHTML = opcionesTipos($('pd-categoria').value);
     };
+    /* Fila 819: aviso (y botón) si el Word no tiene sitio para el membrete. */
+    if (existente && window.PlantillaSitioMembrete) PlantillaSitioMembrete.enganchar($('pd-sitio-membrete'), $('pd-fichero'));
     /* Fila 320: traer el .docx del ordenador sin copiarlo antes a Dropbox; queda elegido en el desplegable. */
     var traer = $('pd-traer-word');
     if (traer) {

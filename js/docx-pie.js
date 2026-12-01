@@ -79,6 +79,17 @@
     return encontrado;
   }
 
+  /* Fila 819: ¿tiene el Word sitio para el membrete (`{{MEMBRETE}}` en el cuerpo o en una cabecera)? */
+  async function tieneSitio(bufferDocx, hueco) {
+    var bytes = bufferDocx instanceof Uint8Array ? bufferDocx : new Uint8Array(bufferDocx);
+    var entradas = I.leerDirectorioCentral(bytes);
+    for (var i = 0; i < entradas.length; i++) {
+      if (/^word\/(document|header\d*)\.xml$/i.test(entradas[i].nombre) &&
+          tieneHueco(await texto(bytes, entradas[i]), hueco || 'MEMBRETE')) return true;
+    }
+    return false;
+  }
+
   async function ponerPie(bufferDocx, opciones) {
     var o = opciones || {};
     var bytes = bufferDocx instanceof Uint8Array ? bufferDocx : new Uint8Array(bufferDocx);
@@ -191,5 +202,6 @@
   }
 
   Docx.ponerPie = ponerPie;
+  Docx.tieneSitio = tieneSitio;
   Docx.linea = linea;
 })();
