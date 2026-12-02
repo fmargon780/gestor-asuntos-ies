@@ -69,11 +69,13 @@ var DatosQueTengoVer = (function () {
     return '<table class="dqt-tabla"><thead><tr><th>Qué</th><th>Fecha del fichero</th><th>Cuántos</th><th>Por dónde llegó</th><th>¿Hay otro más nuevo?</th></tr></thead><tbody>' + html + '</tbody></table>';
   }
 
-  /* Desde la fila 189 del Centro de datos, el alumnado de la base de datos lo hace siempre el Centro de datos. */
+  /* Plan del núcleo (fila 323): quién hace el alumnado de la base de datos depende de la copia. */
   function notas() {
+    var cd = window.AlumnadoBD && AlumnadoBD.hechoPor(AlumnadoBD.enMemoria());
     return '<div class="dqt-notas">' +
       '<p>Para actualizar el alumnado o el personal: descarga el fichero de Séneca y pulsa «Traer ficheros de Séneca». No hay que guardarlo en ninguna carpeta concreta. ' +
-      'El alumnado de la base de datos lo hace el Centro de datos, él solo: no hay que pulsar nada.</p>' +
+      (cd ? 'El alumnado de la base de datos lo hace el Centro de datos, él solo: no hay que pulsar nada.'
+          : 'El alumnado de la base de datos lo hace la base de datos de alumnado, al pulsar allí «Actualizar los datos».') + '</p>' +
       '<p>Solo puedo comparar con las carpetas señaladas en este ordenador. Si has cambiado algo en Séneca después de la fecha de la tabla, hay que volver a descargarlo.</p></div>';
   }
 
