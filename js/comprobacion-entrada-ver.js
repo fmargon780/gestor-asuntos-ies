@@ -137,7 +137,6 @@
   }
 
   var DONDE_TRAER = {
-    alumnado: function () { return AlumnadoBD.traer(false, false); },
     'centro-de-datos': function () { return CentroDeDatos.traer({ avisar: false, pedir: false }); },
     bandeja: function () { return Bandeja.pedirPermiso(); }
   };

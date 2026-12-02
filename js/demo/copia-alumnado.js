@@ -4,9 +4,8 @@
 
      ?demo=1&auto=1&copiaalumnado=aldia | vieja | sinfecha
 
-   En los tres, este ordenador no tiene señalada la carpeta de la base de
-   datos de alumnado y guarda una copia válida de ALUMNADO-BD.json hecha
-   hace 5 días. RegAlum.csv es siempre el recién copiado (hoy); cambia lo
+   En los tres, este ordenador guarda una copia válida de ALUMNADO-BD.json
+   hecha hace 5 días. RegAlum.csv es siempre el recién copiado (hoy); cambia lo
    que dice su apunte de «Lo que tengo ahora»:
      aldia:    fecha real de hace 10 días (la copia es más nueva: sale bien)
      vieja:    fecha real de ayer (la copia es más vieja: ámbar, dos fechas)

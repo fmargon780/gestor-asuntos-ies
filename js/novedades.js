@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: 'cd189', fecha: '2026-12-02', texto: 'Lo que subes al Centro de datos llega solo al gestor en unos minutos, mientras lo tienes abierto, sin tener que pulsar nada. Ya no hace falta señalar la carpeta de la base de datos de alumnado.' },
   { id: '813', fecha: '2026-12-01', texto: 'En las elecciones al Consejo Escolar, «Actas» (junto a «Papeletas») saca el acta de la mesa electoral de cada sector, con las candidaturas admitidas, los miembros de la mesa, el día y la hora, y la tabla de votos; los votos y los elegidos se rellenan en la mesa.' },
   { id: '812', fecha: '2026-12-01', texto: 'Al convertir en plantilla un PDF que no tiene su Word, sus tablas y recuadros con líneas salen también en el Word, con sus filas y columnas.' },
   { id: '785', fecha: '2026-11-30', texto: 'En la guía de un tipo de asunto, cada tarea puede decir «Después se espera a» (Familia, Tercero…). Al hacerla en un asunto, no queda hecha: queda esperando a esa persona, con su día para volver a mirarla, y se hace con «Ya ha llegado». Una tarea de recibir un papel empieza a esperar cuando se hace la tarea de encima.' },

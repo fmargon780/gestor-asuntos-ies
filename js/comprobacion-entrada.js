@@ -148,49 +148,6 @@
     return resultado('carpetas', T, 'bien', 'Señaladas y con permiso.');
   }
 
-  async function alumnado() {
-    var T = 'Base de datos de alumnado';
-    var arreglar = llevarA('#alumnado-bd-carpeta');
-    if (!window.AlumnadoBD) return resultado('alumnado', T, 'omitida', '');
-    var dir = await AlumnadoBD.carpeta();
-    var copia = await AlumnadoBD.leer();
-    if (dir) {
-      var op = { mode: 'read' };
-      var permiso = false;
-      try { permiso = (await dir.queryPermission(op)) === 'granted'; } catch (e) { permiso = false; }
-      if (!permiso) {
-        if (copia) {
-          var r = pedirPermiso('alumnado', T, 'la carpeta de la base de datos de alumnado', arreglar, true);
-          r.frase = r.frase.replace('alumnado.', 'alumnado; mientras tanto se usa la última copia.');
-          return r;
-        }
-        return pedirPermiso('alumnado', T, 'la carpeta de la base de datos de alumnado', arreglar);
-      }
-      try { await dir.getFileHandle(AlumnadoBD.FICHERO); }
-      catch (e) {
-        return resultado('alumnado', T, 'falta', 'La carpeta señalada ya no tiene el fichero de la base de datos ' +
-          'de alumnado. Hay que señalar la carpeta buena.', arreglar);
-      }
-      return resultado('alumnado', T, 'bien', 'Carpeta señalada y con el fichero dentro.');
-    }
-    if (!copia) {
-      return resultado('alumnado', T, 'falta', 'No hay carpeta señalada ni copia de la base de datos de alumnado: ' +
-        'el alumnado sale solo del listado de matrícula, con menos datos.', arreglar);
-    }
-    /* Sin carpeta pero con copia (el caso del compañero): bien, salvo copia más vieja que el RegAlum. */
-    var deLaCopia = new Date(copia.generado);
-    var reg = window.DatosQueTengo ? await DatosQueTengo.fechaReal('RegAlum.csv') : 0;
-    if (reg && !isNaN(deLaCopia.getTime()) && deLaCopia.getTime() < reg) {
-      var fechas = ' es del ' + DatosQueTengo.fechaHora(deLaCopia) + ' y el listado de matrícula, del ' +
-        DatosQueTengo.fechaHora(reg) + ': la copia es más vieja. ';
-      var frase = AlumnadoBD.hechoPor(copia) ?
-        'La copia del alumnado que hace el Centro de datos' + fechas + 'Hay que subir ese listado al Centro de datos: él hace la copia nueva.' :
-        'La copia de la base de datos de alumnado' + fechas + 'Hay que pulsar «Actualizar los datos» en la base de datos de alumnado y entrar en el gestor desde el ordenador que la trae.';
-      return resultado('alumnado', T, 'falta', frase, arreglar, true);
-    }
-    return resultado('alumnado', T, 'bien', 'Se usa la copia que hay guardada.');
-  }
-
   /* Fila 312: la carpeta del Centro de datos, de la que el gestor coge los listados de Séneca. */
   async function centroDeDatos() {
     var T = 'Carpeta del Centro de datos';
@@ -412,7 +369,6 @@
 
   var LISTA = [
     ['carpetas', 'Carpetas de la app', carpetas],
-    ['alumnado', 'Base de datos de alumnado', alumnado],
     ['centro-de-datos', 'Carpeta del Centro de datos', centroDeDatos],
     ['bandeja', 'Bandeja de Gmail', bandeja],
     ['entrada', 'Carpeta de entrada de documentos sueltos', entrada],

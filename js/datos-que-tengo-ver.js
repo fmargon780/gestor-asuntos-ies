@@ -26,8 +26,8 @@ var DatosQueTengoVer = (function () {
   function bloque() { return $('bloque-traer-alumnado'); }
   function abierto() { var b = bloque(); return !!(b && b.open && b.offsetParent); }
 
-  /* «en el Centro de datos» / «en la carpeta de la base de datos de alumnado» */
-  function enDonde(donde) { return 'en ' + (/^carpeta/.test(donde) ? 'la ' : 'el ') + donde; }
+  /* «en el Centro de datos» */
+  function enDonde(donde) { return 'en el ' + donde; }
 
   function celdaMasNuevo(f, m) {
     if (!m) return '<span class="dqt-gris">Mirando…</span>';
@@ -69,13 +69,11 @@ var DatosQueTengoVer = (function () {
     return '<table class="dqt-tabla"><thead><tr><th>Qué</th><th>Fecha del fichero</th><th>Cuántos</th><th>Por dónde llegó</th><th>¿Hay otro más nuevo?</th></tr></thead><tbody>' + html + '</tbody></table>';
   }
 
-  /* Plan del núcleo (fila 323): quién hace el alumnado de la base de datos depende de la copia. */
+  /* Desde la fila 189 del Centro de datos, el alumnado de la base de datos lo hace siempre el Centro de datos. */
   function notas() {
-    var cd = window.AlumnadoBD && AlumnadoBD.hechoPor(AlumnadoBD.enMemoria());
     return '<div class="dqt-notas">' +
       '<p>Para actualizar el alumnado o el personal: descarga el fichero de Séneca y pulsa «Traer ficheros de Séneca». No hay que guardarlo en ninguna carpeta concreta. ' +
-      (cd ? 'El alumnado de la base de datos lo hace el Centro de datos, él solo: no hay que pulsar nada.'
-          : 'El alumnado de la base de datos lo hace la base de datos de alumnado, al pulsar allí «Actualizar los datos».') + '</p>' +
+      'El alumnado de la base de datos lo hace el Centro de datos, él solo: no hay que pulsar nada.</p>' +
       '<p>Solo puedo comparar con las carpetas señaladas en este ordenador. Si has cambiado algo en Séneca después de la fecha de la tabla, hay que volver a descargarlo.</p></div>';
   }
 
@@ -86,8 +84,8 @@ var DatosQueTengoVer = (function () {
 
   /* ---------- las pulsaciones ---------- */
 
-  function traerDe(donde) {
-    return /^carpeta/.test(donde) ? AlumnadoBD.traer(true, true) : CentroDeDatos.traer({ avisar: true, pedir: true });
+  function traerDe() {
+    return CentroDeDatos.traer({ avisar: true, pedir: true });
   }
 
   function enlazar(caja) {
@@ -97,7 +95,7 @@ var DatosQueTengoVer = (function () {
     if (ant) ant.onclick = function () { anterioresAbiertos = !anterioresAbiertos; repintar(); };
     Array.prototype.forEach.call(caja.querySelectorAll('[data-traer]'), function (b) {
       b.onclick = function () {
-        return U.mientrasGuarda(b, async function () { await traerDe(b.dataset.traer); DatosQueTengo.olvidarMirada(); await repintar(true); });
+        return U.mientrasGuarda(b, async function () { await traerDe(); DatosQueTengo.olvidarMirada(); await repintar(true); });
       };
     });
     Array.prototype.forEach.call(caja.querySelectorAll('[data-dar-permiso]'), function (b) {
@@ -107,9 +105,9 @@ var DatosQueTengoVer = (function () {
         var pedido = window.PermisosCarpetas ? PermisosCarpetas.pedir(id) : Promise.resolve(false);
         return U.mientrasGuarda(b, async function () {
           if (await pedido) {
-            U.aviso('Permiso dado a la carpeta ' + (id === 'alumnado' ? 'de la base de datos de alumnado' : 'del Centro de datos') + '.', 'bueno');
-            await (id === 'alumnado' ? AlumnadoBD.traer(false, false) : CentroDeDatos.traer({ avisar: false, pedir: false }));
-          } else U.aviso('Sin permiso no puedo mirar la carpeta ' + (id === 'alumnado' ? 'de la base de datos de alumnado' : 'del Centro de datos') + '.', 'ambar');
+            U.aviso('Permiso dado a la carpeta del Centro de datos.', 'bueno');
+            await CentroDeDatos.traer({ avisar: false, pedir: false });
+          } else U.aviso('Sin permiso no puedo mirar la carpeta del Centro de datos.', 'ambar');
           DatosQueTengo.olvidarMirada();
           await repintar(true);
         });

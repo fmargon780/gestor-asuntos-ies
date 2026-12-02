@@ -92,7 +92,7 @@ var CentroDeDatosVer = (function () {
         '<button type="button" class="boton" id="centro-entrega-ahora">Entregar ahora</button></div>' +
         '<div class="aviso aviso-ambar oculto" id="centro-de-datos-aviso"></div>' +
         '<p class="explica"><button type="button" class="enlace" id="centro-enlace-lo-que-tengo">Ver todo lo que tengo</button></p>');
-      var ancla = $('bloque-alumnado-bd');
+      var datosCaja = $('estado-datos'), ancla = datosCaja && datosCaja.closest('details');   /* como estaba el bloque de la base de datos de alumnado, quitado en la fila 189 */
       if (ancla && ancla.parentNode === centro) centro.insertBefore(det, ancla.nextSibling); else centro.appendChild(det);
       $('centro-de-datos-senalar').onclick = function () { return CentroDeDatos.senalarCarpeta(); };
       $('centro-de-datos-olvidar').onclick = function () { return CentroDeDatos.olvidarCarpeta(); };
