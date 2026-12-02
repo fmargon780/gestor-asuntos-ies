@@ -91,8 +91,13 @@ var MoldeNuevoPantalla = (function () {
     d.addEventListener('toggle', function () { if (d.open) mirar(); });
   }
 
-  function crear() {
-    if (window.MoldeNuevo && MoldeNuevo.aplicado()) return;
+  function crear(alEntrar) {
+    if (window.MoldeNuevo && MoldeNuevo.aplicado()) {
+      /* Ya pasado: al volver a entrar en Herramientas el bloque se quita (mientras tanto sigue el «Hecho: …»). */
+      var viejo = $('bloque-molde-nuevo');
+      if (alEntrar && viejo) viejo.remove();
+      return;
+    }
     if (window.Gestor && window.Gestor.carpetaGestor()) bloque();
   }
 

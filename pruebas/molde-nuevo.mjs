@@ -136,7 +136,7 @@ await abrirFicha(per);
 await comprobar('6d. el de una persona del personal: dos (sin «Enviar el informe a Orientación»)', tareasVistas().then((l) => l.length), 2);
 
 console.log('--- 7. el bloque ya no sale ---');
-await p.evaluate(() => { const b = document.getElementById('bloque-molde-nuevo'); if (b) b.remove(); App.ir('herramientas'); });
+await p.evaluate(() => { App.ir('herramientas'); });
 await p.waitForTimeout(800);
 await comprobar('7a. después de pasarlos, el bloque no vuelve a salir', p.evaluate(() => !!document.getElementById('bloque-molde-nuevo')), false);
 
