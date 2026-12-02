@@ -399,6 +399,7 @@
     'js/centro-de-datos-entregar.js',
     'js/centro-de-datos-configuracion.js',
     'js/centro-de-datos-ver.js',
+    'js/centro-de-datos-cada-cinco-minutos.js',   // fila 189 del Centro de datos: lo mira cada 5 minutos mientras está abierto
     'js/lector.js',
     'js/bandeja-correos.js',
     'js/bandeja-huella.js',

@@ -222,7 +222,7 @@ var DatosQueTengo = (function () {
 
   /* ---------- ¿hay otro más nuevo? ---------- */
 
-  var NOMBRE_CENTRO = 'Centro de datos', NOMBRE_BD = 'carpeta de la base de datos de alumnado';
+  var NOMBRE_CENTRO = 'Centro de datos';
   var CLAVES_QUE_CUENTAN = ['alumnado', 'personal', 'alumnado-bd'];
 
   /* Lo del Centro de datos, una sola vez para todas las filas. */
@@ -247,15 +247,6 @@ var DatosQueTengo = (function () {
       });
     }
     return Object.assign(no, { estado: 'ok', pendientes: pend, elegidas: elegido.lista, avisos: elegido.avisos });
-  }
-
-  async function mirarCarpetaBD() {
-    var no = { donde: NOMBRE_BD };
-    if (!window.AlumnadoBD || !AlumnadoBD.mirarCarpeta) return Object.assign(no, { estado: 'sin-carpeta' });
-    var r = await AlumnadoBD.mirarCarpeta();
-    if (r.sinCarpeta) return Object.assign(no, { estado: 'sin-carpeta' });
-    if (r.sinPermiso) return Object.assign(no, { estado: 'sin-permiso', id: 'alumnado' });
-    return Object.assign(no, { estado: 'ok', carpeta: r });
   }
 
   /* Qué entradas pendientes del Centro de datos son de cada fila. Las de personal van a la fila que tiene su nombre de
@@ -289,16 +280,6 @@ var DatosQueTengo = (function () {
     return { estado: 'al-dia', donde: c.donde };
   }
 
-  function delBD(fila, b) {
-    if (b.estado !== 'ok') return { estado: b.estado, id: b.id, donde: b.donde };
-    var r = b.carpeta, copia = window.AlumnadoBD ? AlumnadoBD.enMemoria() : null;
-    if (!r.hay) return { estado: 'al-dia', donde: b.donde };
-    var nuevo = ms(r.generado) > ms(copia && copia.generado);
-    if (!r.valido) return nuevo || !copia ? { estado: 'mas-nuevo', donde: b.donde, fecha: r.generado, motivo: r.motivo } : { estado: 'al-dia', donde: b.donde };
-    if (!copia || nuevo) return { estado: 'mas-nuevo', donde: b.donde, fecha: r.generado };
-    return { estado: 'al-dia', donde: b.donde };
-  }
-
   var PRIORIDAD = ['mas-nuevo', 'sin-permiso', 'no-se-puede', 'al-dia', 'sin-carpeta'];
 
   function combinar(partes) {
@@ -328,12 +309,9 @@ var DatosQueTengo = (function () {
       try {
         var filas = await estado();
         var c = await mirarCentro();
-        var b = filas.some(function (f) { return f.clave === 'alumnado-bd'; }) ? await mirarCarpetaBD() : null;
         var repartido = repartir(filas, c);
         filas.forEach(function (f) {
-          var partes = [delCentro(f, c, repartido[f.id])];
-          if (f.clave === 'alumnado-bd' && b) partes.push(delBD(f, b));
-          salida[f.id] = combinar(partes);
+          salida[f.id] = combinar([delCentro(f, c, repartido[f.id])]);
         });
       } catch (e) { salida = {}; }
       memoria = salida; memoriaDe = Date.now();

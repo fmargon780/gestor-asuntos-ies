@@ -47,7 +47,7 @@ administrativa, en el Drive de la cuenta común de Administración (desde el 12-
 
 **Plan en marcha (17-nov-2026, cuarta versión): `docs/PLAN-2026-11.md`.** Un solo molde: el asunto es una lista de tareas y un panel, y el papel lleva su recorrido (tema 692, `docs/notas-diseno/692.md`). Nada nuevo sobre hitos; lo nuevo se añade, no sustituye; cada cambio lo usa Francisco en un trámite real antes del siguiente.
 **No es** la base de datos de alumnado (proyecto aparte, `fmargon780/bd-alumnado-ies`). Solo
-comparten `RegAlum.csv` y `ALUMNADO-BD.json` (hoy lo hace esa base de datos; después, el Centro de datos: el gestor acepta el de `generado` más reciente).
+comparten `RegAlum.csv` y `ALUMNADO-BD.json`: lo hace el Centro de datos y el gestor lo coge solo de allí, cada 5 min con la app abierta (fila 189 de CD).
 
 ## 4. Las reglas de nombres
 

@@ -29,7 +29,6 @@
     { clave: 'archivo', rotulo: 'Carpeta ARCHIVO', primera: true },
     { clave: 'entrada', rotulo: 'Carpeta de entrada de los documentos sueltos' },
     { clave: 'bandeja', rotulo: 'Carpeta de la bandeja de correos' },
-    { clave: 'alumnado-bd-carpeta', rotulo: 'Carpeta del alumnado' },
     { clave: 'centro-de-datos-carpeta', rotulo: 'Carpeta del Centro de datos' },
     { clave: 'copiaCarpeta', rotulo: 'Carpeta de la copia sin internet' }
   ];

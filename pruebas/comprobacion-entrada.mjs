@@ -56,7 +56,7 @@ await pagina.waitForSelector('#aplicacion:not(.oculto)');
 console.log('--- 1. falta casi todo: sale el panel solo ---');
 await pagina.waitForSelector('#capa:not(.oculto)', { timeout: 10000 });
 await comprobar('el panel se titula «Comprobación al entrar»', pagina.locator('#cuadro-titulo').textContent(), 'Comprobación al entrar');
-await comprobar('hay una fila por cosa (doce en la web: sin la de la copia; la 239 añade los nombres cortos y el largo de las rutas; la 312, el Centro de datos; la 455, la carpeta de entrada)', pagina.locator('.comprobacion-fila').count(), 12);
+await comprobar('hay una fila por cosa (once en la web (la de la base de datos de alumnado se quitó en la fila 189 del Centro de datos): sin la de la copia; la 239 añade los nombres cortos y el largo de las rutas; la 312, el Centro de datos; la 455, la carpeta de entrada)', pagina.locator('.comprobacion-fila').count(), 11);
 await comprobar('la de carpetas está bien', pagina.locator('.comprobacion-fila[data-id="carpetas"]').textContent().then((t) => /Bien/.test(t)), true);
 await comprobar('la de la bandeja falta', pagina.locator('.comprobacion-fila[data-id="bandeja"]').textContent().then((t) => /Falta/.test(t) && /Arreglarlo/.test(t)), true);
 await comprobar('el botón de cerrar dice «Ahora no»', pagina.locator('#cuadro-cancelar').textContent(), 'Ahora no');
@@ -121,7 +121,6 @@ await pagina.evaluate(async () => {
   const bandeja = await window.__disco.abiertos.getDirectoryHandle('BANDEJA', { create: true });
   bandeja.values = async function* () { for (const par of bandeja._hijos) yield par[1]; };
   await Almacen.guardar('bandeja', bandeja);
-  ComprobacionEntrada.omitir('alumnado');
   ComprobacionEntrada.omitir('centro-de-datos');   /* fila 312: este ordenador no usa el Centro de datos */
 });
 await pagina.evaluate(() => ComprobacionEntrada.comprobar());

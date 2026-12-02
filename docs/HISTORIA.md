@@ -5,6 +5,10 @@ nuevas arriba, de lo más nuevo a lo más viejo.
 
 ---
 
+## 2-dic-2026 — Fila 189 del Centro de datos: los listados, en el Gestor en minutos
+
+El Centro de datos hace ya el `ALUMNADO-BD.json` completo sin esperar a BD Alumnado (completa lo que no tiene con el último fichero de BD, sin perder nada), y el Gestor deja de leer la carpeta de BD Alumnado: `AlumnadoBD` ya solo acepta lo que trae `CentroDeDatos.traer` (`aceptar`). Nuevo `js/centro-de-datos-cada-cinco-minutos.js`: cada 5 minutos con la pestaña visible, y al volver a ella si pasaron más de 5, `CentroDeDatos.traer({ avisar: false, pedir: false })`; no corre en «solo consulta» ni con un guardado en marcha. Quitados: «Carpeta de la base de datos de alumnado» de Ajustes › El centro y su enlace (`pagina-ajustes-y-tipo.js`, `ajustes-reparto.js`, `ayudas-textos.js`), su línea en `pasar-a-direccion-nueva.js`, su fila «Base de datos de alumnado» de la comprobación al entrar, su permiso en `permisos-carpetas.js`, su camino en «Lo que tengo ahora» (`datos-que-tengo*.js`) y su carpeta de mentira en `demo/permisos.js`. «Traer el alumnado ahora» (Herramientas) sigue y trae del Centro de datos. La copia `_GESTOR/datos/ALUMNADO-BD.json` se queda. Los apuntes antiguos con `via: 'carpeta-bd'` siguen diciendo de dónde llegaron. Pruebas: nueva `centro-de-datos-cada-cinco-minutos`; cambiadas `alumnado-desde-la-bd`, `datos-que-tengo`, `permisos-carpetas` y `nucleo-ficha-del-centro`.
+
 ## 20-nov-2026 — Fila 722: datos propios de cada persona, desde la lista pegada
 
 La lista pegada para formar un grupo ya no tira sus columnas: con cabecera se guardan por persona en `_GESTOR/datos-de-lista.json` (no en `asuntos.json`: un grupo de 600 pesa; ni en la carpeta del asunto: saldría como documento) y llegan a `{campo:Columna}`. La casilla «Estos documentos se registran en Séneca» no se pudo reproducir mal: con un clic normal se desmarca y se queda (prueba nueva).
