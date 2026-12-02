@@ -26,12 +26,6 @@ async function abrir(parametros) {
   await pagina.waitForFunction(() => window.Demo && !window.Demo.montando && window.DatosQueTengo && App.E.datos, null, { timeout: 30000 });
   return pagina;
 }
-/* La fila «Base de datos de alumnado» de la comprobación al entrar. */
-const filaComprobacion = (p) => p.evaluate(async () => {
-  await ComprobacionEntrada.comprobar();
-  const f = ComprobacionEntrada.filas().filter((x) => x.id === 'alumnado')[0];
-  return { estado: f.estado, frase: f.frase };
-});
 const manda = (p) => p.evaluate(async () => { Datos.olvidar('ALUMNADO'); return (await Datos.cargar(App.E.datos, 'ALUMNADO')).bd.manda; });
 const DIA = 86400000;
 
@@ -67,26 +61,10 @@ await comprobar('1. no llama a Datos.cargar ni a estado(), y no lanza', p.evalua
 await p.close();
 
 /* ---------- 2. la comprobación al entrar ---------- */
+/* Desde la fila 189 del Centro de datos ya no hay fila «Base de datos de alumnado» en la comprobación al entrar. */
 console.log('--- 2. la comprobación al entrar ---');
-p = await abrir('&copiaalumnado=aldia');
-await comprobar('2. al día (copia de hace 5 días, listado de hace 10): bien, sin «vieja»', filaComprobacion(p).then((f) => [f.estado, f.frase, /vieja/.test(f.frase)]), ['bien', 'Se usa la copia que hay guardada.', false]);
-await p.close();
-
 p = await abrir('&copiaalumnado=vieja');
-const vieja = await filaComprobacion(p);
-const fechas = await p.evaluate(async () => {
-  const copia = await AlumnadoBD.leer();
-  return [DatosQueTengo.fechaHora(copia.generado), DatosQueTengo.fechaHora(await DatosQueTengo.fechaReal('RegAlum.csv'))];
-});
-await comprobar('2. vieja: en ámbar («falta») con las dos fechas, «más vieja» y «Actualizar los datos»', [vieja.estado, vieja.frase.includes(fechas[0]), vieja.frase.includes(fechas[1]), /más vieja/.test(vieja.frase), /«Actualizar los datos»/.test(vieja.frase), /otro ordenador/.test(vieja.frase)], ['falta', true, true, true, true, false]);
-await comprobar('2. vieja: las fechas llevan día y hora y son distintas', [/\d{1,2}-[a-z]{3}-\d{4} · \d{2}:\d{2}/.test(fechas[0]), /\d{1,2}-[a-z]{3}-\d{4} · \d{2}:\d{2}/.test(fechas[1]), fechas[0] !== fechas[1]], [true, true, true]);
-await p.evaluate(async () => { const c = await AlumnadoBD.leer(); await AlumnadoBD.guardar(Object.assign({}, c, { origen: 'centro-de-datos-ies' })); });
-const vCentro = await filaComprobacion(p);
-await comprobar('2. vieja y hecha por el Centro de datos: la frase manda subir el listado al Centro de datos', [vCentro.estado, /^La copia del alumnado que hace el Centro de datos es del /.test(vCentro.frase), /Hay que subir ese listado al Centro de datos: él hace la copia nueva\.$/.test(vCentro.frase), vCentro.frase.includes(fechas[0]), vCentro.frase.includes(fechas[1])], ['falta', true, true, true, true]);
-await p.close();
-
-p = await abrir('&copiaalumnado=sinfecha');
-await comprobar('2. sin fecha real apuntada: bien, sin la palabra «vieja»', filaComprobacion(p).then((f) => [f.estado, /vieja/.test(f.frase)]), ['bien', false]);
+await comprobar('2. la comprobación al entrar no tiene fila del alumnado de la base de datos', p.evaluate(async () => { await ComprobacionEntrada.comprobar(); return ComprobacionEntrada.filas().filter((x) => x.id === 'alumnado').length; }), 0);
 await p.close();
 
 p = await abrir('');

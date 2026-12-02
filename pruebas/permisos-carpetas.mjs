@@ -90,7 +90,7 @@ await comprobar('6. los dos con permiso', p.evaluate(async () => [await Permisos
 await comprobar('6. sin panel', p.locator('#capa').evaluate((e) => e.classList.contains('oculto')), true);
 await p.evaluate(() => { ComprobacionEntrada.abrirPanel(); });
 await p.waitForSelector('#capa:not(.oculto) .comprobacion-fila');
-await comprobar('6. sus filas en verde', Promise.all(ids.map((i) => verde(p, i))), [true, true, true]);
+await comprobar('6. sus filas en verde', Promise.all(ids.map((i) => verde(p, i))), [true, true]);
 await p.close();
 
 console.log('--- 7. niega=centro-de-datos ---');
