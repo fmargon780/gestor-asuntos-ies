@@ -100,6 +100,30 @@ var RegistroLector = (function () {
     return null;
   }
 
+  /* Fila 802: todos los sellos distintos del texto, en el orden en que salen (un PDF resuelto puede traer el de ENTRADA y,
+     encima, el de SALIDA). Misma lectura que `buscarEnTexto`, que sigue devolviendo solo el primero. */
+  function buscarTodosEnTexto(texto) {
+    var normal = normalizarEspacios(texto);
+    var candidatos = [normal, normal.replace(/\s+/g, '')], salida = [];
+    for (var i = 0; i < candidatos.length && !salida.length; i++) {
+      var t = candidatos[i], visto = {}, re = new RegExp(SELLO.source, 'g'), m;
+      var fechas = [], rf = new RegExp(FECHA_SELLO.source, 'g'), mf;
+      while ((mf = rf.exec(t))) fechas.push({ en: mf.index, fecha: mf[1] });
+      while ((m = re.exec(t))) {
+        var clave = m[4] + m[2] + m[3].replace(/^0+/, '') + m[1];
+        if (visto[clave]) continue;
+        visto[clave] = true;
+        var numero = m[3], largo = numero.length > 4;
+        var despues = fechas.filter(function (f) { return f.en >= m.index; })[0];
+        salida.push({
+          anio: m[1].slice(2), serie: m[2], tipo: m[4] === 'SALIDA' ? 'S' : 'E',
+          numero: largo ? numero : numero.padStart(4, '0'), numeroLargo: largo, fecha: despues ? despues.fecha : ''
+        });
+      }
+    }
+    return salida;
+  }
+
   /* El texto de hasta `tope` páginas, parando en cuanto el sello
      aparece: no hace falta leer las 10 si ya está en la primera. */
   async function textoHastaElSello(fichero, tope) {
@@ -132,6 +156,14 @@ var RegistroLector = (function () {
     } catch (e) {
       return null;
     }
+  }
+
+  /* Fila 802: todos los sellos de un PDF (los de las primeras páginas), o [] si no es un PDF o no se puede leer. */
+  async function leerSellos(fichero) {
+    var esPdf = (fichero && fichero.type === 'application/pdf') || /\.pdf$/i.test((fichero && fichero.name) || '');
+    if (!esPdf) return [];
+    try { return buscarTodosEnTexto(await textoHastaElSello(fichero, TOPE_PAGINAS)); }
+    catch (e) { return []; }
   }
 
   /* El texto de hasta `tope` páginas (5 por defecto), sin buscar nada
@@ -193,6 +225,6 @@ var RegistroLector = (function () {
      ni duplicar cómo se saca el texto de una página. */
   return {
     leerSello: leerSello, textoDePrimeraPagina: textoDePrimeraPagina,
-    buscarEnTexto: buscarEnTexto, textoDe: textoDe, textoPorPagina: textoPorPagina
+    buscarEnTexto: buscarEnTexto, buscarTodosEnTexto: buscarTodosEnTexto, leerSellos: leerSellos, textoDe: textoDe, textoPorPagina: textoPorPagina
   };
 })();

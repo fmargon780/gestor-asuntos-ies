@@ -106,7 +106,7 @@ var CambiarDato = (function () {
       } catch (e3) { usa = false; }
       if (!usa) continue;
       var pasos = TareaPapel.estado(a, g).pasos;
-      var salio = pasos.some(function (x) { return x.hecho && (x.k === 'registrado' || x.k === 'firmado' || x.k === 'enviado'); });
+      var salio = pasos.some(function (x) { return x.hecho && (x.k === 'registrado' || x.k === 'registradoSalida' || x.k === 'firmado' || x.k === 'enviado'); });
       salida.push({ h: h, g: g, p: p, salio: salio });
     }
     return salida;
