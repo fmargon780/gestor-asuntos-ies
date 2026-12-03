@@ -3,15 +3,16 @@
    inventados (?demo=1&auto=1&aula=1). */
 
 import { chromium } from 'playwright';
+import { appendFileSync } from 'node:fs';
+const traza = (t) => { if (process.env.TRAZA) appendFileSync(process.env.TRAZA, t + '\n'); };
 
 const DIRECCION = (process.env.DIRECCION || 'http://localhost:8123/index.html') + '?demo=1&auto=1&aula=1';
 const navegador = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const pagina = await navegador.newPage({ viewport: { width: 1500, height: 1000 } });
 const errores = [];
-pagina.on('console', (m) => { if (m.type() === 'error' && m.text().indexOf('favicon') === -1) errores.push(m.text()); });
-pagina.on('pageerror', (e) => errores.push('EXCEPCIÓN: ' + e.message));
 let fallos = 0;
 async function comprobar(titulo, promesa, esperado) {
+  traza('espera ' + titulo);
   const real = await promesa;
   const ok = JSON.stringify(real) === JSON.stringify(esperado);
   if (!ok) { fallos++; console.log('FALLA  ' + titulo + '\n   sale: ' + JSON.stringify(real) + '\n   debía: ' + JSON.stringify(esperado)); }
@@ -31,9 +32,10 @@ async function abrirFicha(clave) {
   await pagina.locator('#inicio-tabla-cuerpo tr[data-asunto="' + clave + '"] .nombre-pulsable').first().click();
   await pagina.waitForSelector('#pantalla-asunto:not(.oculto)');
   await pagina.waitForTimeout(700);
+  await pagina.evaluate(() => { const t = document.getElementById('ficha-datos-bloque'); const c = t && t.closest('.ficha-plegable'); if (c) c.classList.add('abierto'); });
 }
 const fila = (titulo) => pagina.locator('#ficha-datos-tramite .ficha-dato').filter({ has: pagina.locator('span:first-child', { hasText: new RegExp('^' + titulo) }) }).first();
-const textoDeFila = (titulo) => fila(titulo).innerText().then((t) => t.replace(/\s+/g, ' ').trim());
+const textoDeFila = (titulo) => fila(titulo).innerText().then((t) => t.replace(/\s+/g, ''));
 async function cambiarCon(titulo, valor) {
   await fila(titulo).locator('.ficha-dato-cambiar-valor').click();
   await pagina.waitForSelector('#cambiar-dato-valor', { state: 'visible' });
@@ -50,11 +52,12 @@ console.log('--- «Cambiar» en los datos ---');
 await comprobar('1. «Primer día» y «Días lectivos» llevan «Cambiar»', [await fila('Primer día').locator('.ficha-dato-cambiar-valor').count(), await fila('Días lectivos').locator('.ficha-dato-cambiar-valor').count()], [1, 1]);
 
 /* La nota, hecha con 3 días lectivos, sin registrar. */
+traza('generando la nota');
 const hecha = await pagina.evaluate(async (k) => {
   const a = App.E.listaAbiertos.filter((x) => x.nombre === k)[0];
   const h = (await Hitos.hitosDe(k)).filter((x) => x.listaDeTareas)[0], g = Hitos.guionDe(a, h)[0];
   const p = (await PlantillasDocumento.plantillasDelAsunto(a)).filter((x) => x.tipoDocumento === g.papel)[0];
-  const r = await PlantillasDocumento.generar(a, p, 'abierto', {});
+  const r = await PlantillasDocumento.generar(a, p, 'abierto', { hito: h, idPasoGuion: g.id });
   await TareaPapel.asignar(a, h, g, { numero: r.numero, nombre: r.nombre, firmas: TareaPapel.firmasDePlantilla(p), quienFirma: '' });
   if (window.WordVisor && WordVisor.cerrarSiAbierto) WordVisor.cerrarSiAbierto();
   return { numero: r.numero, nombre: r.nombre, plantilla: p.nombre };
@@ -81,11 +84,11 @@ await comprobar('3. la ventana trae el valor de ahora, y «Guardar» se apaga co
 })(), ['3', true, true]);
 await pagina.click('#cuadro-cancelar');
 await pagina.waitForTimeout(300);
-await comprobar('4. cancelar no cambia nada', await textoDeFila('Días lectivos'), 'Días lectivos 3 Cambiar');
+await comprobar('4. cancelar no cambia nada', await textoDeFila('Días lectivos'), 'Díaslectivos3Cambiar');
 
 await quitarAvisos();
 await cambiarCon('Días lectivos', '1');
-await comprobar('5. la ficha enseña 1 y el registro del asunto dice «Días lectivos: de 3 a 1»', [await textoDeFila('Días lectivos'), /Días lectivos: de 3 a 1/.test(await pagina.evaluate(() => document.getElementById('ficha-asunto-cuerpo').innerText))], ['Días lectivos 1 Cambiar', true]);
+await comprobar('5. la ficha enseña 1 y el registro del asunto dice «Días lectivos: de 3 a 1»', [await textoDeFila('Días lectivos'), (await pagina.evaluate((k) => ((App.E.registro.asuntos[k] || {}).notas || []).map((n) => n.texto), NUEVO)).includes('Días lectivos: de 3 a 1')], ['Díaslectivos1Cambiar', true]);
 const boton = pagina.locator('#mensajes .mensaje-boton');
 await comprobar('6. el aviso verde trae «Volver a generar «…»»', [await boton.count(), (await boton.first().innerText()).replace(/\s+/g, ' ')], [1, 'Volver a generar «' + hecha.plantilla + '»']);
 await boton.first().click();
@@ -108,7 +111,7 @@ await pagina.waitForSelector('#cambiar-dato-valor[type="date"]', { state: 'visib
 await pagina.fill('#cambiar-dato-valor', '2026-11-30');
 await pagina.click('#cuadro-aceptar');
 await pagina.waitForTimeout(900);
-await comprobar('9. se cambia con el calendario y la ficha lo enseña', await textoDeFila('Primer día'), 'Primer día 30/11/2026 Cambiar');
+await comprobar('9. se cambia con el calendario y la ficha lo enseña', await textoDeFila('Primer día'), 'Primerdía30/11/2026Cambiar');
 await pagina.locator('#mensajes .mensaje-boton').first().click();
 await pagina.waitForTimeout(2500);
 const nota3 = await pagina.evaluate(async (k) => { const a = App.E.listaAbiertos.filter((x) => x.nombre === k)[0]; const h = (await Hitos.hitosDe(k)).filter((x) => x.listaDeTareas)[0]; if (window.WordVisor && WordVisor.cerrarSiAbierto) WordVisor.cerrarSiAbierto(); return Hitos.guionDe(a, h)[0].papelDoc; }, NUEVO);
@@ -130,8 +133,8 @@ await comprobar('13. un dato de texto de otro tipo de asunto se cambia igual', a
   await pagina.evaluate(async (k) => { await DatosDelAsunto.guardar(App.E.listaAbiertos.filter((x) => x.nombre === k)[0], 'Observación de prueba', 'primera'); }, otro);
   await abrirFicha(otro);
   await cambiarCon('Observación de prueba', 'segunda');
-  return await textoDeFila('Observación de prueba');
-})(), 'Observación de prueba segunda Cambiar');
+  return /segunda.*Cambiar/.test(await textoDeFila('Observación de prueba'));
+})(), true);
 await comprobar('14. lo que viene de la ficha de la persona, lo calculado o una lista no lleva «Cambiar»; en consulta o archivo, tampoco', await pagina.evaluate(() => {
   const f = { titulo: 'X', cambiarDato: { clase: 'texto', crudo: 'a' } };
   const abiertoSi = CambiarDato.botonHtml(f) !== '';

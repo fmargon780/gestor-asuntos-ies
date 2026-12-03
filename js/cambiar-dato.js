@@ -48,10 +48,9 @@ var CambiarDato = (function () {
       '<p class="nota">Se cambia solo en este asunto.</p>', 'Guardar');
     var campo = document.getElementById(id), aceptar = document.getElementById('cuadro-aceptar');
     var escrito = null;
-    function pintar() { aceptar.disabled = !String(campo.value || '').trim(); }
+    function pintar() { escrito = campo.value; aceptar.disabled = !String(campo.value || '').trim(); }
     campo.addEventListener('input', pintar);
     campo.addEventListener('change', pintar);
-    aceptar.addEventListener('click', function () { escrito = campo.value; }, { once: true });
     CamposClases.engancharControl(campo, clase, pintar);
     pintar();
     campo.focus();
@@ -122,7 +121,7 @@ var CambiarDato = (function () {
       catch (e) { U.aviso('No he podido mandar a la papelera «' + ficheros[i] + '»: ' + U.mensajeDeError(e), 'malo'); return false; }
     }
     await TareaPapel.quitarDocumento(a, x.h, x.g);
-    var r = await PlantillasDocumento.generar(a, x.p, 'abierto', {});
+    var r = await PlantillasDocumento.generar(a, x.p, 'abierto', { hito: x.h, idPasoGuion: x.g.id });   /* como la tarea: los datos que falten salen en amarillo, sin preguntar */
     if (r && r.numero) {
       var p = x.p;
       await TareaPapel.asignar(a, x.h, x.g, { numero: r.numero, nombre: r.nombre, firmas: TareaPapel.firmasDePlantilla(p),
