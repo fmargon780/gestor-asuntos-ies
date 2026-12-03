@@ -115,6 +115,20 @@ await comprobar('7. certificado-personal: nada de sexo en «faltan» y la ley in
   }),
   { sexo: [], barras: [] });
 
+/* 8. (fila 836) El artículo de delante va con la forma doble, y «derivarlo/la». */
+const R = (t, sexos) => pagina.evaluate(([t, sexos]) => Genero.resolver(t, sexos).texto, [t, sexos]);
+const FRASE836 = 'Si el alumno/a no hace el trabajo, del alumno/a, al alumno/a, un alumno/a, los alumnos/as, este alumno/a; derivarlo/la.';
+await comprobar('8a. con una alumna, el artículo pasa al femenino', R(FRASE836, { tercero: 'M' }),
+  'Si la alumna no hace el trabajo, de la alumna, a la alumna, una alumna, las alumnas, esta alumna; derivarla.');
+await comprobar('8b. con un alumno, queda en masculino', R(FRASE836, { tercero: 'H' }),
+  'Si el alumno no hace el trabajo, del alumno, al alumno, un alumno, los alumnos, este alumno; derivarlo.');
+await comprobar('8c. sin sexo, queda como está escrito', R(FRASE836, {}), FRASE836);
+await comprobar('8d. con mayúscula inicial', R('El alumno/a llega. Del alumno/a.', { tercero: 'M' }), 'La alumna llega. De la alumna.');
+await comprobar('8e. el par «el/la alumno/a» sigue igual', R('el/la alumno/a y el hijo del alumno/a', { tercero: 'M' }), 'la alumna y el hijo de la alumna');
+await comprobar('8f. «derivarlo/la» no toca «y/o» ni fracciones', R('derivarlo/la y/o 1/2', { tercero: 'M' }), 'derivarla y/o 1/2');
+await comprobar('8g. el artículo de un cargo va con quien firma', R('el Director/a firma', { tercero: 'M', firmante: 'H' }), 'el Director firma');
+await comprobar('8h. «los/las» pegado: «verlos/las»', R('verlos/las', { tercero: 'M' }), 'verlas');
+
 if (errores.length) { fallos++; console.log(errores.join('\n')); }
 await navegador.close();
 console.log(fallos ? '\n' + fallos + ' comprobación(es) ha(n) fallado.' : '\nTodo bien.');
