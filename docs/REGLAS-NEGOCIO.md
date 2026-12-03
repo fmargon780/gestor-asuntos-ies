@@ -210,6 +210,7 @@ Cada una con su fecha y de dónde sale.
 - (11-nov-2026, tema 607) **Todo el Gestor pasa a Google Drive** (asuntos vivos, ARCHIVO, `_GESTOR` y la copia sin internet), nada se queda repartido: «no veo bien tener unas cosas en un lugar y otras en otro». No se comprime el ARCHIVO (ahorraría un 13 %).
 - (11-nov-2026, tema 607) En los ordenadores del instituto, Drive va en **«Replicar archivos» con la carpeta en `C:\Google Drive`**, la misma en los dos, para tener un solo marcador. El modo «Ver archivos sin descargarlos» se descartó: más lento.
 - (11-nov-2026, tema 607) **Cuando falte espacio** en la cuenta común (50 GB), que lo amplíe la Junta o, si no, el centro.
+- (3-dic-2026, tema 668) **La app se usa también desde la cuenta del centro de Francisco**, con las carpetas de «Mi unidad» de la cuenta común compartidas con ella; no se programa nada. No se pasa a una unidad compartida: en los ordenadores del instituto Drive no puede replicarla, solo bajar cada fichero al abrirlo (lo descartado en el tema 607). Lo que se crea desde su cuenta queda a su nombre; si esa cuenta va a cerrarse, antes se pasa su propiedad a la cuenta común. Francisco: «Sí».
 - (16-nov-2026, idea 677) Un documento que se guarda en la carpeta de un asunto vivo, o que llega a «Por clasificar», tiene que salir en la app tan deprisa como antes del traslado a Drive: «Antes era casi inmediato.»
 
 ## Vista del asunto
