@@ -68,10 +68,10 @@ var FacturaFicha = (function () {
           : (l.estado === 'cuadra' ? '<span class="mf-bien">✓ cuadra</span>' : '<span class="mf-mal">' + esc(l.textos.join(' · ')) + '</span>');
         return '<tr><td>' + esc(l.linea.n) + (l.linea.para ? '<br><small class="suave">para ' + esc(l.linea.para) + '</small>' : '') + '</td>' +
           '<td class="material-num">' + esc(D().cantidadTexto(l.linea.c)) + ' × ' + esc(Material.euros(l.linea.i)) + '<br><small>' + esc(Material.euros(l.linea.c * l.linea.i)) + '</small></td>' +
-          '<td class="material-num' + (l.dRec ? ' mf-dif' : '') + '">' + celdaNum('rec', k, l.rec, 54) + '</td>' +
-          '<td class="material-num' + (l.dev > 0 ? ' mf-dif' : '') + '">' + celdaNum('dev', k, l.dev, 54) + '</td>' +
-          '<td class="material-num' + (l.dC ? ' mf-dif' : '') + '">' + celdaNum('fc', k, l.fc, 54) + '</td>' +
-          '<td class="material-num' + (l.dP ? ' mf-dif' : '') + '">' + celdaNum('fi', k, l.fi, 74, '0.01') + '</td>' +
+          '<td class="material-num' + (l.dRec ? ' mf-dif' : '') + '">' + celdaNum('rec', k, l.rec, 62) + '</td>' +
+          '<td class="material-num' + (l.dev > 0 ? ' mf-dif' : '') + '">' + celdaNum('dev', k, l.dev, 62) + '</td>' +
+          '<td class="material-num' + (l.dC ? ' mf-dif' : '') + '">' + celdaNum('fc', k, l.fc, 62) + '</td>' +
+          '<td class="material-num' + (l.dP ? ' mf-dif' : '') + '">' + celdaNum('fi', k, l.fi, 78, '0.01') + '</td>' +
           '<td class="material-num">' + (l.importe == null ? '' : esc(Material.euros(l.importe))) + '</td><td>' + est +
           (l.devTexto ? '<br><span class="mf-abono">' + esc(l.devTexto) + '</span>' : '') + '</td></tr>';
       }).join('');

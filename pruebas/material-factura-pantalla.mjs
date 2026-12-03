@@ -66,6 +66,7 @@ await comprobar('2b3. tras Tabulador y repintar, el cursor sigue en una casilla 
 await p.setViewportSize({ width: 1536, height: 900 });
 await p.waitForTimeout(400);
 await comprobar('2b4. a 1536 px la tabla cabe entera, sin cortarse por la derecha', p.evaluate(() => { const c = document.getElementById('ficha-pedido'); return c.scrollWidth <= c.clientWidth + 1; }), true);
+await comprobar('2b5. a 1536 px una casilla de la tabla enseña un número de dos cifras entero', p.evaluate(() => { const c = document.querySelector('#ficha-pedido [data-rec]'); return c.scrollWidth <= c.clientWidth; }), true);
 await p.setViewportSize({ width: 1700, height: 1100 });
 await poner('#mf-num', 'F-2026-77');
 await poner('#mf-base', '77.85');
