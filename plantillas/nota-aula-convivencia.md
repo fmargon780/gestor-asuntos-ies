@@ -39,7 +39,7 @@ Atentamente:
 
 **PARA DEVOLVER FIRMADO (sólo esta parte)**
 
-D./Dña. **{{TUTOR1}}** como padre/madre o tutor legal de **{{NOMBRE NATURAL}}** quedo enterado/a de los procedimientos que se van a seguir con mi hijo/a para mejorar su comportamiento en el centro.
+D./Dña.:tutor1 **{{TUTOR1}}** como padre/madre:tutor1 o tutor/a:tutor1 legal de **{{NOMBRE NATURAL}}** quedo enterado/a:tutor1 de los procedimientos que se van a seguir con mi hijo/a para mejorar su comportamiento en el centro.
 
 Firma
 
@@ -49,7 +49,7 @@ Firma
 
 ::: COMPROMISO DE SEGUIMIENTO DEL PROCESO EDUCATIVO
 
-D. ________________ y Dña. ________________ en calidad de padre y madre (o tutor/a legal) del alumno/a **{{NOMBRE NATURAL}}**
+D. ________________ y Dña. ________________ en calidad de padre y madre (o tutores legales) del alumno/a **{{NOMBRE NATURAL}}**
 
 **NOS COMPROMETEMOS A:**
 
@@ -65,11 +65,11 @@ D. ________________ y Dña. ________________ en calidad de padre y madre (o tuto
 
 ☐ Conocer, participar y apoyar la evolución de proceso educativo en colaboración con el profesorado del centro.
 
-☐ Concertar entrevistas con el tutor/a de nuestro hijo/a con cierta frecuencia.
+☐ Concertar entrevistas con el tutor o la tutora de nuestro hijo/a con cierta frecuencia.
 
 ☐ Fomentar el respeto por todos los componentes de la comunidad Educativa.
 
-**NOTA:** Señalar aquellas medidas que se comprometen a trabajar con sus hijos/as.
+**NOTA:** Señalar aquellas medidas que se comprometen a trabajar con su hijo/a.
 
 **Firma de los padres**
 

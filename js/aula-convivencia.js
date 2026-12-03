@@ -22,7 +22,7 @@
    ============================================================ */
 var AulaConvivencia = (function () {
 
-  var VERSION = 1;
+  var VERSION = 2;   /* 2 (fila 836): además, pone al día el Word de la nota si nadie lo ha cambiado */
   var MARCA = 'aula-convivencia.json';
   var RUTA = 'datos-biblioteca/aula-convivencia.json';
   var corriendo = false;
@@ -109,6 +109,35 @@ var AulaConvivencia = (function () {
     return r.documentosNuevos + r.correoNuevos;
   }
 
+  /* La huella de unos bytes (largo y suma FNV-1a): basta para saber si el Word es el que puso la versión anterior. */
+  function huella(buffer) {
+    var v = new Uint8Array(buffer), h = 0x811c9dc5;
+    for (var i = 0; i < v.length; i++) { h ^= v[i]; h = Math.imul(h, 16777619) >>> 0; }
+    return v.length + ':' + h.toString(16);
+  }
+
+  /* 4b. (Fila 836) El Word de la nota que puso la versión 1 pasa al de ahora, solo si es el mismo de entonces (su huella está
+     en `plantillasAnteriores`). Si alguien lo cambió, no se toca y sale un aviso ámbar. Devuelve cuántos ha puesto al día. */
+  async function ponerAlDiaLaNota(d, tipo) {
+    var puestos = 0, cambiados = [];
+    var lista = d.plantillasAnteriores || [];
+    for (var i = 0; i < lista.length; i++) {
+      var e = lista[i];
+      var doc = ((await Plantillas.cargar(App.E.gestor)).documentos || []).filter(function (p) { return p.id === e.id; })[0];
+      if (!doc || doc.fichero !== e.fichero) continue;
+      var carpeta = await Carpetas.crear(App.E.gestor, 'PLANTILLAS');
+      var actual;
+      try { actual = await (await (await carpeta.getFileHandle(doc.fichero)).getFile()).arrayBuffer(); } catch (err) { continue; }
+      var nuevo = await App.leerFicheroDeLaApp('plantillas/' + e.fichero, 'binario');
+      var hNuevo = huella(nuevo), hActual = huella(actual);
+      if (hActual === hNuevo) continue;
+      if (e.huellas.indexOf(hActual) !== -1) { await Carpetas.escribirBytes(carpeta, doc.fichero, nuevo); puestos++; }
+      else cambiados.push(doc.nombre);
+    }
+    if (cambiados.length) U.aviso('La nota del aula de convivencia la has cambiado tú: no la he puesto al día. Revisa “el tutor/a” y la parte para devolver firmada.', 'ambar');
+    return puestos;
+  }
+
   /* 5. La guía: la lista de tareas, si el tipo aún no tiene una escrita. Devuelve cuántas tareas ha puesto. */
   async function ponerGuia(d, tipo) {
     try { await GuiasDelCentro.ponerAlDia(); } catch (e) { /* se sigue con la que hay */ }
@@ -152,6 +181,7 @@ var AulaConvivencia = (function () {
       r.camposNuevos = await ponerCampos(datos, tipo);
       r.tiposDocumentoNuevos = await ponerTiposDeDocumento(datos);
       r.plantillasNuevas = await ponerPlantillas(datos, tipo);
+      r.plantillasAlDia = await ponerAlDiaLaNota(datos, tipo);
       r.tareas = await ponerGuia(datos, tipo);
       await Copias.guardar(gestor(), MARCA, { version: VERSION, aplicado: new Date().toISOString() });
       return r;
