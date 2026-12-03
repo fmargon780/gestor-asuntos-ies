@@ -41,6 +41,9 @@ var AulaConvivenciaTexto = (function () {
     valores['comenzarán'] = comenzaran(n);
   }
 
-  return { poner: poner, primerDia: primerDia, duracion: duracion, comenzaran: comenzaran, dias: dias };
+  /* Fila 837: de qué datos del asunto sale cada hueco (para «Volver a generar» al cambiar un dato). */
+  var datosDe = { 'primer día': ['Primer día'], 'duración': ['Días lectivos'], 'comenzarán': ['Días lectivos'] };
+
+  return { datosDe: datosDe, poner: poner, primerDia: primerDia, duracion: duracion, comenzaran: comenzaran, dias: dias };
 })();
 window.AulaConvivenciaTexto = AulaConvivenciaTexto;
