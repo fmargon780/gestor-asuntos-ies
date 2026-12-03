@@ -22,7 +22,7 @@ function comprobar(titulo, real, esperado) {
 /* ---------- la copia, montada como la acción ---------- */
 const copia = fs.mkdtempSync(path.join(os.tmpdir(), 'sitio-'));
 const FUERA = new Set(['_sitio', '.git', 'node_modules', 'docs', 'pruebas', 'plantilla', 'apps-script', 'herramientas', '.github',
-  'CLAUDE.md', '.claude', '.gitignore', '.vercelignore', 'vercel.json', 'README.md', 'package.json', 'package-lock.json', 'scripts']);
+  'CLAUDE.md', '.claude', '.gitignore', '.vercelignore', 'vercel.json', 'mudada', 'README.md', 'package.json', 'package-lock.json', 'scripts']);
 for (const e of fs.readdirSync(RAIZ)) { if (!FUERA.has(e)) fs.cpSync(path.join(RAIZ, e), path.join(copia, e), { recursive: true }); }
 const version = versionDeJs(fs.readFileSync(path.join(copia, 'js/version.js'), 'utf8'));
 const marca = marcaDeVersion(version);
@@ -61,7 +61,16 @@ comprobar('la <meta> repite la de vercel.json (menos frame-ancestors)', cspVerce
 
 /* ---------- la acción existe y hace lo que dice ---------- */
 const flujo = fs.readFileSync(path.join(RAIZ, '.github/workflows/publicar-github.yml'), 'utf8');
-comprobar('el flujo se lanza solo a mano', /^on:\n  workflow_dispatch:\n\n/m.test(flujo) && flujo.indexOf('push:') === -1, true);
+/* Fila 842: se lanza sola con cada subida a `main` que toque la app, y también a mano. */
+const reglas = (flujo.match(/^    paths:\n((?:      - .*\n)+)/m) || ['', ''])[1].split('\n').map((l) => l.replace(/^      - '?|'?$/g, '')).filter(Boolean);
+comprobar('el flujo se lanza a mano y con cada subida a main', /^on:\n  workflow_dispatch:\n  push:\n    branches: \[main\]\n/m.test(flujo), true);
+comprobar('la subida no lo dispara si solo toca docs, pruebas, .github, apps-script, herramientas, la mudanza, CLAUDE.md o vercel.json',
+  ['!docs/**', '!pruebas/**', '!.github/**', '!apps-script/**', '!herramientas/**', '!mudada/**', '!CLAUDE.md', '!vercel.json', '!.vercelignore', '!.claude/**'].filter((r) => reglas.indexOf(r) === -1), []);
+comprobar('sí lo dispara tocar este fichero o los dos programas que se ejecutan sobre la copia',
+  ['.github/workflows/publicar-github.yml', 'scripts/version-al-publicar.mjs', 'scripts/versionar-copia.mjs'].filter((r) => reglas.indexOf(r) === -1), []);
+comprobar('la regla «lo que no se copia no lo dispara»: cada carpeta que deja fuera la copia está en la lista de «no disparar»',
+  ['docs', 'pruebas', 'plantilla', 'apps-script', 'herramientas', 'mudada'].filter((c) => reglas.indexOf('!' + c + '/**') === -1), []);
+comprobar('el flujo sigue sin dejar cancelar una subida a medias', /cancel-in-progress: false/.test(flujo), true);
 comprobar('el flujo usa PAGES_TOKEN y sube al repositorio de la organización',
   flujo.indexOf('secrets.PAGES_TOKEN') !== -1 && flujo.indexOf('gestor-asuntos-ies/gestor-asuntos-ies.github.io.git') !== -1, true);
 comprobar('el flujo pone la hora de la versión, versiona y comprueba la versión servida',

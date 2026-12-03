@@ -1,11 +1,12 @@
 /* ============================================================
    version-al-publicar.mjs — la hora de la versión, escrita sola al
-   publicar en Vercel (fila 76, 25-sep-2026, docs/VERSION-AL-PUBLICAR.md).
+   publicar (fila 76, 25-sep-2026, docs/VERSION-AL-PUBLICAR.md).
 
-   vercel.json lo llama como `buildCommand`: dentro del propio proceso
+   Desde la fila 842 lo llama la acción .github/workflows/publicar-github.yml
+   (antes, el `buildCommand` de vercel.json): dentro del propio proceso
    de publicación cambia la línea `App.VERSION = '...';` de
    js/version.js por la hora de España de ese momento. Solo toca la
-   copia que Vercel va a servir: NUNCA hace un commit, y el fichero que
+   copia que se va a servir: NUNCA hace un commit, y el fichero que
    queda en git no cambia (así no hay nada que pueda disparar una
    publicación detrás de otra).
 

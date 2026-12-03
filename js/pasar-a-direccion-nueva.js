@@ -4,23 +4,18 @@
 
    Un navegador no deja pasar el permiso de una carpeta de una dirección a otra:
    en la dirección nueva hay que señalar las carpetas de nuevo, en cada ordenador.
-   Esta pieza hace dos cosas, cada una en su dirección:
-
-   1. En `asuntos.fmargon.com` y `gestor-de-asuntos.vercel.app`: el botón
-      «Pasar a la dirección nueva» (pantalla de entrada). Abre la dirección nueva
-      con `#pasar=<datos>`: el identificador de este ordenador (`gestor-ordenador`)
-      y el NOMBRE de cada carpeta recordada. Nunca una ruta de disco, un permiso ni una clave.
-   2. En `gestor-asuntos-ies.github.io`: lee `#pasar=` (y lo quita de la barra), guarda
-      el identificador si este ordenador aún no tiene uno, y enseña «Carpetas por señalar»:
-      una casilla por carpeta, que se marca al señalarla con ese mismo nombre. Hasta que las
-      dos primeras (asuntos abiertos y ARCHIVO) estén señaladas no se puede entrar, así que
-      no se guarda nada en ellas antes de tiempo.
+   Fila 842 (docs/842-PUBLICAR-EN-UN-SOLO-SITIO.md): las direcciones viejas ya solo dicen que la app se ha
+   mudado y nunca cargan la app, así que el botón «Pasar a la dirección nueva» se quitó. Queda la mitad que
+   vive en `gestor-asuntos-ies.github.io`: lee `#pasar=` (y lo quita de la barra), guarda
+   el identificador si este ordenador aún no tiene uno, y enseña «Carpetas por señalar»:
+   una casilla por carpeta, que se marca al señalarla con ese mismo nombre. Hasta que las
+   dos primeras (asuntos abiertos y ARCHIVO) estén señaladas no se puede entrar, así que
+   no se guarda nada en ellas antes de tiempo.
    ============================================================ */
 (function () {
   'use strict';
 
   var NUEVA = 'gestor-asuntos-ies.github.io';
-  var VIEJAS = ['asuntos.fmargon.com', 'gestor-de-asuntos.vercel.app'];
   var CLAVE_PENDIENTES = 'gestor-pasar';
 
   /* La clave con la que cada carpeta se recuerda en Almacen, cómo se llama en pantalla y si impide entrar. */
@@ -40,43 +35,7 @@
     try { if (valor === null) window.localStorage.removeItem(clave); else window.localStorage.setItem(clave, valor); } catch (e) { /* sin memoria del navegador */ }
   }
 
-  /* ---------- 1. el botón, en la dirección de siempre ---------- */
-
-  async function nombresRecordados() {
-    var lista = [];
-    for (var i = 0; i < CARPETAS.length; i++) {
-      try {
-        var h = await Almacen.leer(CARPETAS[i].clave);
-        if (h && typeof h.name === 'string' && h.name) lista.push([CARPETAS[i].clave, h.name.slice(0, 120)]);
-      } catch (e) { /* esa carpeta no se recuerda */ }
-    }
-    return lista;
-  }
-
-  async function enlaceNuevo() {
-    var datos = { o: U.ordenador(), c: await nombresRecordados() };
-    return 'https://' + NUEVA + '/#pasar=' + encodeURIComponent(JSON.stringify(datos));
-  }
-
-  /* En la misma pestaña: `window.open` con `noopener` devuelve siempre null y abriría dos. */
-  async function pasar() {
-    window.location.href = await enlaceNuevo();
-  }
-
-  function ponerBoton() {
-    var entrar = $('btn-entrar');
-    if (!entrar || $('btn-pasar-direccion')) return;
-    var caja = document.createElement('div');
-    caja.id = 'pasar-direccion';
-    caja.className = 'pasar-direccion';
-    caja.innerHTML = '<button id="btn-pasar-direccion" class="boton boton-ancho" type="button">Pasar a la dirección nueva</button>' +
-      '<p class="nota">La dirección nueva abre también en el instituto. Te dirá qué carpetas hay que señalar de nuevo en ' +
-      'este ordenador; no se pierde nada.</p>';
-    entrar.parentNode.insertBefore(caja, entrar.nextSibling);
-    $('btn-pasar-direccion').onclick = pasar;
-  }
-
-  /* ---------- 2. la lista, en la dirección nueva ---------- */
+  /* ---------- la lista, en la dirección nueva ---------- */
 
   /* Lee `#pasar=`, lo quita de la barra y apunta lo que falta señalar. Solo acepta lo que reconoce. */
   function leerEnlace() {
@@ -182,11 +141,10 @@
 
   var h = window.location.hostname;
   function arrancar() {
-    if (VIEJAS.indexOf(h) !== -1) ponerBoton();
-    else if (h === NUEVA) ponerLista();
+    if (h === NUEVA) ponerLista();
   }
   /* Los <script> van al final de la página: ya está todo pintado y se engancha antes de que js/inicio.js llame a App.arrancar(). */
   if ($('btn-entrar')) arrancar(); else document.addEventListener('DOMContentLoaded', arrancar);
 
-  window.PasarADireccionNueva = { enlaceNuevo: enlaceNuevo, repasar: repasar };
+  window.PasarADireccionNueva = { repasar: repasar };
 })();

@@ -16,16 +16,12 @@ Al terminar cualquier instrucción de la cola (`docs/COLA.md`):
 
 ## 1. Lo básico
 
-- Dirección publicada: **https://asuntos.fmargon.com** (dominio propio). La red del IES bloquea
-  también `vercel.app` y, desde la fila 89, `asuntos.fmargon.com` (de ahí la copia sin internet,
-  `docs/COPIA-SIN-INTERNET.md`). `gestor-de-asuntos.vercel.app` sigue viva, para `curl` desde fuera.
-- El dominio `fmargon.com` está comprado en la cuenta de Vercel; otras apps irán en subdominios.
-- Dirección nueva (fila 730, `docs/718-ABRIR-LA-APP-DESDE-GITHUB.md`): **https://gestor-asuntos-ies.github.io**, abre en el instituto; la sube a mano la acción `publicar-github.yml` (tras cada publicación en producción), con cada pieza pedida con `?v=<versión>`. No entra en demostración. `asuntos.fmargon.com` sigue igual, con el botón «Pasar a la dirección nueva» (fila 731, `js/pasar-a-direccion-nueva.js`): lleva el identificador del ordenador y los nombres de las carpetas; la nueva enseña «Carpetas por señalar» y no deja entrar hasta señalar abiertos y ARCHIVO.
+- Dirección publicada, la única (fila 842, `docs/842-PUBLICAR-EN-UN-SOLO-SITIO.md`): **https://gestor-asuntos-ies.github.io**, abre en el instituto. Fusionar en `main` la publica: la acción `publicar-github.yml` se lanza sola si se toca la app, con cada pieza pedida con `?v=<versión>`. No entra en demostración. Al abrirla desde un ordenador nuevo, enseña «Carpetas por señalar» y no deja entrar hasta señalar abiertos y ARCHIVO (`js/pasar-a-direccion-nueva.js`).
+- `asuntos.fmargon.com` y `gestor-de-asuntos.vercel.app` ya solo dicen que la app se ha mudado (`mudada/index.html`). La red del IES las bloquea; de ahí la copia sin internet (`docs/COPIA-SIN-INTERNET.md`), que se queda.
 - Repositorio: `fmargon780/gestor-asuntos-ies`, rama `main`, público.
-- **Un solo proyecto de Vercel** (`gestor-de-asuntos`). No crear otro.
 - **Cada dirección es un sitio distinto para el navegador**: al cambiarla hay que volver a
   señalar las carpetas y entrar. Los ajustes del centro viven en `_GESTOR`.
-- Dirección de prueba con datos inventados (filas 222, 710 y 713): **https://fmargon780.github.io/gestor-asuntos-ies/** (GitHub Pages, abre en el instituto; la publica la acción `pruebas-pages.yml` a mano, sin gastar Vercel; ya no hay rama `pruebas`). Solo entra en demostración, sola y sin señalar carpetas; nada se guarda y producción nunca la carga. Una fila grande aprobada por el segundo revisor se publica ahí desde su rama `fila-<nº>` y queda `ESPERA TU VISTAZO` hasta que Claude (chat) o Francisco la miran (`CLAUDE.md`, «La dirección de prueba»). `?demo=1&auto=1` sigue valiendo en cualquier dirección.
+- Dirección de prueba con datos inventados (filas 222, 710 y 713): **https://fmargon780.github.io/gestor-asuntos-ies/** (GitHub Pages, abre en el instituto; la publica la acción `pruebas-pages.yml` a mano; ya no hay rama `pruebas`). Solo entra en demostración, sola y sin señalar carpetas; nada se guarda y producción nunca la carga. Una fila grande aprobada por el segundo revisor se publica ahí desde su rama `fila-<nº>` y queda `ESPERA TU VISTAZO` hasta que Claude (chat) o Francisco la miran (`CLAUDE.md`, «La dirección de prueba»). `?demo=1&auto=1` sigue valiendo en cualquier dirección.
 
 ## 2. Francisco y los textos de la app
 
@@ -101,11 +97,10 @@ existir ya.** Lo principal, en una línea cada cosa:
 - Una carpeta recordada sin permiso se arregla pidiendo el permiso sobre ella (`PermisosCarpetas.pedir`), nunca mandando a señalarla otra vez (fila 318).
 - Un campo de fecha que guarda sin botón se engancha con `U.alTerminarFecha`, nunca con `change` (fila 314).
 - Todo código nuevo que escriba en las carpetas **de fondo** (sin que lo pida un botón) mira antes `SoloConsulta.activo()` y se salta (fila 260).
-- El repositorio es la versión buena; Vercel no publica nada solo: se publica a propósito, una vez por fila con código (`create_deployment`, `CLAUDE.md`), solo la app (`.vercelignore`: sin `docs/` ni `pruebas/`), y pone
-  sola la hora de la versión al publicar; la de `js/version.js` (hora real) es la de la copia sin internet.
+- El repositorio es la versión buena; fusionar en `main` publica solo la app, y la acción pone la hora de la versión; la de `js/version.js` (hora real) es la de la copia sin internet.
 - **Permiso permanente de Francisco**: una petición de cambios hacia `main` tras la aprobación del revisor la fusiona Claude Code solo (`CLAUDE.md`).
-- **Una fila es HECHA solo con las dos cosas** (fila 242): su commit está en `main` (`git merge-base --is-ancestor`) y Vercel lo ha publicado (`curl` a `js/version.js`, estado «Vercel» del commit o `list_deployments`).
-- Vercel: 100 publicaciones/día para toda la cuenta; `vercel.json` lleva `git.deploymentEnabled: false` y nunca `ignoreCommand` (las canceladas también cuentan); una sola publicación por fila con código, a propósito, tras fusionar en `main`. Los proyectos `gestor-soporte`, `parroquia-conteo-colectas-ais-dev` y `diplomator` no tienen trabajo desde julio: si vuelven a tener cola, lo primero es ponerles esta misma regla.
+- **Una fila es HECHA solo con las dos cosas** (fila 242): su commit está en `main` (`git merge-base --is-ancestor`) y la dirección nueva sirve esa versión (`curl` a `js/version.js` o la ejecución de `publicar-github.yml`).
+- `vercel.json` lleva `git.deploymentEnabled: false`, nunca `ignoreCommand`, y solo sirve `mudada/`.
 - Antes de colgar una función de `App`, mirar que el nombre esté libre. Un solo cuadro (`U.preguntar`) a la vez.
 - Ojo con `p.campos`: solo trae columnas con datos; para saber si existe, mirar la cabecera del CSV. Todos los campos de las plantillas se reúnen en `CamposLista.reunir` (fila 528: Ajustes → El centro → «Campos» y la ventana de «Campo variable», `js/campos-elegir.js`); las marcas no cambian.
 - Un módulo nuevo **no envuelve**: se engancha por un punto previsto (`window.Gestor.alRefrescar`) o uno nuevo. Sin remedio, con `U.envolver`, apuntado en `js/envolturas-esperadas.js`.
@@ -143,7 +138,7 @@ existir ya.** Lo principal, en una línea cada cosa:
 
 ## 8. Qué falta
 
-- El compañero: entrar en `https://asuntos.fmargon.com`, señalar sus carpetas de nuevo y coordinar tipos de asunto.
+- El compañero: entrar en `https://gestor-asuntos-ies.github.io`, señalar sus carpetas de nuevo y coordinar tipos de asunto.
 - Envío: pegar el script nuevo (filas 117, 130, 178 y 210), «Nueva versión» y «Probar».
 - Ver si la bandeja acierta con el tipo, y si Séneca acepta el largo del asunto.
 - Comprobar "Ajustar tamaño" real; asuntos vivos al cambiar curso; cuenta del centro; Ajustes: cargos y Provincia. Importar usuarios IdEA del alumnado, al reactivar a Francisco el perfil de Gestor de PASEN.

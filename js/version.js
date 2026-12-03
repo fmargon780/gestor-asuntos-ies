@@ -14,8 +14,9 @@
    que hace cola con las demás.
 
    DESDE LA FILA 76 (25-sep-2026, docs/VERSION-AL-PUBLICAR.md) la web
-   la pone sola: al publicar, Vercel ejecuta scripts/version-al-publicar.mjs
-   (el `buildCommand` de vercel.json), que cambia la línea de abajo por
+   la pone sola: al publicar, la acción .github/workflows/publicar-github.yml ejecuta
+   scripts/version-al-publicar.mjs sobre la copia (desde la fila 842 Vercel ya no
+   publica la app), que cambia la línea de abajo por
    la hora de España de ese momento en lo que va a servir, sin ningún
    commit. La escrita aquí es la que ven la copia sin internet (se
    genera de este fichero y solo se actualiza si cambia) y quien abra
@@ -31,4 +32,4 @@
    Una prueba (pruebas/hora-de-la-version.mjs) falla si la hora escrita
    va más de 15 minutos por delante de la real.
    ============================================================ */
-App.VERSION = '3-dic-2026 · 05:20';
+App.VERSION = '3-dic-2026 · 13:19';
