@@ -27,3 +27,15 @@
 .pap-papeletas { width: 90px; }
 .pap-sectores { display: flex; flex-wrap: wrap; gap: 6px; }
 .mensaje-lineas { white-space: pre-line; }
+
+/* Fila 813: la ventana de las actas de la mesa electoral. */
+.act-norma { width: 100%; box-sizing: border-box; }
+.act-bloques { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 10px; }
+.act-bloque { border: 1px solid var(--linea); border-radius: 8px; padding: 8px 10px; }
+.act-bloque h4 { margin: 0 0 6px; }
+.act-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
+.act-fila .act-nuevo { flex: 1 1 200px; min-width: 0; }
+.act-miembros { list-style: none; margin: 4px 0; padding: 0; }
+.act-miembros li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 0; }
+.act-aviso { margin: 4px 0 0; min-height: 1em; }
+.act-ambar { color: var(--ambar-texto, #8a5a00); }

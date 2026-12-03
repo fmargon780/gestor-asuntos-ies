@@ -106,11 +106,11 @@ var TareaPapel = (function () {
   }
 
   /* Añade a la lista del asunto una tarea de papel (o una sin papel, si `papel` va vacío). */
-  function anadir(a, h, texto, papel) {
+  function anadir(a, h, texto, papel, id) {
     texto = String(texto || '').trim();
     if (!texto) return Promise.resolve(null);
     return editar(a, h, function (hito) {
-      var g = { id: U.nuevoId('gp'), texto: texto };
+      var g = { id: id || U.nuevoId('gp'), texto: texto };
       if (papel) g.papel = papel;
       hito.guionPropio = (hito.guionPropio || []).concat([g]);
     });
@@ -239,6 +239,11 @@ var TareaPapel = (function () {
     for (var i = 0; i < lista.length; i++) {
       var g = lista[i], est = estado(a, g), todos = est.todos;
       if (todos && !g.hecho) {
+        /* Fila 785: un papel que enviamos y la guía dice «Después se espera a…»: no queda hecha, queda esperando (js/espera-despues.js). */
+        if (est.envio && window.EsperaDespues) {
+          if (EsperaDespues.estaEsperando(g)) continue;
+          if (await EsperaDespues.alQuedarEnviada(a, h, g)) { n++; continue; }
+        }
         await Hitos.marcarGuion(a.nombre, h.id, g.id, { hecho: true }); n++;
         /* Fila 782: enviado solo, por la Ventanilla, al llegar el registro de salida: la tarea que espera lo que vuelve salta igual que con «Marcar enviado». */
         if (est.envio && RecorridoTipo.viaEsVentanilla(est.envio.via) && window.PapelEsperaRecibir && est.pasos.some(function (p) { return p.k === 'enviado' && p.hecho && !p.aMano && !p.quien; })) {
@@ -277,6 +282,7 @@ var TareaPapel = (function () {
       var de = Hitos.buscar(await Hitos.hitosDe(a.nombre), h.id) || fresco;
       if (await acabarEsperasDeFirma(a, de)) { cambio = true; de = Hitos.buscar(await Hitos.hitosDe(a.nombre), h.id) || de; }
       if (await ponerHechas(a, de)) cambio = true;
+      if (window.PapelEsperaRecibir && await PapelEsperaRecibir.alEnviar(a)) cambio = true;   /* fila 785: el papel que tiene que llegar espera cuando se hace la tarea de encima */
       de = Hitos.buscar(await Hitos.hitosDe(a.nombre), h.id) || de;
       if (await copiarLoRegistrado(a, de)) cambio = true;   /* fila 783 */
       return cambio;

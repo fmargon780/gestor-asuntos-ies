@@ -148,6 +148,10 @@ var TiposUnir = (function () {
     if (desaparece.candidaturas) seQueda.candidaturas = true;   /* fila 347 */
     if (desaparece.actividades) seQueda.actividades = true;   /* fila 306: la marca de las actividades pasa al que se queda */
 
+    /* Fila 787 (tema 795): el tipo que se queda admite también las clases de tercero del que desaparece (sin repetir),
+       para que el asunto de un alumno pasado no quede como el de un organismo (`categoria` más abajo, en unirAsuntos). */
+    if (window.Nombres && Nombres.fijarCategorias) Nombres.fijarCategorias(seQueda, Nombres.categoriasDe(seQueda).concat(Nombres.categoriasDe(desaparece)));
+
     App.E.tipos = (App.E.tipos || []).filter(function (t) { return t !== desaparece; });
     await Borrados.marcar(App.E.gestor, 'tipos', viejo);
     await App.enFila(App.FICHERO_TIPOS, function () { return App.guardarTipos(); });

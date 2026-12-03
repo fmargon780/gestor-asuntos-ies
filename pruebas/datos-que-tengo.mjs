@@ -90,46 +90,31 @@ await p.waitForFunction(() => /No se sabe por dónde llegó/.test((document.quer
 const a5 = await fila(p, 'alumnado');
 await comprobar('5. vuelve a «No se sabe por dónde llegó.» y «En el gestor desde …»', [/No se sabe por dónde llegó\./.test(a5.texto[3]), /^En el gestor desde el /.test(a5.texto[1])], [true, true]);
 
-/* ---------- 6 y 7: la carpeta de la base de datos ---------- */
-console.log('--- 6 y 7. carpeta de la base de datos ---');
+/* ---------- 6 y 7: ya no hay carpeta de la base de datos (fila 189 del Centro de datos) ---------- */
+console.log('--- 6 y 7. sin carpeta de la base de datos ---');
 await p.evaluate(async () => {
+  /* Aunque en este ordenador quedara una carpeta recordada de antes, ya no se mira ni se ofrece. */
   const dir = Demo.carpetaDeMentira('BD');
-  const base = { acuerdo: 2, origen: 'x', cursoAcademico: '', campos: [{ clave: 'pil', etiqueta: 'PIL', apartado: 'A', tipo: 'si-no' }], alumnos: [{ idEscolar: '2100099', matriculado: true, datos: { pil: true } }] };
-  window.__bd = { dir, base };
-  await Carpetas.guardarJson(dir, 'ALUMNADO-BD.json', Object.assign({}, base, { generado: new Date(Date.now() + 5 * 86400000).toISOString() }));
+  await Carpetas.guardarJson(dir, 'ALUMNADO-BD.json', { acuerdo: 2, origen: 'x', cursoAcademico: '', campos: [], alumnos: [], generado: new Date(Date.now() + 5 * 86400000).toISOString() });
   await Almacen.guardar('alumnado-bd-carpeta', dir);
   DatosQueTengo.olvidarMirada();
   await DatosQueTengoVer.repintar(true);
 });
-await p.waitForFunction(() => /carpeta de la base de datos de alumnado hay uno/.test(document.querySelector('.dqt-tabla [data-fila="alumnado-bd"]').textContent), null, { timeout: 20000 });
-await comprobar('6. la carpeta de la base de datos anuncia uno más nuevo, con «Traerlo»', p.evaluate(() => !!document.querySelector('[data-fila="alumnado-bd"] [data-traer]')), true);
-await p.click('[data-fila="alumnado-bd"] [data-traer]');
-await p.waitForFunction(() => /^De la carpeta de la base de datos de alumnado\./.test(document.querySelector('.dqt-tabla [data-fila="alumnado-bd"]').children[3].textContent), null, { timeout: 20000 });
-await comprobar('6. traído de su carpeta: «De la carpeta de la base de datos de alumnado.»', (await fila(p, 'alumnado-bd')).texto[3], 'De la carpeta de la base de datos de alumnado.');
-await p.evaluate(async () => {
-  await Carpetas.guardarJson(window.__bd.dir, 'ALUMNADO-BD.json', { acuerdo: 99, generado: new Date(Date.now() + 9 * 86400000).toISOString(), campos: [], alumnos: [] });
-  DatosQueTengo.olvidarMirada();
-  await DatosQueTengoVer.repintar(true);
-});
-await p.waitForFunction(() => /Sí, pero no vale/.test(document.querySelector('.dqt-tabla [data-fila="alumnado-bd"]').textContent), null, { timeout: 20000 });
-await comprobar('7. un archivo más nuevo que no vale: «Sí, pero no vale: …» y sin botón', p.evaluate(() => [/acuerdo 99/.test(document.querySelector('[data-fila="alumnado-bd"]').textContent), document.querySelectorAll('[data-fila="alumnado-bd"] button').length]), [true, 0]);
+await p.waitForFunction(() => !document.querySelector('.dqt-tabla').textContent.includes('Mirando'), null, { timeout: 20000 });
+await comprobar('6. la fila del alumnado de la base de datos no habla de ninguna carpeta de la base de datos y no ofrece traer de ella', p.evaluate(() => {
+  const t = document.querySelector('.dqt-tabla').textContent;
+  return [/carpeta de la base de datos de alumnado/.test(t), !!document.querySelector('[data-fila="alumnado-bd"] [data-traer]')];
+}), [false, false]);
+await comprobar('7. el código ya no tiene lo de leer esa carpeta (traer, carpeta, permiso, mirarla)', p.evaluate(() => ['traer', 'carpeta', 'permiso', 'mirarCarpeta', 'CLAVE_CARPETA', 'senalarCarpeta'].map((k) => typeof AlumnadoBD[k])), ['undefined', 'undefined', 'undefined', 'undefined', 'undefined', 'undefined']);
 
 /* ---------- 9 y 10: Ajustes ---------- */
 console.log('--- 9 y 10. Ajustes ---');
-await p.evaluate(async () => { await Carpetas.guardarJson(window.__bd.dir, 'ALUMNADO-BD.json', Object.assign({}, window.__bd.base, { generado: new Date(Date.now() + 5 * 86400000).toISOString() })); App.ir('ajustes'); App.cambiarPestanaAjustes('centro'); document.getElementById('bloque-alumnado-bd').open = true; await AlumnadoBD.pintarAjustes(); });
-await comprobar('9. el bloque no nombra «Datos de matrícula», enseña la línea nueva y el enlace', p.evaluate(() => { const t = document.getElementById('bloque-alumnado-bd').textContent; return [t.includes('Datos de matrícula'), /Lo que tengo ahora: .* alumno.* y .* dato.*, del .* · \d{2}:\d{2}\. Llegó de la carpeta de la base de datos de alumnado\./.test(t), t.includes('Ver todo lo que tengo')]; }), [false, true, true]);
+await p.evaluate(async () => { App.ir('ajustes'); App.cambiarPestanaAjustes('centro'); await AlumnadoBD.pintarAjustes(); });
+await comprobar('9. en Ajustes › El centro ya no está «Carpeta de la base de datos de alumnado» ni su enlace; el Centro de datos sí', p.evaluate(() => [
+  !!document.getElementById('bloque-alumnado-bd'), !!document.getElementById('alumnado-bd-carpeta'), !!document.getElementById('alumnado-enlace-carpeta-bd'),
+  /Carpeta de la base de datos de alumnado/.test(document.getElementById('pantalla-ajustes').textContent), !!document.getElementById('bloque-centro-de-datos')]), [false, false, false, false, true]);
 await p.evaluate(() => { document.getElementById('bloque-traer-alumnado').open = false; });
-await p.evaluate(() => document.getElementById('alumnado-enlace-lo-que-tengo').click());
-await p.waitForFunction(() => document.getElementById('bloque-traer-alumnado').open && !document.getElementById('pantalla-herramientas').classList.contains('oculto'), null, { timeout: 10000 });
-await comprobar('9. el enlace lleva a Herramientas con «Traer el alumnado» abierto', p.evaluate(() => !!document.getElementById('bloque-traer-alumnado').offsetParent), true);
-await comprobar('10. una carpeta sin ALUMNADO-BD.json: aviso ámbar', p.evaluate(async () => {
-  await Almacen.guardar('alumnado-bd-carpeta', Demo.carpetaDeMentira('VACIA'));
-  App.irASeccionDeAjustes(document.getElementById('bloque-alumnado-bd'));
-  await new Promise((r) => setTimeout(r, 900));
-  await AlumnadoBD.pintarAjustes();
-  const av = document.getElementById('alumnado-bd-aviso');
-  return [av.textContent, av.classList.contains('oculto')];
-}), ['En esta carpeta no está ALUMNADO-BD.json. Señala la que lo tiene.', false]);
+await comprobar('10. «Traer el alumnado ahora» sigue en Herramientas, dentro de «Traer el alumnado»', p.evaluate(() => !!document.querySelector('#bloque-traer-alumnado #alumnado-bd-traer')), true);
 
 /* ---------- 11: dos ordenadores ---------- */
 console.log('--- 11. dos apuntes del mismo fichero ---');

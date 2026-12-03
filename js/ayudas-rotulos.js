@@ -231,7 +231,7 @@ var AyudasNucleo = AyudasNucleo || {};
     'retocar': 'Abre la plantilla para cambiar su texto y sus campos variables.',
     'seguir': 'Continúa con lo elegido.',
     'seguir eligiendo': 'Vuelve a la lista para marcar más.',
-    'señalar la carpeta': 'Señala en tu ordenador la carpeta de la base de datos.',
+    'señalar la carpeta': 'Señala en tu ordenador la carpeta que se pide aquí.',
     'solo en esta': 'Aplica el cambio solo a esta plantilla.',
     'subir listados de séneca': 'Sube los listados de entrada y salida que bajaste de Séneca.',
     'sustituir el fichero': 'Pon otro fichero en lugar del actual.',

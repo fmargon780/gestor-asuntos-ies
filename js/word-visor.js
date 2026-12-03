@@ -56,12 +56,17 @@ var WordVisor = (function () {
     ignoreLastRenderedPageBreak: true, renderHeaders: true, renderFooters: true, useBase64URL: true
   };
 
-  /* Fila 280 («Convertir en plantilla»): pintar un Word en cualquier contenedor, sin la capa del visor. */
-  async function pintarEn(contenedor, blob) {
+  /* Pinta el Word y lo reparte en hojas como en Word (fila 818, js/word-paginar.js). Todos los sitios que enseñan un
+     Word pasan por aquí: el visor, la muestra de una plantilla, «Retocar», la bandeja, el PDF y «Generar para todos». */
+  async function pintar(contenedor, blob) {
     var docx = await librerias();
     contenedor.innerHTML = '';
     await docx.renderAsync(blob, contenedor, null, OPCIONES_DE_PINTADO);
+    if (window.WordPaginar) await WordPaginar.paginar(contenedor);
   }
+
+  /* Fila 280 («Convertir en plantilla»): pintar un Word en cualquier contenedor, sin la capa del visor. */
+  async function pintarEn(contenedor, blob) { await pintar(contenedor, blob); }
 
   function construir() {
     if (capa) return;
@@ -110,9 +115,7 @@ var WordVisor = (function () {
     document.body.classList.add('con-word-visor');
     if (window.FichaTrabajoVisor) FichaTrabajoVisor.alAbrir('word-visor');   /* fila 425: en la columna derecha de «Trabajo» */
     try {
-      var docx = await librerias();
-      hoja.innerHTML = '';
-      await docx.renderAsync(blob, hoja, null, OPCIONES_DE_PINTADO);
+      await pintar(hoja, blob);
     } catch (e) {
       hoja.innerHTML = '<p class="explica">No he podido enseñar este Word: ' + U.escapar(U.mensajeDeError(e)) + '</p>';
     }
@@ -186,13 +189,12 @@ var WordVisor = (function () {
   /* Fila 294: el PDF de un Word sin enseñar el visor. El Word se pinta en un contenedor fuera de la vista, con las mismas
      clases que la hoja del visor (mismo corte de páginas), y se quita al acabar. */
   async function pdfDe(blob, opciones) {
-    var docx = await librerias();
     var fuera = document.createElement('div');
     fuera.className = 'word-visor-hoja word-visor-fuera';
     fuera.setAttribute('aria-hidden', 'true');
     document.body.appendChild(fuera);
     try {
-      await docx.renderAsync(blob, fuera, null, OPCIONES_DE_PINTADO);
+      await pintar(fuera, blob);
       return await hacerPdfDe(Array.prototype.slice.call(fuera.querySelectorAll('section.docx')), opciones);
     } finally { fuera.remove(); }
   }

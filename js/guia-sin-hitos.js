@@ -38,6 +38,13 @@ var GuiaSinHitos = (function () {
     var elegida = 0, arrastrada = null, mostrada = null;
     var elegidos = {};   /* «Ver la guía para»: dato -> valor; solo para mirar, no se guarda */
     if (window.GuiasCuando) GuiasCuando.ponerTipo(nombreTipo, { conClase: true });
+    /* Fila 824: los cambios hechos en los asuntos de este tipo, para repasarlos aquí (js/cambios-asuntos-repaso.js). */
+    var R = window.CambiosAsuntosRepaso && window.CambiosAsuntos ? CambiosAsuntosRepaso.crear(nombreTipo, {
+      tareas: tareas, nuevoId: GuiasGuion.nuevoId,
+      elegirTarea: function (i) { elegida = i; pintarTodo(); },
+      alEnseniar: function () { pintarDetalle(); },
+      cerrarEditor: function () { $('cuadro-cancelar').click(); }
+    }) : null;
 
     var cuadro = document.querySelector('#capa .cuadro');
     var esperar = U.preguntar('Guía de ' + nombreTipo,
@@ -47,7 +54,7 @@ var GuiaSinHitos = (function () {
         '<div class="gsh-cab-herr"><button type="button" class="boton" id="gsh-cancelar">Cancelar</button>' +
         '<button type="button" class="boton boton-principal" id="gsh-guardar">Guardar</button></div></div>' +
       '<div class="gsh-dos"><div class="gsh-izq">' +
-        '<div class="gsh-ver" id="gsh-ver"></div><div id="gsh-lista" class="gsh-lista"></div>' +
+        '<div class="gsh-cambios oculto" id="gsh-cambios"></div><div class="gsh-ver" id="gsh-ver"></div><div id="gsh-lista" class="gsh-lista"></div>' +
         '<div class="gsh-anadir"><button type="button" class="boton" id="gsh-anadir">+ Añadir una tarea</button>' +
         '<button type="button" class="boton" id="gsh-anadir-rotulo">+ Añadir rótulo</button></div></div>' +   /* fila 706 */
       '<div class="gsh-der" id="gsh-der"></div></div>',
@@ -72,6 +79,7 @@ var GuiaSinHitos = (function () {
           : '<span class="gsh-marca gsh-marca-aviso">📁 Encima no hay una tarea de papel: no copia</span>');
       }
       if (c) m.push('<span class="gsh-marca gsh-marca-solo-si">' + esc(SoloSi.etiqueta(c)) + '</span>');
+      if (window.GuiaEsperaA && GuiaEsperaA.etiqueta(g)) m.push('<span class="gsh-marca gsh-marca-espera">' + esc(GuiaEsperaA.etiqueta(g)) + '</span>');   /* fila 785 */
       if (String(g.comoSeHace || '').trim()) m.push('<span class="gsh-marca">Cómo se hace</span>');
       return m.length ? '<div class="gsh-marcas">' + m.join('') + '</div>' : '';
     }
@@ -102,7 +110,9 @@ var GuiaSinHitos = (function () {
       pintarTodo();
     }
     function elegir(i) {
-      if (elegida === i) return;
+      var venia = !!(R && R.mostrando);   /* fila 824: si se enseñaban los cambios de los asuntos, ahora se enseña la tarea */
+      if (R) R.deja();
+      if (elegida === i && !venia) return;
       elegida = i;
       Array.prototype.forEach.call(document.querySelectorAll('#gsh-lista .gsh-fila'), function (f) { f.classList.toggle('elegida', +f.dataset.pos === i); });
       pintarDetalle();
@@ -166,6 +176,7 @@ var GuiaSinHitos = (function () {
     function pintarDetalle() {
       guardarCopiaMostrada();
       var caja = $('gsh-der'), g = tareas[elegida];
+      if (R && R.mostrando && caja) { mostrada = null; R.pintarDetalle(caja); return; }
       mostrada = g || null;
       if (!caja) return;
       if (!g) { caja.innerHTML = '<p class="vacio">Elige una tarea de la lista para verla entera.</p>'; return; }
@@ -174,7 +185,8 @@ var GuiaSinHitos = (function () {
         '<div class="gsh-grupo"><label class="etiqueta" for="gsh-d-frase">' + (rot ? 'Rótulo' : 'Frase') + '</label><input class="campo" id="gsh-d-frase" value="' + esc(g.texto) + '"></div>' +
         (rot ? '' : '<div class="gsh-dos-grupos"><div class="gsh-grupo"><label class="etiqueta">Papel</label>' +
           (window.TareaPapelPintar ? TareaPapelPintar.selectorHTML('gsh-papel', g.papel, 'Papel de la tarea ' + numeroDe(elegida)) : '') +
-          '<div id="gsh-recorrido"></div></div><div class="gsh-grupo" id="gsh-cuando-sitio"></div></div>' +
+          '<div id="gsh-recorrido"></div></div><div class="gsh-grupo"><div id="gsh-cuando-sitio"></div>' +
+          (window.GuiaEsperaA ? '<div class="gsh-espera">' + GuiaEsperaA.selectorHTML(g) + '</div>' : '') + '</div></div>' +   /* fila 785: «Después se espera a» */
           '<div class="gsh-grupo"><label class="etiqueta" for="gsh-d-como">Cómo se hace <span class="gsh-opcional">(opcional)</span></label>' +   /* fila 707 */
           '<textarea class="campo gsh-como" id="gsh-d-como" placeholder="Explicación, pasos, ruta de Séneca o normativa">' + esc(g.comoSeHace) + '</textarea></div>' +
           (window.TareaCopiarEditor ? '<div class="gsh-grupo"><label class="rt-opcion"><input type="checkbox" id="gsh-d-copiar"' + (g.accion === 'copiar' ? ' checked' : '') + '> Copia a otra carpeta el papel de la tarea de encima</label>' +
@@ -200,6 +212,7 @@ var GuiaSinHitos = (function () {
           $('gsh-cuando-sitio').appendChild(bloque);
           bloque.addEventListener('change', alCambiarCuando);
         }
+        if (window.GuiaEsperaA) GuiaEsperaA.enganchar($('gsh-d-espera'), g, pintarLista);
         var cop = $('gsh-d-copiar');
         if (cop) {
           var ponerForm = function () {
@@ -227,6 +240,7 @@ var GuiaSinHitos = (function () {
       guardarCopiaMostrada();
       tareas.forEach(function (g) {
         g.texto = String(g.texto || '').trim();
+        if (window.GuiaEsperaA) GuiaEsperaA.limpiar(g);
         if (g.rotulo) { delete g.papel; delete g.comoSeHace; delete g.soloSi; return; }
         var como = String(g.comoSeHace || '').trim();
         if (como) g.comoSeHace = como; else delete g.comoSeHace;
@@ -242,9 +256,11 @@ var GuiaSinHitos = (function () {
     $('gsh-cancelar').onclick = function () { $('cuadro-cancelar').click(); };
     $('gsh-guardar').onclick = function () { $('cuadro-aceptar').click(); };
     pintarTodo();
+    if (R) R.cargar($('gsh-cambios'));
 
     return esperar.then(function (ok) {
       if (cuadro) cuadro.classList.remove('cuadro-gsh');
+      if (R) R.alTerminar(!!ok);
       if (!ok) return null;
       limpias();
       var guion = GuiasGuion.normalizar(tareas);   /* sin frase, la tarea no se guarda */

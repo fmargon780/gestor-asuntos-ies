@@ -191,7 +191,7 @@ function tablaSinBordes(lineas) {
   return '<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders>' +
     ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((b) => '<w:' + b + ' w:val="nil"/>').join('') +
     '</w:tblBorders></w:tblPr><w:tblGrid>' + celdas.map(() => '<w:gridCol w:w="' + ancho + '"/>').join('') +
-    '</w:tblGrid><w:tr>' + celdas.join('') + '</w:tr></w:tbl><w:p/>';
+    '</w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>' + celdas.join('') + '</w:tr></w:tbl><w:p/>';   /* fila 813: el bloque de firmas no se parte entre páginas */
 }
 
 function parrafoLineaGruesa() {

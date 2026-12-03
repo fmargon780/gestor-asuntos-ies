@@ -143,8 +143,27 @@
       fila.forEach(function (celda, k) { pt.drawText(celda, { x: [50, 230, 420][k], y: 700 - i * 16, size: 11, font: letraT }); });
     });
     await conNumero(o.pabloClave, carpeta, o.hace(1), 'LISTADO', 'pdf', await tabla.save(), 'application/pdf');
+    /* Fila 812: una tabla con líneas (3 columnas, cabecera, una celda unida) y un recuadro con texto. */
+    var conLineas = await PDFLib.PDFDocument.create();
+    var letraL = await conLineas.embedFont(PDFLib.StandardFonts.Helvetica);
+    var pl = conLineas.addPage([595, 842]);
+    pl.drawText('Relación de ejemplo del centro', { x: 50, y: 780, size: 14, font: letraL });
+    var xsL = [50, 230, 410, 545], ysL = [740, 716, 692, 668, 644];
+    ysL.forEach(function (y) { pl.drawLine({ start: { x: xsL[0], y: y }, end: { x: xsL[3], y: y }, thickness: 0.8 }); });
+    xsL.forEach(function (x, k) {   /* la última fila lleva Curso y Grupo unidos: sin la línea de en medio */
+      pl.drawLine({ start: { x: x, y: ysL[0] }, end: { x: x, y: ysL[k === 2 ? 3 : 4] }, thickness: 0.8 });
+    });
+    [['Alumno', 'Curso', 'Grupo'], ['Marina Aguilar', '1 de la ESO', '1 A'], ['Pablo Aguilar', '3 de la ESO', '3 A'], ['Noa Castro', 'Sin curso asignado', '']].forEach(function (fila, i) {
+      fila.forEach(function (celda, k) { if (celda) pl.drawText(celda, { x: xsL[k] + 6, y: ysL[i] - 16, size: 11, font: letraL }); });
+    });
+    pl.drawRectangle({ x: 50, y: 520, width: 495, height: 70, borderWidth: 0.8, color: PDFLib.rgb(1, 1, 1), borderColor: PDFLib.rgb(0, 0, 0) });
+    pl.drawText('Este documento no vale sin el sello del centro.', { x: 60, y: 560, size: 11, font: letraL });
+    pl.drawText('Fecha: ' + fechaEnLetra(o.hace(3)), { x: 50, y: 480, size: 11, font: letraL });
+    await conNumero(o.pabloClave, carpeta, o.hace(3), 'RELACION', 'pdf', await conLineas.save(), 'application/pdf');
+    /* Fila 818: un Word de varias páginas, para ver cómo se parte en hojas. */
+    if (window.Demo.wordLargo) await window.Demo.wordLargo.escribir(carpeta);
   }
 
   window.Demo = window.Demo || {};
-  window.Demo.plantilla = { construir: construir, construirPdf: construirPdf, docx: docx, p: p, r: r, WORD: WORD };
+  window.Demo.plantilla = { construir: construir, construirPdf: construirPdf, docx: docx, p: p, r: r, WORD: WORD, zip: zip };
 })();

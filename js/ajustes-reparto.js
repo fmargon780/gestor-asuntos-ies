@@ -68,7 +68,6 @@ var AjustesReparto = (function () {
     { id: 'bloque-carpetas', donde: 'ordenador', otras: 'Dropbox, Drive, nube, abiertos, ARCHIVO, señalar carpetas, solo consultar' },
     { id: 'bloque-rutas', donde: 'ordenador', otras: 'ruta, copiar ruta, dónde está Dropbox, dónde está la nube, Google Drive' },
     { id: 'bloque-largo-rutas', donde: 'ordenador', otras: 'largo, caracteres, nombre largo' },
-    { id: 'bloque-alumnado-bd', donde: 'ordenador', otras: 'base de datos, Drive, matrícula' },
     { id: 'bloque-centro-de-datos', donde: 'ordenador', otras: 'centro de datos, listados, Séneca, Drive' },
     { id: 'bloque-bandeja', donde: 'ordenador', otras: 'Gmail, Drive, correos que llegan, etiqueta GESTOR' },
     { id: 'bloque-envio-correo', donde: 'ordenador', otras: 'Gmail, script, enviar, cuenta' },
@@ -80,6 +79,7 @@ var AjustesReparto = (function () {
     { id: 'bloque-plan-guias', donde: 'herramientas', otras: 'guías, tareas, hitos, plan, aplicar, listas comunes, limpiar' },   /* fila 551 */
     { id: 'bloque-repaso-lista', donde: 'herramientas', otras: 'guías, tareas, hitos, repaso, fases, listas comunes, aplicar, unir' },   /* fila 657 */
     { id: 'bloque-repaso-donde', donde: 'herramientas', otras: 'guías, tareas, dónde se hace, sitios, repaso, aplicar, documento' },   /* fila 659 */
+    { id: 'bloque-molde-nuevo', donde: 'herramientas', otras: 'tipos, guías, tareas, molde nuevo, sin hitos, lista de tareas, pasar, unir' },   /* fila 787 */
     { id: 'bloque-tipos-uso', donde: 'herramientas', otras: 'tipos, uso, guías, desactivar, limpiar, enviar a Claude' },   /* fila 543 */
     { id: 'bloque-fichas-archivo', donde: 'herramientas', otras: 'fichas, ARCHIVO, poner en orden' },
     { id: 'bloque-contacto-migracion', donde: 'herramientas', otras: 'contacto, teléfono, correo, abiertos' },
@@ -245,7 +245,6 @@ var AjustesReparto = (function () {
       if (b) b.onclick = function () { irASeccion(selector); };
     }
     enlace('alumnado-enlace-traer', '#bloque-traer-alumnado');
-    enlace('alumnado-enlace-carpeta-bd', '#bloque-alumnado-bd');
     enlace('copias-enlace-restaurar', '#bloque-restaurar-copia');
   }
 

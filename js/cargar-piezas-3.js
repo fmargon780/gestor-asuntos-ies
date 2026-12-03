@@ -226,6 +226,9 @@
     'js/repaso-donde.js',   // fila 659
     'js/repaso-donde-aplicar.js',
     'js/repaso-donde-pantalla.js',
+    'js/molde-nuevo.js',   // fila 787
+    'js/molde-nuevo-aplicar.js',
+    'js/molde-nuevo-pantalla.js',
     'js/tipos-y-su-uso.js',   // fila 543
     'js/tipos-y-su-uso-enviar.js',
     'js/campos-calculados-pasos.js',
@@ -275,6 +278,7 @@
     // Fila 724: «Crear varios desde una lista» con el aviso de la intranet. Después de js/aula-convivencia.js y de js/asuntos-nuevo-crear.js.
     'js/aula-aviso-leer.js',
     'js/aula-aviso-pantalla.js',
+    'js/espera-despues.js',   // fila 785: «Después se espera a» (antes de js/papel-espera-recibir.js)
     'js/papel-espera-recibir.js',
     // Fila 306: las actividades extraescolares. Después de js/encargos.js, js/asunto-de-grupo.js, js/personas-del-grupo.js y js/ficha-tarjetas.js.
     'js/actividades.js',
@@ -302,6 +306,7 @@
     'js/candidaturas-ficha.js',
     'js/candidaturas-lista.js',
     'js/candidaturas-papeletas.js',   // fila 571
+    'js/candidaturas-actas.js',   // fila 813
     'js/actividades-tabla.js',   // fila 311: la tabla de datos y el tipo del certificado
     'js/libros-hecho.js',   // fila 501: los libros por nivel y su cruce con la matrícula
     'js/libros-ficha.js',   // fila 501: la ficha de entrega de libros
@@ -338,6 +343,10 @@
     'js/tarea-espera.js',   // fila 702: la espera es de la tarea, con su día para volver a mirar (antes de js/asunto-sin-hitos-falta.js)
     'js/asunto-sin-hitos-falta.js',   // fila 701: «Falta: <dato>» en una tarea, que se rellena ahí mismo
     'js/guia-sin-hitos-mapa.js',   // fila 737: el recorrido del papel y «Ver la guía para»
+    'js/guia-espera-a.js',   // fila 785: «Después se espera a» en el editor de la guía
+    'js/cambios-asuntos.js',   // fila 824: lo que se cambia en un asunto de lista de tareas se apunta
+    'js/cambios-asuntos-pasar.js',   // fila 824: «Pasar a la guía» y «Dejarlo en su asunto»
+    'js/cambios-asuntos-repaso.js',   // fila 824: el repaso, dentro del editor de la guía
     'js/guia-sin-hitos.js',   // fila 701: el editor de la guía como lista de tareas (usa Guias, GuiasCuando y GuiasGuion)
     'js/generar-enviar-cabecera.js',   // fila 695: «Generar documento ▾» y «Enviar ▾» de la cabecera del asunto (después de js/ficha-menus.js)
     'js/tarea-hecha.js',   // fila 671

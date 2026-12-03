@@ -2,7 +2,7 @@
 
 **Título llano:** Que la app avise si llega una factura que ya tenemos
 **Para qué:** que no se meta dos veces la misma factura de un proveedor: mismo proveedor, mismo número y mismo año.
-**Partes del tema 793:** Que la app avise si llega una factura que ya tenemos · Que la app proponga el asunto igual en correos y documentos (fila 811)
+**Partes del tema 793:** Que la app avise si llega una factura que ya tenemos · Que la app proponga el asunto igual en correos y documentos (fila 811) · Que la app guarde en su sitio lo que devuelve la Ventanilla (fila 826)
 
 ## Lo que escribió Francisco
 

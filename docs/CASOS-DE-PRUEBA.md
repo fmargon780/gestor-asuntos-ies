@@ -51,7 +51,15 @@ La descripción «CASO …» solo se ve en «⋯» → «Cambiar el asunto»; el
 | Copiar tras una tarea de papel (fila 783) | `pruebas/guia-como-lista-de-tareas.mjs`, apartados 3 y 11: la guía de un tipo «sin hitos» con «Hacer el oficio» (papel OFICIO COPIA, que se registra) seguida de «Copiar a Ausencias»; antes del registro no se copia, tras el registro aparece el fichero en la carpeta y la tarea queda hecha |
 | «Añadir uno ya hecho…» (fila 786) | `pruebas/tarea-de-papel.mjs`, apartados 8, 8b y 32: el menú de «Generar documento ▾» de una tarea de papel que hacemos lleva «Añadir uno ya hecho…» detrás de «Otra plantilla…», abre la ventana de añadir con el tipo puesto; con una sola plantilla también es menú |
 | Mucha gente y mucho archivo | Inicio con decenas de asuntos; «Archivo» con tres cursos |
+| «Después se espera a» (fila 785) | `pruebas/espera-despues.mjs`: el editor de la guía (desplegable y marca ⏳); una tarea sin papel que espera al marcarla y se hace con «Ya ha llegado»; una nota enviada que espera en vez de quedar hecha; «Recibir…» que espera al hacerse la de encima; `pruebas/aula-convivencia.mjs`, apartados 17b y 18, para la expulsión al aula |
+
+## Documentos
+| Caso | Cómo verlo |
+|---|---|
+| PDF sin Word con tabla y recuadro con líneas (fila 812) | asunto «Aguilar Ponce, Pablo» → Documentos → «RELACION» → ⋮ → «Convertir en plantilla»: tabla de 4 × 3 con la última fila unida y un recuadro (con `?demo=1&auto=1`) |
 
 ## Todavía sin caso (se añadirán cuando una fila los necesite)
 Un asunto con 30 tareas · un asunto cerrado y reabierto · documentos Word en cantidad · tipo desactivado, plantilla sin uso, campo de lista vacío con «Solo si» y
 plazos en festivo o en el cambio de curso · los listados de Séneca en Latin-1 con `;` y fechas `dd/mm/aaaa` (los de la demostración se escriben en UTF-8).
+
+- (fila 824) Con `?demo=1&auto=1&aula=1`, el tipo EXPULSIÓN AULA CONVICENCIA trae cambios por repasar de cada clase (`js/demo/datos-cambios.js`): una tarea añadida igual en dos asuntos, una frase cambiada, una tarea borrada, un dato añadido y una plantilla usada.

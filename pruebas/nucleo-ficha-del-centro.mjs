@@ -223,13 +223,13 @@ await comprobar('6. la copia es la nueva', (await leerCopia(p)).origen, 'centro-
 const relevo = await ver(p);
 await comprobar('6. y los tres textos pasan a los nuevos', [/^Datos del Centro de datos del /.test(relevo.ficha.pie), /^Datos del Centro de datos del /.test(relevo.pieSuelto), relevo.porDonde, FRASE_CD.test(relevo.nota)],
   [true, true, 'Del Centro de datos. Lo hace el propio Centro de datos.', true]);
-/* 7: una carpeta de la base de datos con un fichero más viejo */
+/* 7: desde la fila 189 del Centro de datos ya no se lee ninguna carpeta de la base de datos, aunque quede una recordada con un fichero más viejo */
 await p.evaluate(async (viejo) => {
   const dir = Demo.carpetaDeMentira('BD');
   await Carpetas.guardarJson(dir, 'ALUMNADO-BD.json', viejo);
   await Almacen.guardar('alumnado-bd-carpeta', dir);
 }, ficha('bd-alumnado-ies', dia(-5)));
-await comprobar('7. el fichero viejo no se copia', p.evaluate(async () => { const r = await AlumnadoBD.traer(false, true); return [r.ok, r.copiado]; }), [true, false]);
+await comprobar('7. el gestor ya no sabe leer esa carpeta', p.evaluate(() => [typeof AlumnadoBD.traer, typeof AlumnadoBD.carpeta]), ['undefined', 'undefined']);
 await comprobar('7. la copia sigue siendo la del Centro de datos', (await leerCopia(p)).origen, 'centro-de-datos-ies');
 const tras = await ver(p);
 await comprobar('7. y la tabla no dice que haya otro más nuevo', p.evaluate(() => /^No\./.test(document.querySelector('.dqt-tabla [data-fila="alumnado-bd"]').lastElementChild.textContent.trim())), true);

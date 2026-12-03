@@ -52,7 +52,7 @@ await comprobar('2. «El centro», en el orden del documento', titulos('#ajustes
   ['Datos del centro y firma', 'Asunto y extracto', 'Cargos del centro', 'Quién usa la aplicación', 'Membrete', 'Sello y firma en el papel', 'Calendario y responsables', 'Fases', 'Sitios',
     'Días de aviso', 'Copias de seguridad', 'Impresos', 'Alumnado y personal', 'Campos']);   /* fila 528: la lista de campos */   /* filas 309 y 326 (ya no hay «Buzón de soporte») */
 await comprobar('2. «Este ordenador»: las ocho', titulos('#ajustes-tab-ordenador > details.bloque-ajustes'),
-  ['Carpetas de este ordenador', 'Rutas de las carpetas', 'Largo de las rutas', 'Carpeta de la base de datos de alumnado', 'Carpeta del Centro de datos', 'Bandeja de correos', 'Enviar correo', 'El ayudante de Séneca']);
+  ['Carpetas de este ordenador', 'Rutas de las carpetas', 'Largo de las rutas', 'Carpeta del Centro de datos', 'Bandeja de correos', 'Enviar correo', 'El ayudante de Séneca']);
 await comprobar('2. el sitio de paso no guarda ninguna sección', pagina.$$eval('#ajustes-tab-mantenimiento > details', (e) => e.length), 0);
 await comprobar('2. no hay «Campos propios» ni una sección «Hitos»', pagina.evaluate(() => [...document.querySelectorAll('#pantalla-ajustes .bloque-titulo')].map((t) => t.textContent.trim()).filter((t) => t === 'Campos propios' || t === 'Hitos')), []);
 await comprobar('2. «Impresos» lleva el catálogo dentro y no hay otra sección «Impresos»',
@@ -61,7 +61,7 @@ await comprobar('2. «Impresos» lleva el catálogo dentro y no hay otra secció
 await comprobar('2. «Alumnado y personal» lleva dentro las tres, en su orden',
   pagina.$$eval('#alumnado-personal-cuerpo > details', (e) => e.map((x) => x.id)), ['bloque-ficheros-datos', 'bloque-frescura', 'bloque-abreviar-grupos']);
 await comprobar('2. y arriba, los dos enlaces', pagina.$$eval('#alumnado-personal-cuerpo .enlace', (e) => e.map((x) => x.textContent.trim())),
-  ['Traer el alumnado', 'Carpeta de la base de datos de alumnado']);
+  ['Traer el alumnado']);
 await comprobar('2. «Copias de seguridad» lleva el enlace «Restaurar una copia»', pagina.locator('#copias-enlace-restaurar').textContent(), 'Restaurar una copia');
 await comprobar('2. ninguna sección queda escondida sin querer', pagina.evaluate(() => [...document.querySelectorAll('#pantalla-ajustes details.bloque-ajustes')].filter((d) => d.offsetParent === null && !d.classList.contains('oculto') && d.closest('.ajustes-tab:not(.oculto)')).length), 0);
 await comprobar('2. el rótulo de «solo en este ordenador» y el de «para todo el centro»',
@@ -85,9 +85,9 @@ await comprobar('3. quitado el asunto: la tarjeta desaparece', pagina.evaluate((
 console.log('--- 4. Herramientas ---');
 await pagina.click('.pestana[data-pantalla="herramientas"]');
 await pagina.waitForTimeout(1500);
-await comprobar('4. «Puesta a punto y reparaciones» con sus catorce secciones, en orden',
+await comprobar('4. «Puesta a punto y reparaciones» con sus secciones, en orden',
   pagina.evaluate(() => [document.querySelector('.herramientas-puesta-titulo').textContent, [...document.querySelectorAll('#herramientas-puesta-cuerpo > details .bloque-titulo')].map((t) => t.textContent.trim())]),
-  ['Puesta a punto y reparaciones', ['Plantillas del centro', 'Cargar tipos, guías y tareas del instituto', 'Pasar las guías a las listas comunes', 'Aplicar el plan de las guías', 'Aplicar el repaso de la lista común', 'Aplicar el repaso del dónde', 'Tipos y su uso', 'Poner en orden las fichas del ARCHIVO', 'Guardar el contacto de los asuntos abiertos',
+  ['Puesta a punto y reparaciones', ['Plantillas del centro', 'Cargar tipos, guías y tareas del instituto', 'Pasar las guías a las listas comunes', 'Aplicar el plan de las guías', 'Aplicar el repaso de la lista común', 'Aplicar el repaso del dónde', 'Pasar los tipos al molde nuevo', 'Tipos y su uso', 'Poner en orden las fichas del ARCHIVO', 'Guardar el contacto de los asuntos abiertos',
     'Versiones previas', 'Duplicados descartados', 'Pasar a Administraciones', 'Borrados que se fusionan', 'Acortar las carpetas del archivo', 'Medidas', 'Tablas para informes']]);
 await comprobar('4. y no queda en Ajustes ninguna sección «Herramientas»', pagina.evaluate(() => [...document.querySelectorAll('#pantalla-ajustes .bloque-titulo')].some((t) => t.textContent.trim() === 'Herramientas')), false);
 

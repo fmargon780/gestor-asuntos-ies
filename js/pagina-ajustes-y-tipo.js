@@ -119,8 +119,7 @@ document.write(`
         </summary>
         <div class="bloque-cuerpo" id="alumnado-personal-cuerpo">
           <p class="explica">
-            <button type="button" class="enlace ajustes-enlace-salto" id="alumnado-enlace-traer">Traer el alumnado</button> ·
-            <button type="button" class="enlace ajustes-enlace-salto" id="alumnado-enlace-carpeta-bd">Carpeta de la base de datos de alumnado</button>
+            <button type="button" class="enlace ajustes-enlace-salto" id="alumnado-enlace-traer">Traer el alumnado</button>
           </p>
         </div>
       </details>

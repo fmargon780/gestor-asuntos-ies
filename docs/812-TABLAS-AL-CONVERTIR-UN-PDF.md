@@ -85,3 +85,6 @@ sus tablas y cuadros, y que se puedan dar de alta los impresos propios del centr
 
 ## Revisión y respuestas durante el trabajo
 
+
+- (1-dic-2026, revisor aparte en local, APROBADA a la primera) Coincide: tabla de 4 × 3 con la última fila unida y el texto en cada celda; el recuadro sale como tabla de una celda; título, recuadro y fecha en su orden; sin pregunta con tablas con líneas; con `LISTADO`, la pregunta con el texto nuevo, «Seguir» y «Cancelar»; el escaneado y el PDF con Word dan los avisos de siempre; la conversión desde Word no cambia; consola sin errores. No lo he podido ver: un campo variable dentro de una celda (lo cubre `pdf-a-tablas`). Sobraba: el recuadro de la demostración salía negro macizo (el PDF de ejemplo sin relleno): arreglado con relleno blanco.
+- La línea fija de arriba cambia cuando salen tablas: «Este PDF no tiene su Word: he copiado el texto y las tablas y los recuadros que tienen líneas.» (si no, la de siempre).

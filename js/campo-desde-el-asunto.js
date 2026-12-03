@@ -168,7 +168,7 @@ window.CampoDesdeElAsunto = (function () {
     var control = CamposClases.htmlControl('cad-valor', clase, propio && propio.valores, inicial);
     var tipoCorto = tipo ? DondeSeGuarda.nombreCortoDe(tipo) : '';
     /* Fila 276: «Rellenar» un campo que el asunto ya tiene: sin «¿Dónde se guarda?», nada que decidir. */
-    var conPregunta = !soloValor && !!tipo && (!hito || hito.enGuia);   /* fila 255: un hito solo de este asunto no pregunta */
+    var conPregunta = !soloValor && !!tipo && (!hito || hito.enGuia) && !(window.CambiosAsuntos && CambiosAsuntos.esDeLista(a));   /* fila 824: una lista de tareas no pregunta «¿Dónde se guarda?» */   /* fila 255: un hito solo de este asunto no pregunta */
     var bloque = conPregunta ? DondeSeGuarda.bloqueHTML(opcionesDeDonde(a, tipoCorto, hito)) : '';
     var espera = U.preguntar(soloValor ? 'Rellenar el campo «' + nombre + '»' : 'Añadir el campo «' + nombre + '»',
       '<label class="etiqueta">' + U.escapar(nombre) + (soloValor ? '' : ' <span class="suave">(se puede dejar vacío)</span>') + '</label>' +
@@ -261,6 +261,7 @@ window.CampoDesdeElAsunto = (function () {
 
   async function guardarSoloAqui(a, entrada, valor, hito) {
     await escribirEnAsunto(a, Campos.claveDeCampo(entrada), { valor: valor, anadir: entrada });
+    if (window.CambiosAsuntos) await CambiosAsuntos.datoAnadido(a, entrada, Campos.nombreDeCampo(entrada, App.E.campos));   /* fila 824 */
     U.aviso(hito ? 'Campo añadido al hito «' + hito.titulo + '», solo en este asunto.' : 'Campo añadido solo a este asunto.', 'bueno');
     repintar(a);
   }
@@ -327,6 +328,7 @@ window.CampoDesdeElAsunto = (function () {
     if (!ok) return;
     try {
       await escribirEnAsunto(a, clave, { quitar: true, borrarValor: true });
+      if (window.CambiosAsuntos) await CambiosAsuntos.datoQuitado(a, clave);   /* fila 824 */
       repintar(a);
       U.aviso('Campo quitado de este asunto.', 'bueno');
     } catch (e) { U.fallo('No he podido quitarlo', e); }
@@ -354,11 +356,12 @@ window.CampoDesdeElAsunto = (function () {
       var clave = boton.dataset.clave;
       var nombre = boton.dataset.nombre || clave;
       if (!window.FichaMenus) return;
-      FichaMenus.montar(boton, [
-        { texto: 'Pasar al tipo', deshabilitado: !tipoDe(a), title: tipoDe(a) ? '' : 'Este asunto no tiene tipo',
-          alPulsar: function () { pasarAlTipo(a, clave); } },
-        { texto: 'Quitar', clase: 'ficha-menu-peligro', alPulsar: function () { quitar(a, clave, nombre); } }
-      ]);
+      var opciones = [];
+      /* Fila 824: en una lista de tareas el dato se queda en el asunto; pasa al tipo desde el repaso de la guía. */
+      if (!(window.CambiosAsuntos && CambiosAsuntos.esDeLista(a))) opciones.push({ texto: 'Pasar al tipo', deshabilitado: !tipoDe(a), title: tipoDe(a) ? '' : 'Este asunto no tiene tipo',
+        alPulsar: function () { pasarAlTipo(a, clave); } });
+      opciones.push({ texto: 'Quitar', clase: 'ficha-menu-peligro', alPulsar: function () { quitar(a, clave, nombre); } });
+      FichaMenus.montar(boton, opciones);
     });
   }
 

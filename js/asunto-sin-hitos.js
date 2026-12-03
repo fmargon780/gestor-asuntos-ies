@@ -228,6 +228,7 @@ var AsuntoSinHitos = (function () {
     }
     await Hitos.borrarGuionPropio(a.nombre, h.id, g.id);
     delete estado[g.id];
+    if (window.CambiosAsuntos) await CambiosAsuntos.tareaBorrada(a, g);   /* fila 824: se apunta para repasarlo en la guía */
   }
 
   function enganchar(caja, a, h, lista, abierto) {
@@ -242,10 +243,12 @@ var AsuntoSinHitos = (function () {
       var casilla = el.querySelector('.ash-casilla');
       if (casilla && puede) casilla.onchange = function () {
         var hecha = casilla.checked;
-        guardar(casilla, 'guardar la tarea', function () {
-          return Hitos.marcarGuion(a.nombre, h.id, g.id, { hecho: hecha }).then(function () {
-            return apuntar(a, g, hecha ? 'hecha' : 'sin hacer');
-          });
+        guardar(casilla, 'guardar la tarea', async function () {
+          /* Fila 785: si la guía dice «Después se espera a…», la tarea no queda hecha: queda esperando (js/espera-despues.js). */
+          if (hecha && window.EsperaDespues && await EsperaDespues.alMarcar(a, h, g)) return;
+          await Hitos.marcarGuion(a.nombre, h.id, g.id, { hecho: hecha });
+          await apuntar(a, g, hecha ? 'hecha' : 'sin hacer');
+          if (hecha && window.PapelEsperaRecibir) await PapelEsperaRecibir.alEnviar(a);   /* fila 785: lo que espera a que esta se haga */
         });
       };
       var comoBoton = el.querySelector('.ash-como-boton');
@@ -272,7 +275,10 @@ var AsuntoSinHitos = (function () {
           var texto = editar.value.trim();
           if (!texto) return;
           guardar(editar, 'cambiar la tarea', function () {
-            return Hitos.cambiarGuionPropioTexto(a.nombre, h.id, g.id, texto).then(function () { delete estado[g.id]; });
+            return Hitos.cambiarGuionPropioTexto(a.nombre, h.id, g.id, texto).then(function () {
+              delete estado[g.id];
+              if (window.CambiosAsuntos) return CambiosAsuntos.fraseCambiada(a, g, texto);   /* fila 824 */
+            });
           });
         };
         var bg = el.querySelector('.ash-editar-guardar');
@@ -308,8 +314,12 @@ var AsuntoSinHitos = (function () {
         if (!v) { texto.focus(); return; }
         var papel = caja.querySelector('.ash-anadir-papel');   /* fila 703: «Sin papel» o «Papel: <tipo>» */
         guardar(boton, 'añadir la tarea', function () {
-          var puesta = papel && papel.value && window.TareaPapel ? TareaPapel.anadir(a, h, v, papel.value) : Hitos.anadirGuionPropio(a.nombre, h.id, v);
-          return puesta.then(function () { texto.value = ''; });
+          var idNueva = U.nuevoId('gp');   /* fila 824: para apuntar la tarea añadida */
+          var puesta = papel && papel.value && window.TareaPapel ? TareaPapel.anadir(a, h, v, papel.value, idNueva) : Hitos.anadirGuionPropio(a.nombre, h.id, v, { id: idNueva });
+          return puesta.then(function () {
+            texto.value = '';
+            if (window.CambiosAsuntos) return CambiosAsuntos.tareaAnadida(a, { id: idNueva, texto: v, papel: papel && papel.value ? papel.value : '' });
+          });
         });
       };
       boton.onclick = anadir;

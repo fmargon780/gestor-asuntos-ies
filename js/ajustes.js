@@ -263,6 +263,14 @@ App.tarjetaTipoAjustes = function (tipo, mostrarCategoria) {
     ? tipo.plazo + (tipo.plazo === 1 ? ' día de plazo' : ' días de plazo')
     : 'Sin plazo';
   linea2.appendChild(textoPlazo);
+  /* Fila 824: «N cambios por repasar» (los hechos en los asuntos de lista de tareas de este tipo); sin cambios, nada. */
+  if (window.CambiosAsuntos) CambiosAsuntos.rotulo(tipo.tipo).then(function (t) {
+    if (!t) return;
+    var m = document.createElement('span');
+    m.className = 'tarjeta-tipo-cambios';
+    m.textContent = ' · ' + t;
+    linea2.appendChild(m);
+  }, function () { /* sin el rótulo, la tarjeta sale como siempre */ });
   f.appendChild(linea2);
 
   f.appendChild(App.botonMenuTarjeta([

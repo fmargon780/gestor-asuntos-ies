@@ -73,6 +73,7 @@
   function deDonde(ficha) {
     if (ficha.clase === 'documento') return 'Documento de ' + ((ficha.origen && ficha.origen.asunto) || '?');
     if (ficha.clase === 'suelto') return 'Documento suelto';
+    if (ficha.clase === 'plantilla-word') return 'Word de una plantilla (antes de poner el membrete)';
     if (ficha.clase === 'asunto') return 'Asunto abierto';
     if (ficha.clase === 'archivado') return 'Asunto del ARCHIVO (plazo de conservación cumplido)';
     if (ficha.clase === 'tipo') return 'Tipo de asunto';

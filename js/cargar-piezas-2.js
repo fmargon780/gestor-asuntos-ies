@@ -320,6 +320,7 @@
     // de App.abrirFicha que ya usa js/correo.js.
     'js/docx.js',
     'js/word-faltan.js',
+    'js/word-paginar.js',   // fila 818: el Word partido en hojas; antes de js/word-visor.js
     'js/word-visor.js',
     'js/exportar-datos.js',   // fila 241: los datos de la exportación; antes de js/exportar-ventana.js
     'js/exportar-hoja.js',
@@ -336,6 +337,7 @@
     'js/plantillas-documento-ajustes.js',
     'js/plantillas-uso.js',
     'js/plantillas-fichero.js',
+    'js/plantilla-sitio-membrete.js',   // fila 819
     'js/plantillas-descargar.js',   // fila 748
     'js/plantillas-fuera-de-uso.js',
     'js/plantillas-pantalla.js',
@@ -344,6 +346,7 @@
     'js/convertir-en-plantilla-propuestas.js',
     'js/docx-crear.js',
     'js/pdf-a-parrafos.js',
+    'js/pdf-a-tablas.js',   // fila 812
     'js/convertir-en-plantilla.js',
     'js/plantilla-seleccion.js',
     'js/plantilla-retocar.js',
@@ -396,6 +399,7 @@
     'js/centro-de-datos-entregar.js',
     'js/centro-de-datos-configuracion.js',
     'js/centro-de-datos-ver.js',
+    'js/centro-de-datos-cada-cinco-minutos.js',   // fila 189 del Centro de datos: lo mira cada 5 minutos mientras está abierto
     'js/lector.js',
     'js/bandeja-correos.js',
     'js/bandeja-huella.js',

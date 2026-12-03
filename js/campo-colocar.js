@@ -59,6 +59,7 @@ var CampoColocar = (function () {
       await E.escribirEnAsunto(a, clave, { quitar: true });   /* ya es del tipo: sale de los «solo aquí», con su valor */
     } else {
       await E.escribirEnAsunto(a, clave, { anadir: e });
+      if (window.CambiosAsuntos) await CambiosAsuntos.datoAnadido(a, e, Campos.nombreDeCampo(e, App.E.campos));   /* fila 824: se apunta para repasarlo en la guía */
     }
     if (window.CampoDesdeElAsunto) CampoDesdeElAsunto._i.repintar(a);
   }

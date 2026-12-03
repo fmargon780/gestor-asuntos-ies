@@ -186,7 +186,6 @@ var AyudasNucleo = AyudasNucleo || {};
     'membrete-elegir-logo': 'Elige en tu ordenador la imagen del logo para el membrete.',
     'membrete-quitar-logo': 'Quita el logo del membrete. El fichero va a la papelera.',
     'alumnado-enlace-traer': 'Va al apartado donde se trae el alumnado desde la base de datos.',
-    'alumnado-enlace-carpeta-bd': 'Va al apartado donde se señala la carpeta de la base de datos de alumnado.',
     'btn-olvidar': 'Olvida las carpetas señaladas y pide elegirlas otra vez.',
     'btn-salir': 'Cierra la sesión y vuelve a la pantalla de entrada.',
   };

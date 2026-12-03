@@ -257,7 +257,7 @@ var PlantillasPantalla = (function () {
         var dir = await PlantillasDocumento._interno.carpetaDePlantillas();
         var h = await dir.getFileHandle(p.fichero);
         delete E.falta[p.id];
-        return WordVisor.abrir({ handle: h, nombre: p.fichero, soloVer: true });
+        return PlantillaSitioMembrete.ver(h, p);   /* fila 819: con el membrete puesto, o el aviso de que no tiene sitio */
       } catch (e) {
         E.falta[p.id] = true;
         U.aviso('No encuentro «' + p.fichero + '» en la carpeta de plantillas.', 'malo');
