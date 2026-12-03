@@ -83,7 +83,7 @@ th{font-size:12px;color:var(--mut);font-weight:600}
     </div>
     <div class="card lado">
       <h2>Retocar «Certificado de notas»</h2>
-      <p class="ayuda">Pulsa en un sitio para poner un campo ahí. Señala un trozo para cambiarlo.</p>
+      <p class="ayuda">Pulsa en un sitio para poner un campo ahí. Señala un trozo para cambiarlo. Lo que pongas aparece solo en las pestañas 2 y 3.</p>
       <h3>Lo que has cambiado</h3>
       <ul id="cambios"><li class="solo">Todavía no has cambiado nada.</li></ul>
     </div>
@@ -214,7 +214,11 @@ function ponerMenu(x,y,ops){menu=document.createElement('div');menu.className='m
   menu.style.left=Math.min(x-r.left,hoja.clientWidth-230)+'px';menu.style.top=(y-r.top+18)+'px';
   menu.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const f=ops[b.dataset.i][1];quitarMenu();f()})}
 function apuntar(t){const u=$('#cambios');if(u.querySelector('.solo'))u.innerHTML='';u.insertAdjacentHTML('beforeend','<li>'+t+'</li>')}
-function spanCampo(n){const s=document.createElement('span');s.className='campo';s.textContent=n;return s}
+function alPonerEnPlantilla(n){const c=CAMPOS.find(x=>x[1]===n)||['','',n,'sin dato','Se escribe en el asunto'];
+  if(!plant.some(p=>p[0]===n))plant.push([n,c[3],'Certificado de notas',false]);
+  if(!datosA.some(d=>d[0]===n))datosA.push([n,manual(c)||c[2]==='sin dato'?'':c[2],!manual(c)]);
+  pintarTipo();pintarAsunto();aviso('Listo. El tipo y sus asuntos ya cuentan con «'+n+'»: no tienes que añadirlo en ningún otro sitio.')}
+function spanCampo(n){alPonerEnPlantilla(n);const s=document.createElement('span');s.className='campo';s.textContent=n;return s}
 hoja.addEventListener('mouseup',e=>{
   if(e.target.closest('.menu'))return;quitarMenu();
   const sel=getSelection();if(!sel.rangeCount)return;const r=sel.getRangeAt(0);
