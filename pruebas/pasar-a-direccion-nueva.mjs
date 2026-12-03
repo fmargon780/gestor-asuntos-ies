@@ -1,8 +1,7 @@
 /* Fila 731 (docs/718-ABRIR-LA-APP-DESDE-GITHUB.md, parte 2), con Chromium real. Los nombres de las
    direcciones se simulan con una regla de resolución de Chromium que los lleva al servidor local.
-   1. En asuntos.fmargon.com: el botón «Pasar a la dirección nueva» lleva a la dirección nueva con el
-      identificador del ordenador y SOLO los nombres de las carpetas recordadas. No sale en la nueva,
-      ni en la de prueba, ni en local.
+   1. El botón «Pasar a la dirección nueva» ya no existe en ninguna dirección (fila 842: la vieja solo dice
+      que la app se ha mudado).
    2. En la dirección nueva: lee `#pasar=`, lo quita de la barra, enseña las carpetas por señalar, marca
       cada una al señalarla con su nombre, avisa si el nombre es otro y no deja entrar hasta señalar las dos primeras. */
 import { chromium } from 'playwright';
@@ -31,35 +30,15 @@ async function abrir(nombre, ruta, antes) {
   p.on('pageerror', (e) => errores.push('EXCEPCIÓN: ' + e.message));
   await p.addInitScript(SELECTOR + (antes || ''));
   await p.goto('http://' + nombre + ':' + PUERTO + (ruta || '/index.html'));
-  await p.waitForSelector('#arranque', { timeout: 30000 });
+  /* En la dirección de prueba la demostración entra sola y deja #arranque oculto: basta con que esté en la página. */
+  await p.waitForSelector('#arranque', { state: 'attached', timeout: 30000 });
   await p.waitForTimeout(500);
   return { ctx, p, errores };
 }
 
-/* ---------- 1. el botón, en la dirección de siempre ---------- */
-{
-  const v = await abrir('asuntos.fmargon.com', '/index.html', "try { localStorage.setItem('gestor-ordenador', 'abc123'); } catch (e) {}");
-  /* La dirección nueva de verdad no se abre desde aquí: se contesta con una página vacía para ver adónde lleva el botón. */
-  await v.ctx.route('https://gestor-asuntos-ies.github.io/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<html><body>nueva</body></html>' }));
-  await v.p.evaluate(async () => {
-    await Almacen.guardar('abiertos', { kind: 'directory', name: 'ASUNTOS ABIERTOS' });
-    await Almacen.guardar('archivo', { kind: 'directory', name: 'ARCHIVO' });
-    await Almacen.guardar('entrada', { kind: 'directory', name: 'SUELTOS' });
-  });
-  comprobar('en asuntos.fmargon.com hay botón «Pasar a la dirección nueva»', await v.p.locator('#btn-pasar-direccion').textContent(), 'Pasar a la dirección nueva');
-  await v.p.click('#btn-pasar-direccion');
-  await v.p.waitForEvent('framenavigated', { predicate: (f) => f.url().indexOf('https://gestor-asuntos-ies.github.io/') === 0, timeout: 15000 }).catch(() => null);
-  const url = v.p.url();
-  comprobar('lleva a la dirección nueva con #pasar=', url.indexOf('https://gestor-asuntos-ies.github.io/#pasar='), 0);
-  const datos = JSON.parse(decodeURIComponent(url.split('#pasar=')[1]));
-  comprobar('el enlace lleva el identificador y solo los nombres de las carpetas',
-    datos, { o: 'abc123', c: [['abiertos', 'ASUNTOS ABIERTOS'], ['archivo', 'ARCHIVO'], ['entrada', 'SUELTOS']] });
-  comprobar('el enlace no lleva rutas ni permisos', /[\\]|:\\|permission|token|clave/i.test(decodeURIComponent(url)), false);
-  comprobar('sin errores de consola en la dirección de siempre', v.errores, []);
-  await v.ctx.close();
-}
-for (const nombre of ['gestor-asuntos-ies.github.io', 'fmargon780.github.io', 'localhost']) {
-  const v = await abrir(nombre === 'localhost' ? 'localhost' : nombre, nombre === 'localhost' ? '/index.html' : '/index.html');
+/* ---------- 1. ya no hay botón en ninguna dirección (fila 842) ---------- */
+for (const nombre of ['asuntos.fmargon.com', 'gestor-asuntos-ies.github.io', 'fmargon780.github.io', 'localhost']) {
+  const v = await abrir(nombre, '/index.html');
   comprobar('en ' + nombre + ' no sale el botón de pasar', await v.p.locator('#btn-pasar-direccion').count(), 0);
   await v.ctx.close();
 }

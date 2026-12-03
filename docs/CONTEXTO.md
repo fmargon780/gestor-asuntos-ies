@@ -41,6 +41,11 @@ cambiado. Detalle completo en `docs/DOCUMENTOS-QUE-QUEPAN.md` y en `docs/HISTORI
 
 ## 1. Cómo funciona la aplicación
 
+**(3-dic-2026, fila 842) Hoy la app se abre solo en `https://gestor-asuntos-ies.github.io`**, y fusionar en
+`main` la publica (la acción `publicar-github.yml` se lanza sola). Las direcciones de Vercel que se nombran
+más abajo ya solo enseñan la página «El Gestor de asuntos se ha mudado» (`mudada/`): lo que este documento
+cuenta de publicar en Vercel es historia. Vale `docs/842-PUBLICAR-EN-UN-SOLO-SITIO.md` y `CLAUDE.md`.
+
 Web publicada en Vercel bajo el dominio propio **https://asuntos.fmargon.com** (proyecto
 `gestor-de-asuntos`, equipo `team_gnCjBLTS8m8PNTFVUf7ST0uN`), que trabaja sobre la carpeta de
 Dropbox del propio ordenador, con el selector de carpetas del navegador (Chrome o Edge). Sin
