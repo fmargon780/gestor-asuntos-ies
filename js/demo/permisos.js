@@ -5,7 +5,7 @@
    Para que el revisor pueda ver «Dar permiso» sin los cuadros del
    navegador de verdad:
 
-     ?demo=1&auto=1&sinpermiso=alumnado,bandeja,centro-de-datos
+     ?demo=1&auto=1&sinpermiso=bandeja,centro-de-datos
          Esas carpetas de mentira existen, están recordadas y EMPIEZAN
          SIN PERMISO: queryPermission da 'prompt' hasta que se llama a
          requestPermission, que da 'granted' y a partir de ahí lo
@@ -53,14 +53,6 @@
       simular(disco.centro, 'centro-de-datos');
       if (window.Demo.llenarCentro) await window.Demo.llenarCentro(disco.centro);
       await Almacen.guardar('centro-de-datos-carpeta', disco.centro);
-    }
-    if (sinPermiso.indexOf('alumnado') !== -1) {
-      var alumnado = window.Demo.carpetaDeMentira('ALUMNADO-BD');
-      await Carpetas.guardarJson(alumnado, 'ALUMNADO-BD.json', {
-        acuerdo: AlumnadoBD.ACUERDO, generado: new Date().toISOString(), origen: 'demo', campos: [], alumnos: []
-      });
-      simular(alumnado, 'alumnado');
-      await Almacen.guardar('alumnado-bd-carpeta', alumnado);
     }
   };
 })();

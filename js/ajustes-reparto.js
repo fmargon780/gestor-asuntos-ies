@@ -68,7 +68,6 @@ var AjustesReparto = (function () {
     { id: 'bloque-carpetas', donde: 'ordenador', otras: 'Dropbox, Drive, nube, abiertos, ARCHIVO, señalar carpetas, solo consultar' },
     { id: 'bloque-rutas', donde: 'ordenador', otras: 'ruta, copiar ruta, dónde está Dropbox, dónde está la nube, Google Drive' },
     { id: 'bloque-largo-rutas', donde: 'ordenador', otras: 'largo, caracteres, nombre largo' },
-    { id: 'bloque-alumnado-bd', donde: 'ordenador', otras: 'base de datos, Drive, matrícula' },
     { id: 'bloque-centro-de-datos', donde: 'ordenador', otras: 'centro de datos, listados, Séneca, Drive' },
     { id: 'bloque-bandeja', donde: 'ordenador', otras: 'Gmail, Drive, correos que llegan, etiqueta GESTOR' },
     { id: 'bloque-envio-correo', donde: 'ordenador', otras: 'Gmail, script, enviar, cuenta' },
@@ -246,7 +245,6 @@ var AjustesReparto = (function () {
       if (b) b.onclick = function () { irASeccion(selector); };
     }
     enlace('alumnado-enlace-traer', '#bloque-traer-alumnado');
-    enlace('alumnado-enlace-carpeta-bd', '#bloque-alumnado-bd');
     enlace('copias-enlace-restaurar', '#bloque-restaurar-copia');
   }
 

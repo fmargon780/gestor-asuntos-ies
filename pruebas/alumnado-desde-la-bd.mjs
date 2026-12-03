@@ -106,32 +106,27 @@ await comprobar('sin copia: el alumnado sale del RegAlum, sin tarjetas nuevas',
     return { n: f.lista.length, unidad: p.unidad, bd: f.bd, tarjetas: AlumnadoBDVer.tarjetas(p).length };
   }), { n: 3, unidad: '1º ESO C', bd: null, tarjetas: 0 });
 
-async function ponerEnDrive(datos) {
-  await pagina.evaluate(async (datos) => {
-    const drive = await window.__disco.archivo.getDirectoryHandle('Datos de matrícula', { create: true });
-    drive._hijos.set('ALUMNADO-BD.json', window.__disco.fich('ALUMNADO-BD.json', JSON.stringify(datos)));
-    await Almacen.guardar(AlumnadoBD.CLAVE_CARPETA, drive);
-  }, datos);
-}
-
-console.log('--- la carpeta de Drive ---');
-await ponerEnDrive(RECHAZADO);
-await comprobar('acuerdo 99 en Drive: no se copia y se sigue sin copia',
-  pagina.evaluate(async () => {
-    const r = await AlumnadoBD.traer(false, true);
+/* Desde la fila 189 del Centro de datos el archivo solo llega por `AlumnadoBD.aceptar` (lo que lee de la carpeta del Centro de datos `CentroDeDatos.traer`). */
+console.log('--- aceptar lo que llega del Centro de datos ---');
+await comprobar('acuerdo 99: no se acepta (lanza) y se sigue sin copia',
+  pagina.evaluate(async (rechazado) => {
+    let lanzo = false;
+    try { await AlumnadoBD.aceptar(rechazado, { via: 'centro-de-datos' }); } catch (e) { lanzo = /el archivo no vale/.test(e.message); }
     let copia = true;
     try { await App.E.datos.getFileHandle('ALUMNADO-BD.json'); } catch (e) { copia = false; }
-    return [r.ok, copia, !!(await AlumnadoBD.leer())];
-  }), [false, false, false]);
+    return [lanzo, copia, !!(await AlumnadoBD.leer())];
+  }, RECHAZADO), [true, false, false]);
 
-await ponerEnDrive(BUENO);
 await comprobar('el archivo bueno se copia a _GESTOR/datos; otra vez con la misma fecha, ya no',
-  pagina.evaluate(async () => {
-    const r1 = await AlumnadoBD.traer(false, true);
+  pagina.evaluate(async (bueno) => {
+    const r1 = await AlumnadoBD.aceptar(bueno, { via: 'centro-de-datos' });
     const copia = JSON.parse(await Carpetas.leerTexto(App.E.datos, 'ALUMNADO-BD.json'));
-    const r2 = await AlumnadoBD.traer(false, true);
-    return [r1.copiado, r1.cuantos, copia.acuerdo, r2.ok, r2.copiado];
-  }), [true, 3, 2, true, false]);
+    const r2 = await AlumnadoBD.aceptar(bueno, { via: 'centro-de-datos' });
+    return [r1.copiado, r1.cuantos, copia.acuerdo, r2.copiado];
+  }, BUENO), [true, 3, 2, false]);
+
+await comprobar('el gestor ya no sabe leer ninguna carpeta de la base de datos de alumnado',
+  pagina.evaluate(() => ['traer', 'carpeta', 'permiso', 'mirarCarpeta', 'CLAVE_CARPETA'].map((k) => typeof AlumnadoBD[k])), ['undefined', 'undefined', 'undefined', 'undefined', 'undefined']);
 
 console.log('--- unir con el RegAlum ---');
 await comprobar('el RegAlum sigue siendo la base; el archivo suma y manda (matriculado y la columna «Unidad»)',
@@ -227,21 +222,19 @@ await comprobar('«Por datos del alumnado» en pantalla: elegir los dos datos y 
   }), ['Salen 1', ['Primera, Lucía']]);
 
 console.log('--- Ajustes ---');
-await comprobar('Ajustes: la carpeta en El centro (sin caja de dirección) y «Traer» en Herramientas (fila 200)',
+await comprobar('Ajustes: ya no está la carpeta de la base de datos de alumnado en «El centro»; «Traer el alumnado ahora» sigue en Herramientas (fila 200)',
   pagina.evaluate(async () => {
     await App.pintarAjustes();
     await new Promise((r) => setTimeout(r, 300));
     return {
-      centro: !!document.querySelector('#ajustes-tab-ordenador #bloque-alumnado-bd'),
-      carpeta: document.getElementById('alumnado-bd-carpeta').textContent,
+      bloque: !!document.getElementById('bloque-alumnado-bd'),
+      carpeta: !!document.getElementById('alumnado-bd-carpeta'),
       sinDireccion: !document.getElementById('alumnado-bd-url'),
       traer: !!document.querySelector('#herramientas-traer-alumnado-bd #alumnado-bd-traer'),
       copiaEnHerramientas: !!document.getElementById('alumnado-bd-copia'),
-      copia: document.querySelector('#bloque-alumnado-bd .alumnado-bd-copia').textContent.replace(/ · \d{2}:\d{2}/, ' · HH:MM').replace(/-sep-2099/, '-sep-2099'),
       web: window.__llamadasWeb
     };
-  }), { centro: true, carpeta: 'Carpeta señalada: Datos de matrícula.', sinDireccion: true, traer: true,
-        copiaEnHerramientas: false, copia: 'Lo que tengo ahora: 3 alumnos y 8 datos, del 20-sep-2099 · HH:MM. Llegó de la carpeta de la base de datos de alumnado.', web: 0 });   /* fila 319: la línea de Herramientas se quitó y la de Ajustes dice lo mismo que la tabla */
+  }), { bloque: false, carpeta: false, sinDireccion: true, traer: true, copiaEnHerramientas: false, web: 0 });
 
 /* Los avisos ámbar del archivo que se rechaza a propósito no son errores. */
 const deVerdad = errores.filter((e) => e.indexOf('alumnado') === -1);
