@@ -1,6 +1,6 @@
 ---
 nombre: Nota a la familia sobre el aula de convivencia
-tipo: EXPULSIÓN AULA CONVICENCIA
+tipo: EXPULSIÓN AULA CONVIVENCIA
 categoria: ALUMNADO
 id: pd-aula-nota
 tipoDocumento: NOTA AULA CONVIVENCIA

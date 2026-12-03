@@ -1,5 +1,5 @@
 /* ============================================================
-   aula-convivencia.js — el tipo «EXPULSIÓN AULA CONVICENCIA» recibe su guía de Administración
+   aula-convivencia.js — el tipo «EXPULSIÓN AULA CONVIVENCIA» recibe su guía de Administración
    (20-nov-2026, fila 723, docs/723-AULA-CONVIVENCIA-NOTA-Y-SEGUIMIENTO.md).
 
    Una pasada, una sola vez por centro, al entrar (o al montar la copia de pruebas), con
@@ -36,6 +36,23 @@ var AulaConvivencia = (function () {
     return (App.E.tipos || []).filter(function (t) {
       return [t.tipo, t.nombreCorto].concat(t.alias || []).map(n).some(function (x) { return nombres.indexOf(x) !== -1; });
     })[0] || null;
+  }
+
+  /* 0. (Fila 835, 3-dic-2026) El nombre con la errata («CONVICENCIA») pasa al bueno, una vez: lo mismo que «Cambiar el nombre»
+     de Ajustes, sin su ventana (`App.aplicarNombreDeTipo`). El nombre viejo queda como alias y el archivo no se toca. Corre
+     aunque la marca de la pasada ya esté puesta. Devuelve el tipo si lo ha cambiado, o null; si una carpeta falla, ámbar. */
+  var NOMBRE_VIEJO = 'EXPULSIÓN AULA CONVICENCIA', NOMBRE_BUENO = 'EXPULSIÓN AULA CONVIVENCIA';
+  async function corregirNombre() {
+    var nombreBueno = NOMBRE_BUENO;
+    var tipo = (App.E.tipos || []).filter(function (t) { return n(t.tipo) === n(NOMBRE_VIEJO); })[0];
+    if (!tipo || !App.aplicarNombreDeTipo) return null;
+    /* Si ya hay otro tipo con el nombre bueno, no se renombra (haría falta unirlos, y eso se pregunta en Ajustes). */
+    if ((App.E.tipos || []).some(function (t) { return t !== tipo && n(t.tipo) === n(nombreBueno); })) return null;
+    var corto = tipo.nombreCorto ? String(tipo.nombreCorto).replace(/CONVICENCIA/gi, 'CONVIVENCIA') : '';
+    var r = await App.aplicarNombreDeTipo(tipo, nombreBueno, corto, []);
+    if (r.fallos.length) U.aviso('He cambiado el nombre del tipo del aula de convivencia, pero ' + r.fallos.length + (r.fallos.length === 1 ? ' carpeta no se ha podido cambiar: ' : ' carpetas no se han podido cambiar: ') + r.fallos.join('; '), 'malo');
+    else U.aviso('El tipo del aula de convivencia ya se llama «' + nombreBueno + '».', 'bueno');
+    return tipo;
   }
 
   /* 1. Pasa a «Sin hitos». Devuelve true si ha cambiado. */
@@ -125,11 +142,12 @@ var AulaConvivencia = (function () {
     if (!gestor() || !App.E || !App.E.tipos || !Array.isArray(App.E.tiposDocumento)) return null;
     corriendo = true;
     try {
-      if (!forzar && await leerMarca()) return null;
+      var renombrado = await corregirNombre();
+      if (!forzar && await leerMarca()) return renombrado ? { tipo: renombrado.tipo, renombrado: true } : null;
       var datos = (opciones && opciones.datos) || await App.leerFicheroDeLaApp(RUTA, 'json');
       var tipo = buscarTipo(datos.tipo);
       if (!tipo) return null;   /* este centro no tiene el tipo: no se crea ni se marca */
-      var r = { tipo: tipo.tipo };
+      var r = { tipo: tipo.tipo, renombrado: !!renombrado };
       r.sinHitos = await ponerSinHitos(tipo);
       r.camposNuevos = await ponerCampos(datos, tipo);
       r.tiposDocumentoNuevos = await ponerTiposDeDocumento(datos);

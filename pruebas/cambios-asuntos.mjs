@@ -1,6 +1,6 @@
 /* Prueba de la fila 824 de docs/COLA.md (docs/824-CAMBIOS-DE-LOS-ASUNTOS-A-REPASAR.md): lo que se cambia en un asunto de lista de tareas
    se apunta y se repasa en el editor de la guía («Pasar a la guía» / «Dejarlo en su asunto»). Con Chromium real y la copia de pruebas
-   (?demo=1&auto=1&aula=1: el tipo «EXPULSIÓN AULA CONVICENCIA», sin hitos, con cambios de cada clase ya apuntados, y un asunto con hitos). */
+   (?demo=1&auto=1&aula=1: el tipo «EXPULSIÓN AULA CONVIVENCIA», sin hitos, con cambios de cada clase ya apuntados, y un asunto con hitos). */
 import { chromium } from 'playwright';
 
 const DIRECCION = (process.env.DIRECCION || 'http://localhost:8123/index.html') + '?demo=1&auto=1&aula=1';
@@ -20,8 +20,8 @@ await pagina.addInitScript("try { localStorage.setItem('gestor.novedadesVistas',
 await pagina.goto(DIRECCION);
 await pagina.waitForSelector('#aplicacion:not(.oculto)', { timeout: 20000 });
 await pagina.waitForSelector('#inicio-tabla-cuerpo tr[data-asunto]', { timeout: 20000 });
-const TIPO = 'EXPULSIÓN AULA CONVICENCIA';
-await pagina.waitForFunction(() => App.E.tipos.some((t) => t.tipo === 'EXPULSIÓN AULA CONVICENCIA' && t.sinHitos) && App.E.listaAbiertos.some((x) => /Lara Pardo/.test(x.nombre)), null, { timeout: 30000 });
+const TIPO = 'EXPULSIÓN AULA CONVIVENCIA';
+await pagina.waitForFunction(() => App.E.tipos.some((t) => t.tipo === 'EXPULSIÓN AULA CONVIVENCIA' && t.sinHitos) && App.E.listaAbiertos.some((x) => /Lara Pardo/.test(x.nombre)), null, { timeout: 30000 });
 await pagina.waitForFunction(async () => (await CambiosAsuntos.leer()).cambios.length >= 5, null, { timeout: 30000 });
 const LARA = await pagina.evaluate(() => App.E.listaAbiertos.filter((x) => /Lara Pardo/.test(x.nombre))[0].nombre);
 const SOTO = await pagina.evaluate(() => App.E.listaAbiertos.filter((x) => /Soto Lara/.test(x.nombre))[0].nombre);
@@ -84,7 +84,7 @@ await comprobar('12. con quién y qué se eligió (no se borra)', pagina.evaluat
 await comprobar('13. la guía lleva la tarea pasada una sola vez y ya no lleva la borrada', pagina.evaluate((t) => GuiasDelCentro.pasosDe(t).filter((x) => x.listaDeTareas)[0].guion.map((g) => g.texto), TIPO), guiaAntes.filter((t) => t !== BORRADA).concat(['Pedir el informe del orientador']));
 await comprobar('14. el tipo pasa a tener el dato', pagina.evaluate(async (t) => (await Campos.leer(App.E.gestor)).porTipo[t].some((c) => c.origen === 'propio' && Campos.nombreDeCampo(c, App.E.campos) === 'Fecha de la ausencia'), TIPO), true);
 await comprobar('15. la plantilla cuelga también del tipo', pagina.evaluate(async (t) => { const d = await Plantillas.cargar(App.E.gestor); const cat = Nombres.categoriaDeTipo(App.E.tipos, t); return Plantillas.documentosDeTipo(d, cat, t, true).length > 0; }, TIPO), true);
-await comprobar('16. la tarjeta del tipo ya no dice nada', pagina.evaluate(async () => { CambiosAsuntos.rotulo; await new Promise((r) => setTimeout(r, 4500)); return await CambiosAsuntos.rotulo('EXPULSIÓN AULA CONVICENCIA'); }), '');
+await comprobar('16. la tarjeta del tipo ya no dice nada', pagina.evaluate(async () => { CambiosAsuntos.rotulo; await new Promise((r) => setTimeout(r, 4500)); return await CambiosAsuntos.rotulo('EXPULSIÓN AULA CONVIVENCIA'); }), '');
 
 console.log('--- lo que se apunta al cambiar un asunto de lista de tareas ---');
 await abrirFicha(LARA);

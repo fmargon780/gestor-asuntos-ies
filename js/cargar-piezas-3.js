@@ -272,7 +272,7 @@
     // Fila 698: la ventana «Recorrido» del tipo de documento y la pasada que pone de acuerdo los tipos. Después de js/ajustes-centro.js y js/plantillas.js.
     'js/recorrido-tipo-ventana.js',
     'js/recorrido-tipo-acuerdo.js',
-    // Fila 723: la guía de «EXPULSIÓN AULA CONVICENCIA» (nota a la familia y su seguimiento) y la espera tras enviar un papel. Después de js/baja-matricula.js, js/recorrido-tipo.js y js/tarea-papel.js.
+    // Fila 723: la guía de «EXPULSIÓN AULA CONVIVENCIA» (nota a la familia y su seguimiento) y la espera tras enviar un papel. Después de js/baja-matricula.js, js/recorrido-tipo.js y js/tarea-papel.js.
     'js/aula-convivencia-texto.js',
     'js/aula-convivencia.js',
     // Fila 724: «Crear varios desde una lista» con el aviso de la intranet. Después de js/aula-convivencia.js y de js/asuntos-nuevo-crear.js.

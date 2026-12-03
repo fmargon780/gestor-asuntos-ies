@@ -1,6 +1,6 @@
 /* ============================================================
    aula-aviso-pantalla.js — «Crear varios desde una lista» en «Nuevo asunto», solo con el tipo
-   «EXPULSIÓN AULA CONVICENCIA» (20-nov-2026, fila 724, docs/724-CREAR-VARIOS-DESDE-EL-AVISO.md).
+   «EXPULSIÓN AULA CONVIVENCIA» (20-nov-2026, fila 724, docs/724-CREAR-VARIOS-DESDE-EL-AVISO.md).
 
    Se pega el aviso de la intranet; una fila por alumno con lo que se ha entendido (alumno, grupo,
    primer día y días). Lo que no se entiende, o no cuadra, sale en amarillo, sin marcar, y se corrige
@@ -10,7 +10,7 @@
    ============================================================ */
 var AulaAvisoPantalla = (function () {
 
-  var TIPO = { nombre: 'EXPULSIÓN AULA CONVICENCIA', alias: ['EXPULSIÓN CASA'] };
+  var TIPO = { nombre: 'EXPULSIÓN AULA CONVIVENCIA', alias: ['EXPULSIÓN AULA CONVICENCIA', 'EXPULSIÓN CASA'] };
   var sitio = null, panel = null, filas = [], ajustes = {}, lista = [], anioManual = 0, trabajando = false;
 
   function tipoAula() { return window.AulaConvivencia ? AulaConvivencia.buscarTipo(TIPO) : null; }

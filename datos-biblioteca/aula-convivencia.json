@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "fuente": "docs/723-AULA-CONVIVENCIA-NOTA-Y-SEGUIMIENTO.md (20-nov-2026). Lo pone al día js/aula-convivencia.js una vez, al entrar; los textos de las plantillas están en plantillas/*.md (tipo «EXPULSIÓN AULA CONVICENCIA»).",
-  "tipo": { "nombre": "EXPULSIÓN AULA CONVICENCIA", "alias": ["EXPULSIÓN CASA"], "categoria": "ALUMNADO", "indice": "EXPULSIÓN AULA CONVICENCIA" },
+  "fuente": "docs/723-AULA-CONVIVENCIA-NOTA-Y-SEGUIMIENTO.md (20-nov-2026). Lo pone al día js/aula-convivencia.js una vez, al entrar; los textos de las plantillas están en plantillas/*.md (tipo «EXPULSIÓN AULA CONVIVENCIA»).",
+  "tipo": { "nombre": "EXPULSIÓN AULA CONVIVENCIA", "alias": ["EXPULSIÓN AULA CONVICENCIA", "EXPULSIÓN CASA"], "categoria": "ALUMNADO", "indice": "EXPULSIÓN AULA CONVIVENCIA" },
   "campos": [
     { "nombre": "Primer día", "clase": "fecha", "valores": [] },
     { "nombre": "Días lectivos", "clase": "numero", "valores": [] }

@@ -1,5 +1,5 @@
 /* Prueba de la fila 724 de docs/COLA.md (docs/724-CREAR-VARIOS-DESDE-EL-AVISO.md): «Crear varios desde una lista» en
-   «Nuevo asunto» con el tipo «EXPULSIÓN AULA CONVICENCIA». Con Chromium real y los datos inventados (?demo=1&auto=1&aula=1). */
+   «Nuevo asunto» con el tipo «EXPULSIÓN AULA CONVIVENCIA». Con Chromium real y los datos inventados (?demo=1&auto=1&aula=1). */
 
 import { chromium } from 'playwright';
 
@@ -19,9 +19,9 @@ async function comprobar(titulo, promesa, esperado) {
 await pagina.addInitScript("try { localStorage.setItem('gestor.novedadesVistas', 'todo'); } catch (e) { /* sin almacenamiento */ }");
 await pagina.goto(DIRECCION);
 await pagina.waitForSelector('#aplicacion:not(.oculto)', { timeout: 20000 });
-await pagina.waitForFunction(() => App.E.tipos.some((t) => t.tipo === 'EXPULSIÓN AULA CONVICENCIA' && t.sinHitos) && App.E.listaAbiertos.some((x) => /Lara Pardo/.test(x.nombre)), null, { timeout: 30000 });
+await pagina.waitForFunction(() => App.E.tipos.some((t) => t.tipo === 'EXPULSIÓN AULA CONVIVENCIA' && t.sinHitos) && App.E.listaAbiertos.some((x) => /Lara Pardo/.test(x.nombre)), null, { timeout: 30000 });
 
-const TIPO = 'EXPULSIÓN AULA CONVICENCIA';
+const TIPO = 'EXPULSIÓN AULA CONVIVENCIA';
 const AVISO_1 = 'ALUMNADO PARA EL AULA DE CONVIVENCIA\nNavarro Gil, Lucía (2º B) 3 días, del 18 al 20 de noviembre.\nEnviado el 14/11/2026 06:31:02 por Apellidos, Nombre';
 const AVISO_2 = 'ALUMNADO PARA EL AULA DE CONVIVENCIA\nOrtega Paz , Darío (2º B) 4 días, del martes 3 al viernes 6 de noviembre.\nPardo Luna, Nerea (2º B) 3 días, del martes 3 al viernes 5 de noviembre.\nEnviado el 27/10/2026 12:16:48 por Apellidos, Nombre';
 
@@ -46,7 +46,7 @@ await comprobar('1. sin tipo, el botón no se ve', pagina.evaluate(() => !docume
 await nuevo('BAJA MATRICULA');
 await comprobar('1. con otro tipo, no se ve', pagina.evaluate(() => document.getElementById('aula-aviso-sitio') ? document.getElementById('aula-aviso-sitio').classList.contains('oculto') : true), true);
 await nuevo(TIPO);
-await comprobar('1. con «EXPULSIÓN AULA CONVICENCIA», se ve', pagina.evaluate(() => !document.getElementById('aula-aviso-sitio').classList.contains('oculto')), true);
+await comprobar('1. con «EXPULSIÓN AULA CONVIVENCIA», se ve', pagina.evaluate(() => !document.getElementById('aula-aviso-sitio').classList.contains('oculto')), true);
 await pagina.click('#aa-abrir');
 
 console.log('--- 2. el primer aviso ---');
