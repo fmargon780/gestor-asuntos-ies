@@ -143,6 +143,7 @@ existir ya.** Lo principal, en una línea cada cosa:
 - Ver si la bandeja acierta con el tipo, y si Séneca acepta el largo del asunto.
 - Comprobar "Ajustar tamaño" real; asuntos vivos al cambiar curso; cuenta del centro; Ajustes: cargos y Provincia. Importar usuarios IdEA del alumnado, al reactivar a Francisco el perfil de Gestor de PASEN.
 - Mantenimiento: "Poner en orden las fichas del ARCHIVO", «Cargar plantillas» (50 nuevas), «Traer tareas». Ajustes › Hitos: festivos.
+- Si se cierra la cuenta del centro de Francisco (dejar la Junta): antes, pasar a la cuenta común la propiedad de sus ficheros de las carpetas del Gestor (tema 668, `docs/notas-diseno/668.md`).
 - Antes de junio 2027: "Guardar el contacto de los asuntos abiertos" (Mantenimiento). Antes de publicar algo importante, repasar `docs/COMPROBAR-A-MANO.md`.
 
 ## 9. Cuándo leer `CONTEXTO.md` (y sus hijos) entero
