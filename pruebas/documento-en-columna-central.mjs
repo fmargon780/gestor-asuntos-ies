@@ -58,7 +58,7 @@ async function preparar(ancho, alto) {
   await pagina.waitForSelector('#aplicacion:not(.oculto)');
   await pagina.evaluate(async ([asunto, docs]) => {
     await App.anotar(asunto, { abiertoEl: U.ahora(), tipo: 'MATRICULA', categoria: 'ALUMNADO',
-      tercero: 'Pérez Ruiz, Ana 1234', curso: '26-27', grupo: '', descripcion: '', campos: {},
+      tercero: 'Pérez Ruiz, Ana 1234', curso: '26-27', contacto: { nombre: 'Pérez Ruiz, Ana', campos: { 'Teléfono': '600666777', 'Correo electrónico': 'tutor.carla.larga@correo-demo.es' } }, grupo: '', descripcion: '', campos: {},
       notas: [{ texto: 'Llamó la madre para preguntar por el plazo', quien: 'Francisco', cuando: new Date().toISOString() }] });
     await Hitos.anadirDocumento(asunto, 'm1', docs[0]);
     await App.verAbiertos();
@@ -107,6 +107,12 @@ for (const [ancho, alto] of [[1905, 1000], [1366, 768], [1000, 800]]) {
   const doc = await caja(pagina, '#trabajo-doc'), izq = await caja(pagina, '#trabajo-izq'), der = await caja(pagina, '#trabajo-der');
   if (!tiraDer) await comprobar('1. el documento y los bloques se ven a la vez', [doc.visible, await visible(pagina, '#ficha-plegables'), await visible(pagina, '#ficha-datos-bloque')], [true, true, true]);
   else if (!(await visible(pagina, '#trabajo-der'))) await pagina.click('#trabajo-tira-der');
+  /* Lo que se lee en «Datos» (revisor 804): el teléfono y el correo no se parten letra a letra en la columna estrecha. */
+  await comprobar('1. el contacto de «Datos» se lee entero (teléfono y correo, en una o dos líneas)',
+    pagina.evaluate(() => {
+      const filas = Array.from(document.querySelectorAll('#trabajo-der .datos-dl dd')).filter((e) => /600|@/.test(e.textContent || '') && e.getBoundingClientRect().width > 0);
+      return filas.length === 2 && filas.every((e) => e.getBoundingClientRect().height <= 44);   /* una o dos líneas de 20 px */
+    }), true);
   await comprobar('1. «Datos» se ha abierto', (await bloquesAbiertos(pagina)).indexOf('datos') !== -1, true);
   if (!tiraIzq) {
     await comprobar('1. las tareas, a la izquierda, y se ven', [izq.visible, izq.x < doc.x, doc.x < der.x], [true, true, true]);
@@ -148,6 +154,13 @@ for (const [ancho, alto] of [[1905, 1000], [1366, 768], [1000, 800]]) {
     await comprobar('4. y se pliegan al pulsar la tira otra vez', await visible(pagina, '#trabajo-izq'), false);
     await pagina.click('#trabajo-tira-izq');
     await pagina.waitForTimeout(150);
+    if (!tiraDer) {
+      await pagina.click('#trabajo-der .ficha-plegables', { position: { x: 8, y: 2 } }).catch(() => {});
+      await pagina.waitForTimeout(150);
+      await comprobar('4. y al pulsar dentro de la columna «Datos» de la derecha', await visible(pagina, '#trabajo-izq'), false);
+      await pagina.click('#trabajo-tira-izq');
+      await pagina.waitForTimeout(150);
+    }
     await pagina.click('#visor-nombre');
     await pagina.waitForTimeout(150);
     await comprobar('4. y al pulsar fuera', await visible(pagina, '#trabajo-izq'), false);

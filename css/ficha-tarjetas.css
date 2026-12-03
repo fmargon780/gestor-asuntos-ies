@@ -66,6 +66,11 @@
 .trabajo-columnas.con-doc.tira-izq.izq-abierta > .trabajo-izq { left: 38px; }
 .trabajo-columnas.con-doc.tira-der.der-abierta > .trabajo-der { right: 38px; }
 
+/* Los datos en la columna estrecha de la derecha (o en su tira abierta): una sola columna de grupos, y el valor no se parte letra a letra. */
+.trabajo-columnas.con-doc .trabajo-der .datos-grupos { grid-template-columns: minmax(0, 1fr); }
+.trabajo-columnas.con-doc .trabajo-der .datos-dl { grid-template-columns: minmax(0, max-content) minmax(0, 1fr); }
+.trabajo-columnas.con-doc .trabajo-der .datos-dl dd { overflow-wrap: break-word; word-break: normal; }
+
 /* «Solo el documento» gana a las tiras y a sus paneles abiertos (con la tira «Tareas» puesta, la rejilla de la tira ganaba y el documento quedaba en 34 px). */
 .trabajo-columnas.con-doc.solo-doc,
 .trabajo-columnas.con-doc.solo-doc.tira-izq,

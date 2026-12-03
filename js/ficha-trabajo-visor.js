@@ -187,7 +187,10 @@ var FichaTrabajoVisor = (function () {
     if (t) { alternarTira(t.id === 'trabajo-tira-izq' ? 'izq' : 'der'); return; }
     var c = $('trabajo-columnas');
     if (!c || !(c.classList.contains('izq-abierta') || c.classList.contains('der-abierta'))) return;
-    if (ev.target.closest && ev.target.closest('#trabajo-izq, #trabajo-der, #capa, .capa')) return;
+    /* Solo cuenta el panel que está abierto por encima del documento: pulsar en el otro lado lo pliega. */
+    var abierto = c.classList.contains('izq-abierta') ? '#trabajo-izq' : '';
+    if (c.classList.contains('der-abierta')) abierto += (abierto ? ', ' : '') + '#trabajo-der';
+    if (ev.target.closest && ev.target.closest(abierto + ', #capa, .capa')) return;
     plegarTira('izq'); plegarTira('der');
   });
   window.addEventListener('resize', function () { medir(); });
