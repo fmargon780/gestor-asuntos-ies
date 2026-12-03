@@ -1,4 +1,4 @@
-/* Prueba de la fila 754 (docs/583-COMPRAS-DE-MATERIAL.md, parte 5): el bloque «Pedido y factura» de un asunto COMPRA.
+/* Prueba de las filas 754 y 755 (docs/583-COMPRAS-DE-MATERIAL.md, partes 5 y 6): el bloque «Pedido y factura» de un asunto COMPRA, con sus devoluciones y su factura rectificativa.
    Copia de pruebas (demo), Chromium real: nunca se tocan datos reales. */
 import { chromium } from 'playwright';
 
@@ -51,7 +51,7 @@ await comprobar('1e. lo recibido es lo pedido', p.evaluate(() => [...document.qu
 
 console.log('--- 2. recibido y factura ---');
 await poner('#ficha-pedido [data-rec]', 19);
-await comprobar('2a. recibido de menos: casilla en rojo y «Volver a pedir» con su número', [await rojas(), await texto('#mf-reponer')], [1, 'Volver a pedir lo no recibido (1)']);
+await comprobar('2a. recibido de menos: casilla en rojo y «Volver a pedir» con su número', [await rojas(), await texto('#mf-reponer')], [1, 'Volver a pedir lo no recibido o devuelto (1)']);
 await poner('#ficha-pedido [data-fc]', 19);
 await poner('#ficha-pedido [data-fi]', '2.15');
 await p.locator('#ficha-pedido [data-fc]').nth(1).fill('2'); await p.locator('#ficha-pedido [data-fc]').nth(1).press('Tab'); await p.waitForTimeout(700);
@@ -66,6 +66,7 @@ await comprobar('2b3. tras Tabulador y repintar, el cursor sigue en una casilla 
 await p.setViewportSize({ width: 1536, height: 900 });
 await p.waitForTimeout(400);
 await comprobar('2b4. a 1536 px la tabla cabe entera, sin cortarse por la derecha', p.evaluate(() => { const c = document.getElementById('ficha-pedido'); return c.scrollWidth <= c.clientWidth + 1; }), true);
+await comprobar('2b5. a 1536 px una casilla de la tabla enseña un número de dos cifras entero', p.evaluate(() => { const c = document.querySelector('#ficha-pedido [data-rec]'); return c.scrollWidth <= c.clientWidth; }), true);
 await p.setViewportSize({ width: 1700, height: 1100 });
 await poner('#mf-num', 'F-2026-77');
 await poner('#mf-base', '77.85');
@@ -100,14 +101,35 @@ await p.click('[data-quitar-junto]');
 await p.waitForFunction(() => !document.querySelector('[data-quitar-junto]'), null, { timeout: 10000 });
 await comprobar('3d. quitarlo la deja como estaba', texto('#ficha-pedido .mf-veredicto'), '✓ Factura conforme con el pedido y lo recibido.');
 
+console.log('--- 3b. devoluciones y factura rectificativa (fila 755) ---');
+const checksR = () => p.locator('#ficha-pedido .mf-checks').nth(1).innerText().then(limpio);
+await comprobar('3e. la columna «Devuelto» sale y vale 0 de entrada; sin nada devuelto no hay rectificativa', [await p.evaluate(() => [...document.querySelectorAll('#ficha-pedido [data-dev]')].map((c) => c.value)), await p.locator('#ficha-pedido .mf-titulo').count()], [['0', '0'], 1]);
+await poner('#ficha-pedido [data-dev]', 1);
+await comprobar('3f. devolver 1 de la primera línea: «devuelto 1: abono de 2,15 €» en la Comparación', (await estados())[0], '✓ cuadra devuelto 1: abono de 2,15 €');
+await comprobar('3g. sale «Factura rectificativa (abono de lo devuelto: 2,15 € sin IVA)» con sus cinco datos', [await p.locator('#ficha-pedido .mf-titulo').nth(1).innerText().then(limpio), await p.locator('#ficha-pedido #mr-num, #ficha-pedido #mr-f, #ficha-pedido #mr-base, #ficha-pedido #mr-iva, #ficha-pedido #mr-tot').count()],
+  ['Factura rectificativa (abono de lo devuelto: 2,15 € sin IVA)', 5]);
+await comprobar('3h. con la rectificativa sin escribir, aún no hay veredicto', [await checksR(), await texto('#ficha-pedido .mf-veredicto')], ['Cuando llegue la rectificativa, escribe aquí sus importes (en negativo o en positivo, da igual).', '']);
+await poner('#mr-num', 'R-2026-3'); await poner('#mr-base', '-2.15'); await poner('#mr-iva', '-0.45'); await poner('#mr-tot', '-2.6');
+await comprobar('3i. base −2,15, IVA −0,45 y total −2,60: las tres comprobaciones en verde', checksR(), '✓ Lo devuelto suma 2,15 €, igual que la base imponible. ✓ IVA al 21 %. ✓ Base más IVA da el total.');
+await comprobar('3j. «Factura conforme» dice también que el abono cuadra', texto('#ficha-pedido .mf-veredicto'), '✓ Factura conforme con el pedido y lo recibido, y el abono cuadra.');
+await poner('#mr-base', '2.15'); await poner('#mr-iva', '0.45'); await poner('#mr-tot', '2.6');
+await comprobar('3k. los mismos importes en positivo también valen', texto('#ficha-pedido .mf-veredicto'), '✓ Factura conforme con el pedido y lo recibido, y el abono cuadra.');
+await poner('#mr-base', '-2');
+await comprobar('3l. un abono que no suma lo devuelto da diferencias y lo dice', [(await checksR()).indexOf('Lo devuelto suma 2,15 € y la base imponible es') !== -1, await texto('#ficha-pedido .mf-veredicto')], [true, 'Con diferencias: revisa lo marcado en rojo.']);
+const clave = await p.locator('#ficha-pedido [data-dev]').first().getAttribute('data-dev');
+await comprobar('3m. no se puede devolver más de lo recibido', p.evaluate(async (k) => { const [n, i] = k.split('|'); try { await Material.FacturaGuardar.ponerLinea(n, +i, 'dev', '999'); return 'guardó'; } catch (e) { return String(e.message).slice(0, 36); } }, clave), 'Lo devuelto no puede ser más de lo r');
+await poner('#ficha-pedido [data-dev]', 0);
+await comprobar('3n. con 0 devuelto, la rectificativa desaparece y la factura vuelve a estar conforme', [await p.locator('#ficha-pedido .mf-titulo').count(), await texto('#ficha-pedido .mf-veredicto')], [1, '✓ Factura conforme con el pedido y lo recibido.']);
+
 console.log('--- 4. volver a pedir y pasar los precios al catálogo ---');
 await poner('#ficha-pedido [data-rec]', 18);
-await comprobar('4a. «Volver a pedir lo no recibido (1)» está disponible', p.locator('#mf-reponer').isDisabled(), false);
+await poner('#ficha-pedido [data-dev]', 1);
+await comprobar('4a. «Volver a pedir lo no recibido o devuelto (1)» está disponible', [await p.locator('#mf-reponer').isDisabled(), await texto('#mf-reponer')], [false, 'Volver a pedir lo no recibido o devuelto (1)']);
 await p.click('#mf-reponer');
 await p.waitForFunction(() => document.querySelector('#mf-reponer') && document.querySelector('#mf-reponer').disabled, null, { timeout: 10000 });
 await comprobar('4b. solo una vez', p.locator('#mf-reponer').isDisabled(), true);
 const falta = await p.evaluate(async () => { const f = await Material.leerFalta(); return f.lineas.filter((l) => l.a === 'a1' && l.para === 'Administración').map((l) => l.c); });
-await comprobar('4c. lo no recibido (2) suma a la línea que ya había (20) en «Lo que falta»', falta, [22]);
+await comprobar('4c. lo no recibido (2) y lo devuelto (1) suman a la línea que ya había (20) en «Lo que falta»', falta, [23]);
 await poner('#ficha-pedido [data-rec]', 20);
 await comprobar('4d. sin fecha de factura no se pasan precios', p.locator('#mf-catalogo').isDisabled(), true);
 const f = p.locator('#mf-f'); await f.fill('2026-11-26'); await f.press('Tab'); await p.waitForTimeout(900);
