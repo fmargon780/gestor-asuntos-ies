@@ -79,6 +79,7 @@
 .mf-bloque .mf-pedido td { background: #f6f8fb; }
 .mf-bien { color: #17663a; }
 .mf-mal { color: #b42318; }
+.mf-abono { color: #9a5b00; }
 .mf-titulo { margin: 14px 0 6px; font-size: 14px; }
 .mf-factura { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; align-items: end; }
 .mf-checks { margin: 8px 0; }
