@@ -267,6 +267,7 @@
     'js/plazos-del-centro.js',
     // Fila 592: el tipo BAJA MATRICULA llega solo al centro. Después de js/plantillas-centro.js, js/comunes-guardado.js y js/guias-enganche.js.
     'js/ficha-campos-lista-vacia.js',
+    'js/cambiar-dato.js',   /* fila 837: «Cambiar» un dato de un asunto */
     'js/baja-matricula-guia.js',
     'js/baja-matricula.js',
     // Fila 698: la ventana «Recorrido» del tipo de documento y la pasada que pone de acuerdo los tipos. Después de js/ajustes-centro.js y js/plantillas.js.

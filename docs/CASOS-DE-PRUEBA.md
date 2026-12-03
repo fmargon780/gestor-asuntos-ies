@@ -57,6 +57,7 @@ La descripción «CASO …» solo se ve en «⋯» → «Cambiar el asunto»; el
 | Caso | Cómo verlo |
 |---|---|
 | PDF sin Word con tabla y recuadro con líneas (fila 812) | asunto «Aguilar Ponce, Pablo» → Documentos → «RELACION» → ⋮ → «Convertir en plantilla»: tabla de 4 × 3 con la última fila unida y un recuadro (con `?demo=1&auto=1`) |
+| Cambiar un dato ya escrito y volver a generar la nota (fila 837) | con `?demo=1&auto=1&aula=1`: asunto «Rubio Vega» (EXPULSIÓN AULA CONVIVENCIA) → Campos de este asunto → «Días lectivos» → «Cambiar»: la ventana trae el valor de ahora; al guardar, el aviso verde trae «Volver a generar «…»» |
 
 ## Todavía sin caso (se añadirán cuando una fila los necesite)
 Un asunto con 30 tareas · un asunto cerrado y reabierto · documentos Word en cantidad · tipo desactivado, plantilla sin uso, campo de lista vacío con «Solo si» y

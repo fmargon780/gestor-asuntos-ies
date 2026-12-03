@@ -174,6 +174,7 @@
           (f.personaCambiar && window.FichaCamposListaVacia
             ? '<span class="ficha-dato-valor-lista">' + U.escapar(f.valor) + FichaCamposListaVacia.cambiarPersonaHtml(f) + '</span>'   /* fila 747 */
             : (f.valor ? (f.ambar ? '<span class="ficha-valor-ambar" title="' + U.escapar(f.ayuda || '') + '">' + U.escapar(f.valor) + '</span>' : U.escapar(f.valor)) : '<span class="suave">sin valor</span>')) +
+          (window.CambiarDato ? CambiarDato.botonHtml(f) : '') +   /* fila 837 */
           ' <button type="button" class="campo-aqui-menu" data-clave="' + U.escapar(f.clave || '') +
           '" data-nombre="' + U.escapar(f.titulo) + '" data-ayuda-clave="mas-opciones">⋮</button></span></div>';
       }
@@ -184,7 +185,7 @@
           (f.encargo ? ' <button type="button" class="boton boton-chico encargo-cambiar" title="Cambiar quién lo pide y por qué vía">Cambiar</button>' : '') + '</span></div>';
       }
       return '<div class="ficha-dato' + (f.ambar ? ' ficha-dato-ambar' : '') + '"><span>' + U.escapar(f.titulo) + '</span>' +
-             '<span' + (f.ambar ? ' title="' + U.escapar(f.ayuda || '') + '"' : '') + '>' + U.escapar(f.valor) + '</span></div>';
+             '<span' + (f.ambar ? ' title="' + U.escapar(f.ayuda || '') + '"' : '') + '>' + U.escapar(f.valor) + (window.CambiarDato ? CambiarDato.botonHtml(f) : '') + '</span></div>';   /* fila 837 */
     }).join('') + (extra || '') + '</div>';
   }
 
