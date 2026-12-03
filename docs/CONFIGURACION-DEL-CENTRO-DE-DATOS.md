@@ -14,7 +14,8 @@ el Centro de datos, y no en cada aplicación. El Centro de datos los guarda en
     { "contrato": 1, "actualizado": "2026-10-08T21:40:00+02:00",
       "actualizadoPor": "fmargon780@g.educaand.es",
       "centro": { "nombre": "", "codigo": "", "direccion": "", "localidad": "",
-                  "provincia": "", "telefono": "" },
+                  "provincia": "", "telefono": "",
+                  "horarioAtencion": "", "horarioLectivo": "" },
       "correo": { "direccionDelCentro": "", "firma": "" } }
 
 - **Un valor vacío quiere decir «no está puesto»**, no «bórralo». El gestor conserva el suyo.
@@ -103,3 +104,7 @@ Documentos: `docs/CONTEXTO-CORTO.md` (sustituyendo; cuidado con su tope), `docs/
 5. Con `SoloConsulta.activo()`, no se escribe. Con `contrato: 2`, tampoco.
 6. Una plantilla con el hueco del nombre del centro sale con el valor nuevo.
 7. Nada del envío de correo ha cambiado: `npm test -- correo plantillas` en verde.
+
+## Los horarios del centro (fila 805)
+
+`centro.horarioAtencion` y `centro.horarioLectivo` se copian a `plantillas.json` como el resto de datos del centro y salen en Ajustes › El centro › «Datos del centro y firma» sin poder escribir en ellos («Se cambia en el Centro de datos»). Marcas para plantillas: `{{HORARIO DE ATENCIÓN}}` / `{horario de atención}` y `{{HORARIO LECTIVO}}` / `{horario lectivo}`. `{campo:Horario de atención al público}` y `{campo:Horario lectivo}` toman el dato del centro cuando el asunto no trae ese campo, así que las plantillas ya cargadas funcionan sin editarlas. Con el dato vacío en el centro, se pregunta al generar, como antes.

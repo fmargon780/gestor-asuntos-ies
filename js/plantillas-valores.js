@@ -296,6 +296,8 @@
       codigoCentro: datosCentro.codigo || '',
       'telefono del centro': delCentro.telefono,
       'correo del centro': delCentro.correo,
+      'horario de atencion': String(datosCentro.horarioAtencion || '').trim(),   /* fila 805 */
+      'horario lectivo': String(datosCentro.horarioLectivo || '').trim(),
       cargo: datosCentro.cargo || '',
       consejeria: datosCentro.consejeria || I.POR_DEFECTO_CONSEJERIA || '',
       campos: camposDelAsuntoDe(a),
