@@ -135,7 +135,7 @@ async function abrirFicha(corto) {
   await pagina.waitForTimeout(300);
 }
 const filas = () => pagina.evaluate(() => Array.prototype.map.call(document.querySelectorAll('#ficha-datos-tramite .ficha-dato:not(.oculto):not(.ficha-dato-anadir)'),
-  (f) => ({ t: f.children[0].textContent.trim(), v: f.children[1].textContent.trim(), ambar: f.classList.contains('ficha-dato-ambar') })));
+  (f) => ({ t: f.children[0].textContent.trim(), v: f.children[1].textContent.replace(/\s*Cambiar$/, '').trim(), ambar: f.classList.contains('ficha-dato-ambar') })));
 await abrirFicha('Sola Uno');
 await comprobar('3. como Texto libre, el valor sale tal cual', filas(), [{ t: 'Cantidad', v: '125,5', ambar: false }]);
 await pagina.click('#ficha-campo-anadir');
@@ -162,7 +162,7 @@ await abrirFicha('Sola Uno');
 await comprobar('3. en la ficha se ve `125,50 €`', filas(), [{ t: 'Cantidad', v: '125,50 €', ambar: false }]);
 await abrirFicha('Sola Tres');
 await comprobar('5. lo que no se entiende sale tal cual, en ámbar, con su ayuda',
-  pagina.evaluate(() => { const f = document.querySelector('#ficha-datos-tramite .ficha-dato-ambar'); return f ? [f.children[1].textContent.trim(), f.children[1].title] : null; }),
+  pagina.evaluate(() => { const f = document.querySelector('#ficha-datos-tramite .ficha-dato-ambar'); return f ? [f.children[1].textContent.replace(/\s*Cambiar$/, '').trim(), f.children[1].title] : null; }),
   ['unos 30 euros', 'No es un importe: corrígelo']);
 
 /* 4. El hueco de una plantilla. */

@@ -52,11 +52,13 @@
       var ayuda = ambar ? CamposClases.ayudaDeAmbar(clase) : '';
       if (cfg.soloAqui) {
         salida.push({ titulo: Campos.nombreDeCampo(cfg, App.E.campos), valor: visto, soloAqui: true, clave: clave, ambar: ambar, ayuda: ayuda, hito: cfg.hito,
-          personaCambiar: clase === 'personaAsunto' && !!visto });   /* fila 747: la persona elegida lleva «Cambiar» */
+          personaCambiar: clase === 'personaAsunto' && !!visto,   /* fila 747: la persona elegida lleva «Cambiar» */
+          cambiarDato: window.CambiarDato && visto ? CambiarDato.marcaDeFila(cfg, clase, g.valor) : null });   /* fila 837 */
       } else if (g && g.valor) {
         /* Fila 738: un dato de lista con valor sale con su «Cambiar». */
         var conValor = window.FichaCamposListaVacia ? FichaCamposListaVacia.fila(cfg, a, g.valor) : null;
-        salida.push(conValor || { titulo: Campos.nombreDeCampo(cfg, App.E.campos), valor: visto, ambar: ambar, ayuda: ayuda, hito: cfg.hito });
+        salida.push(conValor || { titulo: Campos.nombreDeCampo(cfg, App.E.campos), valor: visto, ambar: ambar, ayuda: ayuda, hito: cfg.hito,
+          cambiarDato: window.CambiarDato ? CambiarDato.marcaDeFila(cfg, clase, g.valor) : null });   /* fila 837 */
       }
       else if (window.FichaCamposListaVacia) {   /* fila 592: un dato de lista vacío sale con su desplegable */
         var vacia = FichaCamposListaVacia.fila(cfg, a);

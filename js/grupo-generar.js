@@ -116,6 +116,6 @@ var GrupoGenerar = (function () {
     return true;
   }
 
-  return { muestra: muestra, barra: barra, hacerPdf: hacerPdf, soloElPdf: soloElPdf, ordenar: ordenar, volverAGenerar: volverAGenerar };
+  return { muestra: muestra, barra: barra, hacerPdf: hacerPdf, soloElPdf: soloElPdf, ordenar: ordenar, volverAGenerar: volverAGenerar, ficherosDe: ficherosDe };
 })();
 window.GrupoGenerar = GrupoGenerar;
