@@ -289,11 +289,19 @@ Cada una con su fecha y de dónde sale.
   secas, para no confundirlo con los botones que cierran ventanas.
 - (15-nov-2026, tema 666) Cerrar un asunto **no cambia de comportamiento**: sigue moviendo su carpeta
   de «Asuntos abiertos» al ARCHIVO, dentro de la del tercero, como hasta ahora.
-- (15-nov-2026, idea 675) El **plazo de conservación** se queda como está y sigue contando desde que
-  se cierra el asunto en la app; de qué fecha debe contar se decide aparte, porque la que vale es el
-  fin real de la tramitación: «no creo que sea algo oficial el día en que un administrativo de un
-  instituto quiera dar a un botón de cierre en una app que ha montado para él mismo y su compañero.
-  Así que la fecha de fin de la tramitación debe ser otra.»
+- (3-dic-2026, tema 688; sustituye a lo del 15-nov-2026, idea 675) **El plazo de conservación cuenta
+  desde el «Fin del trámite»**, no desde el cierre en la app, como las tablas de valoración de la
+  Junta («desde el final de la tramitación administrativa»). La app lo pone sola al cerrar (el día
+  más reciente de envío, registro o fecha de los documentos del asunto; sin ellos, el del cierre) y
+  se corrige a mano en la ficha. Idea de Francisco: «no creo que sea algo oficial el día en que un
+  administrativo de un instituto quiera dar a un botón de cierre […]. Así que la fecha de fin de la
+  tramitación debe ser otra.» A la propuesta: «Me encaja»; a la instrucción (fila 845): «Está bien».
+- (3-dic-2026, tema 688) **La app no deja eliminar un asunto cerrado sin autorización:** sin tabla de
+  valoración aprobada para su serie no se puede eliminar (Ley 7/2011, art. 18) y no avisa; con tabla,
+  solo con la autorización de la Comisión Andaluza de Valoración de Documentos. Se quita «Mandar a la
+  papelera» del aviso y entra «Eliminar con autorización…» (día y referencia). Francisco eligió
+  tratarlo en este tema («En este tema») y lo aceptó («Me encaja»). Preparar desde la app la lista
+  para pedir la autorización queda fuera.
 
 ## Subir un documento
 
