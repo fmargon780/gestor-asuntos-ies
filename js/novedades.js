@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '787', fecha: '2026-12-01', texto: 'En Herramientas hay un bloque nuevo, «Pasar los tipos al molde nuevo»: enseña qué cambia y, al pulsar «Pasarlos», casi todos los tipos de asunto pasan de una vez a lista de tareas, con su guía escrita, y se unen los tipos repetidos. Los asuntos ya abiertos no cambian.' },
   { id: 'cd189', fecha: '2026-12-02', texto: 'Lo que subes al Centro de datos llega solo al gestor en unos minutos, mientras lo tienes abierto, sin tener que pulsar nada. Ya no hace falta señalar la carpeta de la base de datos de alumnado.' },
   { id: '813', fecha: '2026-12-01', texto: 'En las elecciones al Consejo Escolar, «Actas» (junto a «Papeletas») saca el acta de la mesa electoral de cada sector, con las candidaturas admitidas, los miembros de la mesa, el día y la hora, y la tabla de votos; los votos y los elegidos se rellenan en la mesa.' },
   { id: '812', fecha: '2026-12-01', texto: 'Al convertir en plantilla un PDF que no tiene su Word, sus tablas y recuadros con líneas salen también en el Word, con sus filas y columnas.' },
