@@ -204,6 +204,7 @@ Cada una con su fecha y de dónde sale.
 
 - (29-nov-2026, tema 600) **El expediente de cambio de centro es el tipo CAMBIO CENTRO, que se enciende en el molde nuevo** con una guía de 11 tareas en tres rótulos (Inicio, Instrucción, Resolución), solo con la parte de Administración: acuerdo de iniciación, alegaciones, aviso a la Inspección, medida provisional, vista del expediente, propuesta del instructor, resolución, aviso a la Inspección, Séneca y abrir el traslado. Los papeles al alumno y a la familia se entregan en mano con recibí; la vista la firma el instructor. Francisco, a la guía: «1»; a la instrucción (fila 809): «1».
 - (29-nov-2026, tema 600) **El traslado al centro nuevo va en su propio asunto TRAS. MATR. VIVA.** Quién busca el centro nuevo no se sabe (Francisco: «3»): la última tarea se hace cuando Dirección lo diga.
+- (3-dic-2026, tema 601) **El fallecimiento de un alumno es el tercer motivo de BAJA MATRICULA, «Fallecimiento»**, no un tipo nuevo, y va sin papeles: ni solicitud, ni resolución, ni firma, ni envío a la familia. Administración solo da la baja en Séneca con la fecha del fallecimiento, cierra los demás asuntos abiertos del alumno y, si había protocolo de absentismo, avisa a Servicios Sociales; la noticia la da Dirección y el duelo lo lleva Orientación. El certificado para el seguro escolar, si lo pide la familia, es un asunto de certificado normal. Francisco, a la propuesta: «Sí»; a la instrucción (fila 844): «Está bien».
 
 ## Carpetas en Google Drive
 
