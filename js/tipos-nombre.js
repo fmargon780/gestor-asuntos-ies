@@ -345,62 +345,16 @@ async function unirDesdeCambioDeNombre(tipo, otro) {
   TiposUnir.avisarUnidos(otro, resultado);
 }
 
-App.renombrarTipo = async function (tipo) {
-  /* Fila 606: un tipo con nombre corto enseña también su casilla (para cambiarlo o vaciarlo); sin él, el cuadro
-     queda como siempre. Si el corto no vale, el cuadro se vuelve a abrir con lo escrito y el motivo. */
+/* Lo que hace cambiar el nombre de un tipo, sin preguntar nada (fila 835: lo usa también la pasada de js/aula-convivencia.js):
+   renombra las carpetas abiertas, guarda el alias y lleva la guía, los campos y las plantillas. `parecidos`: lo que devolvió
+   `TiposParecidos.confirmarNombre` (vacío si no se ha preguntado). Devuelve { cambiadas, fallos, llevado }. Sin avisos. */
+App.aplicarNombreDeTipo = async function (tipo, nombreNuevo, cortoNuevo, parecidos) {
   var conCorto = !!tipo.nombreCorto;
-  var nombreNuevo, cortoNuevo = '', textoNombre = tipo.tipo, textoCorto = tipo.nombreCorto || '', motivo = '';
-  for (;;) {
-    var pregunta = U.preguntar('Cambiar el nombre del tipo',
-      '<label class="etiqueta">Nombre nuevo</label>' +
-      '<input id="tipo-nuevo-nombre" class="campo" value="' + U.escapar(textoNombre) + '">' +
-      (conCorto ?
-        '<label class="etiqueta" style="margin-top:10px">Nombre corto <span class="suave">(para el nombre de la carpeta)</span></label>' +
-        '<input id="tipo-nuevo-corto" class="campo" maxlength="25" placeholder="Igual que el nombre nuevo" value="' + U.escapar(textoCorto) + '">' +
-        '<div class="aviso-en-vivo" id="tipo-nuevo-corto-aviso"></div>' : '') +
-      (motivo ? '<p class="nota" id="tipo-nuevo-motivo" style="color:var(--malo,#b00020)">' + U.escapar(motivo) + '</p>' : '') +
-      '<p class="nota">Se cambiará en los asuntos abiertos que lo usen. ' +
-      'Las carpetas del archivo no se tocan: se seguirán llamando como se llaman, ' +
-      'y el buscador las encontrará igual.</p>', 'Cambiar');
-    if (conCorto) {
-      var campoCorto = $('tipo-nuevo-corto'), avisoCorto = $('tipo-nuevo-corto-aviso');
-      var pintar = function () {
-        var t = U.limpiarNombre(campoCorto.value).toUpperCase();
-        var problema = TiposNombre.problemaDelCorto(t, tipo);
-        avisoCorto.className = 'aviso-en-vivo' + (problema ? ' aviso-en-vivo-malo' : '');
-        avisoCorto.textContent = problema || (t ? t.length + ' de 25 caracteres' : '');
-      };
-      campoCorto.oninput = pintar;
-      pintar();
-    }
-    var ok = await pregunta;
-    if (!ok) return;
-    nombreNuevo = U.limpiarNombre($('tipo-nuevo-nombre').value).toUpperCase();
-    if (!conCorto) break;
-    cortoNuevo = U.limpiarNombre($('tipo-nuevo-corto').value).toUpperCase();
-    motivo = TiposNombre.problemaDelCorto(cortoNuevo, tipo);
-    if (!motivo) break;
-    textoNombre = $('tipo-nuevo-nombre').value; textoCorto = $('tipo-nuevo-corto').value;
-  }
-  if (cortoNuevo === nombreNuevo) cortoNuevo = '';   /* un corto igual al largo no aporta nada */
+  cortoNuevo = cortoNuevo || '';
+  parecidos = parecidos || [];
   var cortoViejo = tipo.nombreCorto || '';
   var cambiaLargo = !!nombreNuevo && nombreNuevo !== tipo.tipo;
   var cambiaCorto = conCorto && cortoNuevo !== cortoViejo;
-  if (!nombreNuevo || (!cambiaLargo && !cambiaCorto)) return;
-
-  /* Fila 279: si ya hay un tipo con ese nombre (o es su nombre corto), se ofrece unirlos; si es un nombre antiguo
-     de otro o se parece, el cuadro común con «Unir con él» en cada fila. Sus propios nombres antiguos no preguntan. */
-  var parecidos = [];
-  if (cambiaLargo) {
-    var igual = TiposParecidos.paraNombreNuevo(nombreNuevo, tipo).filter(function (x) { return x.motivo === 'igual'; })[0];
-    if (igual) { await unirDesdeCambioDeNombre(tipo, igual.tipo); return; }
-    parecidos = await TiposParecidos.confirmarNombre(nombreNuevo, {
-      salvo: tipo, verbo: 'Vas a cambiarle el nombre a', boton: 'Unir con él', seguir: 'Cambiar el nombre de todas formas',
-      alPulsar: function (otro) { setTimeout(function () { unirDesdeCambioDeNombre(tipo, otro); }, 0); }
-    });
-    if (!parecidos) return;
-  }
-
   var nombreViejo = tipo.tipo;
   var afectadas = App.E.listaAbiertos.filter(function (a) {
     return a.leido.reconocido && a.leido.tipo === nombreViejo;
@@ -478,6 +432,67 @@ App.renombrarTipo = async function (tipo) {
   if (App.E.tipoAjustesActual === tipo && typeof App.pintarTipoDeAsunto === 'function') {
     App.pintarTipoDeAsunto();
   }
+  return { cambiadas: cambiadas, fallos: fallos, llevado: llevado };
+};
+
+App.renombrarTipo = async function (tipo) {
+  /* Fila 606: un tipo con nombre corto enseña también su casilla (para cambiarlo o vaciarlo); sin él, el cuadro
+     queda como siempre. Si el corto no vale, el cuadro se vuelve a abrir con lo escrito y el motivo. */
+  var conCorto = !!tipo.nombreCorto;
+  var nombreNuevo, cortoNuevo = '', textoNombre = tipo.tipo, textoCorto = tipo.nombreCorto || '', motivo = '';
+  for (;;) {
+    var pregunta = U.preguntar('Cambiar el nombre del tipo',
+      '<label class="etiqueta">Nombre nuevo</label>' +
+      '<input id="tipo-nuevo-nombre" class="campo" value="' + U.escapar(textoNombre) + '">' +
+      (conCorto ?
+        '<label class="etiqueta" style="margin-top:10px">Nombre corto <span class="suave">(para el nombre de la carpeta)</span></label>' +
+        '<input id="tipo-nuevo-corto" class="campo" maxlength="25" placeholder="Igual que el nombre nuevo" value="' + U.escapar(textoCorto) + '">' +
+        '<div class="aviso-en-vivo" id="tipo-nuevo-corto-aviso"></div>' : '') +
+      (motivo ? '<p class="nota" id="tipo-nuevo-motivo" style="color:var(--malo,#b00020)">' + U.escapar(motivo) + '</p>' : '') +
+      '<p class="nota">Se cambiará en los asuntos abiertos que lo usen. ' +
+      'Las carpetas del archivo no se tocan: se seguirán llamando como se llaman, ' +
+      'y el buscador las encontrará igual.</p>', 'Cambiar');
+    if (conCorto) {
+      var campoCorto = $('tipo-nuevo-corto'), avisoCorto = $('tipo-nuevo-corto-aviso');
+      var pintar = function () {
+        var t = U.limpiarNombre(campoCorto.value).toUpperCase();
+        var problema = TiposNombre.problemaDelCorto(t, tipo);
+        avisoCorto.className = 'aviso-en-vivo' + (problema ? ' aviso-en-vivo-malo' : '');
+        avisoCorto.textContent = problema || (t ? t.length + ' de 25 caracteres' : '');
+      };
+      campoCorto.oninput = pintar;
+      pintar();
+    }
+    var ok = await pregunta;
+    if (!ok) return;
+    nombreNuevo = U.limpiarNombre($('tipo-nuevo-nombre').value).toUpperCase();
+    if (!conCorto) break;
+    cortoNuevo = U.limpiarNombre($('tipo-nuevo-corto').value).toUpperCase();
+    motivo = TiposNombre.problemaDelCorto(cortoNuevo, tipo);
+    if (!motivo) break;
+    textoNombre = $('tipo-nuevo-nombre').value; textoCorto = $('tipo-nuevo-corto').value;
+  }
+  if (cortoNuevo === nombreNuevo) cortoNuevo = '';   /* un corto igual al largo no aporta nada */
+  var cortoViejo = tipo.nombreCorto || '';
+  var cambiaLargo = !!nombreNuevo && nombreNuevo !== tipo.tipo;
+  var cambiaCorto = conCorto && cortoNuevo !== cortoViejo;
+  if (!nombreNuevo || (!cambiaLargo && !cambiaCorto)) return;
+
+  /* Fila 279: si ya hay un tipo con ese nombre (o es su nombre corto), se ofrece unirlos; si es un nombre antiguo
+     de otro o se parece, el cuadro común con «Unir con él» en cada fila. Sus propios nombres antiguos no preguntan. */
+  var parecidos = [];
+  if (cambiaLargo) {
+    var igual = TiposParecidos.paraNombreNuevo(nombreNuevo, tipo).filter(function (x) { return x.motivo === 'igual'; })[0];
+    if (igual) { await unirDesdeCambioDeNombre(tipo, igual.tipo); return; }
+    parecidos = await TiposParecidos.confirmarNombre(nombreNuevo, {
+      salvo: tipo, verbo: 'Vas a cambiarle el nombre a', boton: 'Unir con él', seguir: 'Cambiar el nombre de todas formas',
+      alPulsar: function (otro) { setTimeout(function () { unirDesdeCambioDeNombre(tipo, otro); }, 0); }
+    });
+    if (!parecidos) return;
+  }
+
+  var r = await App.aplicarNombreDeTipo(tipo, nombreNuevo, cortoNuevo, parecidos);
+  var cambiadas = r.cambiadas, fallos = r.fallos, llevado = r.llevado;
 
   if (fallos.length) {
     U.aviso('Cambiadas ' + cambiadas + ' carpetas. ' + fallos.length + ' no se han podido.', 'malo');

@@ -3,7 +3,7 @@
    (20-nov-2026, fila 723, docs/723-AULA-CONVIVENCIA-NOTA-Y-SEGUIMIENTO.md).
 
    Salen de los dos datos del asunto «Primer día» (fecha) y «Días lectivos» (número) del tipo
-   «EXPULSIÓN AULA CONVICENCIA». `Plantillas.valoresDeAsunto` llama a `poner(valores)` con lo que lleva ya:
+   «EXPULSIÓN AULA CONVIVENCIA». `Plantillas.valoresDeAsunto` llama a `poner(valores)` con lo que lleva ya:
      - primer día: «lunes 9 de noviembre»;
      - duración: «3 días lectivos» o «1 día lectivo»;
      - comenzarán: «comenzarán» o, con 1 día, «comenzará».

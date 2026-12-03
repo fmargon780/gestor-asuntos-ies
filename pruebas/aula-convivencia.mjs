@@ -1,4 +1,4 @@
-/* Prueba de la fila 723 de docs/COLA.md (docs/723-AULA-CONVIVENCIA-NOTA-Y-SEGUIMIENTO.md): el tipo «EXPULSIÓN AULA CONVICENCIA»
+/* Prueba de la fila 723 de docs/COLA.md (docs/723-AULA-CONVIVENCIA-NOTA-Y-SEGUIMIENTO.md): el tipo «EXPULSIÓN AULA CONVIVENCIA»
    pasa a «Sin hitos» con su guía de tres tareas, sus dos datos, sus dos tipos de documento con recorrido y sus dos plantillas;
    los huecos de la nota (primer día, duración y verbo); la espera de «Recibir la parte firmada» al enviar la nota; y que
    volver a entrar no duplica nada. Con Chromium real y los datos inventados (?demo=1&auto=1&aula=1). */
@@ -22,12 +22,12 @@ await pagina.addInitScript("try { localStorage.setItem('gestor.novedadesVistas',
 await pagina.goto(DIRECCION);
 await pagina.waitForSelector('#aplicacion:not(.oculto)', { timeout: 20000 });
 await pagina.waitForSelector('#inicio-tabla-cuerpo tr[data-asunto]', { timeout: 20000 });
-await pagina.waitForFunction(() => App.E.tipos.some((t) => t.tipo === 'EXPULSIÓN AULA CONVICENCIA' && t.sinHitos) && App.E.listaAbiertos.some((x) => /Lara Pardo/.test(x.nombre)), null, { timeout: 30000 });
+await pagina.waitForFunction(() => App.E.tipos.some((t) => t.tipo === 'EXPULSIÓN AULA CONVIVENCIA' && t.sinHitos) && App.E.listaAbiertos.some((x) => /Lara Pardo/.test(x.nombre)), null, { timeout: 30000 });
 
-const TIPO = 'EXPULSIÓN AULA CONVICENCIA';
+const TIPO = 'EXPULSIÓN AULA CONVIVENCIA';
 
 console.log('--- El tipo y su guía ---');
-await comprobar('1. el tipo está marcado «Sin hitos» y no cambia de nombre ni de alias', pagina.evaluate((t) => { const x = App.E.tipos.filter((y) => y.tipo === t)[0]; return [x.sinHitos === true, x.alias]; }, TIPO), [true, ['EXPULSIÓN CASA']]);
+await comprobar('1. el tipo está marcado «Sin hitos» y no cambia de nombre ni de alias', pagina.evaluate((t) => { const x = App.E.tipos.filter((y) => y.tipo === t)[0]; return [x.sinHitos === true, x.alias]; }, TIPO), [true, ['EXPULSIÓN AULA CONVICENCIA', 'EXPULSIÓN CASA']]);
 await comprobar('2. la guía es una lista de tres tareas, una de ellas sin papel', pagina.evaluate((t) => { const p = GuiasDelCentro.pasosDe(t).filter((x) => x.listaDeTareas); return p.length + ':' + p[0].guion.map((g) => g.texto + '|' + (g.papel || '') + '|' + (g.esperaA || '')).join('/'); }, TIPO),
   '1:Nota a la familia|NOTA AULA CONVIVENCIA|/Recibir la parte firmada y el compromiso|FIRMADO AULA CONVIVENCIA|tutor/Grabar en Séneca la medida, con los días y las fechas||');
 await comprobar('3. los pasos de la guía de antes se guardan sin usarse', pagina.evaluate((t) => GuiasDelCentro.todas()[t].filter((p) => !p.listaDeTareas).length, TIPO), 3);

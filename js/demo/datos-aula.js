@@ -1,7 +1,7 @@
 /* ============================================================
    demo/datos-aula.js — lo que necesita la fila 723 (docs/723-AULA-CONVIVENCIA-NOTA-Y-SEGUIMIENTO.md)
    en la copia de pruebas, solo con `?demo=1&auto=1&aula=1`:
-     - el tipo «EXPULSIÓN AULA CONVICENCIA» (alumnado, alias «EXPULSIÓN CASA») con su guía genérica de
+     - el tipo «EXPULSIÓN AULA CONVIVENCIA» (alumnado, alias «EXPULSIÓN AULA CONVICENCIA» (el nombre de antes de la fila 835) y «EXPULSIÓN CASA») con su guía genérica de
        antes y un asunto abierto suyo, con hitos;
      - al acabar de montar, la pasada de js/aula-convivencia.js (el tipo pasa a «Sin hitos», con sus dos
        datos, sus dos tipos de documento con recorrido, sus dos plantillas y su lista de tres tareas);
@@ -19,13 +19,13 @@
   async function construir(opciones) {
     if (!pedido()) return;
     o = opciones;
-    var tipo = await o.crearTipoConGuia('EXPULSIÓN AULA CONVICENCIA', 'ALUMNADO', [
+    var tipo = await o.crearTipoConGuia('EXPULSIÓN AULA CONVIVENCIA', 'ALUMNADO', [
       { id: 'ex-1', titulo: 'Tramitar', cuerpo: '<p>Preparar y enviar.</p>', responsable: 'yo' },
       { id: 'ex-2', titulo: 'Esperar respuesta', cuerpo: '<p>De la familia.</p>', responsable: 'yo' },
       { id: 'ex-3', titulo: 'Archivar', cuerpo: '<p>Cuando esté todo.</p>', responsable: 'yo' }
     ], null);
-    tipo.alias = ['EXPULSIÓN CASA'];
-    tipo.nombreCorto = 'EXPUL. AULA CONVICENCIA';
+    tipo.alias = ['EXPULSIÓN AULA CONVICENCIA', 'EXPULSIÓN CASA'];
+    tipo.nombreCorto = 'EXPUL. AULA CONVIVENCIA';
     await App.guardarTipos();
     await o.crearAsunto(tipo, 'ALUMNADO', Nombres.terceroAlumno({ nombre: 'Soto Lara, Daniel', id: '2100081' }), o.hace(12), { abiertoEl: o.hace(12) + 'T09:00:00.000Z' });
   }
@@ -46,7 +46,7 @@
       if (!r) await new Promise(function (ok) { setTimeout(ok, 250); });
     }
     if (!r) return;
-    var tipo = App.E.tipos.filter(function (t) { return t.tipo === 'EXPULSIÓN AULA CONVICENCIA'; })[0];
+    var tipo = App.E.tipos.filter(function (t) { return t.tipo === 'EXPULSIÓN AULA CONVIVENCIA'; })[0];
     var con = await o.crearAsunto(tipo, 'ALUMNADO', Nombres.terceroAlumno({ nombre: 'Rubio Vega, Marina', id: '2100082' }), o.hace(1), { abiertoEl: o.hace(1) + 'T09:00:00.000Z' });
     var hugo = await o.crearAsunto(tipo, 'ALUMNADO', Nombres.terceroAlumno({ nombre: 'Lara Pardo, Hugo', id: '2100083' }), o.hace(0), { abiertoEl: o.hace(0) + 'T09:00:00.000Z' });
     await ponerDato(con, 'Primer día', '2026-11-23');

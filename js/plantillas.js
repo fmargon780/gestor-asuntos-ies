@@ -84,7 +84,7 @@ var Plantillas = (function () {
     { clave: 'hoy', etiqueta: 'Fecha de hoy' },
     { clave: 'hoyLargo', etiqueta: 'Fecha de hoy, en letra' },
     { clave: 'lugarYFecha', etiqueta: 'Lugar y fecha, en letra' },
-    /* Fila 723 (js/aula-convivencia-texto.js): del tipo «EXPULSIÓN AULA CONVICENCIA»; salen de sus datos «Primer día» y «Días lectivos». */
+    /* Fila 723 (js/aula-convivencia-texto.js): del tipo «EXPULSIÓN AULA CONVIVENCIA»; salen de sus datos «Primer día» y «Días lectivos». */
     { clave: 'primer día', etiqueta: 'Primer día' },
     { clave: 'duración', etiqueta: 'Días lectivos' },
     { clave: 'comenzarán', etiqueta: 'El verbo «comenzará» o «comenzarán», según los días lectivos' },

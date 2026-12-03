@@ -1,6 +1,6 @@
 ---
 nombre: Nota a la familia sobre el aula de convivencia (correo)
-tipo: EXPULSIÓN AULA CONVICENCIA
+tipo: EXPULSIÓN AULA CONVIVENCIA
 categoria: ALUMNADO
 id: pl-aula-nota-correo
 para: legales
