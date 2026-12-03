@@ -344,6 +344,9 @@
     'js/asunto-sin-hitos-falta.js',   // fila 701: «Falta: <dato>» en una tarea, que se rellena ahí mismo
     'js/guia-sin-hitos-mapa.js',   // fila 737: el recorrido del papel y «Ver la guía para»
     'js/guia-espera-a.js',   // fila 785: «Después se espera a» en el editor de la guía
+    'js/cambios-asuntos.js',   // fila 824: lo que se cambia en un asunto de lista de tareas se apunta
+    'js/cambios-asuntos-pasar.js',   // fila 824: «Pasar a la guía» y «Dejarlo en su asunto»
+    'js/cambios-asuntos-repaso.js',   // fila 824: el repaso, dentro del editor de la guía
     'js/guia-sin-hitos.js',   // fila 701: el editor de la guía como lista de tareas (usa Guias, GuiasCuando y GuiasGuion)
     'js/generar-enviar-cabecera.js',   // fila 695: «Generar documento ▾» y «Enviar ▾» de la cabecera del asunto (después de js/ficha-menus.js)
     'js/tarea-hecha.js',   // fila 671

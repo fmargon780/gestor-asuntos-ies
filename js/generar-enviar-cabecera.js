@@ -27,6 +27,14 @@ var GenerarEnviarCabecera = (function () {
     } catch (e) { U.fallo('No he podido generar el documento', e); }
   }
 
+  /* Fila 824: un papel con una plantilla que no es de su tipo se apunta, en un asunto de lista de tareas, para repasarlo en la guía. */
+  function apuntarOtra(a, p) {
+    if (!window.CambiosAsuntos || !window.PlantillasDocumento) return;
+    PlantillasDocumento.plantillasDelAsunto(a).then(function (propias) {
+      if (!propias.some(function (x) { return x.id === p.id; })) CambiosAsuntos.plantillaUsada(a, p);
+    }, function () { /* sin la lista del tipo no se apunta nada */ });
+  }
+
   /* «Otra plantilla…» (fila 697): todas las plantillas de documento del centro que están en uso, con el buscador de
      siempre (js/plantilla-buscar.js), en el cuadro compartido #capa. Generar con una de otro tipo no la asocia a este. */
   function otraPlantilla(a, b, hacer) {
@@ -46,7 +54,7 @@ var GenerarEnviarCabecera = (function () {
       document.getElementById('cuadro-cancelar').onclick = null;
     }
     document.getElementById('cuadro-cancelar').onclick = cerrar;
-    PlantillaBuscar.montar(document.getElementById('pd-otra-caja'), function (p) { cerrar(); (hacer || generar)(a, p, b); });
+    PlantillaBuscar.montar(document.getElementById('pd-otra-caja'), function (p) { cerrar(); apuntarOtra(a, p); (hacer || generar)(a, p, b); });
   }
 
   /* «+ Nueva plantilla…» (fila 697): el editor de plantillas de documento de siempre, con el tipo del asunto. Al

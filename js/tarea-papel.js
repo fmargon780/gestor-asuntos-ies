@@ -106,11 +106,11 @@ var TareaPapel = (function () {
   }
 
   /* Añade a la lista del asunto una tarea de papel (o una sin papel, si `papel` va vacío). */
-  function anadir(a, h, texto, papel) {
+  function anadir(a, h, texto, papel, id) {
     texto = String(texto || '').trim();
     if (!texto) return Promise.resolve(null);
     return editar(a, h, function (hito) {
-      var g = { id: U.nuevoId('gp'), texto: texto };
+      var g = { id: id || U.nuevoId('gp'), texto: texto };
       if (papel) g.papel = papel;
       hito.guionPropio = (hito.guionPropio || []).concat([g]);
     });

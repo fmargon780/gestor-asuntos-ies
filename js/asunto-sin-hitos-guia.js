@@ -56,6 +56,9 @@ var AsuntoSinHitosGuia = (function () {
     (tareas || []).forEach(function (g) {
       if (conocidas.indexOf(g.id) !== -1) return;
       conocidas = conocidas.concat([g.id]);
+      /* Fila 824: si el asunto ya tenía esa misma frase como tarea «solo aquí», esa pasa a ser la de la guía (no sale dos veces). */
+      var misma = (h.guionPropio || []).filter(function (x) { return !x.deGuia && !x.origenGuia && U.normalizar(x.texto || '') === U.normalizar(g.texto || ''); })[0];
+      if (misma) { misma.deGuia = true; misma.origenGuia = g.id; return; }
       h.guionPropio = (h.guionPropio || []).concat([copia(g)]);
       n++;
     });
@@ -106,6 +109,7 @@ var AsuntoSinHitosGuia = (function () {
 
   async function alGuardar(tipo, pasos) {
     if (!esLista(tipo)) return '';
+    if (window.CambiosAsuntosPasar) { try { await CambiosAsuntosPasar.aplicar(tipo); } catch (e) { U.accesorio('Guía guardada, pero no he podido terminar de repasar los cambios de los asuntos', e); } }   /* fila 824 */
     var llegadas = 0;
     try { llegadas = await llevar(tipo, pasos); }
     catch (e) { U.accesorio('Guía guardada, pero no he podido llevar las tareas nuevas a los asuntos abiertos', e); }

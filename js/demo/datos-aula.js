@@ -48,9 +48,10 @@
     if (!r) return;
     var tipo = App.E.tipos.filter(function (t) { return t.tipo === 'EXPULSIÓN AULA CONVICENCIA'; })[0];
     var con = await o.crearAsunto(tipo, 'ALUMNADO', Nombres.terceroAlumno({ nombre: 'Rubio Vega, Marina', id: '2100082' }), o.hace(1), { abiertoEl: o.hace(1) + 'T09:00:00.000Z' });
-    await o.crearAsunto(tipo, 'ALUMNADO', Nombres.terceroAlumno({ nombre: 'Lara Pardo, Hugo', id: '2100083' }), o.hace(0), { abiertoEl: o.hace(0) + 'T09:00:00.000Z' });
+    var hugo = await o.crearAsunto(tipo, 'ALUMNADO', Nombres.terceroAlumno({ nombre: 'Lara Pardo, Hugo', id: '2100083' }), o.hace(0), { abiertoEl: o.hace(0) + 'T09:00:00.000Z' });
     await ponerDato(con, 'Primer día', '2026-11-23');
     await ponerDato(con, 'Días lectivos', '3');
+    if (window.Demo.cambios) await Demo.cambios.sembrar(tipo.tipo, [con, hugo]);   /* fila 824: cambios por repasar en la guía */
     U.aviso('El tipo «' + r.tipo + '» ya lleva su guía de tareas, con la nota a la familia.', 'bueno');
   }
 

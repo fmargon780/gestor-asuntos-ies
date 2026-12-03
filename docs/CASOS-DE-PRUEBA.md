@@ -61,3 +61,5 @@ La descripción «CASO …» solo se ve en «⋯» → «Cambiar el asunto»; el
 ## Todavía sin caso (se añadirán cuando una fila los necesite)
 Un asunto con 30 tareas · un asunto cerrado y reabierto · documentos Word en cantidad · tipo desactivado, plantilla sin uso, campo de lista vacío con «Solo si» y
 plazos en festivo o en el cambio de curso · los listados de Séneca en Latin-1 con `;` y fechas `dd/mm/aaaa` (los de la demostración se escriben en UTF-8).
+
+- (fila 824) Con `?demo=1&auto=1&aula=1`, el tipo EXPULSIÓN AULA CONVICENCIA trae cambios por repasar de cada clase (`js/demo/datos-cambios.js`): una tarea añadida igual en dos asuntos, una frase cambiada, una tarea borrada, un dato añadido y una plantilla usada.
