@@ -47,7 +47,7 @@ var TareaPapelPintar = (function () {
   function siguienteTexto(g, a) {
     var est = TareaPapel.estado(a, g), b = TareaPapel.botonDe(est);
     if (b) return 'Siguiente paso: ' + b.texto + '.';
-    if (est.pideSello && est.toca !== -1 && est.pasos[est.toca].k === 'registrado') return 'Falta guardar el PDF sellado.';   /* fila 704 */
+    if (est.pideSello) return 'Falta guardar el PDF sellado.';   /* fila 704 */
     var p = est.toca === -1 ? null : est.pasos[est.toca];
     return p ? 'Falta: ' + p.t.toLowerCase() + '.' : '';
   }

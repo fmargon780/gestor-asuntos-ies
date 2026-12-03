@@ -8,8 +8,8 @@
    siguientes (703 a 705). La ventana está en js/recorrido-tipo-ventana.js.
 
    Se guarda aparte, en `_GESTOR/recorridos-tipos.json`
-   ({ version: 1, recorridos: { "COMUNICACION": { entra, firma, registro,
-   envia, aquien, via } } }), porque `tipos-documento.json` es una lista de
+   ({ version: 1, recorridos: { "COMUNICACION": { entra, devuelve, firma, registro,
+   registroSalida, envia, aquien, via } } }), porque `tipos-documento.json` es una lista de
    nombres. Un tipo que nunca ha tenido recorrido sale como «Nos llega · no
    se registra»; la app no rellena ninguno a partir de las plantillas.
    ============================================================ */
@@ -44,6 +44,18 @@ var RecorridoTipo = (function () {
   function limpiar(r) {
     r = r || {};
     var entra = r.entra !== false;
+    /* Fila 802: «Nos llega y lo devolvemos resuelto» (`devuelve`): llega, y además se firma, se registra de salida y se envía. */
+    if (entra && r.devuelve === true) {
+      var env = !!r.envia;
+      return {
+        entra: true, devuelve: true,
+        firma: FIRMAS.indexOf(r.firma) !== -1 ? r.firma : 'Nadie',
+        registro: !!r.registro, registroSalida: !!r.registroSalida,
+        envia: env,
+        aquien: env ? (AQUIEN.indexOf(r.aquien) !== -1 ? r.aquien : AQUIEN[0]) : '',
+        via: env ? (String(r.via || '') || vias()[0]) : ''
+      };
+    }
     if (entra) return { entra: true, firma: 'Nadie', registro: !!r.registro, envia: false, aquien: '', via: '' };
     var envia = !!r.envia;
     return {
@@ -76,12 +88,20 @@ var RecorridoTipo = (function () {
   /* ¿Tiene el tipo un recorrido guardado? */
   function tiene(tipo) { return !!guardado(tipo); }
 
-  /* El recorrido del tipo: { entra, firma, registro, envia, aquien, via }. Sin guardar: «Nos llega · no se registra». */
+  /* El recorrido del tipo: { entra, devuelve, firma, registro, registroSalida, envia, aquien, via }. Sin guardar: «Nos llega · no se registra». */
   function de(tipo) { return limpiar(guardado(tipo) || { entra: true }); }
 
   /* Los pasos que tendrá el papel, como en la pantalla de prueba: [{ k, t }]. */
   function pasosDe(r) {
     var p = [];
+    if (r.entra && r.devuelve) {   /* fila 802 */
+      p.push({ k: 'recibido', t: 'Recibido' });
+      if (r.registro) p.push({ k: 'registrado', t: 'Registrado de entrada' });
+      if (r.firma !== 'Nadie') p.push({ k: 'firmado', t: 'Firmado' });
+      if (r.registroSalida) p.push({ k: 'registradoSalida', t: 'Registrado de salida' });
+      if (r.envia) p.push({ k: 'enviado', t: 'Enviado' });
+      return p;
+    }
     if (r.entra) {
       p.push({ k: 'recibido', t: 'Recibido' });
       if (r.registro) p.push({ k: 'registrado', t: 'Registrado de entrada' });
@@ -97,6 +117,11 @@ var RecorridoTipo = (function () {
 
   /* El resumen en una frase. */
   function resumenDe(r) {
+    if (r.entra && r.devuelve) {   /* fila 802 */
+      return 'Nos llega y lo devolvemos resuelto' + (r.registro ? ' · se registra de entrada' : ' · no se registra de entrada') +
+        (r.firma === 'Nadie' ? ' · sin firma' : ' · Firma: ' + r.firma) + (r.registroSalida ? ' · se registra de salida' : ' · no se registra de salida') +
+        (r.envia ? ' · a ' + r.aquien + ' por ' + r.via : ' · no se envía');
+    }
     if (r.entra) return 'Nos llega' + (r.registro ? ' · se registra de entrada' : ' · no se registra');
     return (r.firma === 'Nadie' ? 'Sin firma' : 'Firma: ' + r.firma) + (r.registro ? ' · se registra de salida' : ' · no se registra') +
       (r.envia ? ' · a ' + r.aquien + ' por ' + r.via : ' · no se envía');

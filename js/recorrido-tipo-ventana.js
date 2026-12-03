@@ -4,7 +4,7 @@
    pantalla de prueba docs/pantallas/692.html).
 
    Se abre desde el ⋮ de cada tipo en Ajustes → El centro → Tipos de
-   documento. Pregunta si el papel «Lo hacemos nosotros» o «Nos llega» y, según
+   documento. Pregunta si el papel «Lo hacemos nosotros», «Nos llega» o (fila 802) «Nos llega y lo devolvemos resuelto» y, según
    eso, quién lo firma, si se registra y si se envía (a quién y por dónde).
    Debajo, «Así saldrá en la tarea», que cambia al momento. Solo guarda el
    recorrido (js/recorrido-tipo.js); no cambia nada más de la app.
@@ -20,14 +20,8 @@ var RecorridoTipoVentana = (function () {
   function cuerpoHTML(tipo, r) {
     var vias = RecorridoTipo.vias();
     if (r.via && vias.indexOf(r.via) === -1) vias = [r.via].concat(vias);
-    var campos = r.entra
-      ? '<label class="etiqueta">Registro en Séneca</label>' +
-        '<label class="rt-opcion"><input type="checkbox" id="rt-registro"' + (r.registro ? ' checked' : '') + '> Se registra de entrada</label>'
-      : '<label class="etiqueta" for="rt-firma">Quién lo firma</label>' +
-        '<select id="rt-firma" class="campo">' + opciones(RecorridoTipo.FIRMAS, r.firma) + '</select>' +
-        '<label class="etiqueta">Registro en Séneca</label>' +
-        '<label class="rt-opcion"><input type="checkbox" id="rt-registro"' + (r.registro ? ' checked' : '') + '> Se registra de salida</label>' +
-        '<label class="etiqueta">Envío</label>' +
+    var envio = function (r) {
+      return '<label class="etiqueta">Envío</label>' +
         '<label class="rt-opcion"><input type="checkbox" id="rt-envia"' + (r.envia ? ' checked' : '') + '> Se envía</label>' +
         (r.envia
           ? '<label class="etiqueta" for="rt-aquien">A quién</label>' +
@@ -35,10 +29,30 @@ var RecorridoTipoVentana = (function () {
             '<label class="etiqueta" for="rt-via">Por dónde</label>' +
             '<select id="rt-via" class="campo">' + opciones(vias, r.via) + '</select>'
           : '');
+    };
+    var firma = '<label class="etiqueta" for="rt-firma">Quién lo firma</label>' +
+      '<select id="rt-firma" class="campo">' + opciones(RecorridoTipo.FIRMAS, r.firma) + '</select>';
+    var campos;
+    if (r.entra && r.devuelve) {   /* fila 802 */
+      campos = firma +
+        '<label class="etiqueta">Registro en Séneca</label>' +
+        '<label class="rt-opcion"><input type="checkbox" id="rt-registro"' + (r.registro ? ' checked' : '') + '> Se registra de entrada</label> ' +
+        '<label class="rt-opcion"><input type="checkbox" id="rt-registro-salida"' + (r.registroSalida ? ' checked' : '') + '> Se registra de salida</label>' +
+        envio(r);
+    } else if (r.entra) {
+      campos = '<label class="etiqueta">Registro en Séneca</label>' +
+        '<label class="rt-opcion"><input type="checkbox" id="rt-registro"' + (r.registro ? ' checked' : '') + '> Se registra de entrada</label>';
+    } else {
+      campos = firma +
+        '<label class="etiqueta">Registro en Séneca</label>' +
+        '<label class="rt-opcion"><input type="checkbox" id="rt-registro"' + (r.registro ? ' checked' : '') + '> Se registra de salida</label>' +
+        envio(r);
+    }
     return '<p class="explica">Se escribe una vez y vale para todos los documentos de este tipo, en todos los trámites.</p>' +
       '<label class="etiqueta">Este papel</label>' +
       '<label class="rt-opcion"><input type="radio" name="rt-entra" value="no"' + (r.entra ? '' : ' checked') + '> Lo hacemos nosotros</label> ' +
-      '<label class="rt-opcion"><input type="radio" name="rt-entra" value="si"' + (r.entra ? ' checked' : '') + '> Nos llega</label>' +
+      '<label class="rt-opcion"><input type="radio" name="rt-entra" value="si"' + (r.entra && !r.devuelve ? ' checked' : '') + '> Nos llega</label> ' +
+      '<label class="rt-opcion"><input type="radio" name="rt-entra" value="devuelve"' + (r.entra && r.devuelve ? ' checked' : '') + '> Nos llega y lo devolvemos resuelto</label>' +
       campos +
       '<div class="nota rt-vista" id="rt-vista"><b>Así saldrá en la tarea</b><br>' +
         '<span id="rt-pasos">' + RecorridoTipo.pasosDe(r).map(function (p) { return esc(p.t); }).join(' › ') + '</span><br>' +
@@ -56,13 +70,15 @@ var RecorridoTipoVentana = (function () {
       cuerpo.innerHTML = cuerpoHTML(tipo, r);
       Array.prototype.forEach.call(document.getElementsByName('rt-entra'), function (x) {
         x.onchange = function () {
-          r.entra = x.value === 'si';
-          if (!r.entra) { r.firma = r.firma || 'Nadie'; r.aquien = r.aquien || RecorridoTipo.AQUIEN[0]; r.via = r.via || vias[0]; }
+          r.entra = x.value !== 'no';
+          r.devuelve = x.value === 'devuelve';
+          if (!r.entra || r.devuelve) { r.firma = r.firma || 'Nadie'; r.aquien = r.aquien || RecorridoTipo.AQUIEN[0]; r.via = r.via || vias[0]; }
           pintar();
         };
       });
       function cambia(id, fn) { var x = document.getElementById(id); if (x) x.onchange = function () { fn(x); pintar(); }; }
       cambia('rt-registro', function (x) { r.registro = x.checked; });
+      cambia('rt-registro-salida', function (x) { r.registroSalida = x.checked; });
       cambia('rt-firma', function (x) { r.firma = x.value; });
       cambia('rt-envia', function (x) { r.envia = x.checked; r.aquien = r.aquien || RecorridoTipo.AQUIEN[0]; r.via = r.via || vias[0]; });
       cambia('rt-aquien', function (x) { r.aquien = x.value; });

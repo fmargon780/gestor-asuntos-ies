@@ -94,7 +94,13 @@ var RegistroSellado = (function () {
     if (!candidatos.length) return [];
 
     var memoria = await actualizarMemoria(asunto, candidatos, async function (f) {
-      try { return await RegistroLector.leerSello(await f.handle.getFile()); }
+      try {
+        /* Fila 802: el primer sello de siempre, con la lista de todos los del PDF en `todos` (un PDF resuelto puede traer el de entrada y el de salida). */
+        var fichero = await f.handle.getFile();
+        var todos = RegistroLector.leerSellos ? await RegistroLector.leerSellos(fichero) : [];
+        if (!todos.length) return await RegistroLector.leerSello(fichero);
+        return Object.assign({}, todos[0], { todos: todos });
+      }
       catch (e) { return null; }
     });
 
@@ -114,6 +120,27 @@ var RegistroSellado = (function () {
     if (!memoria[clave]) return;
     memoria[clave].ignorado = true;
     await guardarMemoria(asunto, memoria);
+  }
+
+  /* ---------- fila 802: de varios sellos, el que le falta al documento ----------
+
+     Función pura. `sello` es el primero del PDF; con `sello.todos`, la lista de todos. Devuelve el primero cuyo código no está ya
+     entre los `registros` del documento (los de su ficha); si están todos (o es uno solo), el primero de siempre. Sin preguntar. */
+  function selloQueFalta(sello, registros) {
+    var todos = sello && sello.todos && sello.todos.length ? sello.todos : (sello ? [sello] : []);
+    var tiene = {};
+    (registros || []).forEach(function (r) { if (r && r.codigo) tiene[r.codigo] = true; });
+    var codigoDe = function (x) { return Nombres.codigoRegistro({ ano: x.anio, sentido: x.tipo, modo: x.serie, numero: x.numero }); };
+    var falta = todos.filter(function (x) { return !tiene[codigoDe(x)]; })[0];
+    return falta || sello;
+  }
+
+  /* Los registros que la ficha ya apunta para el documento `numero` del asunto (ficha leída de nuevo, por si la del asunto es antigua). */
+  function registrosDe(asunto, numero) {
+    var r = window.App && App.E && App.E.registro;
+    var ficha = (r && r.asuntos && asunto && r.asuntos[asunto.nombre]) || (asunto && asunto.ficha) || null;
+    var d = window.DocumentosDatos && ficha ? DocumentosDatos.de(ficha, numero) : null;
+    return (d && d.registros) || [];
   }
 
   /* ---------- el nombre nuevo, igual que el botón Registrar ----------
@@ -202,6 +229,7 @@ var RegistroSellado = (function () {
      original pasa a «SIN SELLAR» en la subcarpeta de previas y el
      sellado ocupa su sitio. El registro se apunta en la ficha. */
   async function asociarNumerado(asunto, nombrePdf, nombreDocumentoOriginal, sello, previo, opciones) {
+    sello = selloQueFalta(sello, registrosDe(asunto, previo.numero));   /* fila 802 */
     var codigo = Nombres.codigoRegistro({ ano: sello.anio, sentido: sello.tipo, modo: sello.serie, numero: sello.numero });
     if (!codigo) {
       U.aviso('No he podido leer el número de registro del sello.', 'malo');
@@ -341,6 +369,7 @@ var RegistroSellado = (function () {
     marcarIgnorado: marcarIgnorado,
     asociar: asociar,
     nombreParaSello: nombreParaSello,
+    selloQueFalta: selloQueFalta,
     nombreSinSellar: nombreSinSellar,
     nombreLibreEntre: nombreLibreEntre,
     hayColision: hayColision,

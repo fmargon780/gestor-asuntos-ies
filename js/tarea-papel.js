@@ -60,6 +60,17 @@ var TareaPapel = (function () {
     return hallada ? hallada.id === 'st-correo' : norm(via) === 'correo electronico';
   }
 
+  /* Función pura. ¿El documento tiene un registro de ese sentido ('E' entrada, 'S' salida)? (fila 802) */
+  function hayRegistro(doc, sentido) {
+    return !!doc && (doc.registros || []).some(function (r) { return r && (r.sentido === 'S' ? 'S' : 'E') === sentido; });
+  }
+
+  /* Función pura. ¿Se pulsó «Registrar» para este paso? `pideSello` guarda el paso ('registrado' o 'registradoSalida'); `true`, de antes de la fila 802, vale para el de entrada. (fila 802) */
+  function pideSelloDe(est, k) {
+    var ps = est && est.pideSello;
+    return ps === true ? k === 'registrado' : ps === k;
+  }
+
   /* El estado de la tarea de papel: { pasos: [{ k, t, hecho, aMano, quien, cuando }], toca: índice del que toca o -1, todos }. */
   function estado(a, g) {
     var rec = recorridoDe(g), est = g.papelDoc || {}, manual = est.manual || {}, doc = docDe(a, est.numero);
@@ -67,13 +78,15 @@ var TareaPapel = (function () {
     var pasos = RecorridoTipo.pasosDe(rec).map(function (p) {
       var prueba = false;
       if (p.k === 'generado' || p.k === 'recibido') prueba = !!est.numero;
-      else if (p.k === 'firmado') prueba = !!doc && (Number(doc.firmas) || 0) >= firmasNecesarias(rec, est);
-      else if (p.k === 'registrado') prueba = !!doc && (doc.registros || []).length > 0;
-      else if (p.k === 'enviado') prueba = !!doc && (!!doc.enviado || (!rec.entra && RecorridoTipo.viaEsVentanilla(rec.via) && (doc.registros || []).length > 0));   /* filas 705 y 782: por la Ventanilla, el registro de salida ya es el envío */
+      /* Fila 802: «Nos llega y lo devuelve»: la solicitud llega, a veces ya con firma de la familia; solo cuentan las firmas que se añaden después. */
+      else if (p.k === 'firmado') prueba = !!doc && (Number(doc.firmas) || 0) >= (rec.devuelve ? (Number(est.firmasAlLlegar) || 0) : 0) + firmasNecesarias(rec, est);
+      else if (p.k === 'registrado') prueba = !!doc && (rec.devuelve ? hayRegistro(doc, 'E') : (doc.registros || []).length > 0);   /* en los recorridos de antes vale cualquier registro */
+      else if (p.k === 'registradoSalida') prueba = !!doc && hayRegistro(doc, 'S');
+      else if (p.k === 'enviado') prueba = !!doc && (!!doc.enviado || (rec.devuelve ? (RecorridoTipo.viaEsVentanilla(rec.via) && hayRegistro(doc, 'S')) : (!rec.entra && RecorridoTipo.viaEsVentanilla(rec.via) && (doc.registros || []).length > 0)));   /* filas 705 y 782: por la Ventanilla, el registro de salida ya es el envío */
       var m = manual[p.k];
       var texto = p.t;
       if (!(prueba || m) && p.k === 'firmado' && enFirma) texto = 'A la firma';
-      if (!(prueba || m) && p.k === 'registrado' && est.pideSello) texto = 'Falta el sellado';
+      if (!(prueba || m) && (p.k === 'registrado' || p.k === 'registradoSalida') && pideSelloDe(est, p.k)) texto = 'Falta el sellado';
       var env = (p.k === 'enviado' && prueba && doc.enviado) || null;   /* fila 705: lo marcado con «Marcar enviado» también es «a mano» */
       if (env) return { k: p.k, t: texto, hecho: true, aMano: !!env.aMano, quien: env.quien || '', cuando: env.cuando || '' };
       return { k: p.k, t: texto, hecho: prueba || !!m, aMano: !prueba && !!m, quien: (m && m.quien) || '', cuando: (m && m.cuando) || '' };
@@ -81,7 +94,8 @@ var TareaPapel = (function () {
     var toca = -1;
     pasos.forEach(function (p, i) { if (toca === -1 && !p.hecho) toca = i; });
     var envio = rec.envia ? { via: rec.via, aquien: rec.aquien, correo: viaEsCorreo(rec.via) } : null;   /* fila 705 */
-    return { pasos: pasos, toca: toca, todos: toca === -1, enFirma: enFirma, pideSello: !!est.pideSello, envio: envio };
+    var pideSello = toca !== -1 && (pasos[toca].k === 'registrado' || pasos[toca].k === 'registradoSalida') && pideSelloDe(est, pasos[toca].k);
+    return { pasos: pasos, toca: toca, todos: toca === -1, enFirma: enFirma, pideSello: pideSello, envio: envio };
   }
 
   /* El botón del paso que toca (en esta fila, solo los de generar y añadir): { k, texto } o null. */
@@ -91,7 +105,7 @@ var TareaPapel = (function () {
     if (p.k === 'generado') return { k: 'generar', texto: 'Generar documento' };
     if (p.k === 'recibido') return { k: 'anadir', texto: 'Añadir documento' };
     if (p.k === 'firmado' && !est.enFirma) return { k: 'firmar', texto: 'Poner a la firma' };   /* fila 704 */
-    if (p.k === 'registrado' && !est.pideSello) return { k: 'registrar', texto: 'Registrar' };
+    if ((p.k === 'registrado' || p.k === 'registradoSalida') && !est.pideSello) return { k: 'registrar', texto: 'Registrar' };   /* fila 802: también el de salida */
     if (p.k === 'enviado' && est.envio) return est.envio.correo ? { k: 'enviarcorreo', texto: 'Enviar correo' } : { k: 'marcarenviado', texto: 'Marcar enviado' };   /* fila 705 */
     return null;
   }
@@ -122,6 +136,9 @@ var TareaPapel = (function () {
       var p = papelDocDe(hito, g.id);
       p.numero = String(datos.numero || '');
       p.nombre = String(datos.nombre || '');
+      /* Fila 802: las firmas que ya traía al llegar, para que una solicitud ya firmada por la familia no se dé por firmada por Dirección. */
+      var doc = docDe(a, p.numero);
+      p.firmasAlLlegar = Number(doc && doc.firmas) || 0;
       if (Number(datos.firmas) > 0) p.firmas = Number(datos.firmas); else delete p.firmas;
       if (datos.quienFirma) p.quienFirma = String(datos.quienFirma); else delete p.quienFirma;
     });
@@ -133,7 +150,7 @@ var TareaPapel = (function () {
     await editar(a, h, function (hito) {
       var p = papelDocDe(hito, g.id);
       if (numero) p.soltados = (p.soltados || []).concat([numero]);
-      delete p.numero; delete p.nombre; delete p.firmas; delete p.quienFirma; delete p.pideSello;
+      delete p.numero; delete p.nombre; delete p.firmas; delete p.quienFirma; delete p.pideSello; delete p.firmasAlLlegar;
       if (p.manual) { delete p.manual.generado; delete p.manual.recibido; }
     });
     if (window.RegistroAsunto) await RegistroAsunto.auto(a, 'Documento quitado de la tarea: ' + g.texto);
@@ -181,9 +198,11 @@ var TareaPapel = (function () {
     if (window.TareaEspera) await TareaEspera.avisar();
   }
 
-  /* «Registrar»: la tarea queda con «Falta el sellado» hasta que llegue el PDF sellado. */
+  /* «Registrar»: la tarea queda con «Falta el sellado» hasta que llegue el PDF sellado (fila 802: se guarda de qué registro, entrada o salida). */
   async function pedirSello(a, h, g) {
-    await editar(a, h, function (hito) { papelDocDe(hito, g.id).pideSello = true; });
+    var toca = estado(a, g), paso = toca.toca === -1 ? null : toca.pasos[toca.toca];
+    var marca = paso && paso.k === 'registradoSalida' ? 'registradoSalida' : 'registrado';
+    await editar(a, h, function (hito) { papelDocDe(hito, g.id).pideSello = marca; });
     if (window.RegistroAsunto) await RegistroAsunto.auto(a, 'Documento llevado a registrar; falta el sellado: ' + g.texto);
   }
 
@@ -292,7 +311,7 @@ var TareaPapel = (function () {
     } finally { enMarcha = false; }
   }
 
-  return { estado: estado, botonDe: botonDe, viaEsCorreo: viaEsCorreo, fichaDe: fichaDe, firmasDePlantilla: firmasDePlantilla, firmasNecesarias: firmasNecesarias, anadir: anadir, asignar: asignar,
+  return { estado: estado, botonDe: botonDe, hayRegistro: hayRegistro, pideSelloDe: pideSelloDe, viaEsCorreo: viaEsCorreo, fichaDe: fichaDe, firmasDePlantilla: firmasDePlantilla, firmasNecesarias: firmasNecesarias, anadir: anadir, asignar: asignar,
            quitarDocumento: quitarDocumento, ponerAFirma: ponerAFirma, pedirSello: pedirSello, diaPropuesto: diaPropuesto, quienFirma: quienFirma, marcarAMano: marcarAMano, sincronizar: sincronizar, documentosDeTipo: documentosDeTipo };
 })();
 window.TareaPapel = TareaPapel;
