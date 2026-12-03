@@ -38,6 +38,13 @@ var GuiaSinHitos = (function () {
     var elegida = 0, arrastrada = null, mostrada = null;
     var elegidos = {};   /* «Ver la guía para»: dato -> valor; solo para mirar, no se guarda */
     if (window.GuiasCuando) GuiasCuando.ponerTipo(nombreTipo, { conClase: true });
+    /* Fila 824: los cambios hechos en los asuntos de este tipo, para repasarlos aquí (js/cambios-asuntos-repaso.js). */
+    var R = window.CambiosAsuntosRepaso && window.CambiosAsuntos ? CambiosAsuntosRepaso.crear(nombreTipo, {
+      tareas: tareas, nuevoId: GuiasGuion.nuevoId,
+      elegirTarea: function (i) { elegida = i; pintarTodo(); },
+      alEnseniar: function () { pintarDetalle(); },
+      cerrarEditor: function () { $('cuadro-cancelar').click(); }
+    }) : null;
 
     var cuadro = document.querySelector('#capa .cuadro');
     var esperar = U.preguntar('Guía de ' + nombreTipo,
@@ -47,7 +54,7 @@ var GuiaSinHitos = (function () {
         '<div class="gsh-cab-herr"><button type="button" class="boton" id="gsh-cancelar">Cancelar</button>' +
         '<button type="button" class="boton boton-principal" id="gsh-guardar">Guardar</button></div></div>' +
       '<div class="gsh-dos"><div class="gsh-izq">' +
-        '<div class="gsh-ver" id="gsh-ver"></div><div id="gsh-lista" class="gsh-lista"></div>' +
+        '<div class="gsh-cambios oculto" id="gsh-cambios"></div><div class="gsh-ver" id="gsh-ver"></div><div id="gsh-lista" class="gsh-lista"></div>' +
         '<div class="gsh-anadir"><button type="button" class="boton" id="gsh-anadir">+ Añadir una tarea</button>' +
         '<button type="button" class="boton" id="gsh-anadir-rotulo">+ Añadir rótulo</button></div></div>' +   /* fila 706 */
       '<div class="gsh-der" id="gsh-der"></div></div>',
@@ -103,7 +110,9 @@ var GuiaSinHitos = (function () {
       pintarTodo();
     }
     function elegir(i) {
-      if (elegida === i) return;
+      var venia = !!(R && R.mostrando);   /* fila 824: si se enseñaban los cambios de los asuntos, ahora se enseña la tarea */
+      if (R) R.deja();
+      if (elegida === i && !venia) return;
       elegida = i;
       Array.prototype.forEach.call(document.querySelectorAll('#gsh-lista .gsh-fila'), function (f) { f.classList.toggle('elegida', +f.dataset.pos === i); });
       pintarDetalle();
@@ -167,6 +176,7 @@ var GuiaSinHitos = (function () {
     function pintarDetalle() {
       guardarCopiaMostrada();
       var caja = $('gsh-der'), g = tareas[elegida];
+      if (R && R.mostrando && caja) { mostrada = null; R.pintarDetalle(caja); return; }
       mostrada = g || null;
       if (!caja) return;
       if (!g) { caja.innerHTML = '<p class="vacio">Elige una tarea de la lista para verla entera.</p>'; return; }
@@ -246,9 +256,11 @@ var GuiaSinHitos = (function () {
     $('gsh-cancelar').onclick = function () { $('cuadro-cancelar').click(); };
     $('gsh-guardar').onclick = function () { $('cuadro-aceptar').click(); };
     pintarTodo();
+    if (R) R.cargar($('gsh-cambios'));
 
     return esperar.then(function (ok) {
       if (cuadro) cuadro.classList.remove('cuadro-gsh');
+      if (R) R.alTerminar(!!ok);
       if (!ok) return null;
       limpias();
       var guion = GuiasGuion.normalizar(tareas);   /* sin frase, la tarea no se guarda */

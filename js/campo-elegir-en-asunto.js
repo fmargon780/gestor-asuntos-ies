@@ -22,7 +22,7 @@ var CampoElegirEnAsunto = (function () {
   function opcionesPara(a, hito) {
     var tipo = DatosDelAsunto.tipoDe(a);
     var lista = [{ valor: 'aqui', texto: 'Solo este asunto' }];
-    if (!tipo) return lista;
+    if (!tipo || (window.CambiosAsuntos && CambiosAsuntos.esDeLista(a))) return lista;   /* fila 824: en una lista de tareas el dato se queda siempre en el asunto */
     if (!hito) {
       lista.push({ valor: 'crear', texto: 'Los siguientes: pedirlo al crear el asunto' });
       lista.push({ valor: 'general', texto: 'Los siguientes: en la parte general, sin pedirlo al crear' });

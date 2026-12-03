@@ -140,7 +140,7 @@
     texto = String(texto || '').trim();
     if (!texto) return Promise.resolve(null);
     return editarHito(clave, idHito, function (h) {
-      var g = ponerExtras({ id: U.nuevoId('gp'), texto: texto }, extras);
+      var g = ponerExtras({ id: (extras && extras.id) || U.nuevoId('gp'), texto: texto }, extras);   /* fila 824: `extras.id` deja saber el id de la tarea nueva */
       if (!g.accion) delete g.accion;
       h.guionPropio = (h.guionPropio || []).concat([g]);
     });

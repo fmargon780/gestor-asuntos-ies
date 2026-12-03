@@ -55,7 +55,7 @@ Sobre la propuesta de Claude: «Me parece bien». Que entren también los datos 
 - La misma tarea añadida en dos asuntos sale en una sola línea con «en 2 asuntos» y los dos asuntos debajo, con quién y el día.
 - Marcar una tarea hecha, ponerla «Esperando a…» o anotarla no crea ninguna línea; una tarea que no sale por su «Solo si» tampoco.
 - En un asunto de lista de tareas, «+ Añadir campo» no pregunta «¿Dónde se guarda?»; el dato sale con «solo aquí», su ⋮ no tiene «Pasar al tipo» y en el repaso sale «Dato añadido».
-- En un asunto con hitos, «+ Añadir campo» sigue preguntando «¿Dónde se guarda?» y no se apunta nada.
+- En un asunto con hitos, «+ Añadir campo» abre la ventana de elegir campo con el desplegable «Para» abajo, que ofrece «Solo este asunto» y también «Los siguientes: …», y no se apunta nada.
 - Generar un papel con «Otra plantilla…» crea la línea «Plantilla usada».
 - La tarjeta del tipo en Ajustes › Tipos de asunto dice «N cambios por repasar» con el número de líneas; un tipo sin cambios no dice nada. Inicio no enseña ningún aviso nuevo.
 - La línea «Cambios hechos en los asuntos (N)» del editor solo sale si hay cambios; al pulsarla, la derecha enseña la lista.
@@ -69,3 +69,4 @@ Sobre la propuesta de Claude: «Me parece bien». Que entren también los datos 
 - Pasar ese cambio a la guía y ver que la tarea ya está en la guía.
 
 ## Revisión y respuestas durante el trabajo
+- (3-dic-2026, revisor 1 RECHAZADA) Punto del asunto con hitos: no vio el desplegable «Para» de la ventana de elegir campo; el comportamiento de los asuntos con hitos no ha cambiado (lo comprueba `cambios-asuntos`, punto 25). Se aclara el texto del punto y se llama a un revisor nuevo.
