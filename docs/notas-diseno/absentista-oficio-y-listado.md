@@ -5,6 +5,8 @@ Sin número de fila todavía: se le pone al pasar a PENDIENTE (`METODO.md` 4). B
 ## Decidido (4-dic-2026)
 
 - El oficio lo firma **Secretaría con el visto bueno de Dirección**, como el recorrido del tipo OFICIO (27-nov-2026). No se cambia ese recorrido. Septiembre lo firmó el director; desde ahora, no.
+- **Entran en esta idea:** la tarea «Pedir a Jefatura el informe», los meses propuestos por la app y dejar fuera la referencia «N/Ref».
+- **Va aparte (idea por apuntar en la cola):** unir el informe de Séneca al PDF del oficio antes de la firma.
 
 ## Lo que escribió Francisco (4-dic-2026)
 
@@ -47,7 +49,7 @@ Sin número de fila todavía: se le pone al pasar a PENDIENTE (`METODO.md` 4). B
 ### 3. El oficio
 
 - Plantilla nueva de Word, «Oficio de remisión de alumnado absentista», del tipo ALUMNADO ABSENTISTA, tipo de documento OFICIO.
-- Texto como el de septiembre: membrete del centro, destinatario con la dirección y el correo de la ficha de la Administración, fecha, código del centro, «Asunto: Alumnado absentista», «Por la presente le remito listado alumnado absentista correspondiente {meses}.» y «Un saludo».
+- Texto como el de septiembre: membrete del centro, destinatario con la dirección y el correo de la ficha de la Administración, fecha, código del centro, «Asunto: Alumnado absentista», «Por la presente le remito listado alumnado absentista correspondiente {meses}.» y «Un saludo». Sin «N/Ref.».
 - Firma: **Secretaría con el visto bueno de Dirección** (decidido), la del recorrido del tipo OFICIO. La plantilla lleva firmante Secretaría y visto bueno Dirección.
 - Detrás, en hoja aparte, el listado del apartado 4. Es un solo Word: se firma y se registra una vez, como en septiembre.
 
@@ -77,13 +79,6 @@ Qué cambia: la primera fecha se cuenta desde el día en que se apuntó el asunt
 - En la lista de «Se repite», un asunto nunca creado cuya fecha ya pasó dice «toca desde el <fecha>» en vez de una fecha futura.
 - Después del arreglo se apunta el asunto que se repite de ALUMNADO ABSENTISTA · Servicios Sociales Municipales (cada mes, día 1).
 
-## Esto no lo has pedido (¿en esta idea o aparte?)
-
-- La tarea 1, «Pedir a Jefatura el informe»: la añado porque el listado no sale sin el informe y quien lo saca es otra persona. Propongo que entre en esta idea.
-- Los meses propuestos por la app (apartado 2): propongo que entre, para no escribirlos a mano cada mes.
-- Unir el informe de Séneca al PDF del oficio antes de la firma, como en septiembre. La app ya une PDF (`docs/SEPARAR-Y-UNIR-PDF.md`); propongo aparte.
-- La cabecera de septiembre lleva «N/Ref.: MAM/dha» (iniciales). Propongo dejarla fuera: el número de registro ya sale en el sello.
-
 ## Qué desaparece
 
 Hacer a mano el oficio y el listado fuera de la app, y escribir a mano los meses. Nada más de lo que hay hoy cambia.
@@ -92,6 +87,7 @@ Hacer a mano el oficio y el listado fuera de la app, y escribir a mano los meses
 
 - Crear ningún asunto sin que se pulse «Crear».
 - Leer el informe escaneado.
+- Unir el informe de Séneca al PDF del oficio (va aparte).
 - Guardar nombres reales de alumnado en el repositorio, en las pruebas ni en la demostración.
 - Tocar el recorrido del tipo OFICIO para los demás oficios.
 
@@ -100,6 +96,7 @@ Hacer a mano el oficio y el listado fuera de la app, y escribir a mano los meses
 - **A (pequeña, sin pantalla de prueba ni segundo revisor):** apartado 6, el aviso. Va primero.
 - **B (grande):** apartados 1 a 4 y la parte «ahora» del 5: plantilla del oficio con listado, meses, guía del tipo y «Pegar una lista».
 - **C (cuando haya el informe original):** el lector del PDF de Séneca.
+- **D (idea aparte):** unir el informe de Séneca al PDF del oficio.
 - El de octubre-noviembre ya está hecho a mano: esto se estrena en enero, con diciembre.
 
 ## Notas técnicas de Claude
@@ -122,7 +119,7 @@ Hacer a mano el oficio y el listado fuera de la app, y escribir a mano los meses
 - En la demostración, el asunto nuevo trae los meses puestos y las cuatro tareas.
 - «Pegar una lista» con cuatro alumnos inventados reconoce a tres y dice que uno no está.
 - «Generar documento» saca un Word con el oficio y, en hoja aparte, la tabla con tres filas, por unidad y apellidos.
-- El oficio pide la firma de Secretaría con el visto bueno de Dirección.
+- El oficio pide la firma de Secretaría con el visto bueno de Dirección y no lleva «N/Ref.».
 - El alumno sin teléfono de ningún tutor sale con la celda vacía y el aviso ámbar lo cuenta; sin segundo tutor no avisa.
 - La frase del oficio sale bien con un mes, con dos, con tres y cruzando de año.
 - Una tabla larga sigue en la hoja siguiente con los títulos repetidos.
@@ -134,4 +131,4 @@ Hacer a mano el oficio y el listado fuera de la app, y escribir a mano los meses
 
 ## Decisiones pendientes
 
-Ninguna que bloquee. Queda por contestar lo de «Esto no lo has pedido» y aprobar el orden A, B, C.
+Ninguna. Falta que Francisco apruebe el orden A, B, C y D para pasar las filas a PENDIENTE (`METODO.md` 4, paso 5).
