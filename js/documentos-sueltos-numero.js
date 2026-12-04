@@ -38,7 +38,9 @@
   }
 
   /* Pone en la tarjeta `div` la propuesta del asunto `asunto` ({nombre, ficha}). Se puede llamar más de una vez. */
-  function aplicar(div, s, asunto) {
+  /* Fila 826: `opciones.por` cambia el porqué («por el registro») y `opciones.guardar` lo que hace «Guardar en ese asunto». */
+  function aplicar(div, s, asunto, opciones) {
+    opciones = opciones || {};
     var texto = div && div.querySelector('.tarjeta-texto');
     var acciones = div && div.querySelector('.acciones');
     if (!texto || !acciones || !asunto) return;
@@ -51,7 +53,7 @@
     linea.className = 'tarjeta-pie propuesta-numero';
     linea.innerHTML = '<span class="marca-tipo">Es de</span>' + U.escapar(asunto.nombre) +
       (cerrado ? '  ·  <strong>asunto cerrado</strong>' : '') +
-      '<span class="suave porque-propuesta">  ·  por el número</span>';   /* fila 811: el porqué */
+      '<span class="suave porque-propuesta">  ·  ' + (opciones.por || 'por el número') + '</span>';   /* fila 811: el porqué */
     var pie = texto.querySelector('.tarjeta-pie');
     if (pie && pie.nextSibling) texto.insertBefore(linea, pie.nextSibling); else texto.appendChild(linea);
 
@@ -60,7 +62,7 @@
     var nuevos = cerrado
       ? [boton('Reabrir y guardar aquí', true, 'numero-reabrir', function () { return App.meterSueltoEnAsuntoElegido(s, elegido(), undefined, 'reabrir'); }),
          boton('Guardar sin reabrir', false, 'numero-guardar', function () { return App.meterSueltoEnAsuntoElegido(s, elegido(), undefined, 'guardar'); })]
-      : [boton('Guardar en ese asunto', true, 'numero-guardar', function () { return App.meterSueltoEnAsuntoElegido(s, elegido()); })];
+      : [boton('Guardar en ese asunto', true, 'numero-guardar', function () { return opciones.guardar ? opciones.guardar() : App.meterSueltoEnAsuntoElegido(s, elegido()); })];
     nuevos.forEach(function (b) { acciones.insertBefore(b, primero); });
 
     var crear = acciones.querySelector('[data-accion-suelto="crear"]');
@@ -73,6 +75,10 @@
       var asunto = delNombre(s.nombre);
       if (!asunto && window.LectorDeSueltos && LectorDeSueltos.asuntoPorNumero) asunto = LectorDeSueltos.asuntoPorNumero(s.nombre);
       if (asunto) aplicar(div, s, asunto);
+      else if (window.LectorDeSueltos && LectorDeSueltos.asuntoPorRegistro && LectorDeSueltos.asuntoPorRegistro(s.nombre)) {   /* fila 826 */
+        var porReg = LectorDeSueltos.asuntoPorRegistro(s.nombre);
+        aplicar(div, s, porReg, { por: 'por el registro', guardar: function () { return VentanillaComunicacion.guardarSuelto(s, porReg); } });
+      }
       return div;
     };
   });

@@ -42,6 +42,8 @@
   var resultados = {};
   /* Fila 760: nombre del fichero -> el asunto cuyo número lleva el texto del PDF. */
   var porNumero = {};
+  /* Fila 826: nombre del fichero -> el asunto que tiene un documento con el registro de salida de su sello (la comunicación de la Ventanilla). */
+  var porRegistro = {};
   var enCola = {};
   var cola = [];
   var procesando = false;
@@ -239,9 +241,12 @@
     lineasDe(nombre).forEach(function (grupo) { rellenarLinea(grupo, s, propuesta); });
     /* Fila 760: ya leído, el asunto del número del texto sale en la tarjeta (después de rellenar la línea, que toca los botones). */
     var delNumero = s && window.SueltoConNumero && (porNumero[nombre] || SueltoConNumero.delNombre(nombre));
-    if (delNumero) {
+    var delRegistro = s && !delNumero && window.SueltoConNumero && porRegistro[nombre];   /* fila 826 */
+    if (delNumero || delRegistro) {
       Array.prototype.forEach.call(document.querySelectorAll('.tarjeta-suelto'), function (t) {
-        if (t.dataset.suelto === nombre) SueltoConNumero.aplicar(t, s, delNumero);
+        if (t.dataset.suelto !== nombre) return;
+        if (delNumero) SueltoConNumero.aplicar(t, s, delNumero);
+        else SueltoConNumero.aplicar(t, s, delRegistro, { por: 'por el registro', guardar: function () { return VentanillaComunicacion.guardarSuelto(s, delRegistro); } });
       });
     }
   }
@@ -256,6 +261,10 @@
         /* Fila 760: con el número de un asunto en el texto, manda el número (sin sugerencias por tercero). */
         var delTexto = texto && window.Bandeja && Bandeja.asuntoPorNumeroEnElTexto(texto);
         if (delTexto) porNumero[nombre] = delTexto;
+        else if (window.VentanillaComunicacion) {   /* fila 826: sin número de asunto, el registro de salida de un documento ya registrado */
+          var delRegistro = VentanillaComunicacion.asuntoDelRegistro(await RegistroLector.leerSello(fichero));
+          if (delRegistro) porRegistro[nombre] = delRegistro;
+        }
         if (texto) {
           var ctx = await contexto();
           var analisis = LectorDocumentos.analizar(texto, ctx);
@@ -272,7 +281,7 @@
          Mismo "mejor esfuerzo" que el análisis de arriba: si falla,
          la propuesta se queda sin sugerencias, no se rompe nada. */
       if (propuesta && propuesta.tercero && window.SugerenciasAsuntoExistente &&
-          !porNumero[nombre] && !(window.SueltoConNumero && SueltoConNumero.delNombre(nombre))) {
+          !porNumero[nombre] && !porRegistro[nombre] && !(window.SueltoConNumero && SueltoConNumero.delNombre(nombre))) {
         try {
           propuesta.sugerencias = await SugerenciasAsuntoExistente.calcular(propuesta);
         } catch (e) {
@@ -358,6 +367,7 @@
      había nada que proponer. */
   window.LectorDeSueltos = {
     asuntoPorNumero: function (nombre) { return porNumero[nombre] || null; },   /* fila 760 */
+    asuntoPorRegistro: function (nombre) { return porRegistro[nombre] || null; },   /* fila 826 */
     resultadoDe: function (nombre) {
       return resultados.hasOwnProperty(nombre) ? resultados[nombre] : undefined;
     }

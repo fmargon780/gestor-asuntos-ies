@@ -80,6 +80,7 @@
     'js/hay-que-registrarlo.js',
     'js/bandeja-a-asunto.js',
     'js/tarea-coger-de-bandeja.js',   // fila 646: la usa js/hito-mesa-guion.js
+    'js/ventanilla-comunicacion.js',   // fila 826: la comunicación y el documento de la Ventanilla, del mismo registro
     'js/registro-abrir-pdf.js',
     'js/donde-se-guarda.js',
     'js/donde-se-guarda-tareas.js',

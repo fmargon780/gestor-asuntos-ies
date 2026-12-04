@@ -24,6 +24,8 @@ window.RegistroAbrirPdf = (function () {
   }
 
   async function abrir(asunto, accion) {
+    /* Fila 826: «Es el documento, no la comunicación». */
+    if (accion.cambiar) { await window.VentanillaComunicacion.cambiar(asunto, accion.cambiar); return; }
     var dir = await window.ElegirAsunto.carpetaDelAsunto(asunto, (window.App && App.E.registro.asuntos || {})[asunto] || {});
     var nombre = accion.fichero || '';
     if (accion.hilo !== undefined) {

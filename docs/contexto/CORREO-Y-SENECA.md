@@ -769,3 +769,5 @@ Sustituye a `docs/ASUNTO-SIN-ELECCION.md` (fila 55): el asunto de correos y mens
 - **El PDF del correo enviado** (`js/correo-enviado-pdf-formato.js`) lleva la negrita, la cursiva, el subrayado, las listas y las tablas con sus líneas; el ancho se reparte entre las columnas si la tabla no cabe.
 - **El envío a todos de un asunto de grupo** (`js/grupo-enviar*.js`): si la plantilla lleva formato y el texto sigue siendo el suyo, sale con ese formato (`cuerpoHtmlPara`); si se cambia el texto a mano, sale sencillo. Los borradores del script (`mandarUnBorrador`) aceptan `cuerpoHtml`.
 - Prueba: `pruebas/correo-con-formato.mjs`.
+
+(Fila 826: la Ventanilla Electrónica devuelve dos PDF con el mismo registro de salida; ver `docs/contexto/DOCUMENTOS.md`, «La comunicación de la Ventanilla».)
