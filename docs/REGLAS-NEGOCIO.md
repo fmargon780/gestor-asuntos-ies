@@ -536,3 +536,7 @@ Detalle y pantalla aprobada: `docs/notas-diseno/692.md`, `docs/pantallas/692.htm
 ## Por liquidar en los asuntos de lista de tareas (fila 708, 4-dic-2026)
 
 - (4-dic-2026, fila 708) **Un asunto de lista de tareas de un tipo que se liquida pasa solo a «Por liquidar» al marcar su última tarea**, con «Deshacer», igual que al marcar el último hito; y **un asunto en «Por liquidar» lo dice en su estado** («Por liquidar»), le queden o no tareas o hitos sin hacer. Francisco, a la propuesta: «Sí».
+
+## Borrar un documento que está en una tarea (fila 832, 4-dic-2026)
+
+- (4-dic-2026, fila 832) **Al borrar a mano un documento del asunto que está colgado de una tarea, se avisa antes y la tarea se queda sin documento** (o con su gemelo, Word o PDF, si queda); la tarea no cambia de hecha a no hecha y recuperarlo de la papelera no lo vuelve a colgar. Francisco, en su aviso: «al intentar eliminarlo, nos avise de que también está asociado a una tarea y, si se elimina del asunto, que desaparezca la referencia en la tarea»; a la propuesta: «Sí».
