@@ -98,6 +98,9 @@ var Plantillas = (function () {
     /* Fila 375 (docs/TELEFONO-Y-CORREO-DEL-CENTRO.md): los del centro, del Centro de datos. No son `telefono` ni `correo`, que son de la persona del asunto. */
     { clave: 'telefono del centro', etiqueta: 'Teléfono del centro (del Centro de datos)' },
     { clave: 'correo del centro', etiqueta: 'Correo común del centro (del Centro de datos)' },
+    /* Fila 805: los horarios del centro, del Centro de datos. */
+    { clave: 'horario de atencion', etiqueta: 'Horario de atención' },
+    { clave: 'horario lectivo', etiqueta: 'Horario lectivo' },
     { clave: 'cargo', etiqueta: 'Cargo de quien firma' },
     { clave: 'firma', etiqueta: 'Firma completa, ya rellena' },
     /* Administraciones (fila 167): el departamento elegido en el asunto. */
@@ -201,6 +204,9 @@ var Plantillas = (function () {
          ahí (no entra en Plantillas.HUECOS: los impresos rellenan
          casillas de PDF por su nombre, no huecos de texto). */
       provincia: l.provincia || '',
+      /* Fila 805: los horarios del centro, del Centro de datos. */
+      horarioAtencion: l.horarioAtencion || '',
+      horarioLectivo: l.horarioLectivo || '',
       cargo: l.cargo || '',
       direccionNormativa: (typeof l.direccionNormativa === 'string') ? direccionDeNormativa(l.direccionNormativa) : POR_DEFECTO_NORMATIVA,
       /* El membrete (fila 149): lo dibuja entero js/membrete.js; aquí solo
@@ -391,6 +397,8 @@ var Plantillas = (function () {
     return null;
   }
 
+  var HORARIOS_POR_CAMPO = { 'horario de atencion al publico': 'horario de atencion', 'horario lectivo': 'horario lectivo' };
+
   function resolverUnHueco(clave, valores, faltan) {
     var escrito = escritoAMano(clave, valores);
     if (escrito !== null) return { encontrado: true, valor: escrito };
@@ -414,6 +422,8 @@ var Plantillas = (function () {
     if (/^campo\s*:/i.test(clave)) {
       var nombreCampo = clave.replace(/^campo\s*:/i, '').trim();
       var valorCampo = buscarCampo(valores.campos, nombreCampo);
+      /* Fila 805: sin ese dato en el asunto, el horario del centro (así valen las plantillas ya cargadas, sin editarlas). Vacío en el centro: se pregunta como siempre. */
+      if (!valorCampo && HORARIOS_POR_CAMPO[U.normalizar(nombreCampo)]) valorCampo = valores[HORARIOS_POR_CAMPO[U.normalizar(nombreCampo)]] || '';
       /* Fila 773: `{campo:Quién (DNI)}` y hermanos valen sin el campo entero: se pide la persona (una vez) y su DNI o «en calidad de». */
       var hermano = window.PersonaDelAsunto ? PersonaDelAsunto.hermano(nombreCampo) : null;
       if (hermano) {

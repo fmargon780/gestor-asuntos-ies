@@ -685,8 +685,8 @@
     "categoria": "ALUMNADO",
     "tipo": "TITULO",
     "clase": "correo",
-    "cuerpo": "El título de {campo:Título} de {{NOMBRE NATURAL}} ya ha llegado al centro.\n\nPuede recogerlo en la Secretaría, en horario de {campo:Horario de atención al público}, la persona titular con su DNI. Si lo recoge otra persona, debe traer una autorización firmada por la persona titular y una copia de su DNI.",
-    "cuerpoSeneca": "El título de {campo:Título} de {{NOMBRE NATURAL}} ya ha llegado al centro. Puede recogerlo en la Secretaría, en horario de {campo:Horario de atención al público}, con el DNI de la persona titular."
+    "cuerpo": "El título de {campo:Título} de {{NOMBRE NATURAL}} ya ha llegado al centro.\n\nPuede recogerlo en la Secretaría, en horario de {horario de atención}, la persona titular con su DNI. Si lo recoge otra persona, debe traer una autorización firmada por la persona titular y una copia de su DNI.",
+    "cuerpoSeneca": "El título de {campo:Título} de {{NOMBRE NATURAL}} ya ha llegado al centro. Puede recogerlo en la Secretaría, en horario de {horario de atención}, con el DNI de la persona titular."
   },
   {
     "nombre": "Título en trámite de expedición",

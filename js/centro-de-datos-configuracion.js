@@ -28,6 +28,9 @@ var CentroDeDatosConfiguracion = (function () {
     { origen: ['centro', 'direccion'], destino: 'direccion', campo: 'plantillas-direccion' },
     { origen: ['centro', 'localidad'], destino: 'localidad', campo: 'plantillas-localidad' },
     { origen: ['centro', 'provincia'], destino: 'provincia', campo: 'plantillas-provincia' },
+    /* Fila 805: los dos horarios del centro. */
+    { origen: ['centro', 'horarioAtencion'], destino: 'horarioAtencion', campo: 'plantillas-horario-atencion' },
+    { origen: ['centro', 'horarioLectivo'], destino: 'horarioLectivo', campo: 'plantillas-horario-lectivo' },
     { origen: ['correo', 'firma'], destino: 'firma', campo: 'plantillas-firma' }
   ];
 

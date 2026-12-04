@@ -86,7 +86,7 @@
     entrada('registro-salida', 'Registro de salida', 'RegLibSalCen.csv', rutaSal, 'csv', '2 apuntes');
     await Carpetas.escribirTexto(dir, 'configuracion.json', JSON.stringify({
       contrato: 1, actualizado: new Date().toISOString(), actualizadoPor: 'direccion@centro-demo.es',
-      centro: { nombre: 'IES Centro de Demostración', codigo: '', direccion: '', localidad: 'Granada', provincia: '', telefono: '958000000' },
+      centro: { nombre: 'IES Centro de Demostración', codigo: '', direccion: '', localidad: 'Granada', provincia: '', telefono: '958000000', horarioAtencion: 'de lunes a viernes, de 9:00 a 14:00', horarioLectivo: '8:30 a 15:00' },
       correo: { direccionDelCentro: 'secretaria@centro-demo.es', firma: 'Un saludo.\n{usuario}\n{centro}' },
       soporte: { buzon: '' }
     }));

@@ -14,7 +14,7 @@ vistoBueno: direccion
 
 **C E R T I F I C A:**
 
-Que **D./Dña. {{NOMBRE NATURAL}}**, con DNI {{DNI}}, está matriculado/a en este centro en el grupo {{GRUPO}} durante el curso {{CURSO}}, con horario lectivo de {campo:Horario lectivo}.
+Que **D./Dña. {{NOMBRE NATURAL}}**, con DNI {{DNI}}, está matriculado/a en este centro en el grupo {{GRUPO}} durante el curso {{CURSO}}, con horario lectivo de {{HORARIO LECTIVO}}.
 
 Y para que conste y surta los efectos oportunos, a petición de la persona interesada, expido la presente con el V.º B.º del/de la:vistobueno Director/a:vistobueno, en {{LOCALIDAD}}, a {{HOY LARGO}}.
 

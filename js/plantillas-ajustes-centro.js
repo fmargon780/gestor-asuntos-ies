@@ -29,6 +29,9 @@
     $('plantillas-cargo').value = datosDeAjustes.cargo;
     /* 20-sep-2026, fila 84: para el hueco {{PROVINCIA}} de un impreso. */
     if ($('plantillas-provincia')) $('plantillas-provincia').value = datosDeAjustes.provincia;
+    /* Fila 805. */
+    if ($('plantillas-horario-atencion')) $('plantillas-horario-atencion').value = datosDeAjustes.horarioAtencion || '';
+    if ($('plantillas-horario-lectivo')) $('plantillas-horario-lectivo').value = datosDeAjustes.horarioLectivo || '';
     /* 20-sep-2026, fila 79, apartado 4.7. */
     if ($('plantillas-direccion-normativa')) {
       $('plantillas-direccion-normativa').value = datosDeAjustes.direccionNormativa;
@@ -86,6 +89,8 @@
     var remitente = $('plantillas-remitente') ? ($('plantillas-remitente').value.trim() || Plantillas.POR_DEFECTO_REMITENTE) : datosDeAjustes.remitente;
     var cuentaAdministracion = $('plantillas-cuenta-admin') ? ($('plantillas-cuenta-admin').value.trim() || Plantillas.POR_DEFECTO_CUENTA_ADMIN) : datosDeAjustes.cuentaAdministracion;
     var provincia = $('plantillas-provincia') ? $('plantillas-provincia').value.trim() : datosDeAjustes.provincia;
+    var horarioAtencion = $('plantillas-horario-atencion') ? $('plantillas-horario-atencion').value.trim() : datosDeAjustes.horarioAtencion;
+    var horarioLectivo = $('plantillas-horario-lectivo') ? $('plantillas-horario-lectivo').value.trim() : datosDeAjustes.horarioLectivo;
     var direccionNormativa = $('plantillas-direccion-normativa')
       ? $('plantillas-direccion-normativa').value.trim().replace(/\/$/, '')
       : datosDeAjustes.direccionNormativa;
@@ -100,6 +105,8 @@
         actual.remitente = remitente;
         actual.cuentaAdministracion = cuentaAdministracion;
         actual.provincia = provincia;
+        actual.horarioAtencion = horarioAtencion;
+        actual.horarioLectivo = horarioLectivo;
         actual.direccionNormativa = direccionNormativa;
         return actual;
       });

@@ -71,7 +71,9 @@ var CamposLista = (function () {
     direccionCentro: ['Centro', 'Ajustes del centro', 'Ajustes del centro', 'Dirección'],
     codigoCentro: ['Centro', 'Ajustes del centro', 'Ajustes del centro', 'Código del centro'],
     'telefono del centro': ['Centro', 'Centro de datos', 'Datos del centro', 'Teléfono'],
-    'correo del centro': ['Centro', 'Centro de datos', 'Datos del centro', 'Correo común']
+    'correo del centro': ['Centro', 'Centro de datos', 'Datos del centro', 'Correo común'],
+    'horario de atencion': ['Centro', 'Centro de datos', 'Datos del centro', 'Horario de atención al público'],
+    'horario lectivo': ['Centro', 'Centro de datos', 'Datos del centro', 'Horario lectivo']
   };
 
   /* Fila 629: los cinco datos de siempre del asunto, que cada tipo pide (o no) al crear (`datosAlCrear`). */

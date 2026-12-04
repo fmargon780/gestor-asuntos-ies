@@ -339,6 +339,11 @@ document.write(`    <section id="pantalla-herramientas" class="pantalla oculto">
       <input id="plantillas-provincia" class="campo">
       <label class="etiqueta">Dirección del centro</label>
       <input id="plantillas-direccion" class="campo">
+      <!-- Fila 805: los dos horarios vienen del Centro de datos. -->
+      <label class="etiqueta">Horario de atención al público</label>
+      <input id="plantillas-horario-atencion" class="campo">
+      <label class="etiqueta">Horario lectivo</label>
+      <input id="plantillas-horario-lectivo" class="campo">
       <!-- Fila 79, 20-sep-2026, docs/BIBLIOTECA-DE-HITOS.md, apartado 4.7:
            el enlace de una referencia de normativa de un hito se monta
            contra esta dirección. Vacío, las citas se ven sin enlace. -->

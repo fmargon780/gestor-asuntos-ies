@@ -22,8 +22,6 @@ La columna «Propuesta» es la recomendación de Claude; la decisión es de Fran
 | Dato | Plantillas que lo usan | Propuesta |
 |---|---|---|
 | NIF del centro (S4111001F, el de la Junta) | NIF del centro | Centro: hueco `{{NIF CENTRO}}` |
-| Horario de atención al público | Aviso de recogida del título | Centro: hueco `{{HORARIO ATENCION}}` |
-| Horario lectivo (8:30 a 15:00) | Matrícula con horario | Centro: hueco `{{HORARIO LECTIVO}}` |
 | Teléfono y correo del centro | Ninguna todavía; el pie de los documentos antiguos los llevaba | Centro: `{{TELEFONO CENTRO}}`, `{{CORREO CENTRO}}` |
 
 ## 2. Datos del alumnado que podrían salir de la base de datos
