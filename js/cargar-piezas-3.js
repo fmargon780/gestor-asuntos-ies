@@ -229,6 +229,8 @@
     'js/molde-nuevo.js',   // fila 787
     'js/molde-nuevo-aplicar.js',
     'js/molde-nuevo-pantalla.js',
+    'js/paquete-de-tipo-calculo.js',   // fila 871: la pieza común «poner al día un tipo con un paquete» (después de js/molde-nuevo-aplicar.js, que le presta la tarea)
+    'js/paquete-de-tipo.js',
     'js/tipos-y-su-uso.js',   // fila 543
     'js/tipos-y-su-uso-enviar.js',
     'js/campos-calculados-pasos.js',
