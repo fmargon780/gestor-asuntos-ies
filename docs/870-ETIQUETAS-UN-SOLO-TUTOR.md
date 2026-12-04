@@ -1,6 +1,7 @@
-# 852 — Etiquetas para un solo tutor
+# 870 — Etiquetas para un solo tutor
 
 **Título llano:** Etiquetas para un solo tutor
+**Parte de:** tema 852
 **Para qué:** poder sacar la etiqueta para uno solo de los tutores legales del alumno (padre, madre o tutor legal), como para los padres elegidos al Consejo Escolar.
 
 ## Lo que escribió Francisco

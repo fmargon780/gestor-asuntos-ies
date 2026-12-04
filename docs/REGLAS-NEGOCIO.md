@@ -356,6 +356,7 @@ Detalle y pantalla aprobada: `docs/notas-diseno/692.md`, `docs/pantallas/692.htm
 
 - (20-nov-2026, tema 624) En Etiquetas, «A quién» tiene una pestaña **«Tutores legales»** entre Alumnado y Personal: se elige al alumnado como siempre y la etiqueta va a sus tutores, **una por familia** (los hermanos con los mismos tutores y dirección, juntos), con los nombres de los dos tutores, «Tutores de…» y la dirección de casa del alumno. Origen: aviso de Diego del 11-nov-2026 («añadir en A quien los tutores o representantes legales del alumno o alumna»). Francisco: «Sí, está bien.»
 - (20-nov-2026, fila 721) Salen siempre los dos tutores, tenga o no la custodia; sin tutores, la etiqueta sale con el aviso «Sin tutores»; no hay un sobre aparte para cada tutor. Francisco, a la instrucción: «Está bien».
+- (4-dic-2026, tema 852, fila 870) En la pestaña «Tutores legales» el buscador encuentra también a cada tutor por su nombre; elegido así, sale su propia etiqueta solo con su nombre, «Tutor de …» y la dirección de casa del alumno (por ejemplo, para los padres elegidos al Consejo Escolar). Elegir alumnado sigue dando la etiqueta de la familia con los dos tutores. Francisco: «me parece bien»; a la instrucción: «Está bien».
 
 ## Documentos y correos para varias personas (tema 393, 20-nov-2026)
 
