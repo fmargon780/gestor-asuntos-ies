@@ -8,7 +8,7 @@
 Idea de la fila 841 (3-dic-2026): poner en orden los campos que ya hay (los de la app y los 56 propios de `_GESTOR/campos.json`), con su grupo nuevo, su materia de «Del trámite», su «Qué es» y los repetidos unidos (por ejemplo «Datos solicitante plaza - Tutor contacto», dos veces; «Kilómetros reconocidos» y «AITE - Kms reconocidos»; «Horario de atención al público», que ya viene del Centro de datos).
 
 ## Lo que entendió Claude (acordado con Francisco el 4-dic-2026)
-- **Claude prepara la lista** en su propia conversación: cada campo con su grupo, su materia (si es «Del trámite»), su «Qué es» y, si está repetido, con cuál se une y cuál se queda. Francisco la aprueba. Mientras no esté aprobada, esta fila no se programa.
+- **Claude prepara la lista** en su propia conversación: cada campo con su grupo, su materia (si es «Del trámite»), su «Qué es» y, si está repetido, con cuál se une y cuál se queda. Francisco la aprueba (fila 862, «paso de Francisco»). Mientras no esté aprobada, esta fila no se programa: queda «ESPERA A LA IDEA 862».
 - La lista aprobada queda en `docs/860-DATOS.json`.
 - **Los campos que trae la app** (Centro de datos, ficha, centro, firmantes): su «Qué es», grupo y materia van en la tabla del código (fila 838). Nada que pulsar.
 - **Los campos creados por el centro:** un botón en Herramientas, «Poner en orden los campos», de un solo uso. Antes de hacer nada enseña lo que cambia: cuántos campos cambian de grupo, cuántos reciben su «Qué es», qué materias se crean y qué parejas se unen (con cuál se queda). Botones «Ponerlos en orden» y «Cancelar». Las uniones se hacen como «Unir con otro campo…» (fila 859): plantillas, valores y tipos pasan al que se queda.
