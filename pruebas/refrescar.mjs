@@ -62,8 +62,11 @@ console.log('--- 4. la ficha abierta y lo escrito ---');
 await pagina.evaluate((k) => App.abrirFicha(App.E.listaAbiertos.filter((a) => a.nombre === k)[0], 'abierto'), A);
 await pagina.waitForFunction(() => document.getElementById('ficha-asunto-cuerpo').children.length > 0, null, { timeout: 10000 });
 await comprobar('la ficha tiene la descripción de antes', pagina.evaluate(() => FichaNucleo.actual.ficha.descripcion), 'Cambio de prueba 857 en Inicio');
-await cambiarEnDisco('Segundo cambio de prueba 857');
 await pagina.evaluate(() => { document.getElementById('ficha-nota-texto').value = 'texto a medio escribir'; });
+/* Nada guardándose por detrás: si no, un guardado de la app podría pisar el cambio hecho por debajo. */
+await pagina.waitForFunction(() => !ColaGuardado.hayGuardado(), null, { timeout: 10000 });
+await pagina.waitForTimeout(500);
+await cambiarEnDisco('Segundo cambio de prueba 857');
 await pagina.evaluate(() => { document.getElementById('ficha-asunto-cuerpo').firstElementChild.dataset.marca = 'vieja'; });
 await pulsar();
 await pagina.waitForTimeout(300);
