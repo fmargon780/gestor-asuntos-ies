@@ -172,7 +172,8 @@ App.marcarCarpeta = function (id, nombre) {
 };
 
 App.revisarArranque = function () {
-  $('btn-entrar').disabled = !(App.E.abiertos && App.E.archivo);
+  /* Fila 856: mientras la página abre (window.GestorAbriendo, js/abriendo.js), «Entrar» sigue apagado. */
+  $('btn-entrar').disabled = !(App.E.abiertos && App.E.archivo) || !!(window.GestorAbriendo && window.GestorAbriendo.activo);
 };
 
 /* Fila 609 (docs/609-AVISO-SI-LA-CARPETA-NO-QUEDA.md): si al pulsar el botón
