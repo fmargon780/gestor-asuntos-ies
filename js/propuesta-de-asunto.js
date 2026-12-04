@@ -3,7 +3,7 @@
    (fila 811, docs/811-RECONOCER-EL-ASUNTO.md).
 
    Una sola pieza que ordena las propuestas para los dos sitios (la bandeja de correos y «Por clasificar»), con el mismo orden:
-     1. el número de un asunto (A26-0588) → «Es de» (`esDe`, «por el número»);
+     1. el número de un asunto (A26-0588) → «Es de» (`esDe`, «por el número»); justo detrás, el registro de salida de un documento ya registrado del asunto («por el registro», fila 826);
      2. solo en correos, la respuesta a un correo nuestro → «Es de» («responde a nuestro correo»);
      3. un asunto abierto del mismo tercero y del mismo tipo que propone la app → «Podría ir en»;
      4. un asunto del mismo tercero, de otro tipo → «Podría ir en», con «otro tipo»;
@@ -50,6 +50,7 @@ window.PropuestaDeAsunto = (function () {
   function ordenar(datos, abiertos, archivados) {
     datos = datos || {};
     if (datos.porNumero) return { esDe: { nombre: datos.porNumero.nombre, ficha: datos.porNumero.ficha || {}, por: 'por el número' }, podria: [] };
+    if (datos.porRegistro) return { esDe: { nombre: datos.porRegistro.nombre, ficha: datos.porRegistro.ficha || {}, por: 'por el registro' }, podria: [] };   /* fila 826 */
     if (datos.respuesta) return { esDe: { nombre: datos.respuesta.nombre, ficha: datos.respuesta.ficha || {}, por: 'responde a nuestro correo' }, podria: [] };
 
     var tercero = datos.tercero, tipo = datos.tipo || '';

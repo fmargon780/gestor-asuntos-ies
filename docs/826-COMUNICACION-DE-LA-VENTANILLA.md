@@ -72,3 +72,5 @@ A la propuesta de Claude (1-dic-2026): «Adelante, me parece bien».
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- Hecho: `js/ventanilla-comunicacion.js` (emparejar por sello de salida; colocar sin preguntar desde la ficha y la pasada del hito; «Por clasificar» «por el registro»; «Ver la comunicación»; «Es el documento, no la comunicación»). Prueba `pruebas/ventanilla-comunicacion.mjs`; demo `js/demo/datos-ventanilla-comunicacion.js`.
+- Apartado de la instrucción que no se ha cubierto: el cambio de sitio es un botón en la línea del Registro, no una entrada del ⋮; «Añadir documento» y soltar sobre la tarea no pasan por la nueva pieza (siguen preguntando como siempre).

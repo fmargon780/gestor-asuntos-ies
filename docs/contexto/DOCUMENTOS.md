@@ -628,3 +628,15 @@ Todo documento del asunto cuelga de una tarea (`h.guionDocumento`, fila 522). `j
 ### Factura repetida (fila 810, 4-dic-2026)
 
 `docs/810-FACTURA-REPETIDA.md`. `LectorDocumentos.analizar` devuelve además `factura: { numero, fecha, nif } | null` (`js/lector-factura.js`: solo si el texto trae «factura» y un NIF de empresa; sin OCR). `FacturasRepetidas.buscar(nif, num, fecha, registro, excepto)` (`js/facturas-repetidas.js`, pura) compara con `ficha.documentos[<nº>].factura` y `ficha.pedido.factura` de todo `App.E.registro.asuntos`; sin fecha en una de las dos, avisa igual («(sin fecha)»). La línea roja (`FacturasRepetidas.aviso`, `.factura-repetida`, el número del asunto abre el asunto) sale en «Por clasificar» (`js/documentos-sueltos-lector.js`), en la bandeja (`js/bandeja-adjuntos-lector.js`), en el cuadro del nombre (`js/documentos-factura.js`: casilla `#doc-factura-num` solo con tipo FACTURA, que se apunta en `datosParaLaFicha` y pasa a `ficha.pedido.factura.num` si estaba vacío) y en «Pedido y factura» (`#mf-repetida`, solo cuentan otros asuntos). El NIF guardado es el del tercero del asunto si lo lleva; si no, el leído del PDF. Pruebas: `factura-repetida.mjs`, `factura-repetida-bandeja.mjs`, `facturas-repetidas-buscar.mjs`, `lector-documentos.mjs`.
+
+### La comunicación de la Ventanilla (fila 826, 4-dic-2026, `docs/826-COMUNICACION-DE-LA-VENTANILLA.md`)
+
+`js/ventanilla-comunicacion.js` (`window.VentanillaComunicacion`). `emparejar(pdfs, ficha, candidatos)` (pura): un PDF con el registro de salida de un documento ya
+registrado es la comunicación; dos PDF con el mismo registro de salida: el que más se parece al documento que hicimos (texto y número) es el documento, el otro la
+comunicación (sin nada que comparar, el de más páginas). `alDetectar(a, detectados)` lo llaman `js/ficha-sellos.js` y la pasada de `js/hacer-este-hito-sello.js` antes
+de preguntar «¿De qué documento es el registro?»; coloca el documento con `RegistroSellado.asociar` y renombra la comunicación a `AAMMDD COMUNICACION VENTANILLA <nº>.pdf`
+(`documentos[nº].comunicacion`, línea del Registro con `Notas.sustituir` y botones `abrir`: «Abrir la comunicación», «Es el documento, no la comunicación» →
+`cambiar`, que intercambia los nombres sin borrar). Ese nombre queda fuera de las tareas (`js/documento-a-tarea.js`). `asuntoDelRegistro(sello)` y `guardarSuelto`: en
+«Por clasificar», un PDF con el registro de salida de un documento de un asunto abierto dice «Es de» su asunto, «por el registro» (`LectorDeSueltos.asuntoPorRegistro`,
+`PropuestaDeAsunto.ordenar` con `porRegistro`). Límites: «Añadir documento» y soltar sobre la tarea no pasan por aquí; el cambio es un botón de la línea, no una entrada
+del ⋮. Demo: `js/demo/datos-ventanilla-comunicacion.js` (tipo «RECLAMACIÓN VENTANILLA», tres asuntos). Prueba `pruebas/ventanilla-comunicacion.mjs`.

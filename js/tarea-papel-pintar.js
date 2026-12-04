@@ -33,8 +33,13 @@ var TareaPapelPintar = (function () {
   /* Lo que va en lugar de la casilla y la frase: el icono, la frase y la línea del recorrido. */
   function centroHTML(g, a) {
     var est = TareaPapel.estado(a, g);
+    /* Fila 826: junto a «Enviado», «Ver la comunicación» si la Ventanilla devolvió su comunicación. */
+    var ficha = a && ((window.App && App.E.registro && App.E.registro.asuntos || {})[a.nombre] || a.ficha);
+    var doc = g.papelDoc && g.papelDoc.numero && window.DocumentosDatos ? DocumentosDatos.de(ficha, g.papelDoc.numero) : null;
+    var ver = doc && doc.comunicacion
+      ? ' <button type="button" class="boton boton-chico tp-comunicacion" data-ver-comunicacion="' + esc(doc.comunicacion) + '">Ver la comunicación</button>' : '';
     return '<span class="tp-icono" title="Tarea de papel">📄</span><div class="tp-centro"><span class="ash-texto-tarea">' + esc(g.texto) + '</span>' +
-      '<div class="tp-recorrido"><span class="tp-tipo">' + esc(g.papel) + '</span>' + pasosHTML(est) + '</div></div>';
+      '<div class="tp-recorrido"><span class="tp-tipo">' + esc(g.papel) + '</span>' + pasosHTML(est) + ver + '</div></div>';
   }
 
   /* El hueco del botón del paso que toca. */
