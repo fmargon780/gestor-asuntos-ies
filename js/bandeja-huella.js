@@ -59,7 +59,10 @@
   function asuntoQueYaExiste(datos) {
     var registro = (App.E.registro && App.E.registro.asuntos) || {};
     var porNumero = asuntoPorNumeroEnElTexto(sinElRe(datos.asunto));
-    if (porNumero) return porNumero;
+    if (porNumero) { porNumero.por = 'por el número'; return porNumero; }
+    /* Fila 811: si el asunto del correo no lo lleva, el número también vale dentro del cuerpo (si cita el de otro asunto, se ve antes de pulsar). */
+    var delCuerpo = asuntoPorNumeroEnElTexto(datos.texto);
+    if (delCuerpo) { delCuerpo.por = 'por el número'; return delCuerpo; }
     var titulo = U.normalizar(sinElRe(datos.asunto));
     if (titulo.length < 12) return null;
     var mejor = null;
@@ -68,7 +71,7 @@
       if (n.length < 12) return;
       if (titulo.indexOf(n) === -1) return;
       if (!mejor || n.length > U.normalizar(mejor.nombre).length) {
-        mejor = { nombre: nombre, ficha: registro[nombre] || {} };
+        mejor = { nombre: nombre, ficha: registro[nombre] || {}, por: 'responde a nuestro correo' };
       }
     });
     return mejor;
@@ -121,7 +124,7 @@
       var hilos = Array.isArray(ficha.hilos) ? ficha.hilos : [];
       for (var h = 0; h < hilos.length; h++) {
         if (hilos[h] && hilos[h].id === id) {
-          return { nombre: nombres[i], ficha: ficha, huella: hilos[h], porHuella: true };
+          return { nombre: nombres[i], ficha: ficha, huella: hilos[h], porHuella: true, por: 'responde a nuestro correo' };
         }
       }
     }
@@ -142,7 +145,7 @@
         var suyas = hilos[h] && hilos[h].matriculas;
         if (!Array.isArray(suyas)) continue;
         if (suyas.some(function (m) { return m && matriculas.indexOf(m) !== -1; })) {
-          return { nombre: nombres[i], ficha: ficha, huella: hilos[h], porHuella: true };
+          return { nombre: nombres[i], ficha: ficha, huella: hilos[h], porHuella: true, por: 'responde a nuestro correo' };
         }
       }
     }

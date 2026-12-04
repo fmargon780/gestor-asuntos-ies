@@ -107,6 +107,7 @@
     await crearPapelera();
     await crearSueltos();
     await crearBandeja(disco);
+    if (window.Demo.propuestaDeAsunto) { try { await Demo.propuestaDeAsunto.construir({ tipos: tipos, crearAsunto: crearAsunto, hace: hace, disco: disco }); } catch (e) { /* sin esta demostración */ } }   /* fila 811: «Podría ir en» y el número en el cuerpo */
     /* Fila 284: la copia de pruebas lleva festivos puestos (sin ellos, la pasada avisa en ámbar de que faltan). */
     await Hitos.guardarFestivos(['2026-10-12', '2026-12-08', '2026-12-25', '2027-01-01', '2027-01-06']);
     /* Fila 284: la pasada de los plazos legales, ya con la guía de arriba montada (sale su línea verde). */

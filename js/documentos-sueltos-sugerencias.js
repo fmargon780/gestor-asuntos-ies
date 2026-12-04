@@ -32,8 +32,6 @@
    ============================================================ */
 window.SugerenciasAsuntoExistente = (function () {
 
-  var CUANTOS = 3;
-
   /* El código pegado al final de un texto de tercero ("Apellidos,
      Nombre CÓDIGO"): cuatro caracteres o más, letras y cifras. Mismo
      patrón que usa ElegirAsunto.trozosDelTercero para quitarlo antes
@@ -74,94 +72,14 @@ window.SugerenciasAsuntoExistente = (function () {
     return ElegirAsunto.terceroDentroDe({ tercero: terceroCandidato }, textoLeidoNormalizado);
   }
 
-  /* Cuándo se cerró una entrada del índice del ARCHIVO: su fecha de
-     cierre si la tiene, o si no, la fecha AAMMDD de delante del
-     nombre de la carpeta (mismo patrón que
-     ElegirAsunto.cuandoSeMovio). */
-  function cuandoSeCerro(entrada) {
-    var cuando = 0;
-    var c = new Date((entrada && entrada.cerradoEl) || '');
-    if (!isNaN(c.getTime())) cuando = c.getTime();
-    if (!cuando) {
-      var m = String((entrada && entrada.nombre) || '').match(/^(\d{2})(\d{2})(\d{2})(\D|$)/);
-      if (m) {
-        var f = new Date(2000 + parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
-        if (!isNaN(f.getTime())) cuando = f.getTime();
-      }
-    }
-    return cuando;
-  }
-
-  /* Hasta tres abiertos: primero los del tipo propuesto, después los
-     demás (marcados "otro tipo"); dentro de cada grupo, el más
-     reciente primero. Sin tipo propuesto, todos sin marca, por
-     reciente. */
-  function sugerenciasAbiertas(categoria, documentoLeido, textoLeido, tipoPropuesto) {
-    var candidatos = (App.E.listaAbiertos || []).filter(function (a) {
-      var ficha = a.ficha || {};
-      return ficha.categoria === categoria &&
-        esMismoTercero(documentoLeido, textoLeido, ficha.tercero);
-    });
-    if (!candidatos.length) return [];
-
-    candidatos.sort(function (a, b) {
-      var ta = !!(tipoPropuesto && a.ficha.tipo === tipoPropuesto);
-      var tb = !!(tipoPropuesto && b.ficha.tipo === tipoPropuesto);
-      if (ta !== tb) return ta ? -1 : 1;
-      return ElegirAsunto.cuandoSeMovio(b.nombre, b.ficha) - ElegirAsunto.cuandoSeMovio(a.nombre, a.ficha);
-    });
-
-    return candidatos.slice(0, CUANTOS).map(function (a) {
-      return {
-        nombre: a.nombre, ficha: a.ficha, archivado: false,
-        otroTipo: !!(tipoPropuesto && a.ficha.tipo !== tipoPropuesto)
-      };
-    });
-  }
-
-  /* Hasta tres archivados del tipo propuesto, el más reciente
-     primero. Sin tipo propuesto no se sugiere ningún archivado: no
-     hay con qué filtrar sin recorrer el ARCHIVO entero, y eso es
-     justo lo que este módulo no hace. */
-  async function sugerenciasArchivadas(categoria, documentoLeido, textoLeido, tipoPropuesto) {
-    if (!tipoPropuesto || !window.IndiceArchivo) return [];
-    var leido;
-    /* Fila 177: un archivado del mismo tipo puede ser de cualquier curso. */
-    try { leido = await IndiceArchivo.leerDisco({ todos: true }); } catch (e) { return []; }
-    if (!leido || !leido.ok) return [];
-
-    var candidatos = (leido.datos.asuntos || []).filter(function (e) {
-      return e.categoria === categoria && e.tipo === tipoPropuesto &&
-        esMismoTercero(documentoLeido, textoLeido, e.tercero);
-    });
-    if (!candidatos.length) return [];
-
-    candidatos.sort(function (a, b) { return cuandoSeCerro(b) - cuandoSeCerro(a); });
-    return candidatos.slice(0, CUANTOS).map(function (e) {
-      return {
-        nombre: e.nombre, archivado: true, otroTipo: false,
-        ficha: { categoria: e.categoria, tercero: e.tercero, estado: 'cerrado' }
-      };
-    });
-  }
-
-  /* La lista de sugerencias para una propuesta ya leída (con
-     `propuesta.tercero` puesto): como mucho tres, abiertas si las
-     hay; si no, archivadas del mismo tipo. [] si no hay tercero
-     reconocido, o si ninguna encaja. */
+  /* La lista de sugerencias para una propuesta ya leída (con `propuesta.tercero` puesto): como mucho tres, abiertas si las
+     hay; si no, archivadas del mismo tipo. [] si no hay tercero reconocido, o si ninguna encaja. Desde la fila 811 el orden
+     y el porqué de cada una los da js/propuesta-de-asunto.js, la misma pieza que usa la bandeja de correos. */
   async function calcular(propuesta) {
     var tercero = propuesta && propuesta.tercero;
-    if (!tercero || !tercero.categoria) return [];
-
-    var categoria = tercero.categoria;
-    var documentoLeido = documentoDeLaPersona(categoria, tercero.persona);
-    var textoLeido = U.normalizar(tercero.nombre || '');
-    var tipoPropuesto = (propuesta.tipo && propuesta.tipo.tipo) || '';
-
-    var abiertas = sugerenciasAbiertas(categoria, documentoLeido, textoLeido, tipoPropuesto);
-    if (abiertas.length) return abiertas;
-
-    return sugerenciasArchivadas(categoria, documentoLeido, textoLeido, tipoPropuesto);
+    if (!tercero || !tercero.categoria || !window.PropuestaDeAsunto) return [];
+    var r = await PropuestaDeAsunto.resolver({ tercero: tercero, tipo: (propuesta.tipo && propuesta.tipo.tipo) || '' });
+    return r.podria;
   }
 
   /* Punto 8 del encargo: lo usa App.parecidoDelSuelto (js/documentos-

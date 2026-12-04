@@ -50,7 +50,8 @@
     var linea = document.createElement('div');
     linea.className = 'tarjeta-pie propuesta-numero';
     linea.innerHTML = '<span class="marca-tipo">Es de</span>' + U.escapar(asunto.nombre) +
-      (cerrado ? '  ·  <strong>asunto cerrado</strong>' : '');
+      (cerrado ? '  ·  <strong>asunto cerrado</strong>' : '') +
+      '<span class="suave porque-propuesta">  ·  por el número</span>';   /* fila 811: el porqué */
     var pie = texto.querySelector('.tarjeta-pie');
     if (pie && pie.nextSibling) texto.insertBefore(linea, pie.nextSibling); else texto.appendChild(linea);
 

@@ -196,7 +196,7 @@ await comprobar('el correo sale en la bandeja',
   pagina.locator('#bandeja-correos .tarjeta-correo').count(), 1);
 await comprobar('sin huella, lo reconoce por el texto del asunto',
   pagina.locator('#bandeja-correos .propuesta-correo').textContent(),
-  'Respuesta de' + ASUNTO);
+  'Es de' + ASUNTO + '  ·  responde a nuestro correo');
 
 console.log('--- guardando el correo en el asunto ---');
 await pagina.locator('#bandeja-correos').getByRole('button', { name: 'Guardar en ese asunto' }).click();
@@ -310,7 +310,7 @@ await mirarLaBandeja();
 
 await comprobar('1. un hilo conocido se reconoce aunque el asunto no se parezca',
   pagina.locator('#bandeja-correos .propuesta-correo').textContent(),
-  'Respuesta de' + ASUNTO);
+  'Es de' + ASUNTO + '  ·  responde a nuestro correo');
 await comprobar('y la tarjeta dice que lo enviaste tú',
   pagina.locator('#bandeja-correos .correo-enviado').textContent(), 'Lo enviaste tú');
 await comprobar('el botón principal es guardar en ese asunto',

@@ -62,17 +62,17 @@ const enAbiertos = (n) => p.evaluate(async (n) => { try { await App.E.abiertos.g
 console.log('--- 1. el número está en el nombre, asunto abierto ---');
 const N1 = 'Correo de Secretaría · ' + (await p.evaluate((a) => App.E.registro.asuntos[a].numero, ABIERTO)) + '.pdf';
 comprobar('1. dice «Es de» y el asunto, y «Guardar en ese asunto» es el principal', await tarjeta(N1),
-  { es: 'Es de' + ABIERTO, botones: ['Guardar en ese asunto*', 'Crear asunto con él', 'Guardar en un asunto'], sugerencias: 0 });
+  { es: 'Es de' + ABIERTO + '  ·  por el número', botones: ['Guardar en ese asunto*', 'Crear asunto con él', 'Guardar en un asunto'], sugerencias: 0 });
 
 console.log('--- 2. el número solo está en el texto del PDF ---');
 comprobar('2. dice «Es de» el asunto del número del texto', await tarjeta('Informe de la Consejería.pdf'),
-  { es: 'Es de' + SANCION, botones: ['Guardar en ese asunto*', 'Crear asunto con él', 'Guardar en un asunto'], sugerencias: 0 });
+  { es: 'Es de' + SANCION + '  ·  por el número', botones: ['Guardar en ese asunto*', 'Crear asunto con él', 'Guardar en un asunto'], sugerencias: 0 });
 
 console.log('--- 3. asunto archivado ---');
 const N3 = (await p.evaluate(() => App.E.sueltos.map((s) => s.nombre)))
   .filter((n) => /^Recibido A26-\d+ certificado\.pdf$/.test(n))[0];
 comprobar('3. «Reabrir y guardar aquí» principal y «Guardar sin reabrir»', await tarjeta(N3),
-  { es: 'Es de' + ARCHIVADO + '  ·  asunto cerrado', botones: ['Reabrir y guardar aquí*', 'Guardar sin reabrir', 'Crear asunto con él', 'Guardar en un asunto'], sugerencias: 0 });
+  { es: 'Es de' + ARCHIVADO + '  ·  asunto cerrado  ·  por el número', botones: ['Reabrir y guardar aquí*', 'Guardar sin reabrir', 'Crear asunto con él', 'Guardar en un asunto'], sugerencias: 0 });
 
 console.log('--- 4. sin número, como siempre ---');
 const T4 = await tarjeta('justificante.pdf');

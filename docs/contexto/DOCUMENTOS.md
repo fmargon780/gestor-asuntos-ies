@@ -206,6 +206,20 @@ la tarjeta añade la línea «Es de <asunto>» (`.propuesta-numero`) y botones d
 (4.º parámetro `'reabrir'`/`'guardar'`: no pregunta). «Crear asunto con él» baja a discreto y, con número, no se calculan las sugerencias por
 tercero. Nunca guarda sin pulsar. Demo: `crearSueltosConNumero` en `js/demo/datos-resto.js` (suelto de Pablo A26-0002; el caso archivado solo está en la prueba, porque un archivado en asuntos.json sale en «Problemas»). Límite: el número solo se busca en `App.E.registro.asuntos` (igual que en los correos): un archivado cuya ficha ya está solo en el ARCHIVO no se encuentra. Prueba `pruebas/documento-con-numero-de-asunto.mjs`.
 
+### El mismo orden y el porqué en correos y documentos (fila 811, 4-dic-2026, `docs/811-RECONOCER-EL-ASUNTO.md`)
+
+`js/propuesta-de-asunto.js` (`window.PropuestaDeAsunto`) es la única pieza que ordena a qué asunto va un correo o un suelto: `ordenar(datos, abiertos, archivados)`
+(pura) y `resolver(datos)` (lee el índice del ARCHIVO solo si hace falta). Orden: 1) número del asunto (`esDe`, «por el número»), 2) solo correos: respuesta a un
+correo nuestro («responde a nuestro correo»), 3) abierto del mismo tercero y tipo («mismo tercero y tipo»), 4) mismo tercero, otro tipo («otro tipo», «mismo
+tercero»; con el tercero reconocido solo por su nombre, «su nombre sale en el texto»), 5) nada: queda «Crear asunto». Cerrados: solo sin abiertos, del mismo tipo
+y con índice (fila 88). `SugerenciasAsuntoExistente.calcular` ya solo llama a la pieza; `PropuestaDeAsunto.linea` dibuja «Podría ir en: <asunto> <marca> · <porqué>
+[Guardar aquí]» en las dos tarjetas. En el correo: `Bandeja.asuntoDeEsteCorreo` devuelve `por` y mira también el **cuerpo** (`d.texto`) si el asunto del correo no lleva
+el número; la tarjeta dice «Es de» (antes «Respuesta de») con el porqué, y con el tercero reconocido añade hasta tres líneas «Podría ir en» (`.podria-correo`) con
+«Guardar aquí» = `App.guardarCorreoEnElAsuntoElegido(item, elegido)` (sacada de `App.elegirAsuntoDelCorreo`; pregunta si reabrir si está cerrado); «Crear el asunto» baja a
+discreto. «Podrían encajar» del cuadro «Guardar en un asunto» pone primero lo de esta pieza y detrás su puntuación de siempre. Si el cuerpo cita el número de otro asunto, la
+propuesta es errónea: se ve antes de pulsar. Demo: `js/demo/datos-propuesta-de-asunto.js` (Iker con MATRICULA y CERTIFICADO, `demo-correo-4`, `demo-correo-5` con el número de Pablo
+solo en el cuerpo y un PDF suelto de Iker; la bandeja de la demo solo sale con `&latido=hoy`). Prueba `pruebas/propuesta-de-asunto.mjs`.
+
 ### El cuadro de elegir asunto, y "Por clasificar"
 
 El cuadro para escoger un asunto a mano vive en **`js/elegir-asunto.js`** (`window.ElegirAsunto`)

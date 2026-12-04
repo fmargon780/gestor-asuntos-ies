@@ -94,6 +94,8 @@ el cuadro compartido de `js/elegir-asunto.js` (ver "El cuadro de elegir asunto",
 elegido está archivado se ofrece "Reabrir y guardar aquí" o "Guardar sin reabrir". **Nunca se
 guarda nada solo: siempre hay que pulsar.**
 
+(Fila 811: la tarjeta dice «Es de» —antes «Respuesta de»— con su porqué en gris; el número del asunto también vale en el cuerpo del correo; con el tercero reconocido salen hasta tres líneas «Podría ir en» con «Guardar aquí». Ver `docs/contexto/DOCUMENTOS.md`, «El mismo orden y el porqué».)
+
 La puntuación de parecido de un correo suma: +50 si una dirección del correo es la del tercero
 del asunto o de uno de sus relacionados, +40 si el nombre del tercero aparece escrito en el
 correo, +10 por cada palabra de cuatro letras o más del asunto del correo que esté en el nombre

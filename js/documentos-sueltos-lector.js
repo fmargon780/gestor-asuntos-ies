@@ -162,39 +162,9 @@
      (js/documentos-sueltos.js): el mismo camino que "Guardar en un
      asunto", sin repetir el cuadro de "¿reabrir?". */
   function lineaDeSugerencia(s, sugerencia) {
-    var linea = document.createElement('div');
-    linea.className = 'tarjeta-pie';
-    linea.textContent = 'Podría ir en: ';
-
-    var nombre = document.createElement('strong');
-    nombre.textContent = sugerencia.nombre;
-    linea.appendChild(nombre);
-
-    if (sugerencia.otroTipo || sugerencia.archivado) {
-      var marca = document.createElement('span');
-      marca.className = 'suave';
-      marca.textContent = '  ' + (sugerencia.archivado ? 'cerrado' : 'otro tipo');
-      linea.appendChild(marca);
-    }
-
-    var meter = document.createElement('button');
-    meter.type = 'button';
-    meter.className = 'boton boton-principal';
-    meter.style.marginLeft = '10px';
-    meter.textContent = 'Guardar aquí';
-    meter.title = 'Lleva el documento a la carpeta de ' + sugerencia.nombre;
-    meter.onclick = async function (ev) {
-      if (ev) ev.stopPropagation();
-      meter.disabled = true;
-      try {
-        await App.meterSueltoEnAsuntoElegido(s, sugerencia);
-      } catch (e) {
-        U.aviso('No he podido guardar el documento en ese asunto: ' + U.mensajeDeError(e), 'malo');
-        meter.disabled = false;
-      }
-    };
-    linea.appendChild(meter);
-    return linea;
+    /* Fila 811: la línea la dibuja la pieza común de la bandeja y de «Por clasificar» (js/propuesta-de-asunto.js), con su porqué. */
+    return PropuestaDeAsunto.linea(sugerencia, function () { return App.meterSueltoEnAsuntoElegido(s, sugerencia); },
+      'No he podido guardar el documento en ese asunto: ');
   }
 
   /* Reconfigura "Crear asunto con él" (js/documentos-sueltos.js) según lo

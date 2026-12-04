@@ -103,10 +103,26 @@
     var texto = U.normalizar((d.asunto || '') + ' ' + (d.texto || ''));
     var suyos = await tercerosDelCorreo(d);
 
-    return E.mejores(E.todos().map(function (x) {
+    var porPuntos = E.mejores(E.todos().map(function (x) {
       return { nombre: x.nombre, ficha: x.ficha,
                puntos: puntuarUno(x.nombre, x.ficha, palabras, texto, suyos) };
     }));
+
+    /* Fila 811: lo que propone la tarjeta (número, respuesta, mismo tercero y tipo…) va primero, con la misma pieza que ella
+       (js/propuesta-de-asunto.js); después, lo que aporta la puntuación de arriba. */
+    var delante = [];
+    try {
+      var r = await PropuestaDeAsunto.delCorreo(d);
+      delante = (r.esDe ? [r.esDe] : []).concat(r.podria).map(function (x, i) {
+        return { nombre: x.nombre, ficha: x.ficha, puntos: 1000 - i };
+      });
+    } catch (e) { delante = []; }
+    var vistos = {};
+    return delante.concat(porPuntos).filter(function (x) {
+      if (vistos[x.nombre]) return false;
+      vistos[x.nombre] = true;
+      return true;
+    }).slice(0, 5);
   }
 
   /* ==========================================================
@@ -129,7 +145,12 @@
                     alPulsar: function () { window.Bandeja.llevarANuevo(item); } }
     });
     if (!elegido) return;
+    await App.guardarCorreoEnElAsuntoElegido(item, elegido);
+  };
 
+  /* Guardar el correo en un asunto ya elegido: el cuadro de «Guardar en un asunto» y el «Guardar aquí» de la tarjeta (fila 811)
+     van por el mismo camino, incluida la pregunta de reabrir si el asunto está cerrado. */
+  App.guardarCorreoEnElAsuntoElegido = async function (item, elegido) {
     if (!E.estaArchivado(elegido.ficha)) {
       await window.Bandeja.guardarEnAsunto(item, elegido);
       return;
