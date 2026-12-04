@@ -1,1 +1,1 @@
-SEGUIR · filas 810, 811 y 826
+SEGUIR · filas 811 y 826
