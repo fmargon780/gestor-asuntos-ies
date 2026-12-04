@@ -40,11 +40,46 @@ var CamposListaDatos = (function () {
     try {
       var p = window.Plantillas ? await Plantillas.cargar(App.E.gestor) : null;
       ((p && p.lista) || []).forEach(function (x) { textos.push({ tipo: x.tipo || '', donde: 'Correo «' + (x.nombre || x.tipo) + '»', texto: (x.asunto || '') + '\n' + (x.texto || '') }); });
-      ((p && p.documentos) || []).forEach(function (x) { textos.push({ tipo: x.tipo || '', donde: 'Documento «' + (x.nombre || x.tipo) + '»', texto: x.texto || '' }); });
+      var docs = (p && p.documentos) || [];
+      for (var i = 0; i < docs.length; i++) {
+        var x = docs[i], texto = x.texto || '';
+        if (x.fichero && window.DatosDePlantilla) {   /* el Word de la plantilla también cuenta (un Word que no se lee no cuenta) */
+          try { texto += '\n' + await DatosDePlantilla.textoDeWord(x); } catch (e) { /* sigue */ }
+        }
+        textos.push({ tipo: x.tipo || '', donde: 'Documento «' + (x.nombre || x.tipo) + '»', texto: texto });
+      }
     } catch (e) { /* sin plantillas: nada se usa */ }
     var porDoc = (App.E.campos && App.E.campos.textoPorTipoDocumento) || {};
     Object.keys(porDoc).forEach(function (k) { textos.push({ donde: 'Texto por defecto de «' + k + '»', texto: porDoc[k] }); });
     return textos;
+  }
+
+  /* Los campos que nombra algún «Solo si» (`soloSi: { campo, valores, ademas }`) de las guías y de la biblioteca de hitos: [{ campo, donde }]. */
+  function camposDeSoloSi(objeto, donde, salida) {
+    if (!objeto || typeof objeto !== 'object') return salida;
+    if (Array.isArray(objeto)) { objeto.forEach(function (x) { camposDeSoloSi(x, donde, salida); }); return salida; }
+    Object.keys(objeto).forEach(function (k) {
+      var v = objeto[k];
+      if (k === 'soloSi' && v && typeof v === 'object') {
+        [v].concat(Array.isArray(v.ademas) ? v.ademas : []).forEach(function (c) {
+          if (c && typeof c.campo === 'string' && c.campo) salida.push({ campo: c.campo, donde: donde });
+        });
+      } else if (v && typeof v === 'object') camposDeSoloSi(v, donde, salida);
+    });
+    return salida;
+  }
+
+  async function soloSiDeGuias() {
+    var salida = [];
+    try {
+      var todas = window.GuiasDelCentro ? (GuiasDelCentro.todas() || {}) : {};
+      Object.keys(todas).forEach(function (tipo) { camposDeSoloSi(todas[tipo], 'La guía de «' + tipo + '» («Solo si»)', salida); });
+    } catch (e) { /* sin guías */ }
+    try {
+      var d = window.HitosBiblioteca ? await HitosBiblioteca.leer() : null;
+      ((d && d.modelos) || []).forEach(function (m) { camposDeSoloSi(m, 'El modelo de la biblioteca «' + (m.titulo || m.id) + '» («Solo si»)', salida); });
+    } catch (e) { /* sin biblioteca */ }
+    return salida;
   }
 
   /* Se vuelve a llamar cada vez que cambia algo: nada se guarda en caché. */
@@ -59,7 +94,8 @@ var CamposListaDatos = (function () {
       cabeceras: { ALUMNADO: al.cabecera, PERSONAL: pe.cabecera },
       ficheros: { ALUMNADO: al.fichero, PERSONAL: pe.fichero },
       config: App.E.campos || {},
-      textos: await textosDePlantillas()
+      textos: await textosDePlantillas(),
+      soloSi: await soloSiDeGuias()
     };
   }
 

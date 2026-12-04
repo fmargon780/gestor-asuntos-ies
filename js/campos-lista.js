@@ -131,10 +131,19 @@ var CamposLista = (function () {
     return salida;
   }
 
-  function usosDe(campo, textos, todos) {
+  function escaparRe(t) { return String(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+  /* Un campo se usa si su marca sale en un texto, si un texto lleva `{si:Nombre=…}` o si un «Solo si» (`soloSi`) de una guía o un hito lo nombra. */
+  function usosDe(campo, textos, todos, soloSi) {
     var usos = [];
-    var marca = norm(campo.marca);
-    (textos || []).forEach(function (t) { if (norm(t.texto).indexOf(marca) !== -1) usos.push(t.donde); });
+    var marca = norm(campo.marca), nombre = norm(campo.nombre);
+    var reSi = nombre ? new RegExp('\\{si:\\s*' + escaparRe(nombre) + '\\s*=') : null;
+    function ya(d) { return usos.indexOf(d) !== -1; }
+    (textos || []).forEach(function (t) {
+      var n = norm(t.texto);
+      if ((n.indexOf(marca) !== -1 || (reSi && reSi.test(n))) && !ya(t.donde)) usos.push(t.donde);
+    });
+    (soloSi || []).forEach(function (x) { if (nombre && norm(x.campo) === nombre && !ya(x.donde)) usos.push(x.donde); });
     return usos;
   }
 
@@ -202,7 +211,7 @@ var CamposLista = (function () {
       var delCodigo = !c.propioId && !c.calculadoId && window.CamposDelCodigo ? CamposDelCodigo.de(c.id) : null;
       if (delCodigo) { c.que = delCodigo.que || ''; c.materia = delCodigo.materia || ''; if (delCodigo.grupo) c.grupo = delCodigo.grupo; }
       c.que = c.que || ''; c.materia = c.materia || '';
-      c.usos = usosDe(c, e.textos, lista);
+      c.usos = usosDe(c, e.textos, lista, e.soloSi);
       c.dondeSePide = c.propioId && window.Campos ? Campos.tiposQueUsanPropio(config, c.propioId) : [];
       if (c.calculadoId && window.Campos) c.dondeSePide = Campos.tiposQueUsanCalculado(config, c.calculadoId);
       /* Fila 530: lo que hace cada tipo con el campo (al crear, en la parte general sin pedirlo al crear, o un hito). */

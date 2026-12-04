@@ -23,9 +23,12 @@ var CamposManualNuevo = (function () {
     }).join('');
   }
 
-  function validar(nombre, existentes) {
+  /* `actual`: el nombre que ya tiene el campo que se cambia. Si el nombre NO cambia no se mira si está repetido (otro campo
+     puede llamarse igual, p. ej. «Curso» calculado y «Curso» del Centro de datos); si cambia, se mira contra los demás. */
+  function validar(nombre, existentes, actual) {
     var n = String(nombre || '').trim();
     if (!n) return 'Ponle un nombre.';
+    if (actual !== undefined && U.normalizar(n) === U.normalizar(String(actual || '').trim())) return '';
     if (/[{}:|]/.test(n)) return 'El nombre no puede llevar llaves, dos puntos ni barras.';
     var q = U.normalizar(n);
     if ((existentes || []).some(function (c) { return U.normalizar(c.nombre) === q; })) return 'Ya hay un campo con ese nombre.';

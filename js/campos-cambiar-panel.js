@@ -88,7 +88,7 @@ var CamposCambiarPanel = (function () {
     $('ced-guardar').onclick = async function () {
       error('');
       var nombre = $('ced-nombre').value.trim(), que = $('ced-que').value.trim(), grupo = $('ced-grupo').value;
-      var fallo = CamposManualNuevo.validar(nombre, ctx.lista().filter(function (x) { return x.id !== campo.id; })) || (!que ? CamposManualNuevo.QUE_FALTA : '');
+      var fallo = CamposManualNuevo.validar(nombre, ctx.lista().filter(function (x) { return x.id !== campo.id; }), campo.nombre) || (!que ? CamposManualNuevo.QUE_FALTA : '');
       var clase = campo.propioId ? $('ced-clase').value : '', op = { error: '', valores: [], cambiadas: [], quitadas: [] };
       if (!fallo && clase === 'lista') {
         var filas = Array.prototype.map.call($('ced-opciones').querySelectorAll('.ced-opcion'), function (f) {
@@ -138,7 +138,7 @@ var CamposCambiarPanel = (function () {
     CamposCalculadosEditor.abrir(hueco, {
       existente: existente,
       confirmar: async function (nuevo) {
-        var fallo = CamposManualNuevo.validar(nuevo.nombre, ctx.lista().filter(function (x) { return x.id !== campo.id; }));
+        var fallo = CamposManualNuevo.validar(nuevo.nombre, ctx.lista().filter(function (x) { return x.id !== campo.id; }), campo.nombre);
         if (fallo) { U.aviso(fallo, 'malo'); return false; }
         plan = { de: existente.nombre, a: nuevo.nombre, opciones: [] };
         if (!CamposCambioMarcas.cambiaElNombre(plan)) return true;
