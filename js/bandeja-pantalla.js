@@ -213,6 +213,26 @@ var BandejaPantalla = (function () {
     App.abrirFicha(a, 'abierto');
   }
 
+  /* Fila 811: con el tercero reconocido, hasta tres líneas «Podría ir en» con el asunto, su porqué y «Guardar aquí» (el mismo
+     camino que «Guardar en un asunto» con ese asunto ya elegido). «Crear el asunto» deja de destacar. Nunca guarda solo. */
+  async function ponerPodriaIrEn(div, item, d, p) {
+    if (!window.PropuestaDeAsunto || typeof App.guardarCorreoEnElAsuntoElegido !== 'function' || !p.tercero) return;
+    var r = await PropuestaDeAsunto.delCorreo(d, p);
+    if (!r.podria.length || !div.isConnected || div.querySelector('.podria-correo')) return;
+    var sitio = document.createElement('div');
+    sitio.className = 'podria-correo';
+    r.podria.forEach(function (sug) {
+      sitio.appendChild(PropuestaDeAsunto.linea(sug, function () { return App.guardarCorreoEnElAsuntoElegido(item, sug); },
+        'No he podido guardar el correo en ese asunto: '));
+    });
+    var texto = div.querySelector('.tarjeta-texto');
+    var pie = div.querySelector('.tarjeta-adjuntos-correo');
+    if (!texto) return;
+    if (pie && pie.parentNode === texto) texto.insertBefore(sitio, pie); else texto.appendChild(sitio);
+    var crear = div.querySelector('.acciones .boton-principal');
+    if (crear && /^Crear/.test(crear.textContent)) crear.className = 'boton';
+  }
+
   /* `compacta` (opcional, fila 209, docs/INICIO-EN-PESTANAS.md): la fila
      corta de "Ha llegado" en Inicio (js/inicio.js). Solo cambia el
      texto de "Leer el correo" (más corto); el resto ya reparte bien
@@ -248,9 +268,11 @@ var BandejaPantalla = (function () {
     var linea = div.querySelector('.propuesta-correo');
 
     if (yaEsta) {
-      linea.innerHTML = '<span class="marca-tipo">Respuesta de</span>' +
+      /* Fila 811: «Es de» y el porqué, igual con la respuesta a un correo nuestro que con el número del asunto. */
+      linea.innerHTML = '<span class="marca-tipo">Es de</span>' +
         U.escapar(yaEsta.nombre) +
-        (window.Bandeja.estaArchivado(yaEsta.ficha) ? '  ·  <strong>asunto cerrado</strong>' : '');
+        (window.Bandeja.estaArchivado(yaEsta.ficha) ? '  ·  <strong>asunto cerrado</strong>' : '') +
+        (yaEsta.por ? '<span class="suave porque-propuesta">  ·  ' + U.escapar(yaEsta.por) + '</span>' : '');
     } else {
       /* La propuesta se calcula al pintar, sin esperar: primero sale la
          tarjeta y un momento después lo que se ha reconocido. */
@@ -264,6 +286,7 @@ var BandejaPantalla = (function () {
         if (p.tipo) trozos.push(p.tipo.tipo);
         if (p.tercero) trozos.push(App.textoTercero(p.tercero));
         linea.innerHTML = '<span class="marca-tipo">Propuesta</span>' + U.escapar(trozos.join('  ·  '));
+        ponerPodriaIrEn(div, item, d, p);
       }).catch(function () {});
     }
 

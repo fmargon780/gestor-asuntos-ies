@@ -170,7 +170,7 @@ await comprobar('2. sale como tarjeta normal',
 await comprobar('sin ninguna línea gris',
   pagina.locator('.linea-ya-guardado').count(), 0);
 await comprobar('y dice que es respuesta del asunto de verdad',
-  pagina.locator('#bandeja-correos .propuesta-correo').textContent(), 'Respuesta de' + A);
+  pagina.locator('#bandeja-correos .propuesta-correo').textContent(), 'Es de' + A + '  ·  responde a nuestro correo');
 
 await limpiarBandejaDeCorreos();
 
@@ -198,7 +198,7 @@ await dejarElCorreo(correoDeMentira('hilo-a', { asunto: 'Re: otra cosa', matricu
 await mirarLaBandeja();
 
 await comprobar('6. manda el identificador de hilo: respuesta del asunto A, no del C',
-  pagina.locator('#bandeja-correos .propuesta-correo').textContent(), 'Respuesta de' + A);
+  pagina.locator('#bandeja-correos .propuesta-correo').textContent(), 'Es de' + A + '  ·  responde a nuestro correo');
 await comprobar('ninguna línea gris para este correo',
   pagina.locator('.linea-ya-guardado').count(), 0);
 

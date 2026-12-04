@@ -91,6 +91,7 @@
     'js/facturas-repetidas.js',   // fila 810: avisar si la factura ya está guardada
     'js/documentos-factura.js',   // fila 810: casilla «Nº de factura» del cuadro del nombre (la llaman documentos-formulario.js y documentos-guardar.js)
     'js/contexto-documentos.js',
+    'js/propuesta-de-asunto.js',   // fila 811: a qué asunto va un correo o un documento, y por qué (la usan la bandeja y «Por clasificar»)
     'js/documentos-sueltos-sugerencias.js',
     'js/documentos-sueltos-lector.js',
     'js/documentos-sueltos-numero.js',   // fila 760: «Es de» en «Por clasificar»; va después del lector
