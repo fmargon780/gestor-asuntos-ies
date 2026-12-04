@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '857', fecha: '2026-12-04', texto: 'Nuevo botón «Refrescar» al final del menú de la izquierda: vuelve a leer los datos y repinta la pantalla en la que estás, sin salir de la aplicación y sin perder lo que estás escribiendo.' },
   { id: '856', fecha: '2026-12-04', texto: 'La aplicación abre mucho más deprisa. Mientras abre, la pantalla de entrada dice «Abriendo el Gestor…» (o «Hay una versión nueva: poniéndola…») y «Entrar» no se puede pulsar hasta que esté lista.' },
   { id: '805', fecha: '2026-12-03', texto: 'El horario de atención al público y el horario lectivo se escriben una sola vez, en el Centro de datos, y salen solos en el aviso de recogida del título y en la matrícula con horario, sin preguntarlos. En Ajustes › El centro los verás con «Se cambia en el Centro de datos».' },
   { id: '804', fecha: '2026-11-29', texto: 'Al abrir un documento de un asunto, la vista pasa a tres columnas: las tareas a la izquierda, el documento en el centro y los datos a la derecha, para leerlos a la vez. «← Carpeta» es ahora «Cerrar el documento»; «Solo el documento» lo deja a todo el ancho. En pantalla estrecha, las tareas (y los datos) se pliegan en una tira que se abre al pulsarla.' },

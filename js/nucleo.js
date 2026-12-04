@@ -218,6 +218,18 @@ $('btn-archivo').onclick = function () {
   App.pedirCarpeta('archivo', 'gestor-archivo', 'estado-archivo');
 };
 
+/* Fila 857 (docs/857-BOTON-REFRESCAR.md): leer de _GESTOR los datos del centro. Lo usan «Entrar» y «Refrescar» (js/refrescar.js). */
+App.cargarDatosDelCentro = async function () {
+  await App.cargarTipos();
+  await App.cargarTiposDocumento();
+  if (window.TiposDocumentoCortos) await TiposDocumentoCortos.cargar();   /* fila 239 */
+  if (window.RecorridoTipo) await RecorridoTipo.cargar();   /* fila 698 */
+  await App.cargarCampos();
+  if (window.Grupos) await Grupos.cargar();
+  await App.cargarRegistro();
+  if (window.InicioColumnas) await InicioColumnas.cargar();   /* fila 368: el orden de columnas de esta persona, antes del primer pintado */
+};
+
 $('btn-entrar').onclick = async function () {
   var M = window.Medidas ? Medidas.tiempo : function () { return function () {}; };   /* fila 332: cuánto tarda entrar */
   var paso = function (t) { if (window.EntrarPasos) EntrarPasos.paso(t); };   /* fila 740: dice en qué se ha quedado */
@@ -297,14 +309,7 @@ $('btn-entrar').onclick = async function () {
 
     var finCargar = M('entrar.cargar');
     paso('Leyendo los datos del centro…');
-    await App.cargarTipos();
-    await App.cargarTiposDocumento();
-    if (window.TiposDocumentoCortos) await TiposDocumentoCortos.cargar();   /* fila 239 */
-    if (window.RecorridoTipo) await RecorridoTipo.cargar();   /* fila 698 */
-    await App.cargarCampos();
-    if (window.Grupos) await Grupos.cargar();
-    await App.cargarRegistro();
-    if (window.InicioColumnas) await InicioColumnas.cargar();   /* fila 368: el orden de columnas de esta persona, antes del primer pintado */
+    await App.cargarDatosDelCentro();
     finCargar();
 
     Documentos.configurar({
