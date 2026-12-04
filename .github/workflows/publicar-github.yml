@@ -81,7 +81,8 @@ jobs:
 
       - name: Sustituir todos sus ficheros y subir
         run: |
-          rsync -a --delete --exclude '/.git' _sitio/ destino/
+          # --checksum: sin él, rsync da por igual un fichero de la misma longitud y del mismo segundo (pasó con js/version.js, fila 856).
+          rsync -a --checksum --delete --exclude '/.git' _sitio/ destino/
           cd destino
           git config user.name "publicar-github"
           git config user.email "publicar-github@users.noreply.github.com"
