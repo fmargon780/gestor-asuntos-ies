@@ -134,3 +134,13 @@
 .campos-materia-fila .campo { flex: 1 1 140px; width: auto; min-width: 0; }
 .campos-editar { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--linea); padding-top: 8px; }
 .campos-editar h4 { margin: 0; font-size: 13.5px; }
+
+/* Fila 859 (docs/859-CAMBIAR-Y-UNIR-CAMPOS.md): «Cambiar» un campo (opciones de la lista una por línea) y «Unir con otro campo…». */
+.campos-editar .fila-botones { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ced-opcion { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+.ced-opcion .campo { flex: 1 1 160px; width: auto; min-width: 0; }
+.ced-op-aviso { flex: 1 1 100%; font-size: 12px; }
+.campos-unir-resultados { display: flex; flex-direction: column; gap: 2px; max-height: 190px; overflow-y: auto; }
+.cu-candidato { font: inherit; text-align: left; background: none; border: 1px solid var(--linea); border-radius: 6px; padding: 5px 8px; cursor: pointer; }
+.cu-candidato:hover, .cu-candidato:focus-visible, .cu-candidato.on { background: var(--azul-claro); }
+.cu-queda { display: block; padding: 2px 0; }

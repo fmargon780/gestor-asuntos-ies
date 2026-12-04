@@ -100,6 +100,7 @@
     if (window.Demo.guiaSinHitos) await Demo.guiaSinHitos.construir({ crearTipoConGuia: crearTipoConGuia });   /* fila 737: «IPASEN ALUMNADO», sin hitos, para el editor de la guía a toda la pantalla */
     if (window.Demo.nosLlega) await Demo.nosLlega.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 802: «Nos llega y lo devolvemos resuelto» */
     if (window.Demo.facturaRepetida) { try { await Demo.facturaRepetida.construir({ crearAsunto: crearAsunto, hace: hace }); } catch (e) { /* sin esta demostración */ } }   /* fila 810: «Factura repetida» */
+    if (window.Demo.cambiarCampos) { try { await Demo.cambiarCampos.construir(); } catch (e) { /* sin esta demostración */ } }   /* fila 859: dos campos repetidos, una lista y un texto con valor, y sus plantillas */
     if (window.Demo.grande) Demo.grande.resumen = await Demo.grande.construirAsuntos({ tipos: tipos, crearAsunto: crearAsunto, archivar: I.archivarDeMentira, hace: hace });   /* fila 711 */
     var sinCarpeta = await crearFichaSinCarpeta(tipos);   /* fila 288: «Problemas» tiene algo que enseñar */
     if (window.Demo.problemas) await Demo.problemas.construir(tipos, sinCarpeta);   /* fila 291: y más (js/demo/datos-problemas.js) */

@@ -158,17 +158,15 @@ var DocxSustituir = (function () {
 
   /* ---------- el .docx ---------- */
 
-  /* op: { cambios: [{ id, buscar, poner }], quitarParrafos: [índices del cuerpo], condiciones: { índice del cuerpo: '{si:Campo=Valor}' }, sinCabecera, membrete,
-     sobrevivientes: [] (opcional: se llena con el índice original de cada párrafo del cuerpo que queda) }.
-     Devuelve { bytes, blob, veces: { id: n } }. */
-  async function aplicar(buffer, op) {
-    op = op || {};
+  /* Fila 859: reescribe el XML de las entradas que `vale(nombre)` acepta con `transformar(xml, nombre)` (síncrono) y deja el resto del
+     .docx tal cual. Devuelve { bytes, blob }. Lo usan `aplicar` y el cambio de nombre de un campo (js/campos-cambiar-textos.js). */
+  async function reescribir(buffer, vale, transformar) {
     var bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
     var entradas = I.leerDirectorioCentral(bytes);
-    var veces = {}, partes = [], centrales = [], offset = 0;
+    var partes = [], centrales = [], offset = 0;
     for (var i = 0; i < entradas.length; i++) {
       var e = entradas[i];
-      if (!RE_A_TOCAR.test(e.nombre)) {
+      if (!vale(e.nombre)) {
         var inicioLocal = I.inicioDeDatos(bytes, e.offsetLocal);
         var tramo = bytes.subarray(e.offsetLocal, inicioLocal + e.compTam);
         partes.push(tramo);
@@ -179,7 +177,7 @@ var DocxSustituir = (function () {
         continue;
       }
       var xml = new TextDecoder('utf-8').decode(await I.datosDeEntrada(bytes, e));
-      var nuevo = new TextEncoder().encode(transformarXml(xml, op, /document\.xml$/i.test(e.nombre), veces));
+      var nuevo = new TextEncoder().encode(transformar(xml, e.nombre));
       var nombreBytes = new TextEncoder().encode(e.nombre), crc = I.crc32(nuevo);
       var local = I.cabeceraLocal({ crc: crc, tam: nuevo.length, nombreBytes: nombreBytes, tiempoDos: e.tiempoDos, fechaDos: e.fechaDos });
       partes.push(local, nuevo);
@@ -189,10 +187,19 @@ var DocxSustituir = (function () {
     }
     var directorio = I.concatenar(centrales);
     var salida = I.concatenar(partes.concat([directorio, I.finDeDirectorio(entradas.length, directorio.length, offset)]));
-    return {
-      bytes: salida, veces: veces,
-      blob: new Blob([salida], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' })
-    };
+    return { bytes: salida, blob: new Blob([salida], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }) };
+  }
+
+  /* op: { cambios: [{ id, buscar, poner }], quitarParrafos: [índices del cuerpo], condiciones: { índice del cuerpo: '{si:Campo=Valor}' }, sinCabecera, membrete,
+     sobrevivientes: [] (opcional: se llena con el índice original de cada párrafo del cuerpo que queda) }.
+     Devuelve { bytes, blob, veces: { id: n } }. */
+  async function aplicar(buffer, op) {
+    op = op || {};
+    var veces = {};
+    var r = await reescribir(buffer, function (nombre) { return RE_A_TOCAR.test(nombre); }, function (xml, nombre) {
+      return transformarXml(xml, op, /document\.xml$/i.test(nombre), veces);
+    });
+    return { bytes: r.bytes, veces: veces, blob: r.blob };
   }
 
   /* Los textos de los párrafos del cuerpo y de los pies, para proponer cambios. */
@@ -226,7 +233,7 @@ var DocxSustituir = (function () {
   }
 
   return {
-    normalizar: normalizar, buscarTodos: buscarTodos, contar: contar, aplicar: aplicar,
+    normalizar: normalizar, buscarTodos: buscarTodos, contar: contar, aplicar: aplicar, reescribir: reescribir,
     leerParrafos: leerParrafos, xmlDelCuerpo: xmlDelCuerpo, parrafosConImagen: parrafosConImagen,
     textosDeParrafos: textosDeParrafos, transformarXml: transformarXml
   };

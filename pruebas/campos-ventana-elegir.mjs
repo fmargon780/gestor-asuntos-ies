@@ -132,8 +132,10 @@ await p.evaluate(() => { document.getElementById('bloque-lista-campos').open = t
 await p.waitForSelector('#lista-campos-cuerpo tbody tr[data-id]', { timeout: 20000 });
 await comprobar('F. sin campo elegido, el panel enseña las materias de «Del trámite»', p.$$eval('.campos-materia-fila[data-i] input', (i) => i.map((x) => x.value)), ['Actividades extraescolares', 'Certificados', 'Compras y facturas', 'Convivencia', 'Matrícula']);
 await p.fill('#cl-buscar', 'Fecha de la factura');
-await p.waitForTimeout(600);
+await p.waitForFunction(() => { const f = document.querySelectorAll('#lista-campos-cuerpo tbody tr[data-id]'); return f.length > 0 && [...f].every((r) => /fecha de la factura/i.test(r.textContent)); });
 await p.click('#lista-campos-cuerpo tbody tr[data-id="p:p-fecha-factura"]');
+await p.waitForSelector('#cl-cambiar');
+await p.click('#cl-cambiar');
 await p.waitForSelector('#ced-que');
 await comprobar('F. el detalle dice su «Qué es» y su materia, y se pueden cambiar', p.evaluate(() => [document.getElementById('cl-que').textContent, document.getElementById('ced-grupo').value, document.getElementById('ced-materia').value]),
   ['Fecha que lleva la factura del proveedor', 'Del trámite', 'Compras y facturas']);
@@ -155,12 +157,14 @@ await p.waitForFunction(() => [...document.querySelectorAll('.campos-materia-fil
 await p.evaluate(() => { const f = [...document.querySelectorAll('.campos-materia-fila[data-i]')].find((x) => x.querySelector('input').value === 'Excursiones'); f.querySelector('input').value = 'Viajes'; f.querySelector('[data-accion="renombrar"]').click(); });
 await p.waitForFunction(() => [...document.querySelectorAll('.campos-materia-fila[data-i] input')].some((i) => i.value === 'Viajes'));
 await comprobar('F. la materia nueva sale ya en las listas y cambia de nombre', p.evaluate(() => CamposMaterias.de(App.E.campos).slice(-1)), ['Viajes']);
+await p.click('#cl-cambiar');
 await p.selectOption('#ced-materia', 'Viajes');
 await p.click('#ced-guardar');
 await p.waitForFunction(() => [...document.querySelectorAll('.campos-materia-fila[data-i]')].some((x) => x.querySelector('input').value === 'Viajes' && /Tiene 1 campo/.test(x.textContent)));
 await p.evaluate(() => { const f = [...document.querySelectorAll('.campos-materia-fila[data-i]')].find((x) => x.querySelector('input').value === 'Viajes'); f.querySelector('input').value = 'Excursiones y viajes'; f.querySelector('[data-accion="renombrar"]').click(); });
 await p.waitForFunction(() => [...document.querySelectorAll('.campos-materia-fila[data-i] input')].some((i) => i.value === 'Excursiones y viajes'));
 await comprobar('F. al cambiar de nombre una materia, sus campos la siguen', p.evaluate(async () => (await CamposListaDatos.lista()).find((x) => x.nombre === 'Fecha de la factura').materia), 'Excursiones y viajes');
+await p.click('#cl-cambiar');
 await p.selectOption('#ced-materia', '');
 await p.click('#ced-guardar');
 await p.waitForFunction(() => [...document.querySelectorAll('.campos-materia-fila[data-i]')].some((x) => x.querySelector('input').value === 'Excursiones y viajes' && x.querySelector('[data-accion="quitar"]')));

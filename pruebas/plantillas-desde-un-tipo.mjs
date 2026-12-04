@@ -35,7 +35,7 @@ await p.evaluate(async () => { await App.abrirTipoDeAsunto((App.E.tipos || []).f
 await p.waitForSelector('#tipo-pd-nueva', { state: 'attached', timeout: 15000 });
 await p.evaluate(() => document.getElementById('tipo-pd-nueva').nextElementSibling.querySelector('button').click());
 await p.waitForSelector('.pt-tabla', { timeout: 15000 });
-await comprobar('20. se abre en «Word» con ese tipo puesto', p.evaluate(() => [document.querySelector('.pt-pestana.activa').textContent.replace(/\d+/, 'N'), document.getElementById('pt-tipo').value, document.querySelectorAll('.pt-tabla tbody tr').length]), ['Word (N)', 'FACTURA', 1]);
+await comprobar('20. se abre en «Word» con ese tipo puesto', p.evaluate(() => [document.querySelector('.pt-pestana.activa').textContent.replace(/\d+/, 'N'), document.getElementById('pt-tipo').value, document.querySelectorAll('.pt-tabla tbody tr').length]), ['Word (N)', 'FACTURA', 2]);   /* fila 859: la copia de pruebas trae también el «Informe de kilómetros» de FACTURA */
 
 await p.close();
 console.log('--- sin errores ---');
