@@ -101,6 +101,6 @@ var DatosDePlantilla = (function () {
   }
 
   return { marcasDe: marcasDe, datosDeTexto: datosDeTexto, datosDeTextos: datosDeTextos, datosDeLaPlantilla: datosDeLaPlantilla,
-    textoDeXml: textoDeXml, olvidar: olvidar };
+    textoDeXml: textoDeXml, textoDeWord: textoDeWord, olvidar: olvidar };
 })();
 window.DatosDePlantilla = DatosDePlantilla;

@@ -4,8 +4,8 @@
    1. La función pura: reúne huecos, datos de tablas, columnas de ficheros, calculados, propios y {campo:…} a mano.
    2. La sección «Campos» de Ajustes → El centro: columnas, grupos, filtros, buscador, detalle con el camino.
    3. Campo manual: se crea sin ajuste de «cuándo se pide»; en uso no se quita, sin usar sí.
-   4. La ventana de «Campo variable»: grupos, más usados, buscador, de otra clase plegados, ejemplo y tabla.
-   5. Crear un campo manual desde la ventana lo inserta en la plantilla. */
+   4. La ventana de «Campo variable»: los nueve grupos (fila 838: se abre por «De este tipo»), buscador, de otra clase plegados, ejemplo y tabla.
+   5. Crear un campo desde la ventana (fila 838: «+ Crear» del buscador, parecidos, «Qué es») lo inserta en la plantilla. */
 import { chromium } from 'playwright';
 
 const DIRECCION = (process.env.DIRECCION || 'http://localhost:8123/index.html') + '?demo=1&auto=1';
@@ -68,7 +68,7 @@ await pagina.click('.pestana-ajustes[data-ajustes-pestana="centro"]');
 await pagina.evaluate(() => { document.getElementById('bloque-lista-campos').open = true; });
 await pagina.waitForSelector('#lista-campos-cuerpo tbody tr[data-id]', { timeout: 20000 });
 await comprobar('2. las seis columnas', pagina.$$eval('#lista-campos-cuerpo thead th', (t) => t.map((x) => x.textContent)), ['Campo', 'Grupo', 'De dónde sale', 'Ejemplo', 'Dónde se pide', 'Se usa en']);
-await comprobar('2. las pastillas de grupo: Todos y los cinco', pagina.$$eval('.campos-lista-grupos .campos-pastilla', (t) => t.map((x) => x.textContent.replace(/ \(\d+\)/, ''))), ['Todos', 'Persona', 'Tutores', 'Asunto', 'Centro', 'Firmantes']);
+await comprobar('2. las pastillas de grupo: Todos y los ocho que se guardan (fila 838)', pagina.$$eval('.campos-lista-grupos .campos-pastilla', (t) => t.map((x) => x.textContent.replace(/ \(\d+\)/, ''))), ['Todos', 'Persona', 'Tutores', 'Asunto', 'Documento', 'Fechas', 'Centro', 'Firmantes', 'Del trámite']);
 await pagina.fill('#cl-buscar', 'regalum');
 await pagina.waitForTimeout(600);
 const filtroRegAlum = await pagina.$$eval('#lista-campos-cuerpo tbody tr[data-id]', (f) => f.length > 0 && f.every((x) => /RegAlum/.test(x.textContent)));
@@ -85,8 +85,12 @@ await pagina.selectOption('#cl-origen', '');
 
 console.log('--- 3. campo manual ---');
 await pagina.click('#cl-nuevo-manual');
-await comprobar('3. el formulario no tiene ningún ajuste de «cuándo se pide»', pagina.evaluate(() => /No se decide aquí|no se decide aquí/.test(document.getElementById('cl-detalle').textContent) && !document.querySelector('#cl-detalle select[id*="pide"]')), true);
-await pagina.fill('#cmn-nombre', 'Motivo de la baja');
+await pagina.fill('#ccp-nombre', 'Motivo de la baja');   /* fila 838: primero el nombre, luego los mismos pasos que en la ventana */
+await pagina.click('#ccp-seguir');
+if (await pagina.locator('#ccp-otro').count()) await pagina.click('#ccp-otro');
+await pagina.waitForSelector('#cmn-nombre');
+await comprobar('3. el formulario no tiene ningún ajuste de «cuándo se pide» y dice que se escribe en cada asunto', pagina.evaluate(() => /Se escribe en cada asunto\. Queda en la lista para todas las plantillas\./.test(document.getElementById('cl-detalle').textContent) && !document.querySelector('#cl-detalle select[id*="pide"]')), true);
+await pagina.fill('#cmn-que', 'Por qué se da de baja el alumno');
 await pagina.selectOption('#cmn-clase', 'lista');
 await pagina.fill('#cmn-opciones', 'Traslado, Enfermedad');
 await pagina.click('#cmn-crear');
@@ -110,8 +114,9 @@ await pagina.fill('#pl-texto', 'Hola ');
 await pagina.evaluate(() => { const c = document.getElementById('pl-texto'); c.focus(); const r = document.createRange(); r.selectNodeContents(c); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); c.dispatchEvent(new Event('keyup', { bubbles: true })); });   /* fila 772: el Texto es un recuadro con formato */
 await pagina.click('#pl-insertar-hueco');
 await pagina.waitForSelector('.capa-campos #ce-buscar');
-await comprobar('4. los cinco grupos a la izquierda, ninguno «Calculados» ni «Manuales»', pagina.$$eval('.campos-elegir-grupos .campos-grupo', (g) => g.map((x) => x.firstChild.textContent)), ['Persona', 'Tutores', 'Asunto', 'Centro', 'Firmantes']);
-await comprobar('4. los más usados en este tipo cambian con el tipo (salen los que se usan o «todavía ninguno»)', pagina.locator('.campos-elegir-usados').textContent().then((t) => /Los más usados en este tipo/.test(t)), true);
+await comprobar('4. los nueve grupos a la izquierda, en su orden, ninguno «Calculados» ni «Manuales» (fila 838)', pagina.$$eval('.campos-elegir-grupos .campos-grupo', (g) => g.map((x) => x.firstChild.textContent)), ['De este tipo', 'Persona', 'Tutores', 'Asunto', 'Documento', 'Fechas', 'Centro', 'Firmantes', 'Del trámite']);
+await comprobar('4. se abre por «De este tipo» y ya no hay pastillas de «Los más usados» (fila 838)', pagina.evaluate(() => [document.querySelector('.campos-grupo.on').firstChild.textContent, !document.querySelector('.campos-elegir-usados'), !/Los más usados/.test(document.querySelector('.cuadro-campos').textContent)]), ['De este tipo', true, true]);
+await pagina.click('.campos-grupo[data-g="Persona"]');
 await comprobar('4. cada campo lleva su ejemplo y su tabla', pagina.$$eval('.campos-fila-campo', (f) => f.length > 3 && f.every((x) => x.querySelector('.campos-fila-ej') && x.querySelector('.campos-etq'))), true);
 await pagina.click('.campos-grupo[data-g="Centro"]');
 await comprobar('4. el grupo filtra', pagina.$$eval('.campos-fila-campo', (f) => f.length > 0 && f.some((x) => /Nombre del centro/.test(x.textContent)) && !f.some((x) => /Nombre del tercero/.test(x.textContent))), true);
@@ -119,9 +124,11 @@ await pagina.fill('#ce-buscar', 'regalum');
 await comprobar('4. el buscador mira en todos los grupos y por tabla', pagina.$$eval('.campos-fila-campo', (f) => f.length > 3 && f.some((x) => /Primer tutor/.test(x.textContent)) && f.some((x) => /Nombre del tercero/.test(x.textContent))), true);
 
 console.log('--- 5. crear un campo manual desde la ventana ---');
-await pagina.fill('#ce-buscar', '');
-await pagina.click('#ce-nuevo-manual');
-await pagina.fill('#cmn-nombre', 'Fecha de la visita');
+await pagina.fill('#ce-buscar', 'Fecha de la visita');
+await pagina.click('#ce-crear-linea');
+await pagina.waitForSelector('#ccp-otro');   /* hay campos con «fecha»: sale «¿Es alguno de estos?» */
+await pagina.click('#ccp-otro');
+await pagina.fill('#cmn-que', 'Día de la visita al centro');
 await pagina.selectOption('#cmn-clase', 'fecha');
 await pagina.click('#cmn-crear');
 await pagina.waitForSelector('.capa-campos', { state: 'detached', timeout: 10000 });

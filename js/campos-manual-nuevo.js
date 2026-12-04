@@ -1,14 +1,19 @@
 /* ============================================================
-   campos-manual-nuevo.js — el formulario de «Campo manual nuevo»
-   (fila 528, docs/528-LISTA-DE-CAMPOS.md, punto 6 y 9).
+   campos-manual-nuevo.js — el formulario de un campo nuevo, el último paso de
+   crear un campo (fila 528, docs/528-LISTA-DE-CAMPOS.md, punto 6 y 9; fila 838,
+   docs/838-VENTANA-DE-ELEGIR-CAMPO.md).
 
-   Lo usan la pantalla «Campos» de Ajustes y la ventana de elegir un
-   campo de una plantilla. Se crea con nombre, grupo y clase de dato
-   (texto, lista, fecha, importe, número); si es lista, sus opciones.
-   «Cuándo se pide» NO se decide aquí: lo decide cada tipo de asunto.
+   Lo usan, a través de `CamposCrearPasos` (js/campos-crear-pasos.js), la
+   pantalla «Campos» de Ajustes y la ventana de elegir un campo. Pide:
+   Nombre (ya escrito), «Qué es» (obligatorio: una línea para que otros lo
+   encuentren y no lo repitan), la clase de dato (texto, lista, fecha, importe,
+   número; si es lista, sus opciones), «De qué trata» (los grupos, de entrada
+   «Del trámite») y, si es «Del trámite», la materia. «Cuándo se pide» NO se
+   decide aquí: lo decide cada tipo de asunto.
 
-   CamposManualNuevo.pintar(caja, { textoCrear, alCrear(propio), alCancelar() })
-   guarda el campo en `campos.json` (Campos.guardarPropios) y avisa.
+   CamposManualNuevo.pintar(caja, { nombre, textoCrear, existentes(), materias(),
+     alCrear(propio), alCancelar() }) guarda el campo en `campos.json` por su cola
+   (`App.enFila`, `Campos.guardarPropios`) y avisa.
    ============================================================ */
 var CamposManualNuevo = (function () {
 
@@ -27,46 +32,59 @@ var CamposManualNuevo = (function () {
     return '';
   }
 
+  var QUE_FALTA = 'Escribe en una línea qué es: así otros lo encuentran y no lo repiten.';
+
   function pintar(caja, ctx) {
-    var grupos = CamposLista.GRUPOS.map(function (g) { return { id: g, nombre: g }; });
+    var grupos = CamposLista.GRUPOS_GUARDABLES.map(function (g) { return { id: g, nombre: g }; });
     var clases = CamposClases.CLASES.map(function (c) { return { id: c.id, nombre: c.nombre }; });
+    var materias = (ctx.materias ? ctx.materias() : []).map(function (m) { return { id: m, nombre: m }; });
     caja.innerHTML =
       '<div class="campo-manual-nuevo">' +
-      '<h3 class="campo-manual-titulo">Campo manual nuevo</h3>' +
+      '<h3 class="campo-manual-titulo">Campo nuevo</h3>' +
       '<label class="etiqueta" for="cmn-nombre">Nombre</label>' +
-      '<input id="cmn-nombre" class="campo" autocomplete="off">' +
-      '<label class="etiqueta" for="cmn-grupo">Grupo</label>' +
-      '<select id="cmn-grupo" class="campo">' + opcionesHtml(grupos, 'Asunto') + '</select>' +
-      '<label class="etiqueta" for="cmn-clase">Clase de dato</label>' +
+      '<input id="cmn-nombre" class="campo" autocomplete="off" value="' + U.escapar(ctx.nombre || '') + '">' +
+      '<label class="etiqueta" for="cmn-que">Qué es (una línea; el buscador también busca aquí)</label>' +
+      '<input id="cmn-que" class="campo" autocomplete="off" placeholder="Por ejemplo: dinero que se cobra por expedir el certificado">' +
+      '<label class="etiqueta" for="cmn-clase">Qué clase de dato es</label>' +
       '<select id="cmn-clase" class="campo">' + opcionesHtml(clases, 'texto') + '</select>' +
-      '<div id="cmn-opciones-caja" class="oculto"><label class="etiqueta" for="cmn-opciones">Opciones, separadas por comas</label>' +
-      '<input id="cmn-opciones" class="campo" autocomplete="off"></div>' +
-      '<p class="suave pequeno">Cuándo se pide este dato no se decide aquí: se decide en cada tipo de asunto.</p>' +
+      '<div id="cmn-opciones-caja" class="oculto"><label class="etiqueta" for="cmn-opciones">Opciones de la lista, separadas por comas</label>' +
+      '<input id="cmn-opciones" class="campo" autocomplete="off" placeholder="Por ejemplo: Beca, Traslado, Otros"></div>' +
+      '<label class="etiqueta" for="cmn-grupo">De qué trata</label>' +
+      '<select id="cmn-grupo" class="campo">' + opcionesHtml(grupos, 'Del trámite') + '</select>' +
+      '<div id="cmn-materia-caja"><label class="etiqueta" for="cmn-materia">Materia</label>' +
+      '<select id="cmn-materia" class="campo"><option value="">Sin materia</option>' + opcionesHtml(materias, '') + '</select>' +
+      '<p class="suave pequeno">Las materias nuevas se crean en Ajustes › El centro › Campos.</p></div>' +
+      '<p class="suave pequeno">Se escribe en cada asunto. Queda en la lista para todas las plantillas.</p>' +
       '<div id="cmn-error" class="aviso-ambar oculto" role="alert"></div>' +
-      '<div class="fila-botones"><button type="button" class="boton principal" id="cmn-crear">' + U.escapar(ctx.textoCrear || 'Crear el campo') + '</button>' +
-      '<button type="button" class="boton" id="cmn-cancelar">Cancelar</button></div></div>';
+      '<div class="fila-botones"><button type="button" class="boton principal" id="cmn-crear">' + U.escapar(ctx.textoCrear || 'Crear y poner') + '</button>' +
+      '<button type="button" class="boton" id="cmn-cancelar">← Volver</button></div></div>';
 
     function $(id) { return caja.querySelector('#' + id); }
     function error(t) { var e = $('cmn-error'); e.textContent = t || ''; e.classList.toggle('oculto', !t); }
     $('cmn-clase').onchange = function () { $('cmn-opciones-caja').classList.toggle('oculto', $('cmn-clase').value !== 'lista'); };
+    $('cmn-grupo').onchange = function () { $('cmn-materia-caja').classList.toggle('oculto', $('cmn-grupo').value !== 'Del trámite'); };
     $('cmn-cancelar').onclick = function () { caja.innerHTML = ''; if (ctx.alCancelar) ctx.alCancelar(); };
     $('cmn-crear').onclick = async function () {
       var existentes = ctx.existentes ? ctx.existentes() : [];
-      var nombre = $('cmn-nombre').value.trim(), clase = $('cmn-clase').value;
+      var nombre = $('cmn-nombre').value.trim(), clase = $('cmn-clase').value, que = $('cmn-que').value.trim();
       var valores = clase === 'lista' ? $('cmn-opciones').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean) : [];
-      var fallo = validar(nombre, existentes) || (clase === 'lista' && !valores.length ? 'Escribe al menos una opción para la lista.' : '');
+      var fallo = validar(nombre, existentes) || (!que ? QUE_FALTA : '') || (clase === 'lista' && !valores.length ? 'Escribe al menos una opción para la lista.' : '');
       if (fallo) { error(fallo); return; }
-      var nuevo = { id: 'p' + Date.now() + Math.floor(Math.random() * 1000), nombre: nombre, clase: clase, valores: valores, grupo: $('cmn-grupo').value };
+      var grupo = $('cmn-grupo').value, materia = grupo === 'Del trámite' ? $('cmn-materia').value : '';
+      var nuevo = { id: 'p' + Date.now() + Math.floor(Math.random() * 1000), nombre: nombre, clase: clase, valores: valores, grupo: grupo, que: que };
+      if (materia) nuevo.materia = materia;
       try {
-        App.E.campos = await Campos.guardarPropios(App.E.gestor, function (propios) { return propios.concat([nuevo]); });
+        App.E.campos = await App.enFila('campos.json', function () {
+          return Campos.guardarPropios(App.E.gestor, function (propios) { return propios.concat([nuevo]); });
+        });
       } catch (e) { error('No he podido guardarlo: ' + U.mensajeDeError(e)); return; }
       U.aviso('Campo «' + nombre + '» creado.', 'bueno');
       caja.innerHTML = '';
       if (ctx.alCrear) ctx.alCrear(nuevo);
     };
-    $('cmn-nombre').focus();
+    $('cmn-que').focus();
   }
 
-  return { pintar: pintar, validar: validar };
+  return { pintar: pintar, validar: validar, QUE_FALTA: QUE_FALTA };
 })();
 window.CamposManualNuevo = CamposManualNuevo;

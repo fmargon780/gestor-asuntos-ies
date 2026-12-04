@@ -1,16 +1,22 @@
 /* ============================================================
    campos-elegir.js — la ventana de «Campo variable» (fila 528,
-   docs/528-LISTA-DE-CAMPOS.md, puntos 8 a 10). Sustituye al buscador
+   docs/528-LISTA-DE-CAMPOS.md, puntos 8 a 10; fila 838,
+   docs/838-VENTANA-DE-ELEGIR-CAMPO.md). Sustituye al buscador
    pequeño de js/huecos-buscador.js, que sigue siendo quien monta el
    botón y mete el texto donde estaba el cursor (`HuecosBuscador.montar`).
 
-   Arriba: buscador en todos los grupos (campo, tabla o columna) y los
-   campos más usados en ese tipo de asunto. A la izquierda, los grupos;
-   en el centro, los campos del grupo, cada uno con un ejemplo y su
-   tabla. Primero salen los que sirven para la clase de persona del
-   tipo; los demás, tras «Ver N de otra clase de persona». Abajo,
-   «+ Campo manual nuevo» y «+ Crear a partir de otros»: el campo se
-   crea sin salir de la plantilla y queda insertado.
+   Arriba: buscador en todos los grupos (nombre, «Qué es», materia, tabla
+   o columna). A la izquierda, los grupos: De este tipo (los campos que ya
+   usan las plantillas del tipo; sin tipo, la ventana se abre por Persona),
+   Persona, Tutores, Asunto, Documento, Fechas, Centro, Firmantes y Del
+   trámite (por materias). En el centro, los campos del grupo, cada uno con
+   su nombre, lo que es, un ejemplo y su origen. Primero salen los que sirven
+   para la clase de persona del tipo; los demás, tras «Ver N de otra clase de
+   persona». Si lo escrito en el buscador no es un campo que exista, la última
+   línea es «+ Crear «…»»: los pasos de js/campos-crear-pasos.js (palabra
+   genérica sola, campos parecidos, formulario) y el campo queda puesto.
+   Crear un campo a partir de otros ya no se ofrece aquí: Ajustes › El centro
+   › Campos.
 
    CamposElegir.abrir({ tipo: 'nombre del tipo' | función, alElegir(campo, para) })
 
@@ -41,16 +47,6 @@ var CamposElegir = (function () {
     if (a.capa.parentNode) a.capa.parentNode.removeChild(a.capa);
   }
 
-  /* Los campos que más se usan en las plantillas de ese tipo, de más a menos (solo los que se usan de verdad). */
-  function masUsados(lista, textos, tipo) {
-    var q = U.normalizar(tipo || '');
-    var propios = textos.filter(function (t) { return !q || U.normalizar(t.tipo || '') === q; });
-    return lista.map(function (c) {
-      var m = U.normalizar(c.marca);
-      return { c: c, n: propios.filter(function (t) { return U.normalizar(t.texto).indexOf(m) !== -1; }).length };
-    }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 6).map(function (x) { return x.c; });
-  }
-
   async function abrir(ctx) {
     cerrar();
     var tipo = typeof ctx.tipo === 'function' ? ctx.tipo() : (ctx.tipo || '');
@@ -68,8 +64,11 @@ var CamposElegir = (function () {
     var hayLista = lista.some(function (c) { return c.grupo === CamposLista.GRUPO_LISTA; });
     var personas = await CamposListaDatos.personas(categoria === 'PERSONAL' ? 'PERSONAL' : 'ALUMNADO');
     var persona = personas[0];
-    var usados = masUsados(lista, entrada.textos, tipo);
-    var st = { q: '', g: 'Persona', verOtros: false, modo: 'lista', sel: 0, para: ctx.para && ctx.para.length ? ctx.para[0].valor : '' };
+    /* Fila 838: «De este tipo», los campos que ya usan las plantillas del tipo; sin tipo, se abre por Persona. */
+    var delTipo = tipo ? CamposDeEsteTipo.campos(lista, await CamposDeEsteTipo.textosDelTipo(tipo, categoria)) : [];
+    var materias = CamposMaterias.de(entrada.config);
+    var textoCrear = ctx.textoCrear || (ctx.soloGuardables ? 'Crear y añadir' : 'Crear y poner');
+    var st = { q: '', g: tipo ? CamposLista.GRUPO_DEL_TIPO : 'Persona', verOtros: false, modo: 'lista', sel: 0, para: ctx.para && ctx.para.length ? ctx.para[0].valor : '' };
 
     var capa = document.createElement('div');
     capa.className = 'capa capa-campos';
@@ -95,44 +94,69 @@ var CamposElegir = (function () {
 
     function pintar() {
       var q = st.q.trim();
-      var visibles = q ? CamposLista.buscar(lista, q) : lista.filter(function (c) { return c.grupo === st.g; });
+      var visibles = q ? CamposLista.buscar(lista, q) : (st.g === CamposLista.GRUPO_DEL_TIPO ? delTipo : lista.filter(function (c) { return c.grupo === st.g; }));
       var buenos = visibles.filter(function (c) { return CamposLista.sirveParaClase(c, categoria); });
       var otros = visibles.filter(function (c) { return !CamposLista.sirveParaClase(c, categoria); });
+      var puedeCrear = !!q && !CamposParecidos.existe(q, lista);
       function fila(c) {
         var ej = ejemplos[c.id];
         return '<button type="button" class="campos-fila-campo" data-id="' + esc(c.id) + '"><span class="campos-fila-nombre">' + esc(c.nombre) +
-          (q ? ' <span class="suave pequeno">· ' + esc(c.grupo) + '</span>' : '') + '</span>' +
+          (q ? ' <span class="suave pequeno">· ' + esc(c.grupo) + (c.materia ? ' · ' + esc(c.materia) : '') + '</span>' : '') +
+          (c.que ? '<span class="campos-fila-que suave pequeno">' + esc(c.que) + '</span>' : '') + '</span>' +
           '<span class="campos-fila-ej suave pequeno">' + (ej ? '→ ' + esc(ej) : '<em>sin dato</em>') + '</span>' +
           '<span class="campos-etq' + (c.origen === 'Manual' ? ' etq-manual' : c.origen === 'Calculado' ? ' etq-calculado' : '') + '">' + esc(CamposLista.rutaCorta(c) || c.origen) + '</span></button>';
       }
+      /* «Del trámite» sin buscar: por materias, cada una con su rótulo. */
+      var porMaterias = !q && st.g === 'Del trámite' ? CamposMaterias.agrupar(buenos, materias) : null;
+      var buenosEnOrden = porMaterias ? porMaterias.reduce(function (t, m) { return t.concat(m.campos); }, []) : buenos;
+      var vacio = q ? 'Ningún campo con ese nombre.' : (st.g === CamposLista.GRUPO_DEL_TIPO ? 'Las plantillas de este tipo todavía no usan ningún campo.' : 'Este grupo no tiene campos.');
       var centro;
-      if (st.modo === 'manual') centro = '<div id="ce-manual"></div>';
-      else if (st.modo === 'calculado') centro = '<div id="ce-calculado"></div>';
+      if (st.modo === 'crear') centro = '<div id="ce-crear" class="campos-elegir-crear"></div>';
       else {
-        centro = (buenos.length ? buenos.map(fila).join('') : (otros.length ? '' : '<p class="suave" style="margin:6px">' + (q ? 'Ningún campo con ese nombre. Puedes crearlo abajo.' : 'Este grupo no tiene campos.') + '</p>')) +
+        centro = (st.g === CamposLista.GRUPO_DEL_TIPO && !q && tipo ? '<p class="suave pequeno" style="margin:2px 6px 6px">Los que ya usan las plantillas de ' + esc(tipo) + '</p>' : '') +
+          (q ? '<p class="suave pequeno" style="margin:2px 6px 6px">' + visibles.length + ' en todos los grupos (busca en el nombre y en «Qué es»)</p>' : '') +
+          (porMaterias ? porMaterias.map(function (m) { return '<h4 class="campos-materia">' + esc(m.nombre) + '</h4>' + m.campos.map(fila).join(''); }).join('')
+            : buenos.map(fila).join('')) +
+          (!buenos.length && !otros.length ? '<p class="suave" style="margin:6px" id="ce-vacio">' + vacio + '</p>' : '') +
           (otros.length ? (st.verOtros ? '<p class="suave pequeno" style="margin:10px 6px 2px">Son de otra clase de persona: en este tipo pueden salir vacíos.</p>' + otros.map(fila).join('')
-            : '<button type="button" class="boton" id="ce-ver-otros" style="margin-top:8px">Ver ' + otros.length + ' de otra clase de persona</button>') : '');
+            : '<button type="button" class="boton" id="ce-ver-otros" style="margin-top:8px">Ver ' + otros.length + ' de otra clase de persona</button>') : '') +
+          (puedeCrear ? '<button type="button" class="campos-crear-linea" id="ce-crear-linea"><span>+ Crear «' + esc(q) + '»</span><span class="suave pequeno">Un dato nuevo que se escribe en el asunto</span></button>' : '');
       }
       cuadro.innerHTML =
         '<div class="campos-elegir-cab"><div class="campos-elegir-titulo"><h3>Elegir un campo</h3>' + (tipo ? '<span class="suave pequeno">para ' + esc(tipo) + '</span>' : '') +
         '<button type="button" class="boton" id="ce-cerrar" style="margin-left:auto">Cerrar</button></div>' +
-        '<input type="search" id="ce-buscar" class="campo" placeholder="Buscar por campo, tabla o columna" aria-label="Buscar por campo, tabla o columna" autocomplete="off" value="' + esc(st.q) + '">' +
-        '<div class="campos-elegir-usados"><span class="suave pequeno">Los más usados en este tipo:</span> ' +
-        (usados.length ? usados.map(function (c) { return '<button type="button" class="campos-pastilla" data-id="' + esc(c.id) + '">' + esc(c.nombre) + '</button>'; }).join('') : '<span class="suave pequeno">todavía ninguno</span>') + '</div></div>' +
+        (st.modo === 'crear' ? '' : '<input type="search" id="ce-buscar" class="campo" placeholder="Busca por nombre o por lo que es, o escribe el nombre de un campo nuevo" aria-label="Buscar un campo, o escribir el nombre de uno nuevo" autocomplete="off" value="' + esc(st.q) + '">') + '</div>' +
+        (st.modo === 'crear' ? '<div class="campos-elegir-cuerpo campos-elegir-cuerpo-crear"><div class="campos-elegir-centro" id="ce-centro">' + centro + '</div></div>' :
         '<div class="campos-elegir-cuerpo"><div class="campos-elegir-grupos">' +
         CamposLista.GRUPOS.concat(hayLista ? [CamposLista.GRUPO_LISTA] : []).map(function (g) {
-          var n = lista.filter(function (c) { return c.grupo === g && CamposLista.sirveParaClase(c, categoria); }).length;
+          var de = g === CamposLista.GRUPO_DEL_TIPO ? delTipo : lista.filter(function (c) { return c.grupo === g; });
+          var n = de.filter(function (c) { return CamposLista.sirveParaClase(c, categoria); }).length;
           return '<button type="button" class="campos-grupo' + (!q && st.g === g && st.modo === 'lista' ? ' on' : '') + '" data-g="' + esc(g) + '"><span>' + esc(g) + '</span><span>' + n + '</span></button>';
-        }).join('') + '</div><div class="campos-elegir-centro" id="ce-centro">' + centro + '</div></div>' +
+        }).join('') + '</div><div class="campos-elegir-centro" id="ce-centro">' + centro + '</div></div>') +
         '<div class="campos-elegir-pie">' +
         (ctx.para && ctx.para.length > 1 ? '<span class="campos-elegir-para"><label class="suave pequeno" for="ce-para">Para</label> <select id="ce-para" class="campo">' +
           ctx.para.map(function (o) { return '<option value="' + esc(o.valor) + '"' + (o.valor === st.para ? ' selected' : '') + '>' + esc(o.texto) + '</option>'; }).join('') + '</select></span>' : '') +
         '<span class="suave pequeno">' + (persona ? 'Ejemplos con ' + esc(persona.nombre) : '') + '</span>' +
-        '<span><button type="button" class="boton" id="ce-nuevo-manual">+ Campo manual nuevo</button> <button type="button" class="boton" id="ce-nuevo-calculado">+ Crear a partir de otros</button></span></div>';
+        '<span class="suave pequeno" id="ce-pie-ajustes">Crear un campo a partir de otros: Ajustes › El centro › Campos</span></div>';
 
+      cuadro.querySelector('#ce-cerrar').onclick = cerrar;
+      var paraSel = cuadro.querySelector('#ce-para');
+      if (paraSel) paraSel.onchange = function () { st.para = paraSel.value; };
+      if (st.modo === 'crear') {
+        CamposCrearPasos.pintar(cuadro.querySelector('#ce-crear'), {
+          nombre: q,
+          textoCrear: textoCrear,
+          lista: function () { return lista; },
+          materias: function () { return materias; },
+          alElegir: elegir,
+          alCrear: function (p) { cerrar(); ctx.alElegir({ nombre: p.nombre, marca: CamposLista.marcaDeCampo(p.nombre), id: 'p:' + p.id, propioId: p.id }, st.para); },
+          alCancelar: function () { st.modo = 'lista'; pintar.yaEnfocado = false; pintar(); }
+        });
+        return;
+      }
       var b = cuadro.querySelector('#ce-buscar');
       b.oninput = function () { st.q = b.value; st.modo = 'lista'; st.sel = 0; pintar(); var n = cuadro.querySelector('#ce-buscar'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
-      var ordenVisible = buenos.concat(st.verOtros ? otros : []);
+      var ordenVisible = buenosEnOrden.concat(st.verOtros ? otros : []);
       var filas = cuadro.querySelectorAll('.campos-fila-campo');
       function marcar(i) {
         if (!ordenVisible.length) return;
@@ -141,38 +165,20 @@ var CamposElegir = (function () {
         if (filas[st.sel] && filas[st.sel].scrollIntoView) filas[st.sel].scrollIntoView({ block: 'nearest' });
       }
       marcar(st.sel < ordenVisible.length ? st.sel : 0);
+      function crear() { st.modo = 'crear'; pintar(); }
       b.onkeydown = function (ev) {
         if (ev.key === 'ArrowDown') { ev.preventDefault(); marcar(st.sel + 1); }
         else if (ev.key === 'ArrowUp') { ev.preventDefault(); marcar(st.sel - 1); }
-        else if (ev.key === 'Enter') { ev.preventDefault(); if (ordenVisible[st.sel]) elegir(ordenVisible[st.sel]); }
+        else if (ev.key === 'Enter') { ev.preventDefault(); if (ordenVisible[st.sel]) elegir(ordenVisible[st.sel]); else if (puedeCrear) crear(); }
       };
-      cuadro.querySelector('#ce-cerrar').onclick = cerrar;
-      var paraSel = cuadro.querySelector('#ce-para');
-      if (paraSel) paraSel.onchange = function () { st.para = paraSel.value; };
       Array.prototype.forEach.call(cuadro.querySelectorAll('[data-id]'), function (x) { x.onclick = function () { elegir(porId(x.getAttribute('data-id'))); }; });
       Array.prototype.forEach.call(cuadro.querySelectorAll('.campos-grupo'), function (x) { x.onclick = function () { st.g = x.getAttribute('data-g'); st.q = ''; st.modo = 'lista'; st.verOtros = false; st.sel = 0; pintar(); }; });
       var vo = cuadro.querySelector('#ce-ver-otros');
       if (vo) vo.onclick = function () { st.verOtros = true; pintar(); };
-      cuadro.querySelector('#ce-nuevo-manual').onclick = function () { st.modo = 'manual'; pintar(); };
-      cuadro.querySelector('#ce-nuevo-calculado').onclick = function () { st.modo = 'calculado'; pintar(); };
-      if (st.modo === 'manual') {
-        CamposManualNuevo.pintar(cuadro.querySelector('#ce-manual'), {
-          textoCrear: 'Crear e insertar',
-          existentes: function () { return lista; },
-          alCrear: function (p) { cerrar(); ctx.alElegir({ nombre: p.nombre, marca: CamposLista.marcaDeCampo(p.nombre), id: 'p:' + p.id, propioId: p.id }, st.para); },
-          alCancelar: function () { st.modo = 'lista'; pintar(); }
-        });
-      } else if (st.modo === 'calculado') {
-        /* Hasta la fila 529, el editor de siempre. */
-        CamposCalculadosEditor.abrir(cuadro.querySelector('#ce-calculado'), {
-          existente: null,
-          alGuardar: function (cal) { cerrar(); ctx.alElegir({ nombre: cal.nombre, marca: CamposLista.marcaDeCampo(cal.nombre), id: 'c:' + cal.id, calculadoId: cal.id }, st.para); },
-          alCancelar: function () { st.modo = 'lista'; pintar(); }
-        });
-      } else {
-        var enfocar = cuadro.querySelector('#ce-buscar');
-        if (enfocar && !pintar.yaEnfocado) { enfocar.focus(); pintar.yaEnfocado = true; }
-      }
+      var cl = cuadro.querySelector('#ce-crear-linea');
+      if (cl) cl.onclick = crear;
+      var enfocar = cuadro.querySelector('#ce-buscar');
+      if (enfocar && !pintar.yaEnfocado) { enfocar.focus(); pintar.yaEnfocado = true; }
     }
     pintar();
   }
