@@ -9,7 +9,7 @@ import vm from 'node:vm';
 const raiz = new URL('../js/', import.meta.url).pathname;
 const contexto = { console, window: {} };
 vm.createContext(contexto);
-for (const f of ['registro-lector.js', 'lector-documentos.js']) {
+for (const f of ['registro-lector.js', 'lector-factura.js', 'lector-documentos.js']) {
   vm.runInContext(fs.readFileSync(raiz + f, 'utf8'), contexto, { filename: f });
 }
 const { LectorDocumentos } = contexto;
@@ -113,10 +113,10 @@ function comprobar(titulo, real, esperado) {
 {
   const vacio = LectorDocumentos.analizar('', {});
   comprobar('6. texto vacío: nada de registro, fecha, documentos, tercero ni tipo',
-    vacio, { registro: null, fecha: '', documentos: [], tercero: null, tipo: null, terceroDesconocido: null });
+    vacio, { registro: null, fecha: '', documentos: [], tercero: null, tipo: null, terceroDesconocido: null, factura: null });
   comprobar('6b. sin texto y sin contexto no revienta',
     LectorDocumentos.analizar(undefined, undefined),
-    { registro: null, fecha: '', documentos: [], tercero: null, tipo: null, terceroDesconocido: null });
+    { registro: null, fecha: '', documentos: [], tercero: null, tipo: null, terceroDesconocido: null, factura: null });
 }
 
 /* ---------- sección 8 de docs/TERCEROS-NUEVOS-DESDE-EL-DOCUMENTO.md
@@ -168,6 +168,27 @@ function comprobar(titulo, real, esperado) {
     'Documento que menciona a 12345678Z y también a 87654321X, ninguno conocido.',
     { tipos: [], alumnado: [], personal: [], empresas: [] });
   comprobar('10. dos documentos sin cuadrar a la vez: no se propone nada', r.terceroDesconocido, null);
+}
+
+/* 11. Fila 810: el número y la fecha de una factura, con varios formatos. */
+{
+  const base = 'Papelería Sur, S.L.\nNIF B87654321\n';
+  const caso = (titulo, texto, esperado) => {
+    const f = LectorDocumentos.analizar(base + texto, {}).factura;
+    comprobar(titulo, f && { numero: f.numero, fecha: f.fecha }, esperado);
+  };
+  caso('11a. «Factura nº F-118» y «Fecha factura»', 'FACTURA Nº F-118\nFecha factura: 12/11/2026', { numero: 'F-118', fecha: '12/11/2026' });
+  caso('11b. «Nº factura: 2026/0045» y «Fecha de expedición»', 'Nº factura: 2026/0045\nFecha de expedición: 3 de marzo de 2026', { numero: '2026/0045', fecha: '03/03/2026' });
+  caso('11c. «Número de factura A 12» (solo coge el primer trozo con cifra)', 'Número de factura A12 Total 10 EUR\nFecha de factura 05-01-2026', { numero: 'A12', fecha: '05/01/2026' });
+  caso('11d. «Factura:» seguido del número, sin fecha de factura: la primera fecha del texto', 'Factura: 118/26\nEmitida el 20/10/2026', { numero: '118/26', fecha: '20/10/2026' });
+  caso('11e. «Factura n.º 77.» pierde el punto del final', 'Factura n.º 77.\nFecha factura: 01/02/2026', { numero: '77', fecha: '01/02/2026' });
+  comprobar('11f. NIF del proveedor leído', LectorDocumentos.analizar(base + 'Factura nº 5', {}).factura.nif, 'B87654321');
+  comprobar('11g. sin la palabra «factura»: no es una factura', LectorDocumentos.analizar(base + 'Albarán nº 5', {}).factura, null);
+  comprobar('11h. con la palabra pero sin NIF de empresa: null', LectorDocumentos.analizar('Factura nº 5\nFecha factura: 01/02/2026', {}).factura, null);
+  comprobar('11i. sin número: null', LectorDocumentos.analizar(base + 'Factura de la compra, sin más', {}).factura, null);
+  const conEmpresa = LectorDocumentos.analizar('Factura nº F-9\nDistribuciones Moya, S.L. NIF B11223344 y también B87654321', {
+    empresas: [{ nombre: 'Distribuciones Moya, S.L.', documento: 'B11223344', persona: { nif: 'B11223344' } }] });
+  comprobar('11j. con el proveedor reconocido en la lista, su NIF manda sobre el primero del texto', conEmpresa.factura && conEmpresa.factura.nif, 'B11223344');
 }
 
 console.log(fallos ? '\n' + fallos + ' FALLOS' : '\nTodo bien');

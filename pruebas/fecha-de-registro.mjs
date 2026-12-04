@@ -47,9 +47,11 @@ await comprobar('2. con fecha y sin fecha', pagina.evaluate(() => {
   const a = { ficha: { documentos: { 'D26-00001': { tipo: 'X', registros: [{ codigo: '26EM0123', fecha: '2026-11-03' }] }, 'D26-00002': { tipo: 'X', registros: [{ codigo: '26EM0124' }] } } } };
   return [DocumentosDatos.linea(a, '261030 X D26-00001.pdf'), DocumentosDatos.linea(a, '261030 X D26-00002.pdf')]; }), ['Registro 26EM0123 · 03/11/2026', 'Registro 26EM0124']);
 await comprobar('2. el demo trae un documento con la fecha de registro distinta de la del documento', pagina.evaluate(() => {
-  const a = Gestor.asuntos().filter((x) => x.ficha && Object.keys(x.ficha.documentos || {}).some((n) => ((x.ficha.documentos[n] || {}).registros || []).some((r) => r.codigo && r.fecha)))[0];
+  /* Fila 810: el documento de la demostración cuyo registro lleva una fecha distinta de la suya (los de la fila 802 llevan la misma y salían primero). */
+  const distinta = (d) => (d.registros || []).some((r) => r.codigo && r.fecha && r.fecha !== d.fecha);
+  const a = Gestor.asuntos().filter((x) => x.ficha && Object.keys(x.ficha.documentos || {}).some((n) => distinta(x.ficha.documentos[n] || {})))[0];
   if (!a) return null;
-  const n = Object.keys(a.ficha.documentos).filter((k) => (a.ficha.documentos[k].registros || []).some((r) => r.fecha))[0];
+  const n = Object.keys(a.ficha.documentos).filter((k) => distinta(a.ficha.documentos[k]))[0];
   const d = a.ficha.documentos[n];
   return [d.registros[0].fecha !== d.fecha, /^Registro \S+ · \d\d\/\d\d\/\d{4}$/.test(DocumentosDatos.resumen(d).split(' · ').slice(0, 2).join(' · '))]; }), [true, true]);
 

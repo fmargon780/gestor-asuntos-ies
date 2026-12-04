@@ -74,6 +74,7 @@
       campos: d.campos, valores: N.valoresDeCampos(), texto: d.curso
     };
     if (N.hitoActual && N.hitoActual.id) datos.hito = N.hitoActual.id;
+    if (window.DocumentoFactura) { var fa = DocumentoFactura.paraLaFicha(opciones); if (fa !== undefined) datos.factura = fa; }   /* fila 810 */
     return datos;
   }
 
@@ -202,8 +203,14 @@
        es accesorio, y si falla, ámbar (fila 100). */
     if (opciones.numeroDoc) {
       try {
-        await DocumentosDatos.anotar(N.asuntoActual.nombre, opciones.numeroDoc, datosParaLaFicha(opciones));
+        var datosFicha = datosParaLaFicha(opciones);
+        await DocumentosDatos.anotar(N.asuntoActual.nombre, opciones.numeroDoc, datosFicha);
         Numeros.recordarOrigen(opciones.claveOrigen, opciones.numeroDoc);
+        /* Fila 810: el número de factura pasa al bloque «Pedido y factura» (solo si estaba vacío). */
+        if (window.DocumentoFactura && datosFicha.factura) {
+          try { await DocumentoFactura.alGuardar(N.asuntoActual, datosFicha.factura); }
+          catch (eFac) { U.accesorio('Documento guardado, pero no he podido pasar el número de factura a «Pedido y factura»', eFac); }
+        }
       } catch (eDatos) {
         U.accesorio('Documento guardado, pero no he podido apuntar su registro y sus datos en la ficha', eDatos);
       }

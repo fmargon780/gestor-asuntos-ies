@@ -68,13 +68,14 @@
   /* Si hay varios adjuntos, se juntan los análisis: gana el primero
      que traiga cada dato. */
   function juntarAnalisis(lista) {
-    var salida = { registro: null, fecha: '', tipo: null, tercero: null };
+    var salida = { registro: null, fecha: '', tipo: null, tercero: null, factura: null };
     lista.forEach(function (a) {
       if (!a) return;
       if (!salida.registro && a.registro) salida.registro = a.registro;
       if (!salida.fecha && a.fecha) salida.fecha = a.fecha;
       if (!salida.tipo && a.tipo) salida.tipo = a.tipo;
       if (!salida.tercero && a.tercero) salida.tercero = a.tercero;
+      if (!salida.factura && a.factura) salida.factura = a.factura;   /* fila 810 */
     });
     return salida;
   }
@@ -116,8 +117,8 @@
     if (fecha) trozos.push(fecha);
     if (tipo) trozos.push(tipo.tipo);
     if (tercero) trozos.push((window.App && App.textoTercero) ? App.textoTercero(tercero) : tercero.nombre);
-    if (!trozos.length) return null;
-    return { texto: trozos.join(' · '), tercero: tercero, tipo: tipo };
+    if (!trozos.length && !delPdf.factura) return null;
+    return { texto: trozos.join(' · '), tercero: tercero, tipo: tipo, factura: delPdf.factura || null };   /* fila 810: `factura` para el aviso de repetida */
   }
 
   function lineasDe(id) {
@@ -136,9 +137,11 @@
      document.querySelectorAll no la encontraría. */
   function aplicar(el, r) {
     if (!el) return;
-    if (!r || !r.texto) { el.remove(); return; }
+    var repetida = r && window.FacturasRepetidas ? FacturasRepetidas.deAnalisis(r) : null;   /* fila 810 */
+    if (!r || (!r.texto && !repetida)) { el.remove(); return; }
     el.className = 'tarjeta-pie tarjeta-adjuntos-correo';
-    el.innerHTML = '<span class="marca-tipo">Del documento</span>' + U.escapar(r.texto);
+    el.innerHTML = r.texto ? '<span class="marca-tipo">Del documento</span>' + U.escapar(r.texto) : '';
+    if (repetida) el.appendChild(FacturasRepetidas.aviso(repetida, r.factura.numero));
   }
 
   /* Al terminar de leerse un correo (o de intentarlo) le puede tocar a

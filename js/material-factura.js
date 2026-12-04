@@ -119,11 +119,19 @@ var FacturaFicha = (function () {
       '<table class="material-tabla mf-tabla"><thead><tr><th>Artículo</th><th>Pedido</th><th>Recibido</th><th>Devuelto</th><th>Facturado: cantidad</th><th>Facturado: precio sin IVA</th>' +
       '<th>Importe facturado</th><th style="width:26%">Comparación</th></tr></thead><tbody>' + filasHtml(res, nombre) + '</tbody></table>' +
       '<h4 class="mf-titulo">Factura</h4>' + campos('mf', factura) +
+      '<div id="mf-repetida"></div>' +   /* fila 810: «Factura repetida: …» */
       '<p class="mf-checks">' + (checks || '<span class="suave">Cuando llegue la factura, escribe lo que pone en cada línea y aquí sus importes.</span>') + '</p>' + rectificativa +
       '<p class="mf-veredicto">' + veredicto + '</p>' +
       '<div class="material-acciones"><button type="button" class="boton" id="mf-reponer"' + (res.pendientes && !yaRepuesto ? '' : ' disabled') + '>Volver a pedir lo no recibido o devuelto' +
         (res.pendientes ? ' (' + res.pendientes + ')' : '') + '</button>' +
       '<button type="button" class="boton boton-principal" id="mf-catalogo"' + (conPrecios ? '' : ' disabled') + '>Pasar los precios facturados al catálogo</button></div>';
+  }
+
+  /* Fila 810: si el «Nº» escrito coincide con una factura guardada de este proveedor y año, la línea roja debajo. */
+  function avisoDeRepetida(caja, a) {
+    if (!window.FacturasRepetidas) return;
+    var f = (a.ficha && a.ficha.pedido && a.ficha.pedido.factura) || {};
+    FacturasRepetidas.pintarAviso(caja.querySelector('#mf-repetida'), FacturasRepetidas.nifDelTercero(a.ficha && a.ficha.tercero), f.num, f.f, { asunto: a.nombre, bloque: true });
   }
 
   function enganchar(caja, a) {
@@ -172,6 +180,7 @@ var FacturaFicha = (function () {
       caja.className = 'mf-bloque';
       caja.innerHTML = cuerpo(a);
       enganchar(caja, a);
+      avisoDeRepetida(caja, a);
     });
   }
 

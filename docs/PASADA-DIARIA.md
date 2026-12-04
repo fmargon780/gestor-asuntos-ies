@@ -1,1 +1,1 @@
-Última pasada completa: 03-Dec-2026 17:11 · 39 min · verde (454 pruebas; las 2 que fallaron, baja-matricula y campos-importe-numero-fecha, pasan a solas tras el arreglo) · commit c668565
+Última pasada completa: 4-dic-2026 14:22 (Madrid) · 36 min · verde (fecha-de-registro.mjs arreglada aparte; 3 pasaron al segundo intento) · commit 3ab6ed8
