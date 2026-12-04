@@ -98,3 +98,4 @@ Aviso de soporte (fila 766, 26-nov-2026, pantalla «Ficha de un asunto»):
 ## Revisión y respuestas durante el trabajo
 
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (4-dic-2026 08:27, Claude, de Francisco) Permiso dado para el servidor local del revisor: «Permito arrancar un servidor local solo para el revisor de la fila 805, en `localhost`». La fila vuelve a PENDIENTE.
