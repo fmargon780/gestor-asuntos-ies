@@ -13,6 +13,8 @@ En el diseño, el 3-dic-2026:
 
 (Acordado: lo detecta solo.)
 
+Idea de Claude Code (3-dic-2026, de la fila 837), unida aquí el 4-dic-2026 (era la fila 847): un campo propio nuevo que aún no tiene valor no se puede rellenar desde la ficha del asunto (solo desde el menú ⋮).
+
 ## Lo que entendió Claude (acordado con Francisco el 3-dic-2026)
 
 **En el tipo de asunto** (Ajustes › Tipos de asunto › un tipo):
@@ -28,6 +30,7 @@ En el diseño, el 3-dic-2026:
 - Salen solos los datos del tipo (de las dos tablas de arriba), aunque estén vacíos.
 - Un dato vacío que se escribe en el asunto sale en amarillo con su casilla ahí mismo («Falta: escríbelo aquí»). Al terminar de escribir se guarda en el asunto (aviso verde «Guardado en el asunto.») y el registro del asunto lo apunta. Una lista cerrada, con su desplegable; una fecha, con su calendario.
 - Un dato que viene solo enseña su valor y «· viene solo».
+- **También los «solo aquí»** (unido el 4-dic-2026 desde la fila 847, con el «sí» de Francisco): un campo propio vacío añadido solo a este asunto sale igual, en amarillo con su casilla, y conserva su ⋮ («Pasar al tipo», «Quitar»). No llevan casilla los campos de un hito (se rellenan en su hito), los calculados, los de «Una persona del asunto», ni nada en solo consulta o en el archivo. El rodeo por «+ Añadir campo» › «Rellenar» se queda como está. El botón «Rellenar» de la fila 847 no se hace.
 - **«+ Añadir dato»** abre la ventana de elegir (fila 838). En un asunto de lista de tareas queda apuntado para repasarlo en la guía, como ya hace la fila 824 (aviso verde: «Añadido a este asunto. Queda apuntado para repasarlo en la guía.»).
 - Al generar un documento o enviar un correo con datos que faltan, la ventana «Faltan datos» sigue como hoy y guarda en el asunto, pero **pierde «Pedirlo antes»**: para pedirlo al crear, la casilla del tipo.
 - En los asuntos con hitos, la tarjeta «Campos de este hito» y «Pasar al tipo» siguen como hoy hasta que el tipo pase al molde nuevo.
@@ -59,6 +62,7 @@ En el diseño, el 3-dic-2026:
 - Un tipo que antes pedía «Fecha límite» al crear la tiene en «Añadidos a mano» con la casilla marcada, y «Nuevo asunto» la sigue pidiendo.
 - En un asunto de ese tipo, «Datos» enseña el dato de la plantilla vacío en amarillo con su casilla; al escribirlo sale «Guardado en el asunto.» y el registro lo apunta.
 - Generar el documento con un dato vacío: «Faltan datos» lo pide, sin «Pedirlo antes», y después sale relleno en «Datos».
+- Un campo propio de fecha añadido «solo aquí» y dejado vacío sale en amarillo con su casilla (con calendario) y su ⋮; al escribirlo se guarda y el registro lo apunta. En un asunto del archivo no sale ninguna casilla.
 - «+ Añadir dato» en un asunto de lista de tareas: sale en «Datos» y en el editor de la guía como cambio por repasar.
 - En un asunto con hitos, «Campos de este hito» sigue como antes.
 
