@@ -1,6 +1,6 @@
 # 860 — Lista para aprobar: poner en orden los campos
 
-Fila 862 · preparada por Claude el 4-dic-2026. **Está sin aprobar.** Los datos para programar están en `docs/860-DATOS.json`.
+Fila 862 · preparada por Claude el 4-dic-2026. **Aprobada por Francisco el 4-dic-2026.** Los datos para programar están en `docs/860-DATOS.json`.
 
 Qué hace: cada campo recibe su grupo, su materia (si es «Del trámite») y su «Qué es», y se unen los repetidos. Son 57 campos del centro (quedan 51) y 82 que trae la app.
 

@@ -2,7 +2,7 @@
  "fila": 862,
  "para": 860,
  "fecha": "2026-12-04",
- "aprobada": false,
+ "aprobada": true,
  "grupos": [
   "De este tipo (se calcula, no se guarda)",
   "Persona",
@@ -979,5 +979,6 @@
    "materia": "Actividades extraescolares",
    "que": "Actividades extraescolares realizadas: fecha, actividad, lugar y participación."
   }
- ]
+ ],
+ "aprobada_el": "2026-12-04"
 }
