@@ -61,4 +61,6 @@ A la propuesta de Claude (29-nov-2026): «En esta» (sobre la parte de la factur
 - Con correos reales del instituto, que las propuestas acierten (solo Francisco, con correos reales).
 
 ## Revisión y respuestas durante el trabajo
-- (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (4-dic-2026, revisor aparte en local, APROBADA a la primera) 1 coincide (correo con el número solo en el cuerpo: «Es de» y «por el número») · 2 coincide (tres líneas «Podría ir en», la del mismo tipo primero) · 3 coincide (el correo sale de la bandeja; no abrió la ficha) · 4 coincide (el suelto ordena igual) · 5 coincide · 6 coincide · 7 coincide · 8 coincide («Crear el asunto» baja a discreto con propuesta) · consola, pantallas y crear/archivar un asunto: coincide.
+- Avisos del revisor: sin «Mirar ahora», los dos correos nuevos de la demostración no salían (arreglado: la demostración vuelve a mirar la bandeja; la demostración usa ahora los asuntos de Marina en vez de unos nuevos; el revisor vio la versión anterior, el código de la app es el mismo).
+- No visto: correos y documentos reales (solo Francisco). La marca «su nombre sale en el texto» solo sale con un tercero reconocido por su nombre, no por su documento ni su correo.
