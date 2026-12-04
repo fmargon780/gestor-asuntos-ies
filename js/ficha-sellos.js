@@ -31,6 +31,9 @@
     try { detectados = await RegistroSellado.detectar(a); }
     catch (e) { detectados = []; }
     if (N.actual !== a) return;   /* se ha cambiado de ficha mientras se leía */
+    /* Fila 826: lo que devuelve la Ventanilla (la comunicación y el documento con el mismo registro de salida) se coloca solo. */
+    if (window.VentanillaComunicacion) detectados = await VentanillaComunicacion.alDetectar(a, detectados);
+    if (N.actual !== a) return;
     /* Fila 285: con un hito esperando su PDF sellado, se coloca solo sin preguntar (si no hay dudas). */
     if (window.HacerEsteHitoSello) detectados = await HacerEsteHitoSello.alDetectar(a, detectados);
     if (N.actual !== a) return;

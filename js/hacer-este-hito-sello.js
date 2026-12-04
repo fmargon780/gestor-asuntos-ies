@@ -95,6 +95,7 @@ var HacerEsteHitoSello = (function () {
         if (!entrada || !esperandoDe(entrada.hitos).length) continue;
         if (window.Presencia && Presencia.ocupantePor && Presencia.ocupantePor(a.nombre)) continue;
         var detectados = await RegistroSellado.detectar(a);
+        if (window.VentanillaComunicacion) detectados = await VentanillaComunicacion.alDetectar(a, detectados);   /* fila 826 */
         await resolver(a, detectados);
       }
     } catch (e) { /* es una mirada de fondo: sin respuesta, se vuelve a mirar en el siguiente refresco */

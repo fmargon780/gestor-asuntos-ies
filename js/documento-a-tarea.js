@@ -34,7 +34,7 @@ window.DocumentoATarea = (function () {
   function sinTarea(hitos, nombre) {
     var cuelga = false;
     if (!window.TareasConDocumento) return false;
-    if (/^\d{6} (CORREO|HILO)(\s|\.)/.test(String(nombre || ''))) return false;   /* fila 661: el PDF del correo y el del hilo no cuelgan de ninguna tarea */
+    if (/^\d{6} (CORREO|HILO|COMUNICACION VENTANILLA)(\s|\.)/.test(String(nombre || ''))) return false;   /* fila 661: el PDF del correo y el del hilo no cuelgan de ninguna tarea */
     TareasConDocumento.recorrer(hitos, function (h) {
       var m = h.guionDocumento || {};
       Object.keys(m).forEach(function (id) {
