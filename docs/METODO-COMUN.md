@@ -37,10 +37,14 @@ cola, saltando las que no son trabajo (apartado 7). Ninguna otra.
 2. Bajar `main` y mirar `docs/COLA.md`. **Una sola fila a la vez:** si hay una fila EN CURSO que
    no es la que te han encargado retomar, no cojas ninguna, no toques nada y dile a la persona qué
    fila está en curso y que vuelva a lanzar la suya cuando acabe. Su tarea sigue en la cola.
-3. Comprobar que la última publicación salió bien. Si está rota por nuestro código, arreglarla es
-   lo único que se hace.
-4. Marcar la fila EN CURSO y subir ese cambio a `main`, antes de leer su instrucción o el código.
-   Así se ve que hay una sesión trabajando.
+3. Marcar la fila EN CURSO y subir ese cambio a `main` en seguida, antes de cualquier comprobación
+   o pasada y antes de leer su instrucción o el código. Así se ve que hay una sesión trabajando y
+   otra no la coge. Si la subida se rechaza porque `main` ha cambiado, bajar `main` y volver a
+   mirar la fila: si otra sesión ya la marcó EN CURSO o la cambió, no tocar nada más y decirlo en
+   el mensaje final.
+4. Comprobar que la última publicación salió bien. Si está rota por nuestro código, arreglarla es
+   lo único que se hace: la fila vuelve al estado que tenía (PENDIENTE o DEVUELTA), con una nota
+   que lo dice, y se sube junto con el arreglo.
 5. Si la app es de pasada larga y hoy no se ha hecho, la pasada del día (apartado 5.1).
 6. Leer solo esto: `docs/LECCIONES.md` de la app; la tabla «Lecciones para Claude Code» de este
    fichero; `docs/CONTEXTO-CORTO.md` (o `docs/CONTEXTO.md` si la app no tiene el corto); y la
