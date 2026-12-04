@@ -182,8 +182,17 @@
     // Fila 528 (docs/528-LISTA-DE-CAMPOS.md): la lista única de campos y la ventana de elegir; después de campos-catalogo.js y de campos-calculados-editor.js.
     'js/campos-lista.js',
     'js/campos-lista-datos.js',
+    // Fila 838 (docs/838-VENTANA-DE-ELEGIR-CAMPO.md): «Qué es», materias, parecidos, «De este tipo» y los pasos de crear un campo.
+    'js/campos-del-codigo.js',
+    'js/campos-parecidos.js',
+    'js/campos-materias.js',
+    'js/campos-de-este-tipo.js',
     'js/campos-manual-nuevo.js',
+    'js/campos-crear-pasos.js',
     'js/campos-elegir.js',
+    'js/campos-lista-detalle.js',
+    'js/campos-lista-editar.js',
+    'js/campos-materias-panel.js',
     'js/campos-lista-pantalla.js',
     'js/campos-de-hito.js',
     'js/campo-desde-el-asunto-escribir.js',   // fila 530
@@ -230,6 +239,8 @@
     'js/molde-nuevo.js',   // fila 787
     'js/molde-nuevo-aplicar.js',
     'js/molde-nuevo-pantalla.js',
+    'js/paquete-de-tipo-calculo.js',   // fila 871: la pieza común «poner al día un tipo con un paquete» (después de js/molde-nuevo-aplicar.js, que le presta la tarea)
+    'js/paquete-de-tipo.js',
     'js/tipos-y-su-uso.js',   // fila 543
     'js/tipos-y-su-uso-enviar.js',
     'js/campos-calculados-pasos.js',

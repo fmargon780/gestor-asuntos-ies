@@ -1,0 +1,51 @@
+# Paquetes de tipo: poner al día un tipo de asunto con un JSON (fila 871)
+
+Una sola pieza, `PaqueteDeTipo` (`js/paquete-de-tipo.js`, cálculo puro en `js/paquete-de-tipo-calculo.js`), aplica un
+**paquete** a un tipo de asunto del centro. La usan las filas 807, 808, 809, 844 y 858: ninguna programa su propia pasada.
+No se engancha sola a «al entrar»: la fila que la usa decide cuándo llamarla (`PaqueteDeTipo.aplicarDe('<nombre>')`).
+
+## Cómo se llama
+
+- `PaqueteDeTipo.aplicar(paquete, { forzar })` o `PaqueteDeTipo.aplicarDe(nombre, { forzar })` (lee `datos-biblioteca/<nombre>.json`
+  con `App.leerFicheroDeLaApp`).
+- Devuelve `{ estado, hecho: [frases], saltado: [frases] }`. `estado`: `hecho` · `ya` (marca puesta) · `espera` (falta lo previo)
+  · `sin-tipo` (el centro no lo tiene; no se crea) · `consulta` · `ocupado` (guardado en marcha). Solo `hecho` pone la marca.
+
+## Reglas, las mismas para todos
+
+Una sola vez por centro (marca `paquete-<id>.json` en `_GESTOR`, con `version`) · todo por la cola de cada fichero · nada con
+solo consulta · fusiona y no pisa · los asuntos abiertos no cambian (la guía se guarda con `sinLlevar`) · lo hecho y lo saltado,
+en el resultado. Si algo falla a medias no hay marca y la próxima pasada sigue (todo es idempotente).
+
+## La forma del paquete (todo es opcional salvo `id` y `tipo`)
+
+```json
+{
+  "version": 1,
+  "id": "ejemplo",
+  "tipo": "Baja de matrícula",
+  "necesita": { "marcas": ["baja-matricula.json"] },
+  "marcas": { "sinHitos": true, "activar": true },
+  "campos": [ { "nombre": "Motivo de la baja", "clase": "lista", "valores": ["Traslado"], "obligatorio": false, "sinPedirAlCrear": true } ],
+  "valores": [ { "campo": "Motivo de la baja", "anadir": ["Fallecimiento"] } ],
+  "tiposDocumento": [ { "nombre": "ACTA", "recorrido": { "entra": false, "firma": "Dirección", "registro": true, "envia": false } } ],
+  "plantillas": { "indice": "BAJA MATRICULA", "pasan": [ { "nombre": "Resolución", "deTipo": "BAJA" } ] },
+  "guia": [
+    { "accion": "anadir", "detras": "Registrar la solicitud", "tarea": { "texto": "Avisar a Jefatura", "papel": "Secretaría", "soloSi": { "campo": "Motivo de la baja", "valores": ["Fallecimiento"] }, "comoSeHace": "…", "esperaA": "Familia" } },
+    { "accion": "cambiar", "texto": "Registrar la solicitud", "soloSi": null, "comoSeHace": "Texto nuevo", "antes": { "comoSeHace": "Texto de antes" } },
+    { "accion": "quitar", "texto": "Tarea que sobra" }
+  ]
+}
+```
+
+- `tipo`: nombre **exacto** (`t.tipo`), no nombre corto ni alias.
+- `necesita.marcas`: ficheros de `_GESTOR` que deben existir (la marca de otra pasada). Si falta alguno: `espera`, nada se escribe.
+- `guia`: sobre la lista de tareas del tipo (la guía «sin hitos»). Las tareas se buscan por su texto (sin mayúsculas ni tildes).
+  `anadir` va detrás de `detras` (al final si no se dice; si `detras` no está, se salta); si ya está, se salta.
+  `cambiar` toca `soloSi` (`null` lo quita) y `comoSeHace`: solo si lo que hay es lo de `antes[campo]`, o está vacío si no hay `antes`;
+  si alguien lo cambió a mano, se salta y se dice. `quitar` se salta si no está. Las tareas llevan la forma de `docs/787-DATOS.json`.
+- `valores`: añade valores a un dato de lista (propio) que ya existe o que el mismo paquete crea.
+- `tiposDocumento`: crea los que faltan; el `recorrido` solo se pone si el tipo no tiene ya uno.
+- `plantillas.indice`: da de alta las de la biblioteca (`plantillas/*.md`) de ese índice, sin duplicar. `pasan`: pasa al tipo la
+  plantilla de ese nombre que estaba en `deTipo`.
+- `marcas`: `sinHitos` pone el tipo en «Sin hitos»; `activar` quita «desactivado».

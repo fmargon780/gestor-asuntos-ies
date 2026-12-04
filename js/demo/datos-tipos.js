@@ -73,7 +73,7 @@
       { titulo: 'Cobrar el seguro escolar', cuerpo: '<p>Cobrar y dar el recibo.</p>', responsable: 'yo' }
     ], null);
     await Campos.guardarPropios(App.E.gestor, function (lista) {
-      lista.push({ id: 'p-importe', nombre: 'Importe', clase: 'importe', valores: [] });
+      lista.push({ id: 'p-importe', nombre: 'Importe', clase: 'importe', valores: [], grupo: 'Del trámite', que: 'Dinero que se cobra por el seguro escolar' });   /* fila 838: sin materia, sale en «Sin materia» */
       return lista;
     });
     await Campos.guardarConfigDeTipo(App.E.gestor, 'SEGURO ESCOLAR',
@@ -86,10 +86,10 @@
     /* Fila 244: la factura lleva «Importe de la factura» (Texto libre, para probar el cambio
        de clase a Importe en euros) y «Fecha de la factura» (clase Fecha). */
     await Campos.guardarPropios(App.E.gestor, function (lista) {
-      lista.push({ id: 'p-importe-factura', nombre: 'Importe de la factura', clase: 'texto', valores: [] });
-      lista.push({ id: 'p-fecha-factura', nombre: 'Fecha de la factura', clase: 'fecha', valores: [] });
+      lista.push({ id: 'p-importe-factura', nombre: 'Importe de la factura', clase: 'texto', valores: [], grupo: 'Del trámite', materia: 'Compras y facturas', que: 'Dinero total que dice la factura del proveedor, con IVA' });   /* fila 838 */
+      lista.push({ id: 'p-fecha-factura', nombre: 'Fecha de la factura', clase: 'fecha', valores: [], grupo: 'Del trámite', materia: 'Compras y facturas', que: 'Fecha que lleva la factura del proveedor' });
       /* Fila 747: «Una persona del asunto», para probar quién recibe un documento. */
-      lista.push({ id: 'p-quien-recibe-demo', nombre: 'Quién recibe el documento', clase: 'personaAsunto', valores: [] });
+      lista.push({ id: 'p-quien-recibe-demo', nombre: 'Quién recibe el documento', clase: 'personaAsunto', valores: [], grupo: 'Documento', que: 'Persona del asunto a quien se entrega el documento' });
       return lista;
     });
     await Campos.guardarConfigDeTipo(App.E.gestor, 'FACTURA', [

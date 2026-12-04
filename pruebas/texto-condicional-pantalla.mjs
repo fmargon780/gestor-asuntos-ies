@@ -91,7 +91,7 @@ await comprobar('A. «Campo variable» abre la ventana de elegir un campo (fila 
   await p.click('#pl-insertar-hueco'); await p.waitForSelector('.capa-campos #ce-buscar');
   const r = await p.evaluate(() => document.getElementById('ce-buscar').placeholder);
   await p.keyboard.press('Escape'); return r;
-})(), 'Buscar por campo, tabla o columna');
+})(), 'Busca por nombre o por lo que es, o escribe el nombre de un campo nuevo');   /* fila 838 */
 
 /* ---------- B ---------- */
 console.log('--- B. un tipo sin campos de lista ---');

@@ -115,7 +115,10 @@ await comprobar('3. «Quitar del documento» quita solo esa palabra', [/document
 await seleccionar(p, 'Localidad de pruebas');
 await opcion(p, 'Cambiar por un campo variable…');
 await p.waitForSelector('#ce-buscar');   /* fila 528 */
+await comprobar('3. fila 838: la ventana se abre en «De este tipo» y la cabecera dice «para <tipo>»', p.evaluate(() => [document.querySelector('.campos-grupo.on').firstChild.textContent, /^Elegir un campo.*para \S/.test(document.querySelector('.campos-elegir-cab').textContent)]), ['De este tipo', true]);
 await p.fill('#ce-buscar', 'grupo');
+await p.click('#ce-ver-otros');   /* «Grupo» es de otra clase de persona que la baja médica */
+await p.focus('#ce-buscar');
 await p.keyboard.press('Enter');
 await p.waitForTimeout(1800);
 await comprobar('3. «Cambiar por un campo variable…»: queda su hueco resaltado', p.evaluate(() => [...document.querySelectorAll('#retocar-plantilla mark.cep-hueco')].map((m) => m.textContent).filter((t) => /grupo/.test(t)).length), 1);

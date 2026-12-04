@@ -28,7 +28,10 @@
    ============================================================ */
 var CamposLista = (function () {
 
-  var GRUPOS = ['Persona', 'Tutores', 'Asunto', 'Centro', 'Firmantes'];
+  /* Fila 838: los grupos de la ventana de elegir, en este orden. «De este tipo» no es un grupo guardado: se calcula con las plantillas del tipo. */
+  var GRUPO_DEL_TIPO = 'De este tipo';
+  var GRUPOS_GUARDABLES = ['Persona', 'Tutores', 'Asunto', 'Documento', 'Fechas', 'Centro', 'Firmantes', 'Del trámite'];
+  var GRUPOS = [GRUPO_DEL_TIPO].concat(GRUPOS_GUARDABLES);
   var GRUPO_LISTA = 'De la lista del asunto';   /* fila 722: las columnas de la lista pegada para formar el grupo */
   var ORIGENES = ['Centro de datos', 'El asunto', 'Ajustes del centro', 'Tabla de datos', 'Calculado', 'Manual'];
   var CLASES_PERSONA = { ALUMNADO: 'alumnado', PERSONAL: 'personal', EMPRESAS: 'empresas', OTROS: 'otros' };
@@ -108,7 +111,7 @@ var CamposLista = (function () {
   }
 
   function grupoDeCalculado(c) {
-    if (c.grupo && GRUPOS.indexOf(c.grupo) !== -1) return c.grupo;   /* fila 529: el que se eligió al crearlo */
+    if (c.grupo && GRUPOS_GUARDABLES.indexOf(c.grupo) !== -1) return c.grupo;   /* fila 529: el que se eligió al crearlo */
     return (c.categorias || []).some(function (x) { return x === 'ALUMNADO' || x === 'PERSONAL'; }) ? 'Persona' : 'Asunto';
   }
 
@@ -186,15 +189,19 @@ var CamposLista = (function () {
     });
     ((config.calculados) || []).forEach(function (c) {
       anadir({ id: 'c:' + c.id, nombre: c.nombre, grupo: grupoDeCalculado(c), origen: 'Calculado', tabla: 'Se calcula', columna: 'de ' + ((c.origen && (c.origen.columna || c.origen.clase)) || '?'),
-        marca: marcaDeCampo(c.nombre), clases: c.categorias || [], calculadoId: c.id });
+        marca: marcaDeCampo(c.nombre), clases: c.categorias || [], calculadoId: c.id, que: c.que || '', materia: c.materia || '' });
     });
     ((config.propios) || []).forEach(function (p) {
-      anadir({ id: 'p:' + p.id, nombre: p.nombre, grupo: GRUPOS.indexOf(p.grupo) !== -1 ? p.grupo : 'Asunto', origen: 'Manual', tabla: 'Se escribe a mano', columna: '',
-        marca: marcaDeCampo(p.nombre), clases: [], clase: p.clase || 'texto', opciones: p.valores || [], propioId: p.id });
+      anadir({ id: 'p:' + p.id, nombre: p.nombre, grupo: GRUPOS_GUARDABLES.indexOf(p.grupo) !== -1 ? p.grupo : 'Asunto', origen: 'Manual', tabla: 'Se escribe a mano', columna: '',
+        marca: marcaDeCampo(p.nombre), clases: [], clase: p.clase || 'texto', opciones: p.valores || [], propioId: p.id, que: p.que || '', materia: p.materia || '' });
     });
     camposEscritosAMano(e.textos, conocidos).forEach(function (c) { lista.push(c); });
 
     lista.forEach(function (c) {
+      /* Fila 838: «Qué es» y materia. Los del código salen de su tabla (la rellena la fila 841); sin ella, vacíos. */
+      var delCodigo = !c.propioId && !c.calculadoId && window.CamposDelCodigo ? CamposDelCodigo.de(c.id) : null;
+      if (delCodigo) { c.que = delCodigo.que || ''; c.materia = delCodigo.materia || ''; if (delCodigo.grupo) c.grupo = delCodigo.grupo; }
+      c.que = c.que || ''; c.materia = c.materia || '';
       c.usos = usosDe(c, e.textos, lista);
       c.dondeSePide = c.propioId && window.Campos ? Campos.tiposQueUsanPropio(config, c.propioId) : [];
       if (c.calculadoId && window.Campos) c.dondeSePide = Campos.tiposQueUsanCalculado(config, c.calculadoId);
@@ -260,12 +267,12 @@ var CamposLista = (function () {
     return lista.filter(function (c) {
       if (grupo && c.grupo !== grupo) return false;
       if (origenOTabla && c.origen !== origenOTabla && c.tabla !== origenOTabla) return false;
-      return !q || norm(c.nombre + ' ' + c.tabla + ' ' + c.columna + ' ' + c.origen).indexOf(q) !== -1;
+      return !q || norm(c.nombre + ' ' + (c.que || '') + ' ' + (c.materia || '') + ' ' + c.tabla + ' ' + c.columna + ' ' + c.origen).indexOf(q) !== -1;   /* fila 838: también «Qué es» y la materia */
     });
   }
 
   return {
-    GRUPOS: GRUPOS, GRUPO_LISTA: GRUPO_LISTA, deLista: deLista, ORIGENES: ORIGENES, CLASES_PERSONA: CLASES_PERSONA,
+    GRUPOS: GRUPOS, GRUPOS_GUARDABLES: GRUPOS_GUARDABLES, GRUPO_DEL_TIPO: GRUPO_DEL_TIPO, GRUPO_LISTA: GRUPO_LISTA, deLista: deLista, ORIGENES: ORIGENES, CLASES_PERSONA: CLASES_PERSONA,
     reunir: reunir, textoDonde: textoDonde, sePuedeQuitar: sePuedeQuitar, dondeSePide: dondeSePide, camino: camino, rutaCorta: rutaCorta,
     sirveParaClase: sirveParaClase, buscar: buscar, marcaDeCampo: marcaDeCampo
   };

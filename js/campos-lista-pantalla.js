@@ -7,7 +7,10 @@
    columna), Ejemplo, Dónde se pide y En cuántos sitios se usa. A la
    derecha, al pulsar un campo: el camino entero, cuándo llegó el
    fichero, un ejemplo y dónde se usa. Filtros por grupo, origen o
-   tabla; el buscador mira campo, tabla y columna.
+   tabla; el buscador mira campo, «Qué es», materia, tabla y columna.
+   Fila 838: el detalle (js/campos-lista-detalle.js) deja cambiar el «Qué es»,
+   el grupo y la materia, y trae «Materias de Del trámite»; «+ Campo manual»
+   pasa por los pasos de js/campos-crear-pasos.js.
    ============================================================ */
 var CamposListaPantalla = (function () {
 
@@ -49,14 +52,14 @@ var CamposListaPantalla = (function () {
     raiz.innerHTML =
       '<div class="campos-lista-dos"><div class="campos-lista-izq">' +
       '<div class="campos-lista-barra">' +
-      '<input type="search" id="cl-buscar" class="campo" placeholder="Buscar por campo, tabla o columna" aria-label="Buscar un campo" autocomplete="off" value="' + esc(estado.q) + '">' +
+      '<input type="search" id="cl-buscar" class="campo" placeholder="Buscar por campo, qué es, tabla o columna" aria-label="Buscar un campo" autocomplete="off" value="' + esc(estado.q) + '">' +
       '<select id="cl-origen" class="campo" aria-label="De dónde sale"><option value="">De cualquier origen</option>' +
       '<optgroup label="Origen">' + origenes.map(function (o) { return '<option' + (o === estado.origen ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</optgroup>' +
       '<optgroup label="Tabla">' + tablas.map(function (o) { return '<option' + (o === estado.origen ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</optgroup></select>' +
       '<button type="button" class="boton" id="cl-nuevo-manual">+ Campo manual</button>' +
       '<button type="button" class="boton principal" id="cl-nuevo-calculado">+ Crear a partir de otros</button></div>' +
       '<div class="campos-lista-grupos"><button type="button" class="campos-pastilla' + (estado.grupo ? '' : ' on') + '" data-g="">Todos (' + estado.lista.length + ')</button>' +
-      CamposLista.GRUPOS.map(function (g) {
+      CamposLista.GRUPOS_GUARDABLES.map(function (g) {
         var n = estado.lista.filter(function (c) { return c.grupo === g; }).length;
         return '<button type="button" class="campos-pastilla' + (estado.grupo === g ? ' on' : '') + '" data-g="' + esc(g) + '">' + esc(g) + ' (' + n + ')</button>';
       }).join('') + '</div>' +
@@ -74,63 +77,34 @@ var CamposListaPantalla = (function () {
     await pintarDetalle(ejemplos);
   }
 
+  /* El panel de la derecha: el detalle y sus bloques viven en js/campos-lista-detalle.js (fila 838). */
+  function contexto() {
+    return {
+      lista: function () { return estado.lista; },
+      persona: function () { return estado.personas[estado.persona]; },
+      ficheros: function () { return estado.ficheros; },
+      recargar: recargar,
+      elegir: function (id) { estado.sel = id; }
+    };
+  }
+
   async function pintarDetalle(ejemplos) {
     var c = $('cl-detalle');
     if (!c) return;
     if (estado.nuevo) {
-      CamposManualNuevo.pintar(c, {
-        existentes: function () { return estado.lista; },
+      /* Fila 838: los mismos pasos que en la ventana de elegir un campo (palabra genérica, parecidos, formulario). */
+      CamposCrearPasos.pintar(c, {
+        lista: function () { return estado.lista; },
+        materias: function () { return CamposMaterias.de(App.E.campos); },
+        textoCrear: 'Crear el campo',
+        alElegir: function (campo) { estado.nuevo = false; estado.sel = campo.id; pintar(); },
         alCrear: function (p) { estado.nuevo = false; estado.sel = 'p:' + p.id; recargar(); },
         alCancelar: function () { estado.nuevo = false; pintarDetalle(ejemplos); }
       });
       return;
     }
     var campo = estado.lista.filter(function (x) { return x.id === estado.sel; })[0];
-    if (!campo) {
-      c.innerHTML = '<h3>Pulsa un campo de la lista</h3><p class="suave pequeno">Aquí verás de dónde sale, cuándo llegó el fichero y dónde se usa.</p>';
-      return;
-    }
-    var persona = estado.personas[estado.persona];
-    var ej = (ejemplos && ejemplos[campo.id] !== undefined) ? ejemplos[campo.id] : await CamposListaDatos.ejemplo(campo, persona);
-    var fecha = await CamposListaDatos.fechaDelFichero(campo, estado.ficheros);
-    var clases = campo.clases.length ? 'vale para ' + campo.clases.map(function (x) { return CamposLista.CLASES_PERSONA[x] || x; }).join(', ') : 'vale para todos';
-    var h = '<h3>' + esc(campo.nombre) + '</h3><div>' + etiqueta(campo) + ' <span class="suave pequeno">Grupo ' + esc(campo.grupo) + ' · ' + esc(clases) + '</span></div>' +
-      '<p class="campos-camino"><strong class="pequeno">De dónde sale</strong><br><span id="cl-camino">' + esc(CamposLista.camino(campo)) + '</span>' +
-      (fecha ? '<br><span class="suave pequeno" id="cl-fecha">' + esc(fecha) + '</span>' : '') + '</p>' +
-      '<p><strong class="pequeno">Ejemplo con ' + esc(persona ? persona.nombre : 'nadie') + '</strong><br>' + ejemploHtml(ej) + '</p>' +
-      '<p><strong class="pequeno">Se escribe así en una plantilla</strong><br><code>' + esc(campo.marca) + '</code></p>';
-    if (campo.propioId) {
-      h += '<p class="pequeno">Clase de dato: ' + esc(CamposClases.nombreDe(campo.clase)) + (campo.clase === 'lista' ? ' · ' + esc((campo.opciones || []).join(', ')) : '') + '</p>' +
-        '<div><strong class="pequeno">Dónde se pide</strong>' +
-        (campo.dondeSePide.length ? '<ul class="campos-usos" id="cl-donde-pide">' + (campo.dondeDetalle || []).map(function (d) {
-          var paso = d.donde === 'hito' && window.CamposDeHito ? CamposDeHito.pasosDeLaGuia(d.tipo).filter(function (x) { return x.id === d.hito; })[0] : null;
-          return '<li>' + esc(CamposLista.textoDonde(d, paso && paso.titulo)) + '</li>';   /* fila 530: lo que hace cada tipo */
-        }).join('') + '</ul>'
-          : '<p class="suave pequeno" id="cl-donde-pide">Se pide al usarlo, en la tarea que lo necesite.</p>') +
-        '<p class="suave pequeno">No se decide aquí: se decide en cada tipo de asunto.</p></div>';
-    }
-    h += '<div><strong class="pequeno">Se usa en</strong>' + (campo.usos.length ? '<ul class="campos-usos" id="cl-usos">' + campo.usos.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>'
-      : '<p class="suave pequeno" id="cl-usos">Todavía no se usa.</p>') + '</div>';
-    if (campo.propioId || campo.calculadoId) {
-      h += CamposLista.sePuedeQuitar(campo) ? '<div><button type="button" class="boton boton-peligro" id="cl-quitar">Quitar el campo</button></div>'
-        : '<p class="suave pequeno" id="cl-no-quitar">No se puede quitar mientras se use.</p>';
-    }
-    c.innerHTML = h;
-    var q = $('cl-quitar');
-    if (q) q.onclick = function () { quitar(campo); };
-  }
-
-  async function quitar(campo) {
-    if (!CamposLista.sePuedeQuitar(campo)) return;
-    var ok = await U.preguntar('Quitar el campo', '<p>' + esc('¿Quitar el campo «' + campo.nombre + '»? No se usa en ningún sitio.') + '</p>', 'Quitar');
-    if (!ok) return;
-    try {
-      if (campo.propioId) App.E.campos = await Campos.guardarPropios(App.E.gestor, function (l) { return l.filter(function (x) { return x.id !== campo.propioId; }); });
-      else App.E.campos = await Campos.guardarCalculados(App.E.gestor, function (l) { return l.filter(function (x) { return x.id !== campo.calculadoId; }); });
-      estado.sel = '';
-      U.aviso('Campo quitado.', 'bueno');
-      await recargar();
-    } catch (e) { U.aviso('No he podido quitarlo: ' + U.mensajeDeError(e), 'malo'); }
+    await CamposListaDetalle.pintar(c, campo, contexto(), ejemplos);
   }
 
   function ligar() {

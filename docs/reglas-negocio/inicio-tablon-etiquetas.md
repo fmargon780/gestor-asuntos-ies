@@ -1,0 +1,25 @@
+# Reglas de negocio · Inicio, tablón y etiquetas
+
+Cubre: el tablón de notas, las llamadas sin asunto desde Inicio, las etiquetas y el nombre fijo de
+cada usuario al entrar. Índice: `docs/REGLAS-NEGOCIO.md`. Lo sustituido: `HISTORIA.md`. El aviso
+«N esperas por reclamar» de Inicio: `tareas-del-asunto.md`.
+
+## Tablón
+
+- **Escribir una nota no mueve la página:** se escribe en una línea y se pega con Intro; día, hora, aviso, «Solo para mí» y color van en un cuadro flotante «Más», cada casilla con su nombre. Cada nota enseña hasta tres renglones y quién la escribió y cuándo; una casilla la marca hecha y, al pulsarla, se abre entera con sus botones a la vista (sin ⋮) (29-nov-2026, tema 488, fila 815).
+- **El aviso con hora sale también como aviso de Windows**, si el ordenador da permiso; si no, solo la ventana de la app. Solo con la app abierta en alguna pestaña (29-nov-2026, tema 488).
+
+## Llamadas sin asunto
+
+- **Una llamada se puede apuntar desde Inicio sin asunto**, con el botón del teléfono junto al tablón; «¿De qué asunto es?» se puede dejar vacío. Sin asunto queda «por clasificar», con su trozo en «Ha llegado», y desde ahí se lleva a un asunto o se deja suelta; las sueltas quedan en «Llamadas sueltas», con buscador, y se pueden llevar a un asunto después. Solo Administración. Ninguna se borra (3-dic-2026, tema 644, fila 843).
+
+## Etiquetas
+
+- En Etiquetas, «A quién» tiene una pestaña **«Tutores legales»** entre Alumnado y Personal: se elige al alumnado y la etiqueta va a sus tutores, **una por familia** (los hermanos con los mismos tutores y dirección, juntos), con los nombres de los dos tutores, «Tutores de…» y la dirección de casa del alumno (20-nov-2026, tema 624).
+- Salen siempre los dos tutores, tenga o no la custodia; sin tutores, la etiqueta sale con el aviso «Sin tutores»; no hay un sobre aparte para cada tutor al elegir alumnado (20-nov-2026, fila 721).
+- En «Tutores legales» el buscador encuentra también a cada tutor por su nombre; elegido así, sale su propia etiqueta solo con su nombre, «Tutor de …» y la dirección de casa del alumno (por ejemplo, para los padres elegidos al Consejo Escolar). Elegir alumnado sigue dando la etiqueta de la familia (4-dic-2026, tema 852, fila 870).
+
+## Nombre de cada usuario
+
+- **Al entrar, el nombre se elige de la lista de «Quién usa la aplicación»**, sin «Otro…» ni casilla para escribirlo (salvo con la lista vacía); a una persona nueva la da de alta Administración en Ajustes (29-nov-2026, tema 625, fila 814).
+- **Los nombres repetidos se unen en Ajustes** con «Es la misma persona que…»: la app reconoce a la persona en sus encargos, notas privadas del tablón, «Entendido» y columnas de Inicio; lo ya escrito sigue con el nombre de entonces (29-nov-2026, tema 625).

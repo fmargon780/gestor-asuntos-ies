@@ -34,7 +34,7 @@ Reflexión del 3-dic-2026: «Etiquetas para un solo tutor. Para qué: poder saca
 - Código nuevo en `js/etiquetas-tutores.js` (55 líneas). `js/etiquetas-pantalla-vista.js` (329) y `js/etiquetas-pantalla-calculo.js` (252) no deben pasar de 400.
 - Demostración: la familia con dos tutores de la fila 721 sirve; apuntar el caso «tutor elegido solo» en `docs/CASOS-DE-PRUEBA.md`.
 - Prueba: ampliar `pruebas/etiquetas.mjs` (apartado nuevo): buscar a un tutor por su nombre, elegirlo, etiqueta con su nombre solo; no sale en «Alumnado»; el trabajo recordado lo devuelve; «Empezar de cero» lo quita.
-- Actualizar `docs/ETIQUETAS.md` y `docs/contexto/ETIQUETAS.md`, sustituyendo lo viejo. Regla en `docs/REGLAS-NEGOCIO.md` («Etiquetas para los tutores legales»): ya la pone Claude al pasar la fila a PENDIENTE.
+- Actualizar `docs/ETIQUETAS.md` y `docs/contexto/ETIQUETAS.md`, sustituyendo lo viejo. Regla en `docs/reglas-negocio/inicio-tablon-etiquetas.md` («Etiquetas»): ya la pone Claude al pasar la fila a PENDIENTE.
 - Línea en `js/novedades.js`: sí, cambia lo que se ve.
 
 ## Cómo lo comprueba el segundo revisor

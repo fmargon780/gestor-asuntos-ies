@@ -139,14 +139,28 @@ Las demás decisiones técnicas las toma la sesión y las deja escritas en la no
 ## 5. Ahorro de tiempo y de cuota
 
 1. **Pruebas parciales mientras se trabaja** (solo lo tocado, con la orden que diga `CLAUDE.md`).
-   **La pasada completa, una vez justo antes de subir** (norma de Francisco, 22-oct-2026). Al
-   terminarla, se sustituye la única línea de `docs/PASADA-DIARIA.md` (si no existe, se crea):
+   **La pasada completa** depende de lo que tardó la última, apuntada en la única línea de
+   `docs/PASADA-DIARIA.md` (si no existe, se crea):
    `Última pasada completa: <fecha y hora de Madrid> · <minutos> min · <verde | con fallos> · commit <sha corto de main>`.
-   - **Pasada larga:** si esa línea dice más de 10 minutos, la app es de pasada larga y la pasada
-     va una vez al día, al empezar. Cómo: apartado 1 de `CUANDO-HACE-FALTA.md` (abajo). Las demás
-     apps no lo leen.
-   - Si falla una prueba que no tiene que ver con el cambio y a solas pasa, se aparta, se dice en
-     una línea de la nota y se sigue. Nunca se sube con pruebas en rojo.
+   Al terminar cada pasada completa se sustituye esa línea.
+   - **App corta (10 minutos o menos):** una pasada completa justo antes de subir cada fila (norma
+     de Francisco, 22-oct-2026).
+   - **App de pasada larga (más de 10 minutos):** una sola pasada completa al día, al empezar la
+     primera sesión del día (paso 5 del apartado 1), sobre `main` recién bajado y antes de tocar el
+     código de la fila. **Después, en esa fila y en todas las del día, también en una serie, no se
+     vuelve a pasar entera, ni antes de subir ni antes de fusionar:** solo las pruebas de lo tocado,
+     las nuevas de la fila y las fijas que obligue `CLAUDE.md`. Si la fecha de `docs/PASADA-DIARIA.md`
+     ya es la de hoy, no hay pasada completa en esta sesión. Si en el día no se lanza ninguna fila,
+     no hay pasada. El resultado («Pasada completa del día: <minutos> min, <sin fallos | con N
+     fallos, arreglo apuntado el primero>.») va en la nota de la fila y en `docs/PASADA-DIARIA.md`
+     (decidido por Francisco el 4-dic-2026: en el Gestor la pasada tarda 36 minutos y se hacía en
+     cada fila).
+   - Si en la pasada falla una prueba, se repite a solas. Si a solas pasa, es fallo de carga: se
+     dice en una línea de la nota y se sigue. Si también falla: en una app corta, se arregla si es
+     del cambio; en una de pasada larga, se añade la fila «Arreglar la prueba <nombre>, que falla en
+     la pasada diaria del <fecha>» encima de todas las PENDIENTE y DEVUELTA, la fila que se había
+     marcado vuelve a PENDIENTE y esta sesión trabaja la del arreglo. Nunca se sube con pruebas en
+     rojo.
 2. No se espera ni se persigue a GitHub Actions si solo pasa pruebas, salvo que la publicación
    misma vaya por ahí.
 3. Como mucho tres subidas por fila (EN CURSO, el cambio, HECHA), nunca fichero a fichero.
@@ -185,11 +199,11 @@ Las demás decisiones técnicas las toma la sesión y las deja escritas en la no
 8. Tiempo: no se estima. Al marcar HECHA se escribe la hora de Madrid: `HECHA (26-oct-2026 14:05)`;
    lo que tardó cada fila sale de esa hora y de la subida que la marcó EN CURSO.
 
-**`CUANDO-HACE-FALTA.md`** guarda lo que solo se necesita a veces (apartados 3.D, 5.1 y 5.5). Las apps no tienen copia: se baja cuando toca y se lee solo el apartado que se nombra.
+**`CUANDO-HACE-FALTA.md`** guarda lo que solo se necesita a veces (apartados 3.D y 5.5). Las apps no tienen copia: se baja cuando toca y se lee solo el apartado que se nombra.
 
     curl -fsSL https://raw.githubusercontent.com/fmargon780/metodo-reglas/main/CUANDO-HACE-FALTA.md -o /tmp/CUANDO-HACE-FALTA.md
 
-Si no se puede bajar: la pasada completa va justo antes de subir, como en una app corta; la cola y
+Si no se puede bajar: la cola y
 el resumen se quedan sin reducir; un arreglo se trata como una fila más.
 Se dice en una línea en la nota de la fila.
 

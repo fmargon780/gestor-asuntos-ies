@@ -158,3 +158,4 @@ Copia de pruebas: `JUSTIFICANTE` (2 páginas), `LISTADO` (columnas sin líneas) 
   12 de 30…» con «Parar» (termina el que está a medias). `nombreYaGenerado` prefiere el PDF; un Word sin PDF (se paró o
   falló el PDF) recibe solo el PDF al volver a pulsar. En el hito y en «Enviar a cada uno» va el PDF.
   «Volver a generar» (⋯ de la fila): papelera para su Word y su PDF y de nuevo con `soloA`; apagado con registro o envío.
+- (Fila 873) Escribir dentro de un párrafo del Word: `DocxParrafo` (`js/docx-parrafo.js`, pura sobre el XML de un párrafo): `leer(xml)` -> { texto, trozos, mapa }, `insertar(xml, posicion, texto)` y `sustituir(xml, viejo, nuevo, { sinTildes, sinMayusculas })` -> { xml, veces }. Para las filas 839 y 859; la primera letra sustituida manda el formato. Prueba: `pruebas/docx-parrafo.mjs`.
