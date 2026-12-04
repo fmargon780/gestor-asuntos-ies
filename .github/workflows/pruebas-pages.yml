@@ -44,6 +44,8 @@ jobs:
             --exclude '/CLAUDE.md' --exclude '/.claude' --exclude '/.gitignore' --exclude '/.vercelignore' --exclude '/vercel.json' --exclude '/mudada' \
             --exclude '/README.md' --exclude '/package.json' --exclude '/package-lock.json' \
             ./ _sitio/
+          # Fila 856: la dirección de prueba enseña lo mismo que producción: piezas y hojas juntas (si la rama ya trae el programa).
+          if [ -f _sitio/scripts/juntar-piezas.mjs ]; then node _sitio/scripts/juntar-piezas.mjs _sitio; fi
           touch _sitio/.nojekyll
 
       - uses: actions/configure-pages@v5

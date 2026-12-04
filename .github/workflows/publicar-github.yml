@@ -28,6 +28,7 @@ on:
       - '!scripts/**'
       - 'scripts/version-al-publicar.mjs'
       - 'scripts/versionar-copia.mjs'
+      - 'scripts/juntar-piezas.mjs'
       - '!CLAUDE.md'
       - '!README.md'
       - '!vercel.json'
@@ -64,6 +65,8 @@ jobs:
             ./ _sitio/
           # Pages no pasa por Vercel: la hora de la versión la pone el mismo programa, sobre la copia.
           node _sitio/scripts/version-al-publicar.mjs
+          # Fila 856: antes de versionar, las piezas de código y las hojas de estilo se juntan en un fichero de cada.
+          node _sitio/scripts/juntar-piezas.mjs _sitio
           node _sitio/scripts/versionar-copia.mjs _sitio
           rm -rf _sitio/scripts
           touch _sitio/.nojekyll

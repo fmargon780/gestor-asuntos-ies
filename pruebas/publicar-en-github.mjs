@@ -67,14 +67,14 @@ comprobar('el flujo se lanza a mano y con cada subida a main', /^on:\n  workflow
 comprobar('la subida no lo dispara si solo toca docs, pruebas, .github, apps-script, herramientas, la mudanza, CLAUDE.md o vercel.json',
   ['!docs/**', '!pruebas/**', '!.github/**', '!apps-script/**', '!herramientas/**', '!mudada/**', '!CLAUDE.md', '!vercel.json', '!.vercelignore', '!.claude/**'].filter((r) => reglas.indexOf(r) === -1), []);
 comprobar('sí lo dispara tocar este fichero o los dos programas que se ejecutan sobre la copia',
-  ['.github/workflows/publicar-github.yml', 'scripts/version-al-publicar.mjs', 'scripts/versionar-copia.mjs'].filter((r) => reglas.indexOf(r) === -1), []);
+  ['.github/workflows/publicar-github.yml', 'scripts/version-al-publicar.mjs', 'scripts/versionar-copia.mjs', 'scripts/juntar-piezas.mjs'].filter((r) => reglas.indexOf(r) === -1), []);
 comprobar('la regla «lo que no se copia no lo dispara»: cada carpeta que deja fuera la copia está en la lista de «no disparar»',
   ['docs', 'pruebas', 'plantilla', 'apps-script', 'herramientas', 'mudada'].filter((c) => reglas.indexOf('!' + c + '/**') === -1), []);
 comprobar('el flujo sigue sin dejar cancelar una subida a medias', /cancel-in-progress: false/.test(flujo), true);
 comprobar('el flujo usa PAGES_TOKEN y sube al repositorio de la organización',
   flujo.indexOf('secrets.PAGES_TOKEN') !== -1 && flujo.indexOf('gestor-asuntos-ies/gestor-asuntos-ies.github.io.git') !== -1, true);
 comprobar('el flujo pone la hora de la versión, versiona y comprueba la versión servida',
-  ['version-al-publicar.mjs', 'versionar-copia.mjs', 'js/version.js?v='].every((t) => flujo.indexOf(t) !== -1), true);
+  ['version-al-publicar.mjs', 'juntar-piezas.mjs', 'versionar-copia.mjs', 'js/version.js?v='].every((t) => flujo.indexOf(t) !== -1), true);
 const fuera = [...flujo.matchAll(/--exclude '\/([^']+)'/g)].map((m) => m[1]);
 const pagesFuera = [...fs.readFileSync(path.join(RAIZ, '.github/workflows/pruebas-pages.yml'), 'utf8').matchAll(/--exclude '\/([^']+)'/g)].map((m) => m[1]);
 comprobar('deja fuera lo mismo que la dirección de prueba', [...new Set(fuera)].sort(), [...new Set(pagesFuera)].sort());

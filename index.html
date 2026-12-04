@@ -95,6 +95,9 @@
     <h1>Gestor de Asuntos</h1>
     <p class="lema">Expedientes y asuntos del centro, sobre vuestras carpetas de siempre.</p>
 
+    <!-- Fila 856: mientras abre. js/abriendo.js escribe el texto; js/abriendo-fin.js la quita al cargar la última pieza. -->
+    <p id="arranque-abriendo" class="nota arranque-abriendo" role="status" aria-live="polite">Abriendo el Gestor…</p>
+
     <div id="aviso-navegador" class="aviso aviso-rojo oculto">
       <strong>Este navegador no sirve.</strong>
       <p>La aplicación necesita Google Chrome o Microsoft Edge en un ordenador.
@@ -148,6 +151,8 @@
     </div>
   </div>
 </section>
+
+<script src="js/abriendo.js"></script>
 
 <!-- Fila 560: las ventanas de la aplicación viven en estas tres piezas, que las escriben aquí mismo al cargar la página. -->
 <script src="js/pagina-inicio-y-asuntos.js"></script>
