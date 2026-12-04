@@ -5,6 +5,10 @@ nuevas arriba, de lo más nuevo a lo más viejo.
 
 ---
 
+## 4-dic-2026 — Fila 873: pieza común para escribir en un párrafo del Word
+
+Nueva pieza pura `js/docx-parrafo.js` (`DocxParrafo`, sin cambio visible): `leer` (texto seguido y mapa letra a trozo), `insertar` (principio, mitad, final, párrafo vacío) y `sustituir` (también con el texto partido en varias carreras, varias apariciones, sin tildes o sin mayúsculas). La primera letra sustituida manda el formato; el resto del tramo se vacía. La usarán las filas 839 y 859. Prueba: `pruebas/docx-parrafo.mjs`.
+
 ## 4-dic-2026 — Fila 838: la ventana de elegir un campo, más clara
 
 Primera de tres partes de «Los campos de las plantillas, fáciles de usar» (aviso de soporte de la fila 821: crear y usar campos era «un galimatías»). La ventana de elegir un campo pasa a nueve grupos (De este tipo, Persona, Tutores, Asunto, Documento, Fechas, Centro, Firmantes, Del trámite por materias), cada campo dice «Qué es» y se abre por «De este tipo» (los campos que ya usan las plantillas del tipo; sustituye a «Los más usados»). Crear un campo sale del buscador («+ Crear»): una palabra genérica sola pide «de qué», los parecidos (`js/campos-parecidos.js`, función pura) se enseñan antes y el «Qué es» es obligatorio. «Crear a partir de otros» y «+ Campo manual nuevo» salen de la ventana; Ajustes › El centro › Campos cambia el «Qué es», el grupo y la materia y administra las materias. Claves nuevas en `campos.json`: `que` y `materia` (propios y calculados) y `materias`; las claves desconocidas se conservan al guardar. Los campos del código toman su «Qué es» de `CamposDelCodigo.TABLA`, vacía hasta la fila 841. El panel derecho de Ajustes admite bloques (`CamposListaDetalle.alAnadir`) para las filas 859 y 873.
