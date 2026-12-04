@@ -198,7 +198,7 @@ var PlantillaRetocarPantalla = (function () {
   }
 
   function cambiarPorUnDato(s) {
-    PlantillaSeleccion.cambiarPorUnDato(s, function (hueco) { anadir({ tipo: 'dato', buscar: s.texto, poner: hueco }); });
+    PlantillaSeleccion.cambiarPorUnDato(s, function (hueco) { anadir({ tipo: 'dato', buscar: s.texto, poner: hueco }); }, plantilla.tipo);
   }
 
   async function cambiarPorOtroTexto(s) {

@@ -133,7 +133,7 @@ var PlantillaSeleccion = (function () {
   /* ---------- los cuadros pequeños ---------- */
 
   /* «Cambiar por un campo variable…»: el buscador de huecos de siempre. `alElegir(hueco)`. */
-  function cambiarPorUnDato(s, alElegir) {
+  function cambiarPorUnDato(s, alElegir, tipo) {
     var viejo = document.getElementById('cep-hueco-temporal');
     if (viejo) viejo.remove();
     var caja = document.createElement('div');
@@ -143,7 +143,7 @@ var PlantillaSeleccion = (function () {
     boton.type = 'button';
     caja.appendChild(campo); caja.appendChild(boton);
     document.body.appendChild(caja);
-    HuecosBuscador.montar({ boton: boton, campos: [campo] });
+    HuecosBuscador.montar({ boton: boton, campos: [campo], tipo: tipo });
     campo.addEventListener('input', function () {
       var hueco = campo.value.trim();
       caja.remove();
