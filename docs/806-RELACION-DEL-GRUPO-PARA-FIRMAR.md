@@ -51,6 +51,8 @@ Aviso de Diego Herrera (idea 527, 5-nov-2026, pantalla Inicio), tal cual:
 - Línea en `js/novedades.js`.
 - Fila grande: segundo revisor y dirección de prueba.
 
+- **Pieza común (fila 872, 4-dic-2026):** el hueco de tabla de las personas, con el corte por unidad y el salto de página, ya lo hace la pieza de la fila 872. Lo propio de esta fila: su nombre en la ventana de elegir campo, la generación una sola vez en un asunto de grupo y la plantilla.
+
 ## Cómo lo comprueba el segundo revisor
 
 - En Herramientas › Plantillas existe «Relación del grupo para firmar», con las columnas «Apellidos y nombre», «Sí», «No» y «Firma».

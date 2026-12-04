@@ -371,6 +371,7 @@ Detalle y pantalla aprobada: `docs/notas-diseno/692.md`, `docs/pantallas/692.htm
 
 - (3-dic-2026, tema 823) **El tipo se llama «EXPULSIÓN AULA CONVIVENCIA»**; «EXPULSIÓN AULA CONVICENCIA» y «EXPULSIÓN CASA» quedan como nombres antiguos del mismo tipo. Francisco (idea 725): «Corregir el nombre sin perder los asuntos viejos ni el alias»; a la instrucción (fila 835): «Está bien».
 - (3-dic-2026, tema 823) **En la nota, la parte para devolver firmada va en masculino o femenino según el tutor legal 1**, que es quien firma; el resto, según el alumno o la alumna. A la propuesta: «1»; a la instrucción (fila 836): «Está bien».
+- (4-dic-2026, idea 846) **Con una alumna, «nuestro», «vuestro» y «aquellos» delante de una forma doble pasan a femenino** («nuestra hija»), en todas las plantillas; con un alumno o sin saber el sexo, el texto queda como está. A la propuesta: «1. Sí»; a la instrucción (fila 846): «Está bien».
 
 ## Abrir la app desde la web de GitHub (tema 718, 20-nov-2026)
 
@@ -536,3 +537,7 @@ Detalle y pantalla aprobada: `docs/notas-diseno/692.md`, `docs/pantallas/692.htm
 ## Por liquidar en los asuntos de lista de tareas (fila 708, 4-dic-2026)
 
 - (4-dic-2026, fila 708) **Un asunto de lista de tareas de un tipo que se liquida pasa solo a «Por liquidar» al marcar su última tarea**, con «Deshacer», igual que al marcar el último hito; y **un asunto en «Por liquidar» lo dice en su estado** («Por liquidar»), le queden o no tareas o hitos sin hacer. Francisco, a la propuesta: «Sí».
+
+## Borrar un documento que está en una tarea (fila 832, 4-dic-2026)
+
+- (4-dic-2026, fila 832) **Al borrar a mano un documento del asunto que está colgado de una tarea, se avisa antes y la tarea se queda sin documento** (o con su gemelo, Word o PDF, si queda); la tarea no cambia de hecha a no hecha y recuperarlo de la papelera no lo vuelve a colgar. Francisco, en su aviso: «al intentar eliminarlo, nos avise de que también está asociado a una tarea y, si se elimina del asunto, que desaparezca la referencia en la tarea»; a la propuesta: «Sí».

@@ -13,7 +13,7 @@ Lo de abajo son **solo** las reglas propias de esta app.
 
 **Trabajar en la rama de la fila; a `main` solo con el revisor** (30-sep-2026, fila 242,
 `docs/REVISOR-EN-LOCAL.md`: sustituye la norma «Trabajar en `pruebas`» del 28-sep-2026; las
-sesiones no entran en la dirección de prueba (salvo la publicación a propósito de una fila grande aprobada, filas 710 y 713, apartado «La dirección de prueba»), nivelar
+sesiones no entran en la dirección de prueba (apartado «La dirección de prueba»), nivelar
 `pruebas` a la fuerza perdió trabajo):
 
 1. Cada fila trabaja en su propia rama `fila-<nº>`, creada desde `main` al empezar (o en la rama
@@ -30,7 +30,7 @@ sesiones no entran en la dirección de prueba (salvo la publicación a propósit
    hablar con Francisco») y sigue.
 4. Con la aprobación del revisor, la rama de la fila se fusiona en `main` (avance limpio o fusión
    normal; sin `git push`, petición de cambios fusionada al momento) y **fusionar publica**: la acción
-   `publicar-github.yml` se lanza sola (apartado «Cómo se publica»). Una fila grande hace antes la parada en la dirección de prueba (apartado «El revisor»). La rama `pruebas` ya no existe ni se nivela.
+   `publicar-github.yml` se lanza sola (apartado «Cómo se publica»). La rama `pruebas` ya no existe ni se nivela.
 
 **Pruebas** (cuándo se pasa cada tanda: `docs/METODO-COMUN.md` 5.1):
 
@@ -71,13 +71,13 @@ que el revisor no puede ver queda «no lo he podido ver» (`docs/METODO-COMUN.md
 `docs/COMPROBAR-A-MANO.md` y se dice en la nota de la fila. Un paso que solo puede
 dar Francisco (pegar código, dar un permiso) no va ahí: es una fila «paso de Francisco»
 (`docs/METODO-COMUN.md` 9). **APROBADA**: en una fila **pequeña**, se
-fusiona en `main` (fusionar publica: apartado «Cómo se publica») y la fila se marca HECHA cuando queda comprobada, sin esperar a nadie. En una fila **grande** (la que lleva segundo revisor) pasa antes por la dirección de prueba (19-nov-2026, fila 710, `docs/710-PROBAR-ANTES-DE-PRODUCCION.md`): con la APROBADA y **antes de fusionar en `main`**, se publica la rama `fila-<nº>` en `https://fmargon780.github.io/gestor-asuntos-ies/` (apartado «La dirección de prueba»), la fila pasa a `ESPERA TU VISTAZO` y su nota lleva la dirección, el número de la fila y la `App.VERSION` publicada. La sesión **no espera** el vistazo: sigue con la serie si la hay (menos otra fila grande) o termina. Una sola fila grande espera a la vez: mientras haya una en `ESPERA TU VISTAZO`, no se empieza otra fila grande (las pequeñas siguen). Claude, desde el chat con la extensión de Chrome, o Francisco, la miran con datos inventados. Falla algo → `DEVUELTA` con lo que falla, y la rama `fila-<nº>` se conserva para retomarla. Está bien → **quien la ha mirado la publica** (fila 842): esa misma conversación fusiona la rama `fila-<nº>` en `main` (petición de cambios fusionada al momento; si `main` ha cambiado y hay conflicto, o toca los mismos ficheros, no la fusiona: pasa la fila a `PENDIENTE` con «vista (fecha, por Claude · <commit visto>)» al principio de la nota, con el commit de la rama que se publicó en la dirección de prueba, y la fusiona Claude Code), comprueba la publicación (apartado «Cómo se publica») y la marca HECHA, con «vista (fecha, por Claude · <commit visto>)» al principio de la nota si el código publicado es el mismo que el visto. «Fila grande» es la que lleva segundo revisor; si una fila aprobada deja de ser grande por decisión de Francisco, sigue el camino de las pequeñas. Para actualizar la rama con `main` se fusiona `main` en ella (nunca a la fuerza). **Una fila `PENDIENTE` cuya nota empieza por «vista (» (solo el caso del conflicto, arriba) no se programa: se fusiona su rama en `main` (si `main` ha cambiado, se actualiza la rama y se repiten las pruebas de lo tocado), con eso se publica, se comprueba y se marca HECHA. Si el código publicado es el mismo que el commit visto (`git diff <commit visto>..<commit publicado> -- . ':!docs'` vacío), la nota conserva «vista (…)» tal cual al principio; si no, se quita y la nota dice por qué.** (1-oct-2026: `docs/VISTO-BUENO-DE-FRANCISCO.md` está ANULADO; el estado EN EL PAQUETE no existe.) **RECHAZADA** la primera vez:
+fusiona en `main` (fusionar publica: apartado «Cómo se publica») y la fila se marca HECHA cuando queda comprobada, sin esperar a nadie. En una fila **grande** (la que lleva segundo revisor), lo mismo: con la APROBADA se fusiona en `main` y se publica, sin parada en la dirección de prueba ni espera a nadie (decidido por Francisco el 4-dic-2026: la espera de la fila 710 frenaba todas las filas grandes y obligaba a sesiones solo para fusionar). La publicación se comprueba como en cualquier fila (`docs/METODO-COMUN.md` 6.5); lo que se vea mal después es una IDEA «Fallo (de la fila N): …» (apartado 7). Si una instrucción dice que algo lo mira Claude «en la dirección de prueba» o pide «parada en la dirección de prueba», eso lo hace el revisor en el servidor local, y no hay parada. Para actualizar la rama con `main` se fusiona `main` en ella (nunca a la fuerza). (1-oct-2026: `docs/VISTO-BUENO-DE-FRANCISCO.md` está ANULADO; el estado EN EL PAQUETE no existe.) **RECHAZADA** la primera vez:
 se arregla solo lo que dice el informe, se rearranca el servidor local y se llama a un revisor nuevo
 desde cero, sin contarle qué se arregló. **RECHAZADA** la segunda vez: la fila pasa a **BLOQUEADA**
 con «ATASCO PARA CLAUDE» y el informe (`docs/METODO-COMUN.md` 6.3; nunca DEVUELTA, que solo lo pone
 Francisco), `main` no se toca, y la sesión para. Detalle completo, y los permisos que hacen falta, en `docs/REVISOR-ANTES-DE-PUBLICAR.md`.
 
-**La dirección de prueba** (19-nov-2026, filas 710 y 713). Es `https://fmargon780.github.io/gestor-asuntos-ies/` (GitHub Pages: abre también en la red del instituto; `pruebas.fmargon.com` ya no se usa para esto). Enseña una sola versión a la vez. Para publicar en ella una fila grande aprobada: lanzar la acción `.github/workflows/pruebas-pages.yml` con la rama como dato (`mcp__github__actions_run_trigger`, flujo `pruebas-pages.yml`, `ref` `main`, entrada `rama` = `fila-<nº>`), esperar a que termine (`actions_get`) y comprobar con `curl` que `https://fmargon780.github.io/gestor-asuntos-ies/js/version.js?v=<algo>` sirve la `App.VERSION` de la rama. Publica solo la app (sin `docs/`, `pruebas/`, `.github/`…) . Si la acción falla o Pages no está activado, la fila sigue el camino de siempre (fusionar, que publica) y su nota dice «sin vistazo previo: <motivo>». En esa dirección la app **solo entra en demostración**, sola y sin ofrecer señalar carpetas de verdad (`js/demo/franja.js`); ya no existe la rama `pruebas`.
+**La dirección de prueba** (19-nov-2026, filas 710 y 713) es `https://fmargon780.github.io/gestor-asuntos-ies/` (GitHub Pages, solo en demostración). Desde el 4-dic-2026 las filas no se publican ahí ni esperan en ella (apartado «El revisor»); la acción `pruebas-pages.yml` sigue, por si Claude o Francisco quieren ver una rama a propósito.
 
 **Cómo se publica** (fila 842, 3-dic-2026, `docs/842-PUBLICAR-EN-UN-SOLO-SITIO.md`). La app se abre solo en `https://gestor-asuntos-ies.github.io`; **fusionar en `main` publica**. La acción `.github/workflows/publicar-github.yml` se lanza sola con cada subida a `main` que toque algo de lo que se copia a esa dirección (no la disparan `docs/`, `pruebas/`, `.github/` salvo ella misma, `CLAUDE.md`, `vercel.json`, etc.; la lista está en la propia acción), sube la app al repositorio `gestor-asuntos-ies/gestor-asuntos-ies.github.io` con el secreto `PAGES_TOKEN` y comprueba que la dirección sirve la versión nueva; ahí la app **no** entra en demostración. También puede lanzarse a mano (`mcp__github__actions_run_trigger`, flujo `publicar-github.yml`, `ref` `main`). **Vercel ya no se toca.** `asuntos.fmargon.com` y `gestor-de-asuntos.vercel.app` solo enseñan la página de `mudada/index.html` («El Gestor de asuntos se ha mudado», con el enlace a la dirección nueva); `vercel.json` lleva `git.deploymentEnabled: false` y nunca un `ignoreCommand`. Cambiar esa página no es parte de ninguna fila normal: se habla con Francisco.
 
@@ -108,11 +108,31 @@ La regla general está en `docs/METODO-COMUN.md`, apartado 6. Lo propio de esta 
    termina con normalidad (para, y el siguiente lanzamiento coge la siguiente PENDIENTE). El mensaje final es el de
    `docs/METODO-COMUN.md` 6.8.
 
+## Lotes (prueba desde el 4-dic-2026)
+
+Un lote son dos o tres filas que tocan la misma parte de la app y se programan como un solo cambio, para
+pagar una sola vez el arranque, el revisor y la publicación, y construir una sola pieza donde las
+instrucciones construirían dos parecidas. Lo forma Claude desde el chat; la nota de cada fila del lote
+empieza por «lote <letra>: filas N y M».
+
+1. Si el encargo nombra una fila de un lote, o es la primera PENDIENTE de la cola, se hace el lote entero.
+   Todas sus filas se marcan EN CURSO en la misma subida. «Necesita la fila N» entre filas del mismo lote
+   no frena.
+2. Una sola rama, `lote-<letra>` (o la `claude/...` que permita el entorno). Se lee la instrucción de cada
+   fila. Donde dos instrucciones construyan lo mismo (una pantalla, una función), se hace una sola pieza
+   que cumpla las dos. Nada que no diga alguna de las instrucciones.
+3. Pruebas de lo tocado y las nuevas de todas las filas. Un solo revisor (apartado «El revisor»), con la
+   lista «Cómo lo comprueba el segundo revisor» de todas las filas grandes y «Qué mirar al terminar» de
+   las pequeñas; con que una fila sea grande, el lote es grande. Sus RECHAZADA, como en una fila.
+4. Una sola publicación. Todas las filas se marcan HECHA en la misma subida; la nota de cada una dice
+   «hecha en el lote <letra>». Los minutos (apartado de abajo) van solo en la primera fila, con «(lote)».
+5. Si una fila del lote se para (`docs/METODO-COMUN.md` 3), se para el lote entero: todas sus filas
+   quedan BLOQUEADA con la misma nota, y no se sube código a `main`.
+
 ## Los minutos de cada fila
 
 (Fila 842.) Claude Code apunta la hora (`date`) al empezar la fila, al terminar de programar, al terminar
-las pruebas, al tener la respuesta del revisor (si lo hay) y al quedar comprobada la publicación o la
-dirección de prueba; y añade al final de la nota de la fila, sin barras: «minutos: programar N · pruebas N ·
+las pruebas, al tener la respuesta del revisor (si lo hay) y al quedar comprobada la publicación; y añade al final de la nota de la fila, sin barras: «minutos: programar N · pruebas N ·
 revisor N · publicar N · total N». Si una fase se repite (revisor rechazado), suma y pone «(2 vueltas)».
 No son estimaciones: solo lo que tardó.
 

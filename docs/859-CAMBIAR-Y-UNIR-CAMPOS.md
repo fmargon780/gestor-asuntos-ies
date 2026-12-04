@@ -48,6 +48,15 @@ Idea de la fila 841 (3-dic-2026): poner en orden los campos que ya hay, con su g
 - Demostración: dos campos repetidos con valor en varios asuntos (uno con los dos rellenos), un campo de lista con una opción elegida en un asunto y un campo de texto con un valor que no es fecha, para que el revisor pueda probar todo.
 - Línea en `js/novedades.js`.
 
+- **Lote A, con las filas 838 y 873** (Claude, 4-dic-2026): el panel de la derecha de Ajustes › El centro › Campos
+  se construye una sola vez. En los campos de la app, el «Qué es», el grupo y la materia de la fila 838; en
+  los creados por el centro, «Cambiar» con todo lo de arriba. No hay dos sitios para cambiar el «Qué es».
+- Para la fila 860: la función de unir admite que el que se queda sea un campo de la app (horario de
+  atención, firmante, cargo del firmante). En la pantalla, «Unir con otro campo…» sigue solo en los campos
+  del centro, como dice arriba.
+
+- **Pieza común (fila 873, 4-dic-2026):** cambiar la marca del campo en el XML del Word, también partida en varias carreras, lo hace la pieza de la fila 873 (va en el lote A con esta fila).
+
 ## Cómo lo comprueba el segundo revisor
 - En la demostración, Ajustes › El centro › Campos: un campo creado por el centro tiene «Cambiar»; uno del Centro de datos, no.
 - «Cambiar» enseña nombre, «Qué es», grupo, materia, clase y, si es lista, sus opciones.
