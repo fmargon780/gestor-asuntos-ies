@@ -418,3 +418,12 @@ desde su pantalla). Siguen viendo todos los tipos: Ajustes, la lista y los filtr
   día ni los atrasados). La sección «Se repite» del tipo dice «Parado porque el tipo está desactivado» mientras lo esté.
 - **Mismo nombre que un tipo desactivado**: «Buscar o crear» de Ajustes (`BuscarOCrear.pintarZona`), «+ Crear tipo nuevo» (`js/tipo-al-vuelo.js`) y los
   cuadros de parecidos avisan «Ya existe y está desactivado» y ofrecen «Activarlo» (o «Activarlo y usarlo»); no se crea uno repetido.
+
+- **La ventana de elegir un campo y los campos propios** (fila 838, `docs/838-VENTANA-DE-ELEGIR-CAMPO.md`): `CamposLista.GRUPOS` son nueve (De este tipo, Persona, Tutores, Asunto, Documento, Fechas, Centro, Firmantes, Del trámite);
+  `GRUPOS_GUARDABLES` los ocho que se guardan (`CamposNucleo.GRUPOS_GUARDABLES` en `campos-normalizar.js`). «De este tipo» no se guarda: `CamposDeEsteTipo` (`js/campos-de-este-tipo.js`) lo saca de los textos de las
+  plantillas del tipo (correo, Séneca y el texto del Word, con `{x}`, `{{X Y}}` y `{campo:X}` iguales que al rellenar). En `campos.json`, cada propio y calculado puede llevar `que` («Qué es», una línea) y `materia`
+  (solo en «Del trámite»), y el fichero `materias` (lista; sin ella valen las cinco de partida, `CamposMaterias.de`). `CamposNucleo.normalizar` conserva las claves que no conoce, arriba y dentro de un campo.
+  Los campos del código (huecos, Centro de datos, tablas) toman `que`, grupo y materia de `CamposDelCodigo.TABLA` (vacía hasta la fila 841). Crear un campo: `CamposCrearPasos` (`js/campos-crear-pasos.js`: palabra
+  genérica sola, `CamposParecidos.parecidos`, formulario `CamposManualNuevo`), igual en la ventana y en Ajustes; siempre por `App.enFila('campos.json', …)`. Ajustes › Campos: detalle en `CamposListaDetalle`
+  (`js/campos-lista-detalle.js`), que acepta bloques con `alAnadir` (cambiar «Qué es», grupo y materia: `campos-lista-editar.js`; «Materias de Del trámite»: `campos-materias-panel.js`). Ya no hay «Crear a partir de otros»
+  ni «+ Campo manual nuevo» en la ventana; «Crear a partir de otros» sigue en Ajustes.

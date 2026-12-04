@@ -181,8 +181,17 @@
     // Fila 528 (docs/528-LISTA-DE-CAMPOS.md): la lista única de campos y la ventana de elegir; después de campos-catalogo.js y de campos-calculados-editor.js.
     'js/campos-lista.js',
     'js/campos-lista-datos.js',
+    // Fila 838 (docs/838-VENTANA-DE-ELEGIR-CAMPO.md): «Qué es», materias, parecidos, «De este tipo» y los pasos de crear un campo.
+    'js/campos-del-codigo.js',
+    'js/campos-parecidos.js',
+    'js/campos-materias.js',
+    'js/campos-de-este-tipo.js',
     'js/campos-manual-nuevo.js',
+    'js/campos-crear-pasos.js',
     'js/campos-elegir.js',
+    'js/campos-lista-detalle.js',
+    'js/campos-lista-editar.js',
+    'js/campos-materias-panel.js',
     'js/campos-lista-pantalla.js',
     'js/campos-de-hito.js',
     'js/campo-desde-el-asunto-escribir.js',   // fila 530

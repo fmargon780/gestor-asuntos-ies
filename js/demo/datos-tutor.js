@@ -120,7 +120,7 @@
     ], null);
     /* Fila 615: un campo de lista en este tipo («¿Quién lo pide?»), para ver el aviso de parecidos con «Usar» al crear uno parecido desde «Cuándo se hace» de otro tipo. */
     await Campos.guardarPropios(App.E.gestor, function (lista) {
-      lista.push({ id: 'p-demo-quien-lo-pide', nombre: '¿Quién lo pide?', clase: 'lista', valores: ['Familia', 'Tutoría', 'Jefatura de estudios'], grupo: 'Asunto' });
+      lista.push({ id: 'p-demo-quien-lo-pide', nombre: '¿Quién lo pide?', clase: 'lista', valores: ['Familia', 'Tutoría', 'Jefatura de estudios'], grupo: 'Asunto', que: 'Quién nos pide el asunto: la familia, la tutoría o Jefatura de estudios' });   /* fila 838 */
       return lista;
     });
     var configSancion = ((await Campos.leer(App.E.gestor)).porTipo || {}).SANCION || [];

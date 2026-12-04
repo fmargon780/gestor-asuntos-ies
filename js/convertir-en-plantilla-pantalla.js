@@ -335,7 +335,7 @@ var ConvertirEnPlantillaPantalla = (function () {
   function cambiarPorUnDato(s) {
     PlantillaSeleccion.cambiarPorUnDato(s, function (hueco) {
       marcarManual({ tipo: 'dato', buscar: s.texto, poner: hueco, mostrarPoner: hueco, etiqueta: ConvertirEnPlantillaPropuestas.etiquetaDe(hueco) });
-    });
+    }, st.plantilla && st.plantilla.tipo);
   }
 
   /* Fila 322: un trozo por otro texto, que se escribe. Entra en «Lo que has marcado tú» como los demás. */

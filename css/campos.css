@@ -115,3 +115,22 @@
 .cp-anadir { display: flex; flex-direction: column; gap: 4px; }
 .cp-tabla table { width: 100%; border-collapse: collapse; }
 .cp-tabla th, .cp-tabla td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--borde, #d9d9d9); }
+
+/* Fila 838 (docs/838-VENTANA-DE-ELEGIR-CAMPO.md): «Qué es» bajo el nombre, materias en «Del trámite», «+ Crear», los pasos de crear y el panel de Ajustes. */
+.campos-fila-nombre { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.campos-fila-que { font-weight: normal; }
+.campos-materia { margin: 12px 6px 4px; font-size: 13px; color: var(--suave, #5d6875); text-transform: none; }
+.campos-crear-linea { font: inherit; width: 100%; text-align: left; display: flex; flex-direction: column; gap: 2px; background: none; border: 0; border-top: 1px solid var(--linea); margin-top: 8px; padding: 9px 8px; cursor: pointer; color: var(--azul); font-weight: 600; }
+.campos-crear-linea:hover, .campos-crear-linea:focus-visible { background: var(--azul-claro); }
+.campos-crear-linea .suave { font-weight: normal; }
+.campos-elegir-cuerpo-crear { display: block; overflow-y: auto; }
+.campos-elegir-crear, .campos-crear-paso { max-width: 520px; display: flex; flex-direction: column; gap: 8px; padding: 6px; }
+.campos-crear-paso .fila-botones { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.campos-crear-paso .fila-botones .campo { flex: 1 1 220px; width: auto; }
+.campos-parecidos { border: 1px solid var(--linea); border-radius: 8px; padding: 2px 4px; }
+.campos-materias-panel { border-top: 1px solid var(--linea); margin-top: 8px; padding-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.campos-materias-panel h4 { margin: 0; font-size: 13.5px; }
+.campos-materia-fila { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.campos-materia-fila .campo { flex: 1 1 140px; width: auto; min-width: 0; }
+.campos-editar { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--linea); padding-top: 8px; }
+.campos-editar h4 { margin: 0; font-size: 13.5px; }
