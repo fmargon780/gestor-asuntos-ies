@@ -72,7 +72,7 @@
     panel.innerHTML =
       '<div class="visor-tirador" id="visor-tirador" data-ayuda-clave="tirador-visor"></div>' +
       '<div class="visor-cabecera">' +
-        '<button type="button" class="boton visor-volver" id="visor-volver" data-ayuda-clave="volver-lista-documentos">← Carpeta</button>' +   /* fila 425: solo dentro de «Trabajo» */
+        '<button type="button" class="boton visor-volver" id="visor-volver" data-ayuda-clave="volver-lista-documentos">Cerrar el documento</button>' +   /* fila 425: solo dentro de «Trabajo» */
         '<div class="visor-nombre" id="visor-nombre"></div>' +
         '<span class="visor-ruta" id="visor-ruta"></span>' +
         '<div class="visor-botones">' +
@@ -206,10 +206,10 @@
       pintarAcciones(opts.acciones || null);
       panel.classList.remove('oculto');
       document.body.classList.add('con-visor');
-      if (window.FichaTrabajoVisor) FichaTrabajoVisor.alAbrir();   /* fila 425: en la columna derecha de «Trabajo» */
+      nombreAbierto = nombre || fichero.name;
+      if (window.FichaTrabajoVisor) FichaTrabajoVisor.alAbrir('visor-lateral');   /* fila 425 (804): en la columna central de la vista del asunto; ya con su nombre, para marcar su fila */
       pintarDocumento();
       marcador = opts.marcador || null;
-      nombreAbierto = nombre || fichero.name;
       avisar();
 
       /* Lo que el navegador no sabe enseñar se abre fuera, como antes,

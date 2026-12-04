@@ -161,7 +161,7 @@ await comprobar('7. la tarea queda hecha y el documento, colgado con «Ruta» y 
 await comprobar('7. registrar y comunicar pasan de apagadas a encendidas', [t7[1].apagado, t7[2].apagado], [false, false]);
 await comprobar('7. el documento sale también en «Documentos de la carpeta»', pagina.evaluate(() => Array.from(document.querySelectorAll('#ficha-documentos .ficha-documento-fila')).some((f) => /CERTIFICADO D26/.test(f.dataset.doc))), true);
 await comprobar('7. la siguiente es ahora «Registrar»', tareas().then((t) => t.filter((x) => x.siguiente).map((x) => x.texto)), ['Registrar la salida en Séneca']);
-await pagina.evaluate(() => { const b = document.querySelector('#trabajo-der button'); /* cierra el documento abierto, si lo hay */ const v = Array.from(document.querySelectorAll('#trabajo-der button')).filter((x) => /Carpeta|Volver|Cerrar/.test(x.textContent) && x.offsetParent)[0]; if (v) v.click(); });
+await pagina.evaluate(() => { const b = document.querySelector('#trabajo-doc button'); /* cierra el documento abierto, si lo hay */ const v = Array.from(document.querySelectorAll('#trabajo-doc button')).filter((x) => /Carpeta|Volver|Cerrar/.test(x.textContent) && x.offsetParent)[0]; if (v) v.click(); });
 await pagina.waitForTimeout(500);
 
 console.log('--- 8. «+ Añadir tarea» ---');

@@ -95,12 +95,17 @@ var FichaTarjetas = (function () {
       '</div>' +
       '<section class="ficha-tarjeta ficha-trabajo abierta" data-tarjeta="trabajo">' +
         '<div class="trabajo-columnas" id="trabajo-columnas">' +
+          /* Fila 804: con un documento abierto, tres columnas (tareas · documento · bloques) y, en pantalla estrecha, tiras
+             «Tareas» y «Datos» (js/ficha-trabajo-visor.js). Sin documento, el centro y las tiras no existen. */
+          '<button type="button" class="trabajo-tira trabajo-tira-izq" id="trabajo-tira-izq" aria-expanded="false" data-ayuda-clave="tira-tareas">Tareas</button>' +
           '<div class="trabajo-col trabajo-izq ficha-bloque" id="trabajo-izq">' +
             '<div id="ficha-guia" class="explica">Leyendo…</div>' +
           '</div>' +
+          '<div class="trabajo-col trabajo-doc" id="trabajo-doc"></div>' +
           '<div class="trabajo-col trabajo-der" id="trabajo-der">' +
             '<div class="ficha-plegables" id="ficha-plegables">' + plegables + '</div>' +
           '</div>' +
+          '<button type="button" class="trabajo-tira trabajo-tira-der" id="trabajo-tira-der" aria-expanded="false" data-ayuda-clave="tira-datos">Datos</button>' +
         '</div>' +
       '</section>' +
     '</div>';
@@ -224,7 +229,7 @@ var FichaTarjetas = (function () {
     var columnas = $('trabajo-columnas');
     var r = raiz();
     if (!columnas || !r || !columnas.offsetParent) return;
-    if (window.innerWidth <= ANCHO_DE_UNA_COLUMNA) { if (columnas.style.height) columnas.style.height = ''; return; }   /* una columna debajo de otra: la página baja */
+    if (window.innerWidth <= ANCHO_DE_UNA_COLUMNA && !columnas.classList.contains('con-doc')) { if (columnas.style.height) columnas.style.height = ''; return; }   /* fila 804: con un documento no se apila */   /* una columna debajo de otra: la página baja */
     var arriba = columnas.getBoundingClientRect().top + window.scrollY;
     var hueco = Math.max(360, window.innerHeight - arriba - debajoDe(columnas) - 1);
     var nuevo = Math.floor(hueco) + 'px';

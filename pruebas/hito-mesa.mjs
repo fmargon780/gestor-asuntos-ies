@@ -171,8 +171,9 @@ for (const [ancho, alto] of [[1905, 1000], [1280, 800]]) {
 
   /* 3. */
   /* Fila 638: se genera con el botón de la tarea (su receta lleva la plantilla). */
+  /* Fila 804: con el Word abierto en el centro y la ventana estrecha, las tareas pasan a su tira: se espera a que existan, no a que se vean. */
   await pagina.locator('.hito-en-mesa .guion-paso[data-id="g2"] .guion-accion-tarea').click();
-  await pagina.waitForSelector('.hito-en-mesa .guion-paso[data-id="g2"].hecho', { timeout: 15000 });
+  await pagina.waitForSelector('.hito-en-mesa .guion-paso[data-id="g2"].hecho', { state: 'attached', timeout: 15000 });
   await pagina.waitForTimeout(900);
   await comprobar('3. generar marca solo el paso «generar» del guion',
     leerHito(pagina, 'm1').then((h) => Object.keys(h.guionHecho || {}).filter((k) => h.guionHecho[k].hecho)), ['g2']);
@@ -231,8 +232,8 @@ for (const [ancho, alto] of [[1905, 1000], [1280, 800]]) {
   await pagina.locator('#ficha-documentos .ficha-documento-fila[data-doc="' + DOCS[2] + '"] button.ficha-documento').click();
   await pagina.waitForSelector('body.con-visor');
   await pagina.waitForTimeout(300);
-  await comprobar('6. con el documento a la derecha, la mesa sigue abierta',
-    pagina.locator('.hito-en-mesa[data-id="m1"] .mesa-guion').isVisible(), true);
+  await comprobar('6. con el documento en el centro, la mesa sigue abierta (en su tira, si la ventana es estrecha: fila 804)',
+    pagina.evaluate(() => { const m = document.querySelector('.hito-en-mesa[data-id="m1"] .mesa-guion'); return !!m && (m.offsetParent !== null || document.getElementById('trabajo-columnas').classList.contains('tira-izq')); }), true);
   await pagina.keyboard.press('Escape');   /* cierra el documento */
   await pagina.waitForTimeout(200);
   /* Fila 425: ya no hay «volver al guion»; el siguiente Escape es el de la lista de hitos (7). */
