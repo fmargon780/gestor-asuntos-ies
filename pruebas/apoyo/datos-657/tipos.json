@@ -254,12 +254,12 @@
     "desactivado": true
   },
   {
-    "tipo": "EXPULSIÓN AULA CONVICENCIA",
+    "tipo": "EXPULSIÓN AULA CONVIVENCIA",
     "categoria": "ALUMNADO",
     "alias": [
       "EXPULSIÓN CASA"
     ],
-    "nombreCorto": "EXPUL. AULA CONVICENCIA"
+    "nombreCorto": "EXPUL. AULA CONVIVENCIA"
   },
   {
     "tipo": "EXPULSIÓN CLASES",

@@ -204,12 +204,14 @@ Cada una con su fecha y de dónde sale.
 
 - (29-nov-2026, tema 600) **El expediente de cambio de centro es el tipo CAMBIO CENTRO, que se enciende en el molde nuevo** con una guía de 11 tareas en tres rótulos (Inicio, Instrucción, Resolución), solo con la parte de Administración: acuerdo de iniciación, alegaciones, aviso a la Inspección, medida provisional, vista del expediente, propuesta del instructor, resolución, aviso a la Inspección, Séneca y abrir el traslado. Los papeles al alumno y a la familia se entregan en mano con recibí; la vista la firma el instructor. Francisco, a la guía: «1»; a la instrucción (fila 809): «1».
 - (29-nov-2026, tema 600) **El traslado al centro nuevo va en su propio asunto TRAS. MATR. VIVA.** Quién busca el centro nuevo no se sabe (Francisco: «3»): la última tarea se hace cuando Dirección lo diga.
+- (3-dic-2026, tema 601) **El fallecimiento de un alumno es el tercer motivo de BAJA MATRICULA, «Fallecimiento»**, no un tipo nuevo, y va sin papeles: ni solicitud, ni resolución, ni firma, ni envío a la familia. Administración solo da la baja en Séneca con la fecha del fallecimiento, cierra los demás asuntos abiertos del alumno y, si había protocolo de absentismo, avisa a Servicios Sociales; la noticia la da Dirección y el duelo lo lleva Orientación. El certificado para el seguro escolar, si lo pide la familia, es un asunto de certificado normal. Francisco, a la propuesta: «Sí»; a la instrucción (fila 844): «Está bien».
 
 ## Carpetas en Google Drive
 
 - (11-nov-2026, tema 607) **Todo el Gestor pasa a Google Drive** (asuntos vivos, ARCHIVO, `_GESTOR` y la copia sin internet), nada se queda repartido: «no veo bien tener unas cosas en un lugar y otras en otro». No se comprime el ARCHIVO (ahorraría un 13 %).
 - (11-nov-2026, tema 607) En los ordenadores del instituto, Drive va en **«Replicar archivos» con la carpeta en `C:\Google Drive`**, la misma en los dos, para tener un solo marcador. El modo «Ver archivos sin descargarlos» se descartó: más lento.
 - (11-nov-2026, tema 607) **Cuando falte espacio** en la cuenta común (50 GB), que lo amplíe la Junta o, si no, el centro.
+- (3-dic-2026, tema 668) **La app se usa también desde la cuenta del centro de Francisco**, con las carpetas de «Mi unidad» de la cuenta común compartidas con ella; no se programa nada. No se pasa a una unidad compartida: en los ordenadores del instituto Drive no puede replicarla, solo bajar cada fichero al abrirlo (lo descartado en el tema 607). Lo que se crea desde su cuenta queda a su nombre; si esa cuenta va a cerrarse, antes se pasa su propiedad a la cuenta común. Francisco: «Sí».
 - (16-nov-2026, idea 677) Un documento que se guarda en la carpeta de un asunto vivo, o que llega a «Por clasificar», tiene que salir en la app tan deprisa como antes del traslado a Drive: «Antes era casi inmediato.»
 
 ## Vista del asunto
@@ -287,11 +289,19 @@ Cada una con su fecha y de dónde sale.
   secas, para no confundirlo con los botones que cierran ventanas.
 - (15-nov-2026, tema 666) Cerrar un asunto **no cambia de comportamiento**: sigue moviendo su carpeta
   de «Asuntos abiertos» al ARCHIVO, dentro de la del tercero, como hasta ahora.
-- (15-nov-2026, idea 675) El **plazo de conservación** se queda como está y sigue contando desde que
-  se cierra el asunto en la app; de qué fecha debe contar se decide aparte, porque la que vale es el
-  fin real de la tramitación: «no creo que sea algo oficial el día en que un administrativo de un
-  instituto quiera dar a un botón de cierre en una app que ha montado para él mismo y su compañero.
-  Así que la fecha de fin de la tramitación debe ser otra.»
+- (3-dic-2026, tema 688; sustituye a lo del 15-nov-2026, idea 675) **El plazo de conservación cuenta
+  desde el «Fin del trámite»**, no desde el cierre en la app, como las tablas de valoración de la
+  Junta («desde el final de la tramitación administrativa»). La app lo pone sola al cerrar (el día
+  más reciente de envío, registro o fecha de los documentos del asunto; sin ellos, el del cierre) y
+  se corrige a mano en la ficha. Idea de Francisco: «no creo que sea algo oficial el día en que un
+  administrativo de un instituto quiera dar a un botón de cierre […]. Así que la fecha de fin de la
+  tramitación debe ser otra.» A la propuesta: «Me encaja»; a la instrucción (fila 845): «Está bien».
+- (3-dic-2026, tema 688) **La app no deja eliminar un asunto cerrado sin autorización:** sin tabla de
+  valoración aprobada para su serie no se puede eliminar (Ley 7/2011, art. 18) y no avisa; con tabla,
+  solo con la autorización de la Comisión Andaluza de Valoración de Documentos. Se quita «Mandar a la
+  papelera» del aviso y entra «Eliminar con autorización…» (día y referencia). Francisco eligió
+  tratarlo en este tema («En este tema») y lo aceptó («Me encaja»). Preparar desde la app la lista
+  para pedir la autorización queda fuera.
 
 ## Subir un documento
 
@@ -357,11 +367,14 @@ Detalle y pantalla aprobada: `docs/notas-diseno/692.md`, `docs/pantallas/692.htm
 - (20-nov-2026, tema 581) **Cada alumno expulsado al aula de convivencia tiene su propio asunto** (no un asunto de grupo), creados todos de una vez pegando el aviso de la intranet. Los alumnos y las fechas salen del aviso de la intranet, no del correo que avisa.
 - (20-nov-2026, tema 581) **Grabar la medida en Séneca** es una tarea de la guía, a mano; Francisco averiguará qué hay que grabar.
 
+- (3-dic-2026, tema 823) **El tipo se llama «EXPULSIÓN AULA CONVIVENCIA»**; «EXPULSIÓN AULA CONVICENCIA» y «EXPULSIÓN CASA» quedan como nombres antiguos del mismo tipo. Francisco (idea 725): «Corregir el nombre sin perder los asuntos viejos ni el alias»; a la instrucción (fila 835): «Está bien».
+- (3-dic-2026, tema 823) **En la nota, la parte para devolver firmada va en masculino o femenino según el tutor legal 1**, que es quien firma; el resto, según el alumno o la alumna. A la propuesta: «1»; a la instrucción (fila 836): «Está bien».
+
 ## Abrir la app desde la web de GitHub (tema 718, 20-nov-2026)
 
-- (20-nov-2026, tema 718) **La app de verdad se abre también en `https://gestor-asuntos-ies.github.io`**, una dirección de GitHub que abre en la red del instituto (comprobado por Francisco el 20-nov-2026). Se publica a la vez en `asuntos.fmargon.com`; no se quita nada hasta que todos hayan pasado.
-- (20-nov-2026, tema 718) **En cada ordenador hay que señalar las carpetas de nuevo** en la dirección nueva (el navegador guarda los permisos por dirección). La app lo guía, carpeta por carpeta y por su nombre, desde un botón «Pasar a la dirección nueva».
-- (20-nov-2026, tema 718) **Orden de la mudanza:** un ordenador del instituto con Edge; después los demás; Diego el último. Al final `asuntos.fmargon.com` solo dice que la app se ha mudado. La copia sin internet se queda como plan B.
+- (20-nov-2026, tema 718) **La app de verdad se abre también en `https://gestor-asuntos-ies.github.io`**, una dirección de GitHub que abre en la red del instituto (comprobado por Francisco el 20-nov-2026). (Desde la fila 842, 3-dic-2026, ya no se publica en `asuntos.fmargon.com`: ver la última línea de este apartado.)
+- (20-nov-2026, tema 718) **En cada ordenador hay que señalar las carpetas de nuevo** en la dirección nueva (el navegador guarda los permisos por dirección). La app lo guía, carpeta por carpeta y por su nombre, desde la lista «Carpetas por señalar» de la dirección nueva.
+- (20-nov-2026, tema 718) **Orden de la mudanza:** un ordenador del instituto con Edge; después los demás; Diego el último. Al final `asuntos.fmargon.com` solo dice que la app se ha mudado (hecho en la fila 842). La copia sin internet se queda como plan B.
 - (20-nov-2026, tema 718) **La dirección de prueba no cambia** y sigue en demostración: no comparte permisos con la de verdad.
 
 ## Campo «Una persona del asunto» (tema 745, 25-nov-2026)
@@ -473,3 +486,20 @@ Detalle y pantalla aprobada: `docs/notas-diseno/692.md`, `docs/pantallas/692.htm
 - (29-nov-2026, tema 793) **La app avisa si llega una factura que ya tenemos:** mismo proveedor (NIF), mismo número y mismo año de la fecha de la factura. Se avisa en rojo, no se impide. Cuentan las guardadas desde el cambio y las escritas en «Pedido y factura». El número leído pasa solo al bloque «Pedido y factura» si estaba vacío («En esta»). Francisco (aviso del 26-nov-2026): «Debemos tener un control que nos avise si llega una factura del mismo proveedor y mismo número del mismo año»; a la instrucción (fila 810, 1-dic-2026): «Está bien».
 - (29-nov-2026, tema 793) **Correos y documentos de «Por clasificar» siguen el mismo orden** para proponer su asunto: número del asunto (en un correo, también en el cuerpo), respuesta a un correo nuestro, mismo tercero y tipo, mismo tercero, asunto nuevo; cada propuesta dice su porqué. Nunca se guarda sin pulsar. A la instrucción (fila 811, 1-dic-2026): «Está bien».
 - (1-dic-2026, tema 793) **Lo que devuelve la Ventanilla se coloca solo:** la comunicación y el documento se reconocen por su mismo registro de salida; el que se parece al documento que hicimos es el documento y va a su tarea; la otra es la comunicación y va al Registro del asunto, unida al documento. Con el registro de un documento del asunto, un PDF sellado ya no pregunta «¿De qué documento es el registro?» (cambia, solo en este caso, la regla del 5-nov-2026, tema 392). Francisco (idea 800, 29-nov-2026): la comunicación «es el correo» y el documento «el adjunto»; a la propuesta: «Adelante, me parece bien»; a la instrucción (fila 826): «Está bien».
+
+## Masculino o femenino y cambiar datos (tema 823, 3-dic-2026)
+
+- (3-dic-2026, tema 823) **En todas las plantillas, la palabra de delante de una forma doble cambia con ella** («el alumno/a» → «la alumna»), y «derivarlo/la» se resuelve igual. Sin saber el sexo, queda como está escrito. A la propuesta, con esto como añadido no pedido: «1».
+- (3-dic-2026, tema 823) **Un dato de fecha, número, importe o texto ya escrito en un asunto abierto se puede cambiar** desde «Campos de este asunto», en todos los tipos; el cambio queda en el registro del asunto. Si un documento hecho con ese dato aún no está registrado ni firmado, se ofrece volver a generarlo; si ya salió, solo se avisa. Los datos de la ficha de la persona no se cambian aquí (tema 503). Francisco (idea 728): «que se puedan corregir desde el propio asunto, y que la nota se vuelva a generar»; a la instrucción (fila 837): «Está bien».
+
+## Los campos de las plantillas, fáciles de usar (tema 822, 3-dic-2026)
+
+- (3-dic-2026, tema 822) **Una sola ventana para elegir o crear un campo**, desde la plantilla, el tipo y el asunto; crear un campo a partir de otros queda solo en Ajustes › El centro › Campos. Desaparecen la lista de campos del tipo («De la ficha», «Míos», «Calculados»), la de copiar y pegar entre llaves, «Esto se pregunta cada vez» y «Pedirlo antes». Francisco (aviso del 1-dic-2026): «El sistema de asignación y creación y/o uso de campos es un verdadero galimatías»; a la propuesta: «Me encaja».
+- (3-dic-2026, tema 822) **En el Word, un campo se pone pulsando en el sitio**, también en una línea vacía, o señalando un texto para sustituirlo. Francisco: «¿Se podría instertar un campo en un espacio vacio en el que no haya un texto previo?».
+- (3-dic-2026, tema 822) **El tipo y el asunto ven solos los datos de sus plantillas**: no hay que añadirlos a mano en ningún otro sitio. El tipo los enseña con «Pedir al crear el asunto» y deja añadir a mano los que no salen en ninguna plantilla; el asunto enseña en amarillo los que faltan, para escribirlos ahí mismo. Desaparece la casilla «Obligatorio»: lo pedido al crear se puede dejar vacío. A la pantalla de prueba: «Me parece bien».
+- (3-dic-2026, tema 822) **Para no repetir campos:** los grupos pasan a De este tipo, Persona, Tutores, Asunto, Documento, Fechas, Centro, Firmantes y Del trámite (por materias, que se crean solo en Ajustes); cada campo lleva «Qué es» (obligatorio al crearlo, y el buscador busca en él); antes de crear, la app enseña «¿Es alguno de estos?» y no admite un nombre de una sola palabra genérica. Francisco: «¿Hay algún sistema para que podamos localizar y comprender los que ya existen, evitando así posibles duplicados para lo mismo?»; a la propuesta: «Sí»; a las instrucciones (filas 838 a 840): «Están bien».
+- (3-dic-2026, fila 842) **La app se abre solo en `https://gestor-asuntos-ies.github.io`.** Francisco, a «¿Alguien abre todavía `asuntos.fmargon.com`, tú o Diego?»: «No, ya solo usamos la dirección de GitHub». La dirección antigua solo dice que la app se ha mudado, con el enlace; ya no se publica en ella. La copia sin internet se queda como plan B.
+
+## Llamadas sin asunto (tema 644, 3-dic-2026)
+
+- (3-dic-2026, tema 644) **Una llamada se puede apuntar desde Inicio sin asunto**, con el botón del teléfono junto al tablón; «¿De qué asunto es?» se puede dejar vacío. Sin asunto queda «por clasificar», con su trozo en «Ha llegado», y desde ahí se lleva a un asunto o se deja suelta; las sueltas quedan en «Llamadas sueltas», con buscador, y se pueden llevar a un asunto después. Solo Administración. Ninguna se borra. Francisco (idea 640): «apuntar una llamada sin asunto, con un botón en Inicio […], eligiendo después el asunto o dejándola suelta»; a la propuesta: «Me encaja»; sin pantalla de prueba: «1»; a la instrucción (fila 843): «Está bien».

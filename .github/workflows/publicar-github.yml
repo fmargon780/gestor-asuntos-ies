@@ -1,14 +1,40 @@
 name: Publicar la app en gestor-asuntos-ies.github.io
 
-# Fila 730 (docs/718-ABRIR-LA-APP-DESDE-GITHUB.md, parte 1): cada publicación en producción llega también a
-# https://gestor-asuntos-ies.github.io, sin quitar asuntos.fmargon.com. Solo se lanza a mano, desde `main`
-# (`mcp__github__actions_run_trigger`, flujo `publicar-github.yml`, ref `main`); no se dispara con ninguna subida.
+# Fila 730 (docs/718-ABRIR-LA-APP-DESDE-GITHUB.md, parte 1) y fila 842 (docs/842-PUBLICAR-EN-UN-SOLO-SITIO.md):
+# https://gestor-asuntos-ies.github.io es la única dirección de la app. Esta acción se lanza SOLA con cada subida a
+# `main` que toque algo de lo que se copia a la dirección nueva (lo demás no la dispara), y también a mano
+# (`mcp__github__actions_run_trigger`, flujo `publicar-github.yml`, ref `main`).
 # Deja en el repositorio gestor-asuntos-ies/gestor-asuntos-ies.github.io solo la app (lo mismo que
 # deja fuera `.vercelignore`), con la hora de la versión puesta y cada pieza pedida con `?v=<versión>`.
 # Necesita el secreto PAGES_TOKEN (fila 729): clave con permiso Contents de lectura y escritura sobre ese repositorio.
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    # Lo que esta acción no copia a la dirección nueva no la dispara. Los programas que sí se ejecutan
+    # sobre la copia (version-al-publicar.mjs y versionar-copia.mjs) y este mismo fichero vuelven a entrar.
+    paths:
+      - '**'
+      - '!docs/**'
+      - '!pruebas/**'
+      - '!plantilla/**'
+      - '!apps-script/**'
+      - '!herramientas/**'
+      - '!mudada/**'
+      - '!.claude/**'
+      - '!.github/**'
+      - '.github/workflows/publicar-github.yml'
+      - '!scripts/**'
+      - 'scripts/version-al-publicar.mjs'
+      - 'scripts/versionar-copia.mjs'
+      - '!CLAUDE.md'
+      - '!README.md'
+      - '!vercel.json'
+      - '!.vercelignore'
+      - '!.gitignore'
+      - '!package.json'
+      - '!package-lock.json'
 
 permissions:
   contents: read
@@ -33,7 +59,7 @@ jobs:
             --exclude '/_sitio' --exclude '/.git' --exclude '/node_modules' \
             --exclude '/docs' --exclude '/pruebas' --exclude '/plantilla' \
             --exclude '/apps-script' --exclude '/herramientas' --exclude '/.github' \
-            --exclude '/CLAUDE.md' --exclude '/.claude' --exclude '/.gitignore' --exclude '/.vercelignore' --exclude '/vercel.json' \
+            --exclude '/CLAUDE.md' --exclude '/.claude' --exclude '/.gitignore' --exclude '/.vercelignore' --exclude '/vercel.json' --exclude '/mudada' \
             --exclude '/README.md' --exclude '/package.json' --exclude '/package-lock.json' \
             ./ _sitio/
           # Pages no pasa por Vercel: la hora de la versión la pone el mismo programa, sobre la copia.

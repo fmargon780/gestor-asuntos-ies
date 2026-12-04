@@ -21,9 +21,9 @@ await pagina.addInitScript("try { localStorage.setItem('gestor.novedadesVistas',
 await pagina.goto(DIRECCION);
 await pagina.waitForSelector('#aplicacion:not(.oculto)', { timeout: 20000 });
 await pagina.waitForSelector('#inicio-tabla-cuerpo tr[data-asunto]', { timeout: 20000 });
-await pagina.waitForFunction(() => App.E.tipos.some((t) => t.tipo === 'EXPULSIÓN AULA CONVICENCIA' && t.sinHitos) && App.E.listaAbiertos.some((x) => /Rubio Vega/.test(x.nombre)), null, { timeout: 30000 });
+await pagina.waitForFunction(() => App.E.tipos.some((t) => t.tipo === 'EXPULSIÓN AULA CONVIVENCIA' && t.sinHitos) && App.E.listaAbiertos.some((x) => /Rubio Vega/.test(x.nombre)), null, { timeout: 30000 });
 
-const TIPO = 'EXPULSIÓN AULA CONVICENCIA';
+const TIPO = 'EXPULSIÓN AULA CONVIVENCIA';
 const A = await pagina.evaluate(() => App.E.listaAbiertos.filter((x) => /Rubio Vega/.test(x.nombre))[0].nombre);
 
 console.log('--- El editor de la guía ---');

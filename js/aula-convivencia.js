@@ -1,5 +1,5 @@
 /* ============================================================
-   aula-convivencia.js — el tipo «EXPULSIÓN AULA CONVICENCIA» recibe su guía de Administración
+   aula-convivencia.js — el tipo «EXPULSIÓN AULA CONVIVENCIA» recibe su guía de Administración
    (20-nov-2026, fila 723, docs/723-AULA-CONVIVENCIA-NOTA-Y-SEGUIMIENTO.md).
 
    Una pasada, una sola vez por centro, al entrar (o al montar la copia de pruebas), con
@@ -22,7 +22,7 @@
    ============================================================ */
 var AulaConvivencia = (function () {
 
-  var VERSION = 1;
+  var VERSION = 2;   /* 2 (fila 836): además, pone al día el Word de la nota si nadie lo ha cambiado */
   var MARCA = 'aula-convivencia.json';
   var RUTA = 'datos-biblioteca/aula-convivencia.json';
   var corriendo = false;
@@ -36,6 +36,23 @@ var AulaConvivencia = (function () {
     return (App.E.tipos || []).filter(function (t) {
       return [t.tipo, t.nombreCorto].concat(t.alias || []).map(n).some(function (x) { return nombres.indexOf(x) !== -1; });
     })[0] || null;
+  }
+
+  /* 0. (Fila 835, 3-dic-2026) El nombre con la errata («CONVICENCIA») pasa al bueno, una vez: lo mismo que «Cambiar el nombre»
+     de Ajustes, sin su ventana (`App.aplicarNombreDeTipo`). El nombre viejo queda como alias y el archivo no se toca. Corre
+     aunque la marca de la pasada ya esté puesta. Devuelve el tipo si lo ha cambiado, o null; si una carpeta falla, ámbar. */
+  var NOMBRE_VIEJO = 'EXPULSIÓN AULA CONVICENCIA', NOMBRE_BUENO = 'EXPULSIÓN AULA CONVIVENCIA';
+  async function corregirNombre() {
+    var nombreBueno = NOMBRE_BUENO;
+    var tipo = (App.E.tipos || []).filter(function (t) { return n(t.tipo) === n(NOMBRE_VIEJO); })[0];
+    if (!tipo || !App.aplicarNombreDeTipo) return null;
+    /* Si ya hay otro tipo con el nombre bueno, no se renombra (haría falta unirlos, y eso se pregunta en Ajustes). */
+    if ((App.E.tipos || []).some(function (t) { return t !== tipo && n(t.tipo) === n(nombreBueno); })) return null;
+    var corto = tipo.nombreCorto ? String(tipo.nombreCorto).replace(/CONVICENCIA/gi, 'CONVIVENCIA') : '';
+    var r = await App.aplicarNombreDeTipo(tipo, nombreBueno, corto, []);
+    if (r.fallos.length) U.aviso('He cambiado el nombre del tipo del aula de convivencia, pero ' + r.fallos.length + (r.fallos.length === 1 ? ' carpeta no se ha podido cambiar: ' : ' carpetas no se han podido cambiar: ') + r.fallos.join('; '), 'malo');
+    else U.aviso('El tipo del aula de convivencia ya se llama «' + nombreBueno + '».', 'bueno');
+    return tipo;
   }
 
   /* 1. Pasa a «Sin hitos». Devuelve true si ha cambiado. */
@@ -92,6 +109,35 @@ var AulaConvivencia = (function () {
     return r.documentosNuevos + r.correoNuevos;
   }
 
+  /* La huella de unos bytes (largo y suma FNV-1a): basta para saber si el Word es el que puso la versión anterior. */
+  function huella(buffer) {
+    var v = new Uint8Array(buffer), h = 0x811c9dc5;
+    for (var i = 0; i < v.length; i++) { h ^= v[i]; h = Math.imul(h, 16777619) >>> 0; }
+    return v.length + ':' + h.toString(16);
+  }
+
+  /* 4b. (Fila 836) El Word de la nota que puso la versión 1 pasa al de ahora, solo si es el mismo de entonces (su huella está
+     en `plantillasAnteriores`). Si alguien lo cambió, no se toca y sale un aviso ámbar. Devuelve cuántos ha puesto al día. */
+  async function ponerAlDiaLaNota(d, tipo) {
+    var puestos = 0, cambiados = [];
+    var lista = d.plantillasAnteriores || [];
+    for (var i = 0; i < lista.length; i++) {
+      var e = lista[i];
+      var doc = ((await Plantillas.cargar(App.E.gestor)).documentos || []).filter(function (p) { return p.id === e.id; })[0];
+      if (!doc || doc.fichero !== e.fichero) continue;
+      var carpeta = await Carpetas.crear(App.E.gestor, 'PLANTILLAS');
+      var actual;
+      try { actual = await (await (await carpeta.getFileHandle(doc.fichero)).getFile()).arrayBuffer(); } catch (err) { continue; }
+      var nuevo = await App.leerFicheroDeLaApp('plantillas/' + e.fichero, 'binario');
+      var hNuevo = huella(nuevo), hActual = huella(actual);
+      if (hActual === hNuevo) continue;
+      if (e.huellas.indexOf(hActual) !== -1) { await Carpetas.escribirBytes(carpeta, doc.fichero, nuevo); puestos++; }
+      else cambiados.push(doc.nombre);
+    }
+    if (cambiados.length) U.aviso('La nota del aula de convivencia la has cambiado tú: no la he puesto al día. Revisa “el tutor/a” y la parte para devolver firmada.', 'ambar');
+    return puestos;
+  }
+
   /* 5. La guía: la lista de tareas, si el tipo aún no tiene una escrita. Devuelve cuántas tareas ha puesto. */
   async function ponerGuia(d, tipo) {
     try { await GuiasDelCentro.ponerAlDia(); } catch (e) { /* se sigue con la que hay */ }
@@ -125,15 +171,17 @@ var AulaConvivencia = (function () {
     if (!gestor() || !App.E || !App.E.tipos || !Array.isArray(App.E.tiposDocumento)) return null;
     corriendo = true;
     try {
-      if (!forzar && await leerMarca()) return null;
+      var renombrado = await corregirNombre();
+      if (!forzar && await leerMarca()) return renombrado ? { tipo: renombrado.tipo, renombrado: true } : null;
       var datos = (opciones && opciones.datos) || await App.leerFicheroDeLaApp(RUTA, 'json');
       var tipo = buscarTipo(datos.tipo);
       if (!tipo) return null;   /* este centro no tiene el tipo: no se crea ni se marca */
-      var r = { tipo: tipo.tipo };
+      var r = { tipo: tipo.tipo, renombrado: !!renombrado };
       r.sinHitos = await ponerSinHitos(tipo);
       r.camposNuevos = await ponerCampos(datos, tipo);
       r.tiposDocumentoNuevos = await ponerTiposDeDocumento(datos);
       r.plantillasNuevas = await ponerPlantillas(datos, tipo);
+      r.plantillasAlDia = await ponerAlDiaLaNota(datos, tipo);
       r.tareas = await ponerGuia(datos, tipo);
       await Copias.guardar(gestor(), MARCA, { version: VERSION, aplicado: new Date().toISOString() });
       return r;

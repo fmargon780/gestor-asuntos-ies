@@ -267,12 +267,14 @@
     'js/plazos-del-centro.js',
     // Fila 592: el tipo BAJA MATRICULA llega solo al centro. Después de js/plantillas-centro.js, js/comunes-guardado.js y js/guias-enganche.js.
     'js/ficha-campos-lista-vacia.js',
+    'js/cambiar-dato.js',   /* fila 837: «Cambiar» un dato de un asunto */
     'js/baja-matricula-guia.js',
     'js/baja-matricula.js',
     // Fila 698: la ventana «Recorrido» del tipo de documento y la pasada que pone de acuerdo los tipos. Después de js/ajustes-centro.js y js/plantillas.js.
     'js/recorrido-tipo-ventana.js',
     'js/recorrido-tipo-acuerdo.js',
-    // Fila 723: la guía de «EXPULSIÓN AULA CONVICENCIA» (nota a la familia y su seguimiento) y la espera tras enviar un papel. Después de js/baja-matricula.js, js/recorrido-tipo.js y js/tarea-papel.js.
+    'js/solicitud-resolucion.js',   // fila 802: SOLICITUD-RESOLUCIÓN «Nos llega y lo devolvemos resuelto» y la guía de la anulación (después de js/molde-nuevo.js)
+    // Fila 723: la guía de «EXPULSIÓN AULA CONVIVENCIA» (nota a la familia y su seguimiento) y la espera tras enviar un papel. Después de js/baja-matricula.js, js/recorrido-tipo.js y js/tarea-papel.js.
     'js/aula-convivencia-texto.js',
     'js/aula-convivencia.js',
     // Fila 724: «Crear varios desde una lista» con el aviso de la intranet. Después de js/aula-convivencia.js y de js/asuntos-nuevo-crear.js.

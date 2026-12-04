@@ -24,14 +24,19 @@
     return salida;
   }
 
-  /* Una casilla de la tabla: recibido (`rec`), cantidad facturada (`fc`) o precio facturado (`fi`). Vacía vuelve al principio. */
+  /* Una casilla de la tabla: recibido (`rec`), devuelto (`dev`), cantidad facturada (`fc`) o precio facturado (`fi`). Vacía vuelve al principio. */
   function ponerLinea(nombre, i, tipo, valor) {
     var n = D().num(valor);
     if (valor !== '' && (n == null || n < 0)) return Promise.reject(new Error('Escribe un número, o déjalo vacío.'));
     return cambiarPedido(nombre, function (p) {
       var l = p.lineas[i];
       if (!l) return;
-      if (tipo === 'rec') {
+      if (tipo === 'dev') {
+        if (n != null && n > D().recibidoDe(p, i)) throw new Error('Lo devuelto no puede ser más de lo recibido (' + D().cantidadTexto(D().recibidoDe(p, i)) + ').');
+        p.dev = (p.dev || []).slice(0, p.lineas.length);
+        while (p.dev.length < p.lineas.length) p.dev.push(0);
+        p.dev[i] = n == null ? 0 : n;
+      } else if (tipo === 'rec') {
         p.rec = (p.rec || []).slice(0, p.lineas.length);
         while (p.rec.length < p.lineas.length) p.rec.push(p.lineas[p.rec.length].c);
         p.rec[i] = n == null ? l.c : n;
@@ -58,6 +63,17 @@
     await Material.cambiarPrecios(function (d) { D().ponerFactura(d, nombre, datos.proveedor, datos.fecha, datos.base); });
   }
 
+  /* Un dato de la factura rectificativa del abono (parte 6). No cuenta para «Facturado en el año». */
+  function ponerRect(nombre, campo, valor) {
+    var esNumero = campo === 'base' || campo === 'iva' || campo === 'tot';
+    var n = esNumero ? D().num(valor) : null;
+    if (esNumero && valor !== '' && n == null) return Promise.reject(new Error('Escribe un importe.'));
+    return cambiarPedido(nombre, function (p) {
+      p.rect = Object.assign({ num: '', f: '', base: '', iva: '', tot: '' }, p.rect);
+      p.rect[campo] = esNumero ? (n == null ? '' : n) : String(valor || '').trim();
+    });
+  }
+
   function juntar(nombre, otro) {
     return cambiarPedido(nombre, function (p, f, registro) {
       var ficha = registro.asuntos[otro];
@@ -72,12 +88,12 @@
     return cambiarPedido(nombre, function (p) { p.junto = (p.junto || []).filter(function (n) { return n !== otro; }); });
   }
 
-  /* «Volver a pedir lo no recibido»: lo que falta por recibir vuelve a «Lo que falta» con su destino; solo una vez. */
+  /* «Volver a pedir lo no recibido o devuelto»: lo que falta por recibir y lo devuelto vuelven a «Lo que falta» con su destino; solo una vez. */
   async function reponer(nombre) {
     var grupo = FacturaFicha.grupoDe(nombre);
-    if (grupo.some(function (g) { return g.pedido.repuesto; })) return 'Ya se volvió a pedir lo no recibido de este pedido.';
+    if (grupo.some(function (g) { return g.pedido.repuesto; })) return 'Ya se volvió a pedir lo no recibido o devuelto de este pedido.';
     var items = D().reposicion(grupo);
-    if (!items.length) return 'No falta nada por recibir.';
+    if (!items.length) return 'No falta nada por recibir ni se ha devuelto nada.';
     var quien = Material.quienSoy(), fecha = hoy();
     await Material.cambiarFalta(function (d) {
       items.forEach(function (x) { Material.apuntar(d, { a: x.a, c: x.c, para: x.para, q: quien, f: fecha }); });
@@ -102,5 +118,5 @@
       : items.length + ' precios pasados al catálogo (' + ('Factura ' + (factura.num || '')).trim() + ').';
   }
 
-  Material.FacturaGuardar = { cambiarPedido: cambiarPedido, ponerLinea: ponerLinea, ponerFactura: ponerFactura, juntar: juntar, quitarJunto: quitarJunto, reponer: reponer, alCatalogo: alCatalogo };
+  Material.FacturaGuardar = { cambiarPedido: cambiarPedido, ponerLinea: ponerLinea, ponerFactura: ponerFactura, ponerRect: ponerRect, juntar: juntar, quitarJunto: quitarJunto, reponer: reponer, alCatalogo: alCatalogo };
 })();

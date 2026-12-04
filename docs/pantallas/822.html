@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campos de las plantillas</title>
+<style>
+/* VOICE: herramienta de oficina, sobria. IDEA: la misma pantalla de la app, con lo acordado.
+   PICTURE: la propia pantalla. COLOUR y TYPE: los de la app (blanco, azul oscuro, amarillo de campo).
+   LAYOUT: tres pestañas arriba: plantilla, tipo y asunto. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#14181e);--card:light-dark(#fff,#1d232b);--ink:light-dark(#18202a,#e6eaf0);--mut:light-dark(#5d6875,#9aa5b2);--lin:light-dark(#d9dee5,#2f3742);--azul:light-dark(#1f4e79,#7fb2e5);--amar:light-dark(#fff1a8,#5a4d10);--verde:light-dark(#e3f4e8,#1e3a28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;overflow-x:clip}
+header{background:#8a5a00;color:#fff;text-align:center;font-size:13px;padding:6px}
+.pes{display:flex;gap:8px;flex-wrap:wrap;padding:14px max(3vw,12px) 0}
+.pes button{border:1px solid var(--lin);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer;min-height:40px}
+.pes button.on{background:var(--azul);color:light-dark(#fff,#111);border-color:var(--azul)}
+.vista{display:none;padding:14px max(3vw,12px) 40px}.vista.on{display:block}
+.ayuda{color:var(--mut);font-size:13px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--lin);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 8px}h3{font-size:15px;margin:14px 0 6px}
+.btn{border:1px solid var(--lin);background:var(--card);color:var(--ink);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer;min-height:36px}
+.btn.pri{background:var(--azul);color:light-dark(#fff,#111);border-color:var(--azul)}
+.ret{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+@media(max-width:800px){.ret{grid-template-columns:1fr}}
+.hoja{background:#fff;color:#111;border:1px solid var(--lin);border-radius:4px;padding:48px 56px;min-height:460px;font:15px/1.7 Georgia,serif;position:relative}
+.hoja p{margin:0 0 6px;min-height:1.7em;cursor:text}
+.hoja .vacia{border-bottom:1px dashed #ccd}
+.campo{background:#ffe680;border-radius:3px;padding:0 2px;font-family:system-ui,sans-serif;font-size:13px}
+.menu{position:absolute;background:var(--card);color:var(--ink);border:1px solid var(--lin);border-radius:8px;box-shadow:0 6px 20px #0003;padding:4px;z-index:5;min-width:220px;font:14px system-ui,sans-serif}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;padding:7px 10px;border-radius:6px;font:inherit;cursor:pointer}
+.menu button:hover{background:var(--bg)}.menu .nuevo{color:var(--azul);font-weight:600}
+.cursor{display:inline-block;width:2px;height:1.2em;background:#c00;vertical-align:-2px;animation:p 1s steps(2) infinite}
+@keyframes p{50%{opacity:0}}@media(prefers-reduced-motion:reduce){.cursor{animation:none}}
+.lado li{margin-bottom:4px;font-size:14px}
+.capa{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:20;padding:12px}
+.capa.on{display:flex}
+.cuadro{background:var(--card);color:var(--ink);border-radius:12px;width:min(820px,100%);max-height:92vh;display:flex;flex-direction:column}
+.cab,.pie{padding:12px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cab{border-bottom:1px solid var(--lin)}.pie{border-top:1px solid var(--lin);justify-content:space-between}
+.cab h2{flex:1;margin:0}
+.cuerpo{overflow:auto;padding:12px 16px;flex:1}
+input,select{font:inherit;font-size:16px;padding:7px 10px;border:1px solid var(--lin);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;font-size:13px;color:var(--mut);align-items:center}
+.chips button{border:1px solid var(--lin);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 10px;font:inherit;cursor:pointer}
+.el{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;min-height:300px}
+@media(max-width:600px){.el{grid-template-columns:1fr}.fila{grid-template-columns:1fr}}
+.grupos button{display:flex;justify-content:space-between;width:100%;border:0;background:none;color:inherit;padding:8px 10px;border-radius:6px;font:inherit;cursor:pointer;text-align:left}
+.grupos button.on{background:var(--bg);font-weight:600}
+.fila{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 8px;border-bottom:1px solid var(--lin);cursor:pointer}
+.fila:hover{background:var(--bg)}.ej{color:var(--mut);font-size:13px}.ori{font-size:12px;background:var(--bg);border-radius:6px;padding:2px 6px;white-space:nowrap}
+.crear{color:var(--azul);font-weight:600}
+.form{display:grid;gap:10px;max-width:460px}.form label{font-size:13px;color:var(--mut)}
+.clases{display:flex;gap:6px;flex-wrap:wrap}.clases button{border:1px solid var(--lin);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+.clases button.on{background:var(--azul);color:light-dark(#fff,#111)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--lin);vertical-align:middle}
+th{font-size:12px;color:var(--mut);font-weight:600}
+.solo{color:var(--mut);font-size:13px}
+.falta{background:var(--amar)}
+.x{border:0;background:none;color:var(--mut);cursor:pointer;font-size:16px}
+.aviso{position:fixed;bottom:14px;right:14px;background:#1e7a43;color:#fff;padding:10px 14px;border-radius:8px;display:none;z-index:30}
+.nota{font-size:12px;color:var(--mut);margin-top:8px}
+</style>
+</head>
+<body>
+<header>Pantalla de prueba · datos inventados · no se guarda nada</header>
+<div class="pes">
+  <button class="on" data-v="v1">1 · En la plantilla</button>
+  <button data-v="v2">2 · En el tipo de asunto</button>
+  <button data-v="v3">3 · En el asunto</button>
+</div>
+
+<section class="vista on" id="v1">
+  <p class="ayuda">Herramientas › Plantillas › «Certificado de notas» › Retocar. Pulsa en cualquier sitio del texto, también en la línea vacía, o señala un trozo con el ratón.</p>
+  <div class="ret">
+    <div class="hoja" id="hoja">
+      <p style="text-align:center;font-weight:bold">CERTIFICADO DE NOTAS</p>
+      <p>Se certifica que <span class="campo">Nombre del tercero, en orden normal</span> ha obtenido las calificaciones del curso actual en este centro.</p>
+      <p class="vacia"></p>
+      <p>Y para que conste a petición de la persona interesada, se firma el presente certificado.</p>
+      <p>En Localidad de pruebas, a <span class="campo">Fecha de hoy, en letra</span></p>
+    </div>
+    <div class="card lado">
+      <h2>Retocar «Certificado de notas»</h2>
+      <p class="ayuda">Pulsa en un sitio para poner un campo ahí. Señala un trozo para cambiarlo. Lo que pongas aparece solo en las pestañas 2 y 3. Prueba a crear «Importe».</p>
+      <h3>Lo que has cambiado</h3>
+      <ul id="cambios"><li class="solo">Todavía no has cambiado nada.</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="vista" id="v2">
+  <p class="ayuda">Ajustes › Tipos de asunto › CERTIFICADO DE NOTAS. Este bloque sustituye a «Campos» y a «Datos de siempre que pide al crear el asunto».</p>
+  <div class="card">
+    <h2>Datos del asunto</h2>
+    <p class="ayuda">Los que usan las plantillas de este tipo salen solos. Debajo, los que añadas para consultar o sumar.</p>
+    <h3>Los que usan sus plantillas</h3>
+    <table><thead><tr><th>Dato</th><th>De dónde sale</th><th>Lo usa</th><th>Pedir al crear el asunto</th></tr></thead>
+    <tbody id="tdPlant"></tbody></table>
+    <h3>Añadidos a mano</h3>
+    <table><thead><tr><th>Dato</th><th>De dónde sale</th><th></th><th>Pedir al crear el asunto</th><th></th></tr></thead>
+    <tbody id="tdMano"></tbody></table>
+    <p style="margin-top:10px"><button class="btn" id="anadirTipo">+ Añadir dato</button></p>
+    <p class="nota">Un dato que viene solo (de Séneca, del centro o de la propia app) no se pide: se rellena solo.</p>
+  </div>
+</section>
+
+<section class="vista" id="v3">
+  <p class="ayuda">Un asunto CERTIFICADO DE NOTAS de Aguilar Ponce, Marina. Bloque «Datos» de la derecha, abierto.</p>
+  <div class="card" style="max-width:640px">
+    <h2>Datos</h2>
+    <h3>Campos de este asunto</h3>
+    <table><tbody id="tdAsunto"></tbody></table>
+    <p style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="anadirAsunto">+ Añadir dato</button><button class="btn pri" id="generar">Generar documento › Certificado de notas</button></p>
+    <p class="nota">Lo escrito aquí o al generar se guarda en el asunto y ningún otro documento lo vuelve a pedir.</p>
+  </div>
+</section>
+
+<div class="capa" id="capaEl"><div class="cuadro">
+  <div class="cab"><h2 id="elTit">Elegir un campo</h2><button class="btn" data-cerrar="capaEl">Cerrar</button></div>
+  <div class="cuerpo" id="elCuerpo"></div>
+  <div class="pie"><span class="ej">Ejemplos con Aguilar Ponce, Marina</span><span class="ej">Crear un campo a partir de otros: Ajustes › El centro › Campos</span></div>
+</div></div>
+
+<div class="capa" id="capaGen"><div class="cuadro" style="width:min(520px,100%)">
+  <div class="cab"><h2>Faltan datos para este documento</h2><button class="btn" data-cerrar="capaGen">Cerrar</button></div>
+  <div class="cuerpo" id="genCuerpo"></div>
+  <div class="pie"><span class="ej">Se guardan en el asunto.</span><button class="btn pri" id="genOk">Generar</button></div>
+</div></div>
+
+<div class="aviso" id="aviso"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* [grupo, nombre, ejemplo, origen, qué es, materia] */
+const CAMPOS=[
+ ['Persona','Nombre del tercero','Aguilar Ponce, Marina','Centro de datos · RegAlum','Apellidos y nombre de la persona del asunto, apellidos primero'],
+ ['Persona','Nombre del tercero, en orden normal','Marina Aguilar Ponce','Centro de datos · RegAlum','Nombre y apellidos de la persona del asunto, nombre primero'],
+ ['Persona','Grupo','1º A','Centro de datos · RegAlum','Unidad en la que está matriculado el alumno o la alumna'],
+ ['Persona','Nº escolar, documento o NIF del tercero','2100001','Centro de datos · RegAlum','Número que identifica a la persona: escolar, DNI o NIF'],
+ ['Persona','Teléfono del tercero','600111222','Centro de datos · RegAlum','Teléfono de contacto de la persona del asunto'],
+ ['Persona','Correo del tercero','tutor.marina@correo-demo.es','Centro de datos · RegAlum','Correo electrónico de la persona del asunto'],
+ ['Tutores','Nombre del primer tutor','Aguilar Ruiz, Pedro','Centro de datos · RegAlum','Apellidos y nombre del tutor legal 1 del alumno'],
+ ['Tutores','Teléfono del primer tutor','600333444','Centro de datos · RegAlum','Teléfono del tutor legal 1'],
+ ['Tutores','Nombre del segundo tutor','Ponce Gil, Ana','Centro de datos · RegAlum','Apellidos y nombre del tutor legal 2 del alumno'],
+ ['Asunto','Número del asunto','A26-0137','El asunto','Número único del asunto en el año'],
+ ['Asunto','Año académico','2026/2027','El asunto','Curso escolar al que pertenece el asunto'],
+ ['Asunto','Fecha límite','sin dato','Se escribe en el asunto','Plazo del asunto: día en que tiene que estar terminado'],
+ ['Asunto','Quién lo pide','sin dato','Se escribe en el asunto','Persona u órgano que nos encarga el asunto'],
+ ['Documento','Número del documento','D26-01234','El asunto','Número único del documento en el año'],
+ ['Documento','Fecha del documento','03/12/2026','El asunto','Fecha que lleva el propio documento'],
+ ['Documento','Nº de registro de Séneca','26ES0045','El asunto','Número del asiento de registro del documento en Séneca'],
+ ['Fechas','Fecha de hoy','03/12/2026','El asunto','Día en que se genera el documento, en números'],
+ ['Fechas','Fecha de hoy, en letra','3 de diciembre de 2026','El asunto','Día en que se genera el documento, con el mes en letra'],
+ ['Fechas','Lugar y fecha, en letra','En Localidad de pruebas, a 3 de diciembre de 2026','El asunto','La línea de lugar y fecha del pie de un documento'],
+ ['Centro','Nombre del centro','IES de pruebas','Ajustes del centro','Nombre oficial del instituto'],
+ ['Centro','Código del centro','29000000','Ajustes del centro','Código del instituto en la Junta de Andalucía'],
+ ['Firmantes','Quien firma','La directora','Ajustes del centro','Cargo de quien firma el documento'],
+ ['Firmantes','Nombre del director o directora','García López, Elena','Ajustes del centro','Apellidos y nombre de quien ocupa la dirección'],
+ ['Del trámite','Motivo de la solicitud','sin dato','Se escribe en el asunto','Para qué pide la familia el certificado','Certificados'],
+ ['Del trámite','Importe de la tasa','sin dato','Se escribe en el asunto','Dinero que se cobra por expedir el certificado','Certificados'],
+ ['Del trámite','Importe de la factura','sin dato','Se escribe en el asunto','Dinero total que dice la factura del proveedor, con IVA','Compras y facturas'],
+ ['Del trámite','Fecha de la factura','sin dato','Se escribe en el asunto','Fecha que lleva la factura del proveedor','Compras y facturas'],
+ ['Del trámite','Hora de salida de la actividad','sin dato','Se escribe en el asunto','Hora a la que sale el grupo del instituto','Actividades extraescolares'],
+ ['Del trámite','Hora de regreso de la actividad','sin dato','Se escribe en el asunto','Hora a la que vuelve el grupo al instituto','Actividades extraescolares'],
+ ['Del trámite','Lugar de la actividad','sin dato','Se escribe en el asunto','Sitio al que va el grupo','Actividades extraescolares']
+];
+const GRUPOS=['De este tipo','Persona','Tutores','Asunto','Documento','Fechas','Centro','Firmantes','Del trámite'];
+const MATERIAS=['Actividades extraescolares','Certificados','Compras y facturas','Convivencia','Matrícula'];
+const GENERICAS=['importe','fecha','nombre','número','numero','hora','lugar','motivo','cantidad','total','dato','día','dia'];
+const VACIAS=['del','de','la','las','los','el','en','y','o','a','para','que','con','por','un','una','su','sus'];
+const manual=c=>c[3]==='Se escribe en el asunto';
+let alElegir=null, grupo='De este tipo', busca='';
+const sinTilde=t=>t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const palabras=t=>sinTilde(t).split(/[^a-zñ0-9]+/).filter(w=>w.length>=4&&!VACIAS.includes(w));
+
+function aviso(t){const a=$('#aviso');a.textContent=t;a.style.display='block';clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.style.display='none',3200)}
+document.querySelectorAll('.pes button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.pes button,.vista').forEach(x=>x.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.v).classList.add('on');quitarMenu()});
+document.querySelectorAll('[data-cerrar]').forEach(b=>b.onclick=()=>$('#'+b.dataset.cerrar).classList.remove('on'));
+
+/* ---------- Ventana de elegir ---------- */
+function abrirElegir(fn,titulo){alElegir=fn;busca='';grupo='De este tipo';$('#elTit').textContent=titulo||'Elegir un campo';pintarEl();$('#capaEl').classList.add('on');setTimeout(()=>{const i=$('#elBusca');i&&i.focus()},30)}
+function deEsteTipo(){return plant.map(p=>CAMPOS.find(c=>c[1]===p[0])).filter(Boolean)}
+function filaHTML(c){return `<div class="fila" data-c="${esc(c[1])}"><span>${esc(c[1])}<br><span class="ej">${esc(c[4]||'')}</span></span><span class="ej">${c[2]==='sin dato'?'<i>sin dato</i>':'→ '+esc(c[2])}</span><span class="ori">${esc(c[3])}</span></div>`}
+function pintarEl(){
+  const n=g=>g==='De este tipo'?deEsteTipo().length:CAMPOS.filter(c=>c[0]===g).length;
+  const q=sinTilde(busca.trim());
+  let cuerpo;
+  if(q){const lista=CAMPOS.filter(c=>sinTilde(c[1]+' '+(c[4]||'')+' '+(c[5]||'')).includes(q));
+    const exacto=CAMPOS.some(c=>sinTilde(c[1])===q);
+    cuerpo=`<p class="ej" style="margin:0 0 6px">${lista.length} en todos los grupos (busca en el nombre y en «Qué es»)</p>${lista.map(filaHTML).join('')}
+     ${!exacto?`<div class="fila crear" id="crear"><span>+ Crear «${esc(busca.trim())}»</span><span class="ej">Un dato nuevo que se escribe en el asunto</span><span></span></div>`:''}`;
+  } else if(grupo==='Del trámite'){
+    cuerpo=MATERIAS.map(m=>{const l=CAMPOS.filter(c=>c[5]===m);return l.length?`<h3>${esc(m)}</h3>${l.map(filaHTML).join('')}`:''}).join('');
+  } else {
+    const l=grupo==='De este tipo'?deEsteTipo():CAMPOS.filter(c=>c[0]===grupo);
+    cuerpo=(grupo==='De este tipo'?'<p class="ej" style="margin:0 0 6px">Los que ya usan las plantillas de CERTIFICADO DE NOTAS</p>':'')+l.map(filaHTML).join('');
+  }
+  $('#elCuerpo').innerHTML=
+   `<input id="elBusca" placeholder="Busca por nombre o por lo que es, o escribe el nombre de un campo nuevo" value="${esc(busca)}" autocomplete="off">
+    <div class="el" style="margin-top:10px"><div class="grupos">${GRUPOS.map(g=>`<button data-g="${g}" class="${!q&&g===grupo?'on':''}"><span>${g}</span><span>${n(g)}</span></button>`).join('')}</div>
+    <div>${cuerpo}</div></div>`;
+  const i=$('#elBusca');i.oninput=()=>{busca=i.value;const p=i.selectionStart;pintarEl();const j=$('#elBusca');j.focus();j.setSelectionRange(p,p)};
+  document.querySelectorAll('#elCuerpo [data-g]').forEach(b=>b.onclick=()=>{grupo=b.dataset.g;busca='';pintarEl()});
+  document.querySelectorAll('#elCuerpo [data-c]').forEach(b=>b.onclick=()=>elegido(b.dataset.c));
+  const cr=$('#crear');if(cr)cr.onclick=()=>pintarParecidos(busca.trim());
+}
+function pintarParecidos(nombre){
+  const generico=palabras(nombre).length<=1&&GENERICAS.includes(sinTilde(nombre.split(/\s+/)[0]))&&nombre.trim().split(/\s+/).length===1;
+  const mias=palabras(nombre);
+  const parecidos=CAMPOS.filter(c=>palabras(c[1]+' '+(c[4]||'')).some(w=>mias.includes(w)));
+  if(!generico&&!parecidos.length){pintarCrear(nombre);return}
+  $('#elCuerpo').innerHTML=`<div class="form" style="max-width:none">
+   ${generico?`<h2>«${esc(nombre)}» de qué</h2><p class="ej" style="margin:0">Un nombre de una sola palabra sirve para muchas cosas. Di de qué es: «${esc(nombre)} de …».</p>
+     <div style="display:flex;gap:8px"><input id="paNom" value="${esc(nombre)} de "><button class="btn pri" id="paSeguir">Seguir</button></div>`:''}
+   ${parecidos.length?`<h2>¿Es alguno de estos?</h2><p class="ej" style="margin:0">Ya existen campos parecidos. Si es uno de ellos, púlsalo.</p><div>${parecidos.map(filaHTML).join('')}</div>`:''}
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="paVolver">← Volver</button>${generico?'':`<button class="btn pri" id="paOtro">No, es otro: crear «${esc(nombre)}»</button>`}</div></div>`;
+  document.querySelectorAll('#elCuerpo [data-c]').forEach(b=>b.onclick=()=>elegido(b.dataset.c));
+  $('#paVolver').onclick=pintarEl;
+  const o=$('#paOtro');if(o)o.onclick=()=>pintarCrear(nombre);
+  const s=$('#paSeguir');if(s)s.onclick=()=>{const v=$('#paNom').value.trim().replace(/\s+de$/,'');if(v.split(/\s+/).length<2){aviso('Añade de qué es.');return}busca=v;pintarParecidos(v)};
+}
+function pintarCrear(nombre){
+  let clase='Texto';
+  $('#elCuerpo').innerHTML=`<div class="form"><h2>Campo nuevo</h2>
+   <div><label>Nombre</label><input id="crNom" value="${esc(nombre)}"></div>
+   <div><label>Qué es (una línea; el buscador también busca aquí)</label><input id="crQue" placeholder="Por ejemplo: dinero que se cobra por expedir el certificado"></div>
+   <div><label>Qué clase de dato es</label><div class="clases">${['Texto','Lista cerrada','Fecha','Importe en euros','Número'].map(c=>`<button data-k="${c}" class="${c===clase?'on':''}">${c}</button>`).join('')}</div></div>
+   <div id="crOpc" style="display:none"><label>Opciones de la lista, separadas por comas</label><input id="crOp" placeholder="Por ejemplo: Beca, Traslado, Otros"></div>
+   <div><label>De qué trata</label><select id="crGr">${GRUPOS.slice(1).map(g=>`<option ${g==='Del trámite'?'selected':''}>${g}</option>`).join('')}</select></div>
+   <div id="crMatW"><label>Materia</label><select id="crMat">${MATERIAS.map(m=>`<option ${m==='Certificados'?'selected':''}>${m}</option>`).join('')}</select><p class="ej" style="margin:4px 0 0">Las materias nuevas se crean en Ajustes › El centro › Campos.</p></div>
+   <p class="ej" style="margin:0">Se escribe en cada asunto. Queda en la lista para todas las plantillas.</p>
+   <div style="display:flex;gap:8px"><button class="btn" id="crVolver">← Volver</button><button class="btn pri" id="crOk">Crear y poner</button></div></div>`;
+  document.querySelectorAll('.clases button').forEach(b=>b.onclick=()=>{clase=b.dataset.k;document.querySelectorAll('.clases button').forEach(x=>x.classList.toggle('on',x===b));$('#crOpc').style.display=clase==='Lista cerrada'?'block':'none'});
+  $('#crGr').onchange=()=>{$('#crMatW').style.display=$('#crGr').value==='Del trámite'?'block':'none'};
+  $('#crVolver').onclick=pintarEl;
+  $('#crOk').onclick=()=>{const n=$('#crNom').value.trim(),que=$('#crQue').value.trim();if(!n)return;
+    if(!que){aviso('Escribe en una línea qué es: así otros lo encuentran y no lo repiten.');$('#crQue').focus();return}
+    if(CAMPOS.some(c=>sinTilde(c[1])===sinTilde(n))){aviso('Ya hay un campo con ese nombre: elígelo en la lista.');return}
+    const g=$('#crGr').value;CAMPOS.push([g,n,'sin dato','Se escribe en el asunto',que,g==='Del trámite'?$('#crMat').value:undefined]);elegido(n,true)};
+}
+function elegido(n,nuevo){$('#capaEl').classList.remove('on');if(alElegir)alElegir(n,nuevo)}
+
+/* ---------- 1. La plantilla ---------- */
+const hoja=$('#hoja');let menu=null;
+function quitarMenu(){if(menu){menu.remove();menu=null}document.querySelectorAll('.cursor').forEach(c=>c.remove())}
+function ponerMenu(x,y,ops){menu=document.createElement('div');menu.className='menu';
+  menu.innerHTML=ops.map((o,i)=>`<button data-i="${i}" class="${o[2]||''}">${esc(o[0])}</button>`).join('');
+  hoja.appendChild(menu);const r=hoja.getBoundingClientRect();
+  menu.style.left=Math.min(x-r.left,hoja.clientWidth-230)+'px';menu.style.top=(y-r.top+18)+'px';
+  menu.querySelectorAll('button').forEach(b=>b.onclick=e=>{e.stopPropagation();const f=ops[b.dataset.i][1];quitarMenu();f()})}
+function apuntar(t){const u=$('#cambios');if(u.querySelector('.solo'))u.innerHTML='';u.insertAdjacentHTML('beforeend','<li>'+t+'</li>')}
+function alPonerEnPlantilla(n){const c=CAMPOS.find(x=>x[1]===n)||['Del trámite',n,'sin dato','Se escribe en el asunto'];
+  if(!plant.some(p=>p[0]===n))plant.push([n,c[3],'Certificado de notas',false]);
+  if(!datosA.some(d=>d[0]===n))datosA.push([n,manual(c)||c[2]==='sin dato'?'':c[2],!manual(c)]);
+  pintarTipo();pintarAsunto();aviso('Listo. El tipo y sus asuntos ya cuentan con «'+n+'»: no tienes que añadirlo en ningún otro sitio.')}
+function spanCampo(n){alPonerEnPlantilla(n);const s=document.createElement('span');s.className='campo';s.textContent=n;return s}
+hoja.addEventListener('mouseup',e=>{
+  if(e.target.closest('.menu'))return;quitarMenu();
+  const sel=getSelection();if(!sel.rangeCount)return;const r=sel.getRangeAt(0);
+  if(!hoja.contains(r.commonAncestorContainer))return;
+  if(r.startContainer.parentElement&&r.startContainer.parentElement.closest('.campo'))return;
+  const texto=sel.toString().trim();
+  if(texto){const rr=r.cloneRange();
+    ponerMenu(e.clientX,e.clientY,[
+     ['Poner un campo en su lugar…',()=>abrirElegir(n=>{rr.deleteContents();rr.insertNode(spanCampo(n));apuntar('«'+esc(texto)+'» → campo «'+esc(n)+'»')},'Poner un campo en lugar de «'+texto.slice(0,30)+'»')],
+     ['Cambiar por otro texto…',()=>aviso('Igual que hoy.')],
+     ['Quitar del documento',()=>{rr.deleteContents();apuntar('Quitado «'+esc(texto)+'»')}],
+     ['Quitar el párrafo entero',()=>aviso('Igual que hoy.')],
+     ['Texto condicional…',()=>aviso('Igual que hoy.'),'nuevo']]);
+  } else {
+    const rr=r.cloneRange();const c=document.createElement('span');c.className='cursor';rr.insertNode(c);
+    ponerMenu(e.clientX,e.clientY,[['Poner un campo aquí…',()=>abrirElegir(n=>{const p=c.parentNode||rr.startContainer;c.remove();const s=spanCampo(n);rr.insertNode(s);if(s.parentElement)s.parentElement.classList.remove('vacia');apuntar('Campo «'+esc(n)+'» puesto')},'Poner un campo aquí')]]);
+  }
+});
+document.addEventListener('mousedown',e=>{if(menu&&!e.target.closest('.menu')&&!hoja.contains(e.target))quitarMenu()});
+
+/* ---------- 2. El tipo ---------- */
+const plant=[['Nombre del tercero, en orden normal','Centro de datos · RegAlum','Certificado de notas'],['Fecha de hoy, en letra','El asunto','Certificado de notas'],['Motivo de la solicitud','Se escribe en el asunto','Correo «Certificado listo»',false]];
+const aMano=[['Fecha límite',false],['Quién lo pide',true],['Importe de la tasa',false]];
+function pintarTipo(){
+  $('#tdPlant').innerHTML=plant.map((p,i)=>`<tr><td>${esc(p[0])}</td><td class="ej">${esc(p[1])}</td><td class="ej">${esc(p[2])}</td><td>${p[1]==='Se escribe en el asunto'?`<input type="checkbox" style="width:auto" data-p="${i}" ${p[3]?'checked':''}>`:'<span class="solo">viene solo</span>'}</td></tr>`).join('');
+  $('#tdMano').innerHTML=aMano.map((m,i)=>`<tr><td>${esc(m[0])}</td><td class="ej">Se escribe en el asunto</td><td></td><td><input type="checkbox" style="width:auto" data-m="${i}" ${m[1]?'checked':''}></td><td><button class="x" data-q="${i}" title="Quitar">✕</button></td></tr>`).join('')||'<tr><td colspan="5" class="solo">Ninguno.</td></tr>';
+  document.querySelectorAll('[data-p]').forEach(c=>c.onchange=()=>{plant[c.dataset.p][3]=c.checked});
+  document.querySelectorAll('[data-m]').forEach(c=>c.onchange=()=>{aMano[c.dataset.m][1]=c.checked});
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{aMano.splice(b.dataset.q,1);pintarTipo();aviso('Quitado del tipo. Los asuntos que ya lo tienen lo conservan.')});
+}
+$('#anadirTipo').onclick=()=>abrirElegir(n=>{if(plant.some(p=>p[0]===n)||aMano.some(m=>m[0]===n)){aviso('Ese dato ya está en el tipo.');return}aMano.push([n,false]);pintarTipo()},'Añadir un dato al tipo');
+pintarTipo();
+
+/* ---------- 3. El asunto ---------- */
+const datosA=[['Nombre del tercero, en orden normal','Marina Aguilar Ponce',true],['Fecha de hoy, en letra','3 de diciembre de 2026',true],['Quién lo pide','La familia',false],['Motivo de la solicitud','',false],['Importe de la tasa','',false]];
+function pintarAsunto(){
+  $('#tdAsunto').innerHTML=datosA.map((d,i)=>d[1]?`<tr><td>${esc(d[0])}</td><td>${esc(d[1])}${d[2]?' <span class="solo">· viene solo</span>':''}</td></tr>`:`<tr class="falta"><td>${esc(d[0])}</td><td><input data-a="${i}" placeholder="Falta: escríbelo aquí"></td></tr>`).join('');
+  document.querySelectorAll('[data-a]').forEach(i=>i.onchange=()=>{if(i.value.trim()){datosA[i.dataset.a][1]=i.value.trim();pintarAsunto();aviso('Guardado en el asunto.')}});
+}
+$('#anadirAsunto').onclick=()=>abrirElegir((n,nuevo)=>{if(datosA.some(d=>d[0]===n)){aviso('Ese dato ya está en el asunto.');return}const c=CAMPOS.find(x=>x[1]===n);datosA.push([n,c&&!manual(c)&&c[2]!=='sin dato'?c[2]:'',c&&!manual(c)]);pintarAsunto();aviso('Añadido a este asunto. Queda apuntado para repasarlo en la guía.')},'Añadir un dato a este asunto');
+$('#generar').onclick=()=>{
+  const faltan=datosA.map((d,i)=>[d,i]).filter(x=>!x[0][1]&&x[0][0]==='Motivo de la solicitud');
+  if(!faltan.length){aviso('Documento generado.');return}
+  $('#genCuerpo').innerHTML=faltan.map(x=>`<div class="form" style="margin-bottom:10px"><label>${esc(x[0][0])}</label><input data-g="${x[1]}"></div>`).join('');
+  $('#capaGen').classList.add('on');
+};
+$('#genOk').onclick=()=>{document.querySelectorAll('#genCuerpo [data-g]').forEach(i=>{datosA[i.dataset.g][1]=i.value.trim()});$('#capaGen').classList.remove('on');pintarAsunto();aviso('Documento generado. Lo escrito queda en el asunto.')};
+pintarAsunto();
+}
+</script>
+</body>
+</html>

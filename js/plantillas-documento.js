@@ -226,7 +226,8 @@
       try {
         await DocumentosDatos.anotar(asunto.nombre, numeroDoc, {
           tipo: plantillaDoc.tipoDocumento || 'DOCUMENTO', fecha: U.hoyIso(), registros: [],
-          campos: [], texto: plantillaDoc.texto || '', hito: hito && hito.id ? hito.id : ''
+          campos: [], texto: plantillaDoc.texto || '', hito: hito && hito.id ? hito.id : '',
+          plantilla: plantillaDoc.id || ''   /* fila 837: con qué plantilla se hizo, para volver a generarlo si cambia un dato */
         });
       } catch (eDatos) { /* accesorio: el documento ya está guardado */ }
     }

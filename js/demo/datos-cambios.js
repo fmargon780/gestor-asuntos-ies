@@ -1,7 +1,7 @@
 /* ============================================================
    demo/datos-cambios.js — cambios hechos en los asuntos para repasarlos en la guía (fila 824,
    docs/824-CAMBIOS-DE-LOS-ASUNTOS-A-REPASAR.md), en la copia de pruebas con `?aula=1`:
-   en el tipo «EXPULSIÓN AULA CONVICENCIA» (sin hitos), uno de cada clase, y una tarea añadida igual en dos asuntos.
+   en el tipo «EXPULSIÓN AULA CONVIVENCIA» (sin hitos), uno de cada clase, y una tarea añadida igual en dos asuntos.
    Todo inventado. `Demo.cambios.sembrar(tipo, asuntos)` lo llama js/demo/datos-aula.js.
    ============================================================ */
 (function () {

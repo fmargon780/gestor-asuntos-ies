@@ -80,5 +80,33 @@ F.ponerFactura(d, 'A26-1', 'Dobla', '2026-11-25', '');
 comprobar('5e. sin base se quita', d.facturas.map((x) => x.id), ['A26-2']);
 comprobar('5f. un fichero con facturas rotas se lee sin romper', M.normalizarPrecios({ facturas: [null, { id: 'x' }, { id: 'a', p: 'P', f: '2026-01-01', base: 5 }] }).facturas, [{ id: 'a', p: 'P', f: '2026-01-01', base: 5 }]);
 
+console.log('--- devoluciones y factura rectificativa (fila 755) ---');
+p = pedido({ dev: [1, 0], fac: [{ c: 10, i: 2.15 }, { c: 2, i: 18.5 }] });
+r = F.resumenDe(grupo(p), { base: 58.5, iva: 12.29, tot: 70.79 }, {});
+comprobar('6a. lo devuelto sale en la línea con su abono (1 × 2,15 €)', [r.porPedido[0].lineas[0].devTexto, r.porPedido[0].lineas[1].devTexto, r.devueltas, r.abono], ['devuelto 1: abono de 2,15 €', '', 1, 2.15]);
+comprobar('6b. sin escribir la rectificativa no hay «conforme» ni veredicto', [r.conforme, r.veredicto, r.comprobacionesRect.length], [false, '', 0]);
+r = F.resumenDe(grupo(p), { base: 58.5, iva: 12.29, tot: 70.79 }, { base: -2.15, iva: -0.45, tot: -2.6 });
+comprobar('6c. base −2,15, IVA −0,45, total −2,60: las tres comprobaciones bien y factura conforme', [r.comprobacionesRect.map((c) => c.ok), r.comprobacionesRect[0].texto, r.conforme, r.veredicto],
+  [[true, true, true], 'Lo devuelto suma 2,15 €, igual que la base imponible.', true, 'conforme']);
+r = F.resumenDe(grupo(p), { base: 58.5, iva: 12.29, tot: 70.79 }, { base: 2.15, iva: 0.45, tot: 2.6 });
+comprobar('6d. los mismos importes en positivo también valen', [r.rectOk, r.conforme], [true, true]);
+r = F.resumenDe(grupo(p), { base: 58.5, iva: 12.29, tot: 70.79 }, { base: -2, iva: -0.42, tot: -2.42 });
+comprobar('6e. un abono que no suma lo devuelto no es conforme y da diferencias', [r.comprobacionesRect[0].texto, r.conforme, r.veredicto], ['Lo devuelto suma 2,15 € y la base imponible es -2,00 €.', false, 'diferencias']);
+r = F.resumenDe(grupo(p), { base: 58.5, iva: 12.29, tot: 70.79 }, { base: -2.15, iva: 0.45, tot: -1.7 });
+comprobar('6f. un IVA con el signo contrario no pasa', [r.comprobacionesRect[1].ok, r.rectOk], [false, false]);
+r = F.resumenDe(grupo(p), { base: 58.5, iva: 12.29, tot: 70.79 }, { base: -2.15, iva: -0.45, tot: -3 });
+comprobar('6g. base más IVA que no da el total, también en negativo', [r.comprobacionesRect[2].texto, r.rectOk], ['Base más IVA da -2,60 €, no -3,00 €.', false]);
+r = F.resumenDe(grupo(pedido({ fac: [{ c: 10, i: 2.15 }, { c: 2, i: 18.5 }] })), { base: 58.5, iva: 12.29, tot: 70.79 }, { base: -9, iva: 0, tot: 0 });
+comprobar('6h. sin nada devuelto la rectificativa no cuenta', [r.devueltas, r.comprobacionesRect.length, r.conforme], [0, 0, true]);
+p = pedido({ dev: [1, 0] });
+r = F.resumenDe(grupo(p), {}, {});
+comprobar('6i. sin factura, el abono se calcula al precio del pedido', [r.abono, r.veredicto], [2.15, '']);
+p = pedido({ dev: [1, 0], fac: [{ c: 10, i: 2.25 }, { c: '', i: '' }] });
+comprobar('6j. con la factura, el abono va al precio facturado (2,25 €)', F.lineasDe(p)[0].abono, 2.25);
+p = pedido({ rec: [9, 2], dev: [1, 1] });
+comprobar('6k. «volver a pedir» suma lo no recibido y lo devuelto, línea a línea', [F.resumenDe(grupo(p), {}).pendientes, F.reposicion(grupo(p))],
+  [2, [{ a: 'a1', c: 2, para: 'Administración' }, { a: 'a5', c: 1, para: '' }]]);
+comprobar('6l. un devuelto roto o negativo cuenta 0', [F.devueltoDe({ dev: ['x'] }, 0), F.devueltoDe({ dev: [-3] }, 0), F.devueltoDe({}, 0), F.devueltoDe({ dev: ['1,5'] }, 0)], [0, 0, 0, 1.5]);
+
 if (fallos) { console.log('\n' + fallos + ' fallo(s)'); process.exit(1); }
 console.log('\nTodo bien.');

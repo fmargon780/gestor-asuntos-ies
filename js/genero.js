@@ -44,7 +44,7 @@ var Genero = (function () {
   var ALT_PARES = PARES.map(function (p) { return escaparRe(p[0]) + '\\/' + escaparRe(p[1]); })
     .sort(function (a, b) { return b.length - a.length; }).join('|');
   var LETRA = 'A-Za-zÁÉÍÓÚÜÑáéíóúüñªº';
-  var RE = new RegExp('(^|[^' + LETRA + '0-9\\/.:@])(' + ALT_PARES + '|[' + LETRA + ']{2,}\\/as?)(?::(' + QUIENES.join('|') + '))?(?![' + LETRA + '0-9\\/])', 'gi');
+  var RE = new RegExp('(^|[^' + LETRA + '0-9\\/.:@])(' + ALT_PARES + '|[' + LETRA + ']{3,}los\\/las|[' + LETRA + ']{3,}lo\\/la|[' + LETRA + ']{2,}\\/as?)(?::(' + QUIENES.join('|') + '))?(?![' + LETRA + '0-9\\/])', 'gi');
   /* Lo que no se toca: direcciones web, correos, rutas (dos barras o más en una misma palabra). */
   var RE_PROTEGIDO = /(\{[^{}]*\}|https?:\/\/\S+|www\.\S+|\S+@\S+|\S*\/\S*\/\S*)/g;
 
@@ -60,6 +60,11 @@ var Genero = (function () {
     var izq = partes[0], der = partes.slice(1).join('/');
     var par = PARES.filter(function (p) { return p[0].toLowerCase() === izq.toLowerCase() && p[1].toLowerCase() === der.toLowerCase(); })[0];
     if (par) return [izq, der];
+    /* Fila 836: un verbo con «lo/la» o «los/las» pegado («derivarlo/la» -> derivarlo, derivarla). */
+    var pegado = /^([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{3,})(los|lo)$/i.exec(izq);
+    if (pegado && der.toLowerCase() === (pegado[2].toLowerCase() === 'lo' ? 'la' : 'las')) {
+      return [izq, pegado[1] + (pegado[2].toLowerCase() === 'lo' ? 'la' : 'las')];
+    }
     var suf = der.toLowerCase();
     if (suf !== 'a' && suf !== 'as') return null;
     var m = izq, f = null, bajo = m.toLowerCase();
@@ -107,6 +112,7 @@ var Genero = (function () {
 
     var sinResolver = {};
     var salida = texto;
+    var cambiosDeArticulo = [];
     for (var k = encontrados.length - 1; k >= 0; k--) {
       var e = encontrados[k];
       var quien = e.quien || 'tercero';
@@ -118,15 +124,33 @@ var Genero = (function () {
         sinResolver[quien] = (sinResolver[quien] || 0) + 1;
         elegido = e.formas[0] + '/' + e.formas[1].slice(sufijoComun(e.formas));
       }
+      var articulo = sexo === 'M' ? articuloDeDelante(texto, e, encontrados[k - 1]) : null;
       salida = salida.slice(0, e.inicio) + capitalizarComo(e.formas[0], elegido) + salida.slice(e.fin);
+      /* Fila 836: «el alumno/a» -> «la alumna». El artículo va con la misma persona; solo se cambia si es mujer. */
+      if (articulo) salida = salida.slice(0, articulo.inicio) + capitalizarComo(articulo.palabra, articulo.femenino) + salida.slice(articulo.inicio + articulo.palabra.length);
     }
     return { texto: salida, sinResolver: sinResolver };
+  }
+
+  /* Fila 836: la palabra suelta de delante de una forma doble («el alumno/a», «del alumno/a», «los alumnos/as»), si la hay.
+     No vale con un par conocido («el/la alumno/a», que ya resuelve el otro) ni con una forma doble (nunca delante). */
+  var ARTICULOS = { el: 'la', del: 'de la', al: 'a la', un: 'una', los: 'las', unos: 'unas', este: 'esta', ese: 'esa', aquel: 'aquella', estos: 'estas', esos: 'esas' };
+  function articuloDeDelante(texto, e, anterior) {
+    if (PARES.some(function (p) { return p[0].toLowerCase() === e.formas[0].toLowerCase() && p[1].toLowerCase() === e.formas[1].toLowerCase(); })) return null;
+    var m = new RegExp('(^|[^' + LETRA + '0-9\\/.:@])(' + Object.keys(ARTICULOS).join('|') + ')[ \\t]+$', 'i').exec(texto.slice(0, e.inicio));
+    if (!m) return null;
+    var inicio = m.index + m[1].length;
+    if (anterior && anterior.fin > inicio) return null;
+    return { inicio: inicio, palabra: m[2], femenino: ARTICULOS[m[2].toLowerCase()] };
   }
 
   /* Sin resolver, la forma se deja como estaba escrita (sin la marca «:quien»):
      «alumno/a», no «alumno/alumna». */
   function sufijoComun(par) {
     var a = par[0], b = par[1];
+    /* «derivarlo/la» se queda «derivarlo/la», no «derivarlo/a» (fila 836). */
+    var pegado = /^(.{3,})(lo|los)$/i.exec(a);
+    if (pegado && b.toLowerCase() === (pegado[1] + (pegado[2].toLowerCase() === 'lo' ? 'la' : 'las')).toLowerCase()) return pegado[1].length;
     if (PARES.some(function (p) { return p[1].toLowerCase() === b.toLowerCase() && p[0].toLowerCase() === a.toLowerCase(); })) return 0;
     var i = 0;
     while (i < a.length && i < b.length && a.charAt(i).toLowerCase() === b.charAt(i).toLowerCase()) i++;
