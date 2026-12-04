@@ -503,3 +503,13 @@ Detalle y pantalla aprobada: `docs/notas-diseno/692.md`, `docs/pantallas/692.htm
 ## Llamadas sin asunto (tema 644, 3-dic-2026)
 
 - (3-dic-2026, tema 644) **Una llamada se puede apuntar desde Inicio sin asunto**, con el botón del teléfono junto al tablón; «¿De qué asunto es?» se puede dejar vacío. Sin asunto queda «por clasificar», con su trozo en «Ha llegado», y desde ahí se lleva a un asunto o se deja suelta; las sueltas quedan en «Llamadas sueltas», con buscador, y se pueden llevar a un asunto después. Solo Administración. Ninguna se borra. Francisco (idea 640): «apuntar una llamada sin asunto, con un botón en Inicio […], eligiendo después el asunto o dejándola suelta»; a la propuesta: «Me encaja»; sin pantalla de prueba: «1»; a la instrucción (fila 843): «Está bien».
+
+## Abrir rápido y refrescar (tema 848, 4-dic-2026)
+
+- (4-dic-2026, tema 848) **La app publicada va junta en un fichero de código y uno de estilos**, para que abrirla no tarde minutos (medido ese día: más de dos minutos con una versión recién publicada; «Entrar» en sí, medio segundo). Mientras abre dice «Abriendo el Gestor…» o, con versión nueva, «Hay una versión nueva: poniéndola…», con «Entrar» apagado hasta que esté lista. Francisco (aviso del 2-dic-2026): «Analizar porqué tarda tanto la aplicación en cargar cuando se quiere entrar en ella»; a la propuesta: «Me parece bien»; a la instrucción (fila 856): «Está bien».
+- (4-dic-2026, tema 848) **Botón «Refrescar» al final del menú de la izquierda:** vuelve a leer los datos y repinta la pantalla en la que se está, sin volver a la pantalla de entrar ni perder lo escrito; no pone la versión nueva (para eso sigue la marca de siempre). Francisco (aviso del 2-dic-2026): «Tener un botón de actualizar que refresque pantallas y datos, pero que no nos saque fuera de la aplicación»; a la instrucción (fila 857): «Está bien».
+
+## Guía propuesta por Claude (tema 849, 4-dic-2026)
+
+- (4-dic-2026, tema 849) **Francisco no cuenta el trámite:** pide «la guía de <tipo>» y Claude la prepara con lo que ya hay (guía vieja, plantillas, recorridos, normativa, guías parecidas); solo pregunta lo que no puede saber, una cosa cada vez y con un caso.
+- (4-dic-2026, tema 849) **La propuesta se lee en la app, no en el chat:** sale en la tarjeta del tipo y en el editor de la guía, se ve como una guía y se pone o se descarta con un botón; lo pequeño se retoca después en el editor y lo grande se le pide a Claude, que deja una propuesta nueva en lugar de la anterior (Francisco: «Me parece bien»). Al ponerla, el tipo con hitos pasa a lista de tareas y los asuntos abiertos no cambian (fila 858: «Está bien»).
