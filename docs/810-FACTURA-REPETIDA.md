@@ -71,3 +71,7 @@ A la propuesta de Claude (29-nov-2026), sobre pasar el número leído al bloque 
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (4-dic-2026, Claude Code) Revisor aparte, contexto limpio, en local: APROBADA. Puntos 1, 2, 3, 5, 6, 7, 8 y 9: coincide. Punto 4 (correo de la bandeja con la factura adjunta): no lo he podido ver en la demostración (la bandeja no se puede señalar); lo cubre la prueba `pruebas/factura-repetida-bandeja.mjs` y queda en `docs/COMPROBAR-A-MANO.md`. Punto 10: solo Francisco, con facturas reales.
+- Decisiones técnicas: el NIF que se guarda con el documento es el del tercero del asunto si lo lleva (es el proveedor de verdad) y, si no, el leído del PDF (las notas decían al revés; así un NIF del centro leído por error no falsea el aviso). En «Pedido y factura» no cuentan los documentos del propio asunto. Datos de demostración nuevos: asunto FACTURA de Papelería La Esquina con la F-118 y dos PDF sueltos (`js/demo/datos-factura-repetida.js`).
+- Tropiezo arreglado de paso: `pruebas/fecha-de-registro.mjs` fallaba ya en `main` (los documentos de la fila 802 salían antes en la demostración); filtrada para coger uno con fecha de registro distinta.
+- Publicada en la dirección de prueba la rama `claude/clever-brown-1o1ck4` (`App.VERSION` `4-dic-2026 · 14:45`).
