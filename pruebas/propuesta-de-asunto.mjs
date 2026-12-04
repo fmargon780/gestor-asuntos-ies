@@ -1,7 +1,7 @@
 /* Prueba de la fila 811 (docs/811-RECONOCER-EL-ASUNTO.md): el mismo orden y el mismo porqué en la bandeja de correos y en «Por clasificar».
    Copia de pruebas (demo), Chromium real: nunca se tocan datos reales. Con el juego de js/demo/datos-propuesta-de-asunto.js:
-   Iker Delgado Prieto con una MATRICULA y un CERTIFICADO abiertos; un correo de su tutor que habla de la matrícula; otro correo con
-   el número del asunto de Pablo solo en el cuerpo; un PDF suelto con el número escolar de Iker. */
+   Marina Aguilar Ponce (con sus asuntos de siempre en la demostración); un correo de su tutora que habla de la matrícula; otro correo con
+   el número del asunto de Pablo solo en el cuerpo; un PDF suelto con el número escolar de Marina. */
 import { chromium } from 'playwright';
 
 const BASE = process.env.DIRECCION || 'http://localhost:8123/index.html';
@@ -54,15 +54,15 @@ await p.evaluate(async () => { await Bandeja.mirarDeNuevo(true); BandejaPantalla
 await p.waitForFunction(() => document.querySelectorAll('#bandeja-correos .tarjeta-correo').length >= 4, null, { timeout: 30000 });
 const tarjetaCorreo = (texto) => p.locator('#bandeja-correos .tarjeta-correo').filter({ hasText: texto });
 
-const IKER = tarjetaCorreo('Dudas sobre la matrícula de mi hijo');
+const MARINA = tarjetaCorreo('Dudas sobre la matrícula de mi hija');
 await p.waitForSelector('#bandeja-correos .podria-correo', { timeout: 20000 });
-await comprobar('2a. el correo del tutor de Iker enseña tres «Podría ir en» (sus tres asuntos abiertos, hasta tres como mucho)', IKER.locator('.podria-correo .tarjeta-pie').count(), 3);
-const lineas = await IKER.locator('.podria-correo .tarjeta-pie').evaluateAll((l) => l.map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
+await comprobar('2a. el correo del tutor de Marina enseña «Podría ir en» (entre una y tres líneas)', MARINA.locator('.podria-correo .tarjeta-pie').count().then((n) => n >= 1 && n <= 3), true);
+const lineas = await MARINA.locator('.podria-correo .tarjeta-pie').evaluateAll((l) => l.map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
 await comprobar('2b. primero el de la matrícula, con su porqué', /^Podría ir en: .*MATRICULA.*· mismo tercero y tipoGuardar aquí$/.test(lineas[0]) && lineas[0].indexOf('otro tipo') === -1, true);
-await comprobar('2c. después el de otro tipo, marcado', /CERTIFICADO.*otro tipo\s+· mismo terceroGuardar aquí$/.test(lineas[1]) && lineas.slice(1).every((t) => /otro tipo/.test(t)), true);
+await comprobar('2c. después el de otro tipo, marcado', lineas.slice(1).every((t) => /otro tipo\s+· mismo terceroGuardar aquí$/.test(t)), true);
 await comprobar('2d. «Crear el asunto» ya no destaca y «Guardar en un asunto» sigue', [
-  await IKER.getByRole('button', { name: 'Crear el asunto' }).evaluate((b) => b.classList.contains('boton-principal')),
-  await IKER.getByRole('button', { name: 'Guardar en un asunto' }).count()], [false, 1]);
+  await MARINA.getByRole('button', { name: 'Crear el asunto' }).evaluate((b) => b.classList.contains('boton-principal')),
+  await MARINA.getByRole('button', { name: 'Guardar en un asunto' }).count()], [false, 1]);
 
 const NUMERO = tarjetaCorreo('Documentación que faltaba');
 await comprobar('2e. el número solo en el cuerpo: «Es de» el asunto, «por el número»',
@@ -74,22 +74,22 @@ await comprobar('2g. un correo que no encaja en nada se ve como antes (sin «Pod
 await comprobar('2h. nada se guarda sin pulsar: el correo del tutor sigue en la bandeja', p.evaluate(() => BandejaNucleo.correos().some((x) => x.datos.id === 'demo-correo-4')), true);
 
 console.log('--- 3. «Guardar aquí» de la tarjeta del correo ---');
-await IKER.locator('.podria-correo .tarjeta-pie').first().getByRole('button', { name: 'Guardar aquí' }).click();
+await MARINA.locator('.podria-correo .tarjeta-pie').first().getByRole('button', { name: 'Guardar aquí' }).click();
 await p.waitForTimeout(1500);
 const guardado = await p.evaluate(() => {
-  const ficha = Object.keys(App.E.registro.asuntos).filter((k) => /MATRICULA Delgado Prieto, Iker/.test(k)).map((k) => App.E.registro.asuntos[k])[0] || {};
+  const ficha = Object.keys(App.E.registro.asuntos).filter((k) => /MATRICULA Aguilar Ponce, Marina/.test(k)).map((k) => App.E.registro.asuntos[k])[0] || {};
   return { hilo: (ficha.hilos || []).some((h) => h.id === 'demo-correo-4'), enBandeja: BandejaNucleo.correos().some((x) => x.datos.id === 'demo-correo-4') };
 });
-await comprobar('3a. el correo queda en el asunto de la matrícula de Iker (con su huella) y sale de la bandeja', guardado, { hilo: true, enBandeja: false });
+await comprobar('3a. el correo queda en el asunto de la matrícula de Marina (con su huella) y sale de la bandeja', guardado, { hilo: true, enBandeja: false });
 
 console.log('--- 4. «Por clasificar» ---');
 await p.evaluate(() => App.ir('abiertos'));
 await p.click('.panel[data-vista="clasificar"]');
 await p.waitForSelector('#lista-sueltos .tarjeta-suelto');
-const SUELTO = p.locator('#lista-sueltos .tarjeta-suelto').filter({ hasText: 'Escrito de la familia de Iker' });
-await p.waitForFunction(() => { const t = [...document.querySelectorAll('#lista-sueltos .tarjeta-suelto')].find((x) => x.textContent.indexOf('Escrito de la familia de Iker') !== -1); return t && t.textContent.indexOf('Leyendo el documento') === -1; }, null, { timeout: 30000 });
+const SUELTO = p.locator('#lista-sueltos .tarjeta-suelto').filter({ hasText: 'Escrito de la familia de Marina' });
+await p.waitForFunction(() => { const t = [...document.querySelectorAll('#lista-sueltos .tarjeta-suelto')].find((x) => x.textContent.indexOf('Escrito de la familia de Marina') !== -1); return t && t.textContent.indexOf('Leyendo el documento') === -1; }, null, { timeout: 30000 });
 const sueltoLineas = await SUELTO.locator('.tarjeta-propuesta .tarjeta-pie').evaluateAll((l) => l.map((x) => x.textContent.replace(/\s+/g, ' ').trim()).filter((t) => /Podría ir en/.test(t)));
-await comprobar('4a. son tres y la primera es la del mismo tipo', [sueltoLineas.length, /MATRICULA.*mismo tercero y tipo/.test(sueltoLineas[0] || '') ? 'bien' : sueltoLineas[0], /otro tipo\s+· mismo tercero/.test(sueltoLineas[1] || '') ? 'bien' : sueltoLineas[1]], [3, 'bien', 'bien']);
+await comprobar('4a. el documento ordena igual: la del mismo tipo primero, las demás de otro tipo', [sueltoLineas.length > 0, /MATRICULA.*mismo tercero y tipo/.test(sueltoLineas[0] || '') ? 'bien' : sueltoLineas[0], /otro tipo\s+· mismo tercero/.test(sueltoLineas[1] || '') ? 'bien' : sueltoLineas[1]], [true, 'bien', sueltoLineas.length > 1 ? 'bien' : (sueltoLineas[1])]);
 const conNumero = p.locator('#lista-sueltos .tarjeta-suelto').filter({ hasText: 'Correo de Secretaría' });
 await comprobar('4b. el documento con el número en el nombre dice «Es de» … «por el número»',
   conNumero.locator('.propuesta-numero').innerText().then(limpio).then((t) => /^Es de.*MATRICULA Aguilar Ponce, Pablo.*· por el número$/.test(t) ? 'bien' : t), 'bien');

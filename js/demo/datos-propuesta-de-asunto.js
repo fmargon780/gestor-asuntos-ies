@@ -1,11 +1,11 @@
 /* ============================================================
    demo/datos-propuesta-de-asunto.js — lo que necesita «Que la app proponga el asunto igual en correos y documentos» (fila 811,
    docs/811-RECONOCER-EL-ASUNTO.md) en la copia de pruebas, todo inventado:
-     - Iker Delgado Prieto (su tutor escribe desde tutor.iker@correo-demo.es) con dos asuntos abiertos: una MATRICULA (del tipo que
-       propone la app) y un CERTIFICADO (otro tipo);
-     - un correo de ese tutor que habla de la matrícula («Podría ir en» con los dos, el de matrícula primero);
+     - sin asuntos nuevos (para no mover los recuentos de otras pantallas): usa los que ya tiene Marina Aguilar Ponce (su tutora escribe desde
+       tutor.marina@correo-demo.es), con una MATRICULA abierta y otros de otro tipo;
+     - un correo de su tutora que habla de la matrícula («Podría ir en» con el de matrícula primero, «mismo tercero y tipo»);
      - un correo de otra dirección que lleva el número del asunto de Pablo solo en el cuerpo («Es de», «por el número»);
-     - un PDF suelto en «Por clasificar» con el número escolar de Iker (las mismas líneas «Podría ir en»).
+     - un PDF suelto en «Por clasificar» con el número escolar de Marina y la palabra matrícula (las mismas líneas «Podría ir en»).
    `Demo.propuestaDeAsunto.construir({ tipos, crearAsunto, hace, disco })` lo llama js/demo/datos.js, después de crear la bandeja.
    ============================================================ */
 (function () {
@@ -21,16 +21,12 @@
   }
 
   async function construir(o) {
-    var iker = Nombres.terceroAlumno({ nombre: 'Delgado Prieto, Iker', id: '2100005' });
-    if (o.tipos.MATRICULA) await o.crearAsunto(o.tipos.MATRICULA, 'ALUMNADO', iker, o.hace(3), {});
-    if (o.tipos.CERTIFICADO) await o.crearAsunto(o.tipos.CERTIFICADO, 'ALUMNADO', iker, o.hace(6), {});
-
     /* Los dos correos. */
     if (o.disco && o.disco.bandeja) {
       var uno = {
-        id: 'demo-correo-4', asunto: 'Dudas sobre la matrícula de mi hijo',
-        texto: 'Buenos días, quería preguntar qué falta para la matrícula de Iker. Gracias.',
-        de: { nombre: 'Tutor de Iker', correo: 'tutor.iker@correo-demo.es' }, correos: ['tutor.iker@correo-demo.es'],
+        id: 'demo-correo-4', asunto: 'Dudas sobre la matrícula de mi hija',
+        texto: 'Buenos días, quería preguntar qué falta para la matrícula de Marina. Gracias.',
+        de: { nombre: 'Rocío Ponce Duarte', correo: 'tutor.marina@correo-demo.es' }, correos: ['tutor.marina@correo-demo.es'],
         fecha: o.hace(0), fechaUltimo: o.hace(0), adjuntos: []
       };
       await Carpetas.guardarJson(o.disco.bandeja, uno.id + '.json', uno);
@@ -49,9 +45,12 @@
       }
     }
 
-    /* El PDF suelto, con el número escolar de Iker. */
-    await Carpetas.escribirBytes(App.E.abiertos, 'Escrito de la familia de Iker.pdf',
-      await pdf(['Escrito de la familia sobre la matrícula', 'Alumno: Delgado Prieto, Iker', 'Nº de identificación escolar 2100005']), 'application/pdf');
+    /* El PDF suelto, con el número escolar de Marina. */
+    await Carpetas.escribirBytes(App.E.abiertos, 'Escrito de la familia de Marina.pdf',
+      await pdf(['Escrito de la familia sobre la matrícula', 'Alumno: Aguilar Ponce, Marina', 'Nº de identificación escolar 2100001']), 'application/pdf');
+
+    /* Con `?latido=`, la bandeja ya hizo su primera mirada antes de que existieran estos dos correos: se mira otra vez. */
+    if (/[?&]latido=/.test(location.search) && window.Bandeja && Bandeja.mirarDeNuevo) await Bandeja.mirarDeNuevo(true);
   }
 
   window.Demo = window.Demo || {};
