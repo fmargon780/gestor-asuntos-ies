@@ -55,3 +55,7 @@ Aviso del botón de soporte, 2-dic-2026 10:48, pantalla «Ficha de un asunto» (
 ## Revisión y respuestas durante el trabajo
 
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- 4-dic-2026, Claude Code: hecho en la rama `claude/fila-857-refrescar-179638808819117` (commit 8a93a2f), publicada en la dirección de prueba (`App.VERSION` `4-dic-2026 · 13:01`). Fila grande: sigue `ESPERA TU VISTAZO`; quien la mire la fusiona en `main`.
+- `js/refrescar.js` (botón y repintado) y `css/refrescar.css`; la lectura de datos de «Entrar» pasó a `App.cargarDatosDelCentro` (`js/nucleo.js`), que ahora usan «Entrar» y «Refrescar». Repinta Inicio, ficha, Archivo, Personas, Herramientas y Ajustes; «Nuevo asunto» no se toca para no perder lo que se rellena. Prueba nueva `refrescar`.
+- Revisor aparte (copia juntada, local): APROBADA. No pudo ver el aviso rojo de fallo (en demostración no falla) ni que no sube la versión. Detalle que ya existía: lo escrito en la caja del registro se guarda al perder el foco, también al pulsar «Refrescar», y la caja conserva el texto.
+- Pruebas: `npm test` 459 ficheros; solo falla `fecha-de-registro` (ya fallaba en `main`: fila 855). `refrescar` pasó a la segunda por un fallo de la propia prueba (un guardado pisaba el cambio hecho por debajo); arreglado.
