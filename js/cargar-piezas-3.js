@@ -375,6 +375,8 @@
     'js/entrar-pasos.js',
     // Fila 731: pasar a la dirección nueva (botón en la de siempre y lista de carpetas por señalar en la nueva). Después de js/nucleo.js.
     'js/pasar-a-direccion-nueva.js',
+    // Fila 857: el botón «Refrescar» del menú (docs/857-BOTON-REFRESCAR.md). Después de js/nucleo.js.
+    'js/refrescar.js',
     // Fila 856: la última pieza. Quita la línea «Abriendo el Gestor…» y enciende «Entrar». Siempre la última de la lista 3.
     'js/abriendo-fin.js',
   ];
