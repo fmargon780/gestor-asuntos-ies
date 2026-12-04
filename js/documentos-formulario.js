@@ -222,6 +222,7 @@
       '<label class="etiqueta">Tipo de documento</label>' +
       '<select id="doc-tipo" class="campo">' + opcionesDeTipo(tipoInicial) + '</select>' +
       '<div id="doc-campos-tipo"></div>' +
+      (window.DocumentoFactura ? DocumentoFactura.html() : '') +   /* fila 810: «Nº de factura» */
       (opciones.desdeBandeja && window.DocumentoTareaBloque ? DocumentoTareaBloque.html() : '') +   /* fila 661: «¿De qué tarea es?» */
 
       '<label class="interruptor">' +
@@ -333,6 +334,7 @@
     }
     /* Fila 349: un PDF que entra, con hojas grandes o de más de 5 MB. */
     if (window.DocumentosPdf) DocumentosPdf.pintar(opciones, fichero);
+    if (window.DocumentoFactura) DocumentoFactura.montar(opciones, fichero);   /* fila 810: sin esperar a la lectura del PDF */
     N.refrescar();
   }
 

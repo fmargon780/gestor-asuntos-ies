@@ -86,7 +86,10 @@
     'js/actualizar-copia.js',
     'js/aviso-version-web.js',
     'js/registro-lector.js',
+    'js/lector-factura.js',   // fila 810: número y fecha de una factura; antes del lector
     'js/lector-documentos.js',
+    'js/facturas-repetidas.js',   // fila 810: avisar si la factura ya está guardada
+    'js/documentos-factura.js',   // fila 810: casilla «Nº de factura» del cuadro del nombre (la llaman documentos-formulario.js y documentos-guardar.js)
     'js/contexto-documentos.js',
     'js/documentos-sueltos-sugerencias.js',
     'js/documentos-sueltos-lector.js',

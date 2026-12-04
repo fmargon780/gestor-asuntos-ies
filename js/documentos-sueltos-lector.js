@@ -226,7 +226,8 @@
     grupo.innerHTML = '';
     var texto = textoDeLaPropuesta(propuesta);
     var botonAlta = botonDarDeAlta(propuesta, s);
-    if (!texto && !botonAlta) { grupo.parentNode && grupo.parentNode.removeChild(grupo); return; }
+    var repetida = window.FacturasRepetidas ? FacturasRepetidas.deAnalisis(propuesta) : null;   /* fila 810 */
+    if (!texto && !botonAlta && !repetida) { grupo.parentNode && grupo.parentNode.removeChild(grupo); return; }
 
     var sugerencias = (propuesta && propuesta.sugerencias) || [];
 
@@ -240,6 +241,9 @@
     sugerencias.forEach(function (sugerencia) {
       grupo.appendChild(lineaDeSugerencia(s, sugerencia));
     });
+
+    /* Fila 810: el aviso de factura repetida, debajo de lo leído; los botones de la tarjeta siguen igual. */
+    if (repetida) grupo.appendChild(FacturasRepetidas.aviso(repetida, propuesta.factura.numero));
 
     if (botonAlta) {
       var lineaAlta = document.createElement('div');
@@ -356,7 +360,7 @@
 
       if (resultados.hasOwnProperty(s.nombre)) {
         var propuesta = resultados[s.nombre];
-        var hayAlgo = textoDeLaPropuesta(propuesta) || (propuesta && propuesta.terceroDesconocido);
+        var hayAlgo = textoDeLaPropuesta(propuesta) || (propuesta && propuesta.terceroDesconocido) || (window.FacturasRepetidas && FacturasRepetidas.deAnalisis(propuesta));   /* fila 810 */
         if (!hayAlgo) return div;   /* nada que proponer: tarjeta como siempre */
         var grupo = document.createElement('div');
         grupo.className = 'tarjeta-propuesta';

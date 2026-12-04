@@ -388,8 +388,11 @@ var LectorDocumentos = (function () {
     var tipo = elegirTipo(palabrasDe(texto), contexto.tipos);
     var terceroDesconocido = elegirTerceroDesconocido(documentos, texto, contexto, tercero, tipo);
 
+    /* Fila 810: número y fecha de una factura (js/lector-factura.js); null si no lo parece. */
+    var factura = typeof LectorFactura !== 'undefined' ? LectorFactura.leer(texto, fecha, documentos, tercero, terceroDesconocido) : null;
+
     return { registro: registro, fecha: fecha, documentos: documentos,
-             tercero: tercero, tipo: tipo, terceroDesconocido: terceroDesconocido };
+             tercero: tercero, tipo: tipo, terceroDesconocido: terceroDesconocido, factura: factura };
   }
 
   return { analizar: analizar };
