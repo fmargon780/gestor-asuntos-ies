@@ -108,6 +108,27 @@ La regla general está en `docs/METODO-COMUN.md`, apartado 6. Lo propio de esta 
    termina con normalidad (para, y el siguiente lanzamiento coge la siguiente PENDIENTE). El mensaje final es el de
    `docs/METODO-COMUN.md` 6.8.
 
+## Lotes (prueba desde el 4-dic-2026)
+
+Un lote son dos o tres filas que tocan la misma parte de la app y se programan como un solo cambio, para
+pagar una sola vez el arranque, el revisor y la publicación, y construir una sola pieza donde las
+instrucciones construirían dos parecidas. Lo forma Claude desde el chat; la nota de cada fila del lote
+empieza por «lote <letra>: filas N y M».
+
+1. Si el encargo nombra una fila de un lote, o es la primera PENDIENTE de la cola, se hace el lote entero.
+   Todas sus filas se marcan EN CURSO en la misma subida. «Necesita la fila N» entre filas del mismo lote
+   no frena.
+2. Una sola rama, `lote-<letra>` (o la `claude/...` que permita el entorno). Se lee la instrucción de cada
+   fila. Donde dos instrucciones construyan lo mismo (una pantalla, una función), se hace una sola pieza
+   que cumpla las dos. Nada que no diga alguna de las instrucciones.
+3. Pruebas de lo tocado y las nuevas de todas las filas. Un solo revisor (apartado «El revisor»), con la
+   lista «Cómo lo comprueba el segundo revisor» de todas las filas grandes y «Qué mirar al terminar» de
+   las pequeñas; con que una fila sea grande, el lote es grande. Sus RECHAZADA, como en una fila.
+4. Una sola publicación. Todas las filas se marcan HECHA en la misma subida; la nota de cada una dice
+   «hecha en el lote <letra>». Los minutos (apartado de abajo) van solo en la primera fila, con «(lote)».
+5. Si una fila del lote se para (`docs/METODO-COMUN.md` 3), se para el lote entero: todas sus filas
+   quedan BLOQUEADA con la misma nota, y no se sube código a `main`.
+
 ## Los minutos de cada fila
 
 (Fila 842.) Claude Code apunta la hora (`date`) al empezar la fila, al terminar de programar, al terminar

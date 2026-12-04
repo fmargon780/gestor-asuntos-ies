@@ -52,6 +52,9 @@ En el diseño, el 3-dic-2026:
 - Datos de la demostración: añadir «Qué es» y materia a unos cuantos campos y dos o tres campos propios de «Del trámite» con materia (como en la pantalla de prueba).
 - Línea en `js/novedades.js`. Ficheros nuevos por debajo de 400 líneas.
 
+- **Lote A, con la fila 859** (Claude, 4-dic-2026): el panel de Ajustes › El centro › Campos se construye una
+  sola vez para las dos filas (ver la nota en `docs/859-CAMBIAR-Y-UNIR-CAMPOS.md`).
+
 ## Cómo lo comprueba el segundo revisor
 - En la demostración, abrir una plantilla de un tipo con plantillas › Retocar › señalar una palabra › «Cambiar por un campo variable…»: la ventana se abre por «De este tipo», con los campos que usa esa plantilla.
 - A la izquierda salen, en este orden: De este tipo, Persona, Tutores, Asunto, Documento, Fechas, Centro, Firmantes, Del trámite.
