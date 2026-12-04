@@ -182,6 +182,8 @@ Si necesitan cualquier documento del expediente, pueden pedirlo en la Secretarí
   `pruebas/baja-matricula.mjs`.
 - Línea en `js/novedades.js`.
 
+- **Pieza común (fila 871, 4-dic-2026):** lo de esta fila se escribe como un paquete en `datos-biblioteca/` y se aplica con la pieza de la fila 871. La marca de hecho, `ColaGuardado`, `SoloConsulta`, el «no pisar», buscar las tareas por su texto, esperar a lo previo y el registro de la pasada los pone la pieza: no se programan aquí. Lo que estas notas dicen de «la pasada» es el contenido del paquete.
+
 ## Cómo lo comprueba el segundo revisor
 
 - «Nuevo asunto» con un alumno y BAJA MATRICULA pide «Motivo de la baja» con dos opciones:

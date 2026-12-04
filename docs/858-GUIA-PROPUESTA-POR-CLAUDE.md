@@ -53,6 +53,8 @@ Lo que desaparece: nada.
 - Demostración: una propuesta de ejemplo para un tipo de la demo con la guía vacía y otra para un tipo con hitos, con un rótulo, un papel, un «Solo si» con dato nuevo y un tipo de documento nuevo (`docs/CASOS-DE-PRUEBA.md`). En demostración no se lee el fichero real.
 - `docs/contexto/` y `docs/CONTEXTO-CORTO.md` (sección 5): una línea con el fichero y su forma, para que Claude (chat) sepa dónde dejar las propuestas.
 
+- **Pieza común (fila 871, 4-dic-2026):** «Ponerla» aplica la propuesta con la pieza de la fila 871; la forma de la propuesta es la de su paquete. Lo propio de esta fila es dónde se lee la propuesta, las tarjetas, la vista y el botón.
+
 ## Cómo lo comprueba el segundo revisor
 - En Ajustes › Tipos de asunto, la tarjeta del tipo con propuesta dice «Guía propuesta por Claude»; un tipo sin propuesta no dice nada; Inicio no enseña nada nuevo.
 - Al pulsarla se abre la propuesta: lista a la izquierda con su rótulo, tarea elegida a la derecha con frase, papel y su recorrido, «Cómo se hace», «Cuándo se hace» y «Después se espera a». No se puede escribir ni arrastrar nada.

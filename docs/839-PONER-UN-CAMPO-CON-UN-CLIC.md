@@ -35,6 +35,8 @@ En el diseño, el 3-dic-2026:
 - `js/plantillas-documento-ajustes.js`: quitar el bloque de «Campos variables que se pueden usar en el Word» (`#tipo-pd-huecos`).
 - Línea en `js/novedades.js`.
 
+- **Pieza común (fila 873, 4-dic-2026):** meter el campo en un punto del párrafo, sin romper el formato, lo hace la pieza de la fila 873. Lo propio de esta fila: el menú, la ventana y guardar el cambio.
+
 ## Cómo lo comprueba el segundo revisor
 - En la demostración, Ajustes › un tipo con plantilla de Word › Retocar: pulsar entre dos palabras sale «Poner un campo aquí…»; elegir un campo: queda en amarillo en ese sitio.
 - Pulsar en una línea vacía del documento: el campo entra en esa línea.
