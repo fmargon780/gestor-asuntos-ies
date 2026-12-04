@@ -30,11 +30,58 @@
 .trabajo-izq #ficha-guia.explica { margin: 0; }
 .trabajo-columnas.encima { outline: 2px dashed var(--azul); outline-offset: -3px; }
 
-/* Con un documento abierto a la derecha, ocupa el sitio de la lista (js/ficha-trabajo-visor.js). */
-.trabajo-der.con-documento { overflow: hidden; display: flex; flex-direction: column; }
-.trabajo-der.con-documento .ficha-plegables { display: none; }
-.trabajo-der > #visor-lateral.en-trabajo,
-.trabajo-der > #word-visor.en-trabajo { flex: 1 1 0; min-height: 0; }
+/* Fila 804: con un documento abierto, tres columnas (tareas · documento · bloques) (js/ficha-trabajo-visor.js). */
+.trabajo-columnas { position: relative; }
+.trabajo-doc, .trabajo-tira { display: none; }
+.trabajo-columnas.con-doc { grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.6fr) minmax(280px, 0.8fr); }
+.trabajo-columnas.con-doc > .trabajo-izq { grid-column: 1; }
+.trabajo-columnas.con-doc > .trabajo-doc { grid-column: 2; display: flex; flex-direction: column; overflow: hidden; }
+.trabajo-columnas.con-doc > .trabajo-der { grid-column: 3; }
+.trabajo-doc > #visor-lateral.en-trabajo,
+.trabajo-doc > #word-visor.en-trabajo { flex: 1 1 0; min-height: 0; }
+.ficha-documento-fila.documento-abierto { background: #e3eefb; border-radius: 6px; box-shadow: inset 3px 0 0 var(--azul); }
+.boton-solo-doc { display: none; flex: 0 0 auto; padding: 5px 10px; font-size: 13px; }
+.en-trabajo .boton-solo-doc { display: inline-block; }
+/* «Solo el documento»: el documento a todo el ancho. */
+
+/* Pantalla estrecha: las tareas (y, más estrecha aún, los bloques) en una tira que se abre por encima del documento. */
+.trabajo-columnas.con-doc.tira-izq { grid-template-columns: 34px minmax(0, 1fr) minmax(280px, 0.8fr); }
+.trabajo-columnas.con-doc.tira-izq.tira-der { grid-template-columns: 34px minmax(0, 1fr) 34px; }
+.trabajo-columnas.con-doc:not(.solo-doc) > .trabajo-tira-izq { grid-column: 1; grid-row: 1; }
+.trabajo-columnas.con-doc:not(.solo-doc) > .trabajo-tira-der { grid-column: 3; grid-row: 1; }
+.trabajo-columnas.con-doc.tira-izq:not(.solo-doc) > .trabajo-tira-izq,
+.trabajo-columnas.con-doc.tira-der:not(.solo-doc) > .trabajo-tira-der {
+  display: block; writing-mode: vertical-rl; padding: 10px 4px; font: inherit; font-weight: 700; font-size: 14px; letter-spacing: .04em;
+  color: var(--azul); background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); cursor: pointer;
+}
+.trabajo-columnas > .trabajo-tira:hover { background: #f4f7fb; }
+.trabajo-columnas > .trabajo-tira:focus-visible { outline: 2px solid var(--azul); outline-offset: -2px; }
+.trabajo-columnas.con-doc.tira-izq > .trabajo-izq { display: none; }
+.trabajo-columnas.con-doc.tira-der > .trabajo-der { display: none; }
+.trabajo-columnas.con-doc.tira-izq.izq-abierta > .trabajo-izq,
+.trabajo-columnas.con-doc.tira-der.der-abierta > .trabajo-der {
+  display: block; position: absolute; grid-column: auto; grid-row: auto; top: 0; bottom: 0; z-index: 6; width: min(440px, calc(100% - 84px));
+  background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); box-shadow: 0 6px 22px rgba(20, 40, 70, .28);
+}
+.trabajo-columnas.con-doc.tira-izq.izq-abierta > .trabajo-izq { left: 38px; }
+.trabajo-columnas.con-doc.tira-der.der-abierta > .trabajo-der { right: 38px; }
+
+/* Los datos en la columna estrecha de la derecha (o en su tira abierta): una sola columna de grupos, y el valor no se parte letra a letra. */
+.trabajo-columnas.con-doc .trabajo-der .datos-grupos { grid-template-columns: minmax(0, 1fr); }
+.trabajo-columnas.con-doc .trabajo-der .datos-dl { grid-template-columns: minmax(0, max-content) minmax(0, 1fr); }
+.trabajo-columnas.con-doc .trabajo-der .datos-dl dd { overflow-wrap: break-word; word-break: normal; }
+
+/* «Solo el documento» gana a las tiras y a sus paneles abiertos (con la tira «Tareas» puesta, la rejilla de la tira ganaba y el documento quedaba en 34 px). */
+.trabajo-columnas.con-doc.solo-doc,
+.trabajo-columnas.con-doc.solo-doc.tira-izq,
+.trabajo-columnas.con-doc.solo-doc.tira-der,
+.trabajo-columnas.con-doc.solo-doc.tira-izq.tira-der { grid-template-columns: minmax(0, 1fr); }
+.trabajo-columnas.con-doc.solo-doc > .trabajo-doc { grid-column: 1; }
+.trabajo-columnas.con-doc.solo-doc > .trabajo-izq,
+.trabajo-columnas.con-doc.solo-doc > .trabajo-der,
+.trabajo-columnas.con-doc.solo-doc > .trabajo-tira,
+.trabajo-columnas.con-doc.solo-doc.tira-izq.izq-abierta > .trabajo-izq,
+.trabajo-columnas.con-doc.solo-doc.tira-der.der-abierta > .trabajo-der { display: none; }
 
 /* Los documentos de la carpeta, al lado de un hito: su marca y la casilla de adjuntar. */
 .ficha-documento-fila > .ficha-documento-marca { display: none; flex: 0 0 auto; margin: 0 2px 0 0; cursor: pointer; }
@@ -95,9 +142,8 @@
 
 /* Pantalla estrecha: una columna debajo de otra, y la página baja. */
 @media (max-width: 1100px) {
-  .trabajo-columnas { grid-template-columns: minmax(0, 1fr); height: auto !important; }
-  .trabajo-col { overflow: visible; }
-  .trabajo-der.con-documento { min-height: 70vh; }
+  .trabajo-columnas:not(.con-doc) { grid-template-columns: minmax(0, 1fr); height: auto !important; }
+  .trabajo-columnas:not(.con-doc) > .trabajo-col { overflow: visible; }
 }
 /* La barra de botones de «Documentos de la carpeta» (sin título propio: el título es el del bloque). */
 .ficha-titulo-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; font-size: 14px; }

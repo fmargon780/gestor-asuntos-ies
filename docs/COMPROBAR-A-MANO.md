@@ -409,4 +409,8 @@ Después de los pasos de `docs/TE-TOCA.md` (fila 411):
 - (Fila 782) Con un envío real por la Ventanilla Electrónica: poner un tipo con «A quién: Otro centro u organismo» y «Por dónde: Ventanilla Electrónica», registrar de salida el documento firmado y ver que «Enviado» se marca solo y la tarea queda hecha. (La demostración no tiene carpeta real: lo cubre `pruebas/tarea-de-papel.mjs`, apartado 25b.) [solo en: el instituto]
 
 - (Fila 783) En el centro real, con una guía «sin hitos» que tenga una tarea de papel seguida de «Copia a otra carpeta»: registrar el papel y ver que el fichero aparece en la carpeta y la tarea queda hecha; sin permiso sobre la carpeta, ver «Dar permiso». (La demostración no tiene carpetas reales; lo cubre `pruebas/guia-como-lista-de-tareas.mjs`, apartado 11.) [solo en: el instituto]
+
+- (Fila 804) Con un asunto real y el monitor ancho: abrir un documento y leer a la vez tareas, documento y datos; probar también una imagen y el documento abierto desde una tarea «Registrar». En el Chromebook, la tira «Tareas». (El revisor no pudo ver una imagen ni un documento abierto desde el bloque «Registro».)
 - (Fila 787) [SOLO FRANCISCO] En el instituto, con los datos reales: Herramientas → «Pasar los tipos al molde nuevo», abrir el bloque y mirar que «No encontrado» sale vacío (o solo con tipos que ese centro no tiene) antes de pulsar «Pasarlos».
+
+- (Fila 804) Un documento abierto desde un apunte del bloque «Registro» y un PDF o Word dentro de un asunto sin hitos: en la copia con datos inventados no hay ninguno que se pueda abrir.

@@ -145,7 +145,10 @@ var AyudasNucleo = AyudasNucleo || {};
     'verlo-al-lado-del-programa': 'Abre el documento al lado del programa para leerlo.',
     'volver-a-la-pantalla-anterior': 'Vuelve a la pantalla de donde venías.',
     'volver-a-los-hitos': 'Cierra la mesa de trabajo y vuelve a la lista de hitos del asunto.',
-    'volver-lista-documentos': 'Cierra el documento y vuelve a la lista de documentos de la carpeta.',
+    'volver-lista-documentos': 'Cierra el documento y vuelve a las dos columnas: las tareas y los bloques del asunto.',
+    'solo-el-documento': 'Esconde las tareas y los bloques y deja el documento a todo el ancho. Pulsado otra vez, los devuelve.',
+    'tira-tareas': 'Abre o pliega la columna de las tareas por encima del documento.',
+    'tira-datos': 'Abre o pliega la columna de los datos y demás bloques por encima del documento.',
     'ya-copiado': 'Esta dirección ya está copiada: no hace falta copiarla otra vez.',
     'ya-no-esta-en-las-listas': 'Ya no está en las listas del centro, pero se conserva hasta que lo quites.'
   };

@@ -75,7 +75,7 @@ var WordVisor = (function () {
     capa.className = 'word-visor oculto';
     capa.innerHTML =
       '<div class="word-visor-barra">' +
-        '<button type="button" class="boton word-visor-volver" data-ayuda-clave="volver-lista-documentos">← Carpeta</button>' +   /* fila 425: solo dentro de «Trabajo» */
+        '<button type="button" class="boton word-visor-volver" data-ayuda-clave="volver-lista-documentos">Cerrar el documento</button>' +   /* fila 425: solo dentro de «Trabajo» */
         '<span class="word-visor-nombre"></span>' +
         '<span class="word-visor-ruta"></span>' +
         '<span class="word-visor-botones">' +
@@ -113,7 +113,7 @@ var WordVisor = (function () {
     hoja.innerHTML = '<p class="explica">Abriendo…</p>';
     capa.classList.remove('oculto');
     document.body.classList.add('con-word-visor');
-    if (window.FichaTrabajoVisor) FichaTrabajoVisor.alAbrir();   /* fila 425: en la columna derecha de «Trabajo» */
+    if (window.FichaTrabajoVisor) FichaTrabajoVisor.alAbrir('word-visor');   /* fila 425: en la columna derecha de «Trabajo» */
     try {
       await pintar(hoja, blob);
     } catch (e) {
@@ -258,6 +258,7 @@ var WordVisor = (function () {
   }
 
   return { abrir: abrir, cerrar: cerrar, cerrarSiAbierto: cerrarSiAbierto, abierto: abierto,
+           nombre: function () { return actual ? actual.nombre : ''; },   /* fila 804: la fila marcada de la carpeta */
            nombrePdf: nombrePdf, hacerPdf: hacerPdf, pdfDe: pdfDe, pintarEn: pintarEn,
            guardarPdfAhora: function (opciones) { return guardarPdf(null, opciones); }, franja: franja };
 })();

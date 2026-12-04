@@ -88,7 +88,7 @@
 /* Fila 754 (devuelta): con «Pedido y factura» abierto, la columna derecha de la ficha gana ancho (la tabla entra entera); la tabla
    nunca se corta (se desplaza sola si aun así no cabe); «quitar de esta factura» es un enlace como los demás. */
 @media (min-width: 1101px) {
-  .trabajo-columnas:has(.ficha-plegable[data-tarjeta="pedido"].abierto) { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); }
+  .trabajo-columnas:not(.con-doc):has(.ficha-plegable[data-tarjeta="pedido"].abierto) { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); }
 }
 .mf-bloque { overflow-x: auto; }
 .mf-bloque .mf-tabla th:last-child { min-width: 130px; }
