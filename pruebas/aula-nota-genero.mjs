@@ -37,7 +37,7 @@ await comprobar('2. la parte para devolver firmada sigue al padre (tutor legal 1
 await comprobar('3. sin «el alumna», «derivarlo/la» ni barras de género', [/\bel alumna\b|derivarlo\/la|alumno\/a|hijos\/as|tutor\/a/.test(a)], [false]);
 const b = await nota({ tercero: 'H', tutor1: 'M' });
 await comprobar('4. con un alumno y su madre: «el alumno», «derivarlo», y la parte firmada en femenino', [/el alumno no realiza/.test(b), /derivarlo al Aula/.test(b), /Dña\. .* como madre o tutora legal de .* quedo enterada de los/.test(b)], [true, true, true]);
-await comprobar('5. el compromiso habla de «tutores legales» y del tutor o la tutora del grupo', [/\(o tutores legales\)/.test(a), /con el tutor o la tutora de nuestro hija/.test(a), /con su hija\./.test(a)], [true, true, true]);
+await comprobar('5. el compromiso habla de «tutores legales» y del tutor o la tutora del grupo', [/\(o tutores legales\)/.test(a), /con el tutor o la tutora de nuestra hija/.test(a), /con su hija\./.test(a), /nuestro hija/.test(a), (a.match(/nuestra hija/g) || []).length], [true, true, true, false, 2]);
 const c = await nota({});
 await comprobar('6. sin saber el sexo, se queda como está escrito', [/el alumno\/a no realiza/.test(c), /derivarlo\/la/.test(c)], [true, true]);
 
