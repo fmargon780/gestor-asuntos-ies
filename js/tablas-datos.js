@@ -257,6 +257,11 @@ var TablasDatos = (function () {
       var dePersonas = window.TablaPersonas && TablaPersonas.deHueco(h);
       if (dePersonas) {
         var gente = dePersonas.personas ? await dePersonas.personas(asunto) : [];
+        if (gente === null) {   /* fila 806: un hueco que solo vale en cierto asunto (el del grupo), en amarillo en los demás */
+          faltan.push(dePersonas.falta || dePersonas.nombre);
+          valores.datosTablas[U.normalizar(h)] = Docx.MARCA_FALTA(dePersonas.falta || dePersonas.nombre);
+          continue;
+        }
         buffer = (await TablaPersonas.ponerEn(buffer, h, gente, dePersonas)).bytes;
         continue;
       }

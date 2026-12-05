@@ -76,7 +76,9 @@ var CamposLista = (function () {
     'telefono del centro': ['Centro', 'Centro de datos', 'Datos del centro', 'Teléfono'],
     'correo del centro': ['Centro', 'Centro de datos', 'Datos del centro', 'Correo común'],
     'horario de atencion': ['Centro', 'Centro de datos', 'Datos del centro', 'Horario de atención al público'],
-    'horario lectivo': ['Centro', 'Centro de datos', 'Datos del centro', 'Horario lectivo']
+    'horario lectivo': ['Centro', 'Centro de datos', 'Datos del centro', 'Horario lectivo'],
+    /* Fila 806: la tabla de las personas del asunto de grupo (una página por unidad); sus columnas se escriben al ponerla. */
+    '{TABLA PERSONAS DEL GRUPO: Apellidos y nombre | Nº escolar | Unidad}': ['Asunto', 'El asunto', 'Personas del grupo', 'Una página por unidad. «Apellidos y nombre», «Nº escolar» y «Unidad» se rellenan solas; las demás columnas salen en blanco']
   };
 
   /* Fila 629: los cinco datos de siempre del asunto, que cada tipo pide (o no) al crear (`datosAlCrear`). */
@@ -173,7 +175,7 @@ var CamposLista = (function () {
 
     (e.huecos || []).forEach(function (h) {
       if (MODELOS.indexOf(h.clave) !== -1) return;
-      var c = /^\{(DATO|TABLA) /.test(h.clave) ? deDato(h) : deHueco(h);
+      var c = /^\{(DATO|TABLA) /.test(h.clave) && !MAPA[h.clave] ? deDato(h) : deHueco(h);   /* fila 806: la de las personas del grupo lleva su sitio en MAPA */
       if (c.origen === 'Tabla de datos') c.clases = [];
       anadir(c);
     });

@@ -85,7 +85,21 @@ var CamposElegir = (function () {
     abierto = { capa: capa, tecla: tecla };
     capa.addEventListener('mousedown', function (ev) { if (ev.target === capa) cerrar(); });
 
-    function elegir(campo) { cerrar(); ctx.alElegir(campo, st.para); }
+    /* Fila 806: la tabla de las personas del grupo pide sus columnas (las que no son datos salen en blanco). */
+    async function elegir(campo) {
+      cerrar();
+      if (campo && /^\{\{TABLA PERSONAS DEL GRUPO:/i.test(campo.marca || '')) {
+        var inicio = 'Apellidos y nombre | Sí | No | Firma';
+        var ok = await U.preguntar('Tabla de las personas del grupo',
+          '<p>Columnas, separadas por barras (|)</p><input type="text" id="ce-columnas" class="entrada" value="' + esc(inicio) + '" style="width:100%">' +
+          '<p class="ayuda">«Apellidos y nombre», «Nº escolar» y «Unidad» se rellenan solas; las demás columnas salen en blanco.</p>', 'Poner');
+        var caja = document.getElementById('ce-columnas');
+        var cols = ok && caja ? caja.value.split('|').map(function (x) { return x.trim(); }).filter(Boolean) : null;
+        if (!ok) return;
+        campo = Object.assign({}, campo, { marca: '{{TABLA PERSONAS DEL GRUPO: ' + (cols && cols.length ? cols.join(' | ') : inicio) + '}}' });
+      }
+      ctx.alElegir(campo, st.para);
+    }
     function porId(id) { return lista.filter(function (c) { return c.id === id; })[0]; }
 
     /* Los ejemplos se calculan una vez, al abrir: así filtrar al escribir es inmediato y Enter elige siempre lo que se ve. */

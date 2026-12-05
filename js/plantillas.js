@@ -182,6 +182,7 @@ var Plantillas = (function () {
     { clave: '{TABLA CONSEJO ESCOLAR}', etiqueta: 'Tabla de periodos como miembro del Consejo Escolar: sector, cargo, nombramiento y cese' },
     { clave: '{TABLA ACTIVIDADES EXTRAESCOLARES}', etiqueta: 'Tabla de las actividades extraescolares realizadas: fecha, actividad, lugar y participación (y horas)' },
     { clave: 'actividades periodo', etiqueta: 'El periodo de «Actividades desde» y «Actividades hasta»: «, entre el … y el …»' },
+    { clave: '{TABLA PERSONAS DEL GRUPO: Apellidos y nombre | Nº escolar | Unidad}', etiqueta: 'Tabla de las personas del grupo' },
     { clave: '{TABLA TUTORIAS}', etiqueta: 'Tabla de periodos de tutoría: cargo, curso, toma de posesión y cese' },
     { clave: '{DATO tabla: columna}', etiqueta: 'Un dato suelto de una tabla de datos (el de su curso más reciente)' },
     { clave: '{TABLA tabla: columna | columna}', etiqueta: 'Una tabla de datos entera, con esas columnas' }

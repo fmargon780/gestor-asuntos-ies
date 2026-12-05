@@ -417,3 +417,5 @@ Después de los pasos de `docs/TE-TOCA.md` (fila 411):
 
 - (Fila 805, 4-dic-2026) La demo no trae «Aviso de recogida del título» ni «Matrícula con horario»: el revisor no pudo ver que el horario sale sin preguntar en esos dos documentos, ni con una plantilla vieja `{campo:Horario de atención al público}`, ni que con los horarios vacíos se pregunta como antes. Solo lo cubre la prueba `horarios-del-centro`. Mirar con datos reales cuando Francisco escriba los horarios en el Centro de datos.
 - (Fila 810) Con un correo real de la bandeja que traiga una factura adjunta ya guardada, ver que su tarjeta lleva la línea roja «Factura repetida…». En la demostración no se puede ver.
+
+- (Fila 806, 5-dic-2026) Imprimir la «Relación del grupo para firmar» de un asunto de grupo real y mirar que cada unidad sale en su hoja, con el título y el centro arriba en todas las hojas y la fila de títulos repetida si la tabla pasa de página. El revisor solo vio el contenido del .docx y el visor de la app.

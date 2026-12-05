@@ -11,7 +11,9 @@
      Da de alta un hueco `{{TABLA <nombre>: col | col | …}}`. `columnas` son las de
      fábrica (sin nada tras los dos puntos); `porUnidad` es lo de fábrica de ese
      hueco, y el texto «<nombre> POR UNIDAD» / «<nombre> SIN UNIDADES» lo cambia.
-   - `deHueco(textoDelHueco)` -> { nombre, columnas, porUnidad, personas } o null
+     Fila 806: `falta` (texto) y `personas` que devuelve `null` = el hueco no vale en este asunto:
+     js/tablas-datos.js lo deja en amarillo «[falta: <falta>]».
+   - `deHueco(textoDelHueco)` -> { nombre, columnas, porUnidad, personas, falta } o null
      si el hueco no es de ninguno de los registrados (lo llama js/tablas-datos.js).
    - `ponerEn(buffer, textoDelHueco, personas, { columnas, porUnidad })`
      -> Promise<{ bytes, encontrado }>: pone la(s) tabla(s) en el sitio del hueco.
@@ -100,7 +102,7 @@
     if (!r) return null;
     var columnas = (m[2] || '').split('|').map(function (c) { return c.trim(); }).filter(Boolean);
     return { nombre: r.nombre, columnas: columnas.length ? columnas : (r.def.columnas || []).slice(),
-      porUnidad: porUnidad === null ? !!r.def.porUnidad : porUnidad, personas: r.def.personas || null };
+      porUnidad: porUnidad === null ? !!r.def.porUnidad : porUnidad, personas: r.def.personas || null, falta: r.def.falta || '' };
   }
 
   async function ponerEn(buffer, textoDelHueco, personas, opciones) {
