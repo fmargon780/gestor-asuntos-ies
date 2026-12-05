@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "baja-fallecimiento",
+  "fuente": "docs/844-BAJA-POR-FALLECIMIENTO.md (fila 844, 5-dic-2026). Lo aplica js/baja-fallecimiento.js una vez por centro, con la pieza de la fila 871 (docs/contexto/PAQUETES-DE-TIPO.md); el correo nuevo está en plantillas/correo-fallecimiento-servicios-sociales.md.",
+  "tipo": "Baja de matrícula",
+  "necesita": { "marcas": ["paquete-baja-a-peticion.json"] },
+  "valores": [
+    { "campo": "Motivo de la baja", "anadir": ["Fallecimiento"] }
+  ],
+  "plantillas": {
+    "indice": "BAJA MATRICULA"
+  },
+  "guia": [
+    { "accion": "cambiar", "texto": "Dar de baja en Séneca con su fecha",
+      "comoSeHace": "En la matrícula del alumno, con la fecha de efectos. En la baja a petición, la del día en que firma Dirección. En la baja por fallecimiento, la fecha es la del fallecimiento.",
+      "antes": { "comoSeHace": "En la matrícula del alumno, con la fecha de efectos. En la baja a petición, la del día en que firma Dirección." } },
+    { "accion": "cambiar", "texto": "Avisar a Jefatura y a la tutoría del grupo",
+      "soloSi": { "campo": "Motivo de la baja", "valores": ["Traslado al extranjero", "A petición del alumno"] } },
+    { "accion": "cambiar", "texto": "Comunicar la baja a Servicios Sociales",
+      "soloSi": { "campo": "Protocolo de absentismo iniciado", "valores": ["Sí"], "ademas": [{ "campo": "Motivo de la baja", "valores": ["Traslado al extranjero", "A petición del alumno"] }] },
+      "antes": { "soloSi": { "campo": "Protocolo de absentismo iniciado", "valores": ["Sí"] } } },
+    { "accion": "cambiar", "texto": "Certificado de devolución de libros",
+      "soloSi": { "campo": "Enseñanza del alumno", "valores": ["E.S.O."], "ademas": [{ "campo": "Motivo de la baja", "valores": ["Traslado al extranjero", "A petición del alumno"] }] },
+      "antes": { "soloSi": { "campo": "Enseñanza del alumno", "valores": ["E.S.O."] } } },
+    { "accion": "anadir", "detras": "Dar de baja en Séneca con su fecha",
+      "tarea": { "texto": "Cerrar los demás asuntos abiertos del alumno",
+        "soloSi": { "campo": "Motivo de la baja", "valores": ["Fallecimiento"] },
+        "comoSeHace": "Busca al alumno en Asuntos abiertos. Cierra sus demás asuntos sin enviar nada a la familia. Se marca a mano." } },
+    { "accion": "anadir",
+      "tarea": { "texto": "Comunicar el fallecimiento a Servicios Sociales",
+        "soloSi": { "campo": "Protocolo de absentismo iniciado", "valores": ["Sí"], "ademas": [{ "campo": "Motivo de la baja", "valores": ["Fallecimiento"] }] },
+        "comoSeHace": "Antes, relacionar a Servicios Sociales con el asunto. Con Enviar ▾, el correo «Fallecimiento · Servicios Sociales»; se marca a mano." } }
+  ]
+}

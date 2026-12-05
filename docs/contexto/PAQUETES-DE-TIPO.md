@@ -64,3 +64,8 @@ en el resultado. Si algo falla a medias no hay marca y la próxima pasada sigue 
 ## Fila 808
 
 - Un paquete es para **un** tipo: la fila 808 usa dos, `anulacion-matricula.json` (ANULACIÓN MATRÍCULA, con `cambiar`, dos `anadir` encadenados con `detras` y un `quitar`) y `traslado-autorizacion.json` (TRAS. MATR. VIVA, un `anadir` con `antesDe`), aplicados seguidos por `js/anulacion-traslado.js`. Sin `lista`: los dos tipos ya tenían lista de tareas (fila 787). `necesita.marcas` espera a `solicitud-resolucion.json` (fila 802) y a `molde-nuevo.json` (fila 787).
+## Añadidos de la fila 844
+
+- El `soloSi` de una tarea que se añade (`anadir`) puede llevar `ademas` (otras condiciones a la vez, `js/solo-si.js`); `MoldeNuevoAplicar._tareaDe` lo copia. En `cambiar`, el `soloSi` nuevo ya se copiaba tal cual.
+- Ejemplo: `datos-biblioteca/baja-fallecimiento.json`, aplicado por `js/baja-fallecimiento.js` una vez al entrar (8 s después, tras la pasada de la 807); `necesita.marcas` espera a `paquete-baja-a-peticion.json`. Solo `valores`, `plantillas.indice` y `guia` (cuatro `cambiar` y dos `anadir`).
+

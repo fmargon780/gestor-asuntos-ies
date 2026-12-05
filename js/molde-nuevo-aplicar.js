@@ -151,6 +151,7 @@ var MoldeNuevoAplicar = (function () {
     if (t.comoSeHace) g.comoSeHace = t.comoSeHace;
     if (t.papel) g.papel = t.papel;
     if (t.soloSi) g.soloSi = { campo: t.soloSi.campo, valores: (t.soloSi.valores || []).slice() };
+    if (t.soloSi && (t.soloSi.ademas || []).length) g.soloSi.ademas = t.soloSi.ademas.map(function (y) { return { campo: y.campo, valores: (y.valores || []).slice() }; });   /* fila 844: dos condiciones a la vez */
     if (t.esperaA) { var id = M.idDeEspera(t.esperaA, ajustes); if (id) { g.esperaA = id; if (t.naceEsperando) g.naceEsperando = true; } }   /* fila 864: nace esperando */
     if (t.copiar) { g.accion = 'copiar'; g.receta = { carpeta: '', carpetaId: '', patron: t.copiar.nombre || '' }; }
     return g;
