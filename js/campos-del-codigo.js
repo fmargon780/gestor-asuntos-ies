@@ -56,7 +56,7 @@ var CamposDelCodigo = (function () {
     'h:{LO QUE FALTA}': { que: 'Lo que hay que reunir, cuando se pide desde un hito.', grupo: 'Asunto' },
     'h:hito': { que: 'Hito desde el que se genera el documento o se avisa.', grupo: 'Asunto' },
     'h:plazo del hito': { que: 'Fecha límite de ese hito.', grupo: 'Asunto' },
-    'h:formularios': { que: 'Formularios oficiales del tipo y de sus hitos, uno por línea.', grupo: 'Asunto' },
+    'h:formularios': { que: 'Impresos del tipo y de sus hitos, uno por línea.', grupo: 'Asunto' },
     'h:registro': { que: 'Número de registro de Séneca del asunto.', grupo: 'Documento' },
     'h:fecha de registro': { que: 'Fecha de registro de ese mismo documento.', grupo: 'Documento' },
     'h:tipo de documento': { que: 'Tipo del documento que se genera o se registra.', grupo: 'Documento' },
