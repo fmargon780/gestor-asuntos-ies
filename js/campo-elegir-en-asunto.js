@@ -38,7 +38,9 @@ var CampoElegirEnAsunto = (function () {
     var donde = hito ? { hito: hito.marca, titulo: hito.titulo || '' } : (paraElegido === 'general' ? 'general' : 'crear');
     var para = paraElegido === 'aqui' || !paraElegido ? 'aqui' : 'guia';
     await CampoColocar.colocar(a, entrada, donde, para);
-    U.aviso(CampoColocar.aviso(campo.nombre, donde, para), 'bueno');
+    /* Fila 840: en un asunto de lista de tareas el dato queda apuntado para repasarlo en la guía (fila 824). */
+    if (!hito && window.CambiosAsuntos && CambiosAsuntos.esDeLista(a)) U.aviso('Añadido a este asunto. Queda apuntado para repasarlo en la guía.', 'bueno');
+    else U.aviso(CampoColocar.aviso(campo.nombre, donde, para), 'bueno');
   }
 
   /* `hito` (como en js/campos-de-hito.js): { marca, titulo, enGuia } si se abre desde un hito. */

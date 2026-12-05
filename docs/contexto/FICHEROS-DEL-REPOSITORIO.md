@@ -740,3 +740,10 @@ de `App` va después del fichero que lo define.
 - `js/medidas.js`, `js/medidas-enganches.js`, `js/medidas-enviar.js`, `js/medidas-pantalla.js`, `css/medidas.css` (fila 332): el apuntador de medidas, sus enganches, el envío diario al buzón y la tarjeta de Herramientas. Prueba: `pruebas/medidas.mjs`.
 - `js/base-filas.js`, `js/base.js`, `js/base-poner-al-dia.js`, `js/base-pantalla.js` (fila 334): las tablas para informes (código de persona y filas, escribir y leer los apuntes, poner al día lo archivado, tarjeta de Herramientas). Prueba: `pruebas/base.mjs`.
 - `js/candidaturas-actas.js`, `plantillas/acta-mesa-*.md` (fila 813): «Actas» de la tarjeta «Candidaturas» (ventana, datos guardados y huecos del acta de la mesa electoral).
+| `js/datos-del-tipo.js` | Fila 840: `DatosDelTipo`, la parte pura de «Datos del asunto» (las dos tablas del tipo, migración, casilla «Pedir al crear», añadir y quitar, filas de un asunto) |
+| `js/datos-del-tipo-leer.js` | Fila 840: `DatosDelTipoLeer`, qué datos usan las plantillas y la guía de un tipo y los datos de un asunto con su valor |
+| `js/datos-del-tipo-guardar.js` | Fila 840: `DatosDelTipoGuardar`, guarda los datos de un tipo en `campos.json` por su cola, con copia previa única |
+| `js/ajustes-tipo-datos.js` | Fila 840: `AjustesTipoDatos`, el bloque «Datos del asunto» de la pantalla de un tipo |
+| `js/asunto-datos-filas.js` | Fila 840: `AsuntoDatosFilas`, los datos de las plantillas y lo vacío en amarillo en el bloque «Datos» de la ficha |
+| `pruebas/datos-del-tipo.mjs` | Fila 840: prueba de las piezas puras de «Datos del asunto» |
+| `pruebas/datos-del-tipo-pantalla.mjs` | Fila 840: prueba en Chromium del bloque «Datos del asunto» y de la ficha (FACTURA de la demostración) |

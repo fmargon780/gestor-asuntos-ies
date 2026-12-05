@@ -121,9 +121,9 @@ await abrirBloque('Datos');
 await pagina.waitForTimeout(500);
 await comprobar('6. abierto: la alumna, contacto y campos de este asunto',
   textos('#ficha-datos-bloque .datos-grupo h4'), ['La alumna', 'Contacto', 'Campos de este asunto']);
-await comprobar('6. «Ver todo», «Elegir qué se ve plegado», «+ Añadir campo»',
-  pagina.evaluate(() => Array.from(document.querySelectorAll('#ficha-datos-bloque button')).map((b) => b.textContent.trim()).filter((t) => /Ver todo|Elegir qué se ve plegado|Añadir campo/.test(t))),
-  ['Ver todo', 'Elegir qué se ve plegado', '+ Añadir campo']);
+await comprobar('6. «Ver todo», «Elegir qué se ve plegado», «+ Añadir dato»',
+  pagina.evaluate(() => Array.from(document.querySelectorAll('#ficha-datos-bloque button')).map((b) => b.textContent.trim()).filter((t) => /Ver todo|Elegir qué se ve plegado|Añadir dato/.test(t))),
+  ['Ver todo', 'Elegir qué se ve plegado', '+ Añadir dato']);
 await comprobar('6. «Abierto el… · quién» al pie', pagina.evaluate(() => /^Abierto el \d\d\/\d\d\/\d{4}/.test(document.querySelector('#ficha-datos-bloque .datos-pie').textContent)), true);
 await comprobar('6. abierto no repite la línea plegada', pagina.evaluate(() => getComputedStyle(document.querySelector('[data-resumen-bloque="datos"]')).display), 'none');
 await pagina.locator('#ficha-datos-bloque button', { hasText: 'Ver todo' }).click();

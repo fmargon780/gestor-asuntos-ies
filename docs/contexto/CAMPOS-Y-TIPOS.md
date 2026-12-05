@@ -447,3 +447,19 @@ En Ajustes › El centro › Campos, un campo del centro (manual o hecho a parti
   un calculado parte del que desaparece. Límites: los `soloSi` de los hitos ya copiados en asuntos abiertos (`hitos.json`) y las cabeceras
   de Word no se reescriben.
 - Demostración: `js/demo/datos-cambiar-campos.js` (sin asuntos nuevos).
+
+### Datos del asunto: el tipo y el asunto ven solos los datos de sus plantillas (5-dic-2026, fila 840, `docs/840-DATOS-DEL-TIPO-Y-DEL-ASUNTO.md`)
+
+Pantalla aprobada: `docs/pantallas/822.html` (pestañas «2 · En el tipo de asunto» y «3 · En el asunto»). Piezas, todas en `js/cargar-piezas-3.js`:
+- Puras: `DatosDelTipo` (`js/datos-del-tipo.js`): los cinco datos de siempre (`CINCO`: curso, descripción, límite, quién lo pide, vía; viven en `datosAlCrear`
+  y `datosAnadidos` del tipo, no en `porTipo`), `clasificar` (las dos tablas), `migrar`, `ponerPide`, `anadir`, `quitar`, `filasDeAsunto`.
+- Con disco: `DatosDelTipoLeer` (qué datos usan las plantillas y la guía del tipo; los datos de un asunto con su valor o «falta») y `DatosDelTipoGuardar`
+  (`cambiar(tipo, mutar)` por `App.enFila('campos.json')` y `Campos.guardarDatosDelTipo`: una sola escritura de `porTipo`, `datosAlCrear` y `datosAnadidos`;
+  copia previa `campos-antes-de-datos-del-tipo.json`, una sola vez; `migrar`).
+- Pantallas: `AjustesTipoDatos` (el bloque «Datos del asunto» de Ajustes › tipo, que sustituye a «Campos» y a «Datos de siempre»; la sección sigue con el id
+  `campos`) y `AsuntoDatosFilas` (en «Datos» de la ficha: los datos de las plantillas salen solos, lo vacío en amarillo con su casilla «Falta: escríbelo aquí»,
+  al escribirlo `DatosDelAsunto.guardar` + «Guardado en el asunto.» + nota automática; lo que viene solo, «· viene solo»; también los «solo aquí» vacíos, con su ⋮).
+- Una entrada de `porTipo` lleva `aMano: true` (añadida con «+ Añadir dato») o `dePlantilla: true` (viene de una plantilla; no se enseña dos veces); «Pedir al
+  crear» es no llevar `sinPedirAlCrear`. «Obligatorio» ya no se enseña ni se exige (se conserva en el fichero). La migración deja pedido lo que ya se pedía.
+- «Pedirlo antes» desaparece de «Faltan datos» (`DatosDelAsuntoVista`); «+ Añadir campo» de la ficha pasa a «+ Añadir dato» (misma ventana de elegir).
+- Pruebas: `pruebas/datos-del-tipo.mjs` (puras) y `pruebas/datos-del-tipo-pantalla.mjs` (Chromium, demostración de la fila 859: FACTURA).

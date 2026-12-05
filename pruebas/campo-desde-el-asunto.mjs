@@ -129,7 +129,7 @@ await comprobar('1. el recuadro «Campos de este asunto» lleva el botón (fila 
     enRecuadro: !!document.querySelector('#ficha-datos-bloque .datos-grupo.ancho #ficha-campo-anadir'),
     titulo: document.querySelector('#ficha-datos-bloque .datos-grupo.ancho > h4').textContent.trim(),
     viejo: document.body.textContent.indexOf('Datos del trámite') !== -1 })),
-  { boton: '+ Añadir campo', enRecuadro: true, titulo: 'Campos de este asunto', viejo: false });
+  { boton: '+ Añadir dato', enRecuadro: true, titulo: 'Campos de este asunto', viejo: false });
 await abrirVentana();
 await comprobar('1. sale «Elegir un campo», con los campos del grupo «Asunto» y el desplegable «Para»',
   pagina.evaluate(() => ({ titulo: document.querySelector('.capa-campos .campos-elegir-titulo h3').textContent,

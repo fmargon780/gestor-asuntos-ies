@@ -343,7 +343,7 @@ window.CampoDesdeElAsunto = (function () {
   function botonTituloHtml() {
     var N = window.FichaNucleo;
     if (N && N.modoActual !== 'abierto') return '';
-    return ' <button type="button" class="boton ficha-campo-anadir" id="ficha-campo-anadir">+ Añadir campo</button>';
+    return ' <button type="button" class="boton ficha-campo-anadir" id="ficha-campo-anadir">+ Añadir dato</button>';
   }
 
   /* Tras pintar la ficha: engancha el botón y los «⋮». */
@@ -352,6 +352,7 @@ window.CampoDesdeElAsunto = (function () {
     /* Fila 530: «+ Añadir campo» abre la ventana de elegir (js/campo-elegir-en-asunto.js). */
     if (b) b.onclick = function () { if (window.CampoElegirEnAsunto) CampoElegirEnAsunto.abrir(a); else abrir(a); };
     if (window.FichaCamposListaVacia) FichaCamposListaVacia.alPintar(caja, a);   /* fila 592 */
+    if (window.AsuntoDatosFilas) AsuntoDatosFilas.alPintar(caja, a);   /* fila 840: los vacíos que se escriben aquí */
     if (window.CambiarDato) CambiarDato.alPintar(caja, a);   /* fila 837 */
     Array.prototype.forEach.call(caja.querySelectorAll('.campo-aqui-menu'), function (boton) {
       var clave = boton.dataset.clave;

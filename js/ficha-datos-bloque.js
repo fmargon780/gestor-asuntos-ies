@@ -309,6 +309,8 @@ var FichaDatosBloque = (function () {
     pintarCuerpo(a);
     if (datos) pintarLinea();
     var mio = ++turno;
+    /* Fila 840: los datos de las plantillas del tipo se leen aparte y, si son otros, se repinta «Campos de este asunto». */
+    if (window.AsuntoDatosFilas) AsuntoDatosFilas.cargar(a, function () { if (mio === turno && asuntoClave === a.nombre) U.conservandoLoEscrito($('ficha-datos-bloque'), function () { pintarCuerpo(a); }); });
     var siempre = FichaTercero.datosBasicos(a).then(async function (d) {
       if (mio !== turno || !d.persona) return;
       var cargado = window.FichaDatosFavoritos ? await FichaDatosFavoritos.cargar(a) : { fuente: null };

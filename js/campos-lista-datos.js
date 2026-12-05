@@ -158,6 +158,6 @@ var CamposListaDatos = (function () {
     } catch (e) { return ''; }
   }
 
-  return { entrada: entrada, lista: lista, personas: personas, ejemplo: ejemplo, fechaDelFichero: fechaDelFichero };
+  return { entrada: entrada, lista: lista, camposDeSoloSi: camposDeSoloSi, personas: personas, ejemplo: ejemplo, fechaDelFichero: fechaDelFichero };
 })();
 window.CamposListaDatos = CamposListaDatos;

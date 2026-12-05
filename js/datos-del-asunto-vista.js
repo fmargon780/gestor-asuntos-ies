@@ -4,15 +4,13 @@
    puntos 3, 4, 5 y 7; pantalla docs/pantallas/518.html, «En un asunto»).
 
    Una fila por dato (`DatosDePlantilla`): el que existe, con su valor; el
-   que falta, con una caja para escribirlo y «Pedirlo antes». Lo escrito se
+   que falta, con una caja para escribirlo. Lo escrito se
    guarda en el asunto al salir de la caja (`DatosDelAsunto.guardar`) y
    ninguna otra plantilla lo vuelve a pedir. Un dato ya escrito en el asunto
    se puede cambiar: los documentos ya generados no cambian, el siguiente
    que se genere usa el valor nuevo.
 
-   «Pedirlo antes» abre debajo dos desplegables: dónde se pide (al crear el
-   asunto, la parte general sin pedirlo al crear, o un hito) y para quién
-   (este asunto y los siguientes, o solo este asunto) (js/campo-colocar.js).
+   Fila 840: «Pedirlo antes» ya no está; para pedir un dato al crear el asunto, la casilla del tipo (Ajustes › el tipo › Datos del asunto).
 
    Lo usan la tarea de generar o comunicar (js/datos-de-la-tarea.js), el
    cuadro de Correo y el de Séneca (js/datos-del-asunto-cuadro.js) y la ventana
@@ -46,7 +44,7 @@ var DatosDelAsuntoVista = (function () {
     return '<div class="dap-fila' + (d.falta ? ' dap-falta' : '') + '" data-nombre="' + esc(d.nombre) + '">' +
       '<label class="dap-nombre" for="' + id + '">' + esc(d.nombre) + '</label>' +
       (editable ? '<span class="dap-valor">' + controlHtml(d, id) + '</span>' : '<span class="dap-valor dap-fijo">' + esc(d.valor) + '</span>') +
-      (d.falta && !o.soloLectura && o.pedirAntes !== false ? '<button type="button" class="boton boton-chico dap-antes-boton" data-nombre="' + esc(d.nombre) + '">Pedirlo antes</button>' : '<span></span>') +
+      '<span></span>' +
       '</div>';
   }
 
@@ -67,43 +65,6 @@ var DatosDelAsuntoVista = (function () {
       (o.sinResumen ? '' : '<div class="pequeno suave dap-resumen">' + resumenHtml(datos, o.titulo) + '</div>') +
       datos.map(function (d, i) { return filaHtml(d, prefijo, i, o); }).join('') +
       '<div class="dap-antes-caja"></div></div>';
-  }
-
-  /* ---------- «Pedirlo antes» ---------- */
-
-  function opcionesPara(sitio, a) {
-    var s = CampoColocar.sitiosPara(a).filter(function (x) { return x.valor === sitio; })[0];
-    var lista = [];
-    if (s && s.guia) lista.push('<option value="guia">Este asunto y los siguientes (en la guía)</option>');
-    lista.push('<option value="aqui">Solo este asunto</option>');
-    return lista.join('');
-  }
-
-  function abrirAntes(raiz, a, d, o) {
-    var caja = raiz.querySelector('.dap-antes-caja');
-    if (!caja) return;
-    var sitios = CampoColocar.sitiosPara(a);
-    caja.innerHTML = '<div class="dap-antes"><div><label class="etiqueta" for="dap-donde">Pedir «' + esc(d.nombre) + '» en</label>' +
-      '<select id="dap-donde" class="campo">' + sitios.map(function (s) { return '<option value="' + esc(s.valor) + '">' + esc(s.texto) + '</option>'; }).join('') + '</select></div>' +
-      '<div><label class="etiqueta" for="dap-para">Para</label><select id="dap-para" class="campo">' + opcionesPara('crear', a) + '</select></div>' +
-      '<div class="fila-botones"><button type="button" class="boton boton-principal boton-chico" id="dap-aplicar">Aplicar</button>' +
-      '<button type="button" class="boton boton-chico" id="dap-cancelar">Cancelar</button></div></div>';
-    var donde = caja.querySelector('#dap-donde'), para = caja.querySelector('#dap-para');
-    donde.onchange = function () { para.innerHTML = opcionesPara(donde.value, a); };
-    caja.querySelector('#dap-cancelar').onclick = function () { caja.innerHTML = ''; };
-    caja.querySelector('#dap-aplicar').onclick = async function () {
-      var boton = this;
-      try {
-        await U.mientrasGuarda(boton, async function () {
-          var r = await DatosDelAsunto.entradaDe(d.nombre, a, d.info && d.info.valores);
-          var sitio = CampoColocar.dondeDe(a, donde.value);
-          await CampoColocar.colocar(a, r.entrada, sitio, para.value);
-          U.aviso(CampoColocar.aviso(d.nombre, sitio, para.value), 'bueno');
-        });
-      } catch (e) { U.fallo('No he podido cambiar dónde se pide «' + d.nombre + '»', e); return; }
-      caja.innerHTML = '';
-      if (o.alCambiar) o.alCambiar(d.nombre);
-    };
   }
 
   /* ---------- guardar lo escrito ---------- */
@@ -138,14 +99,8 @@ var DatosDelAsuntoVista = (function () {
         finally { delete el.dataset.guardando; }
       };
     });
-    Array.prototype.forEach.call(raiz.querySelectorAll('.dap-antes-boton'), function (b) {
-      b.onclick = function () {
-        var d = datos.filter(function (x) { return x.nombre === b.dataset.nombre; })[0];
-        if (d) abrirAntes(b.closest('.dap'), a, d, o);
-      };
-    });
   }
 
-  return { alGuardarAlgo: alGuardarAlgo, html: html, enganchar: enganchar, resumenHtml: resumenHtml, filaHtml: filaHtml };
+  return { alGuardarAlgo: alGuardarAlgo, controlHtml: controlHtml, html: html, enganchar: enganchar, resumenHtml: resumenHtml, filaHtml: filaHtml };
 })();
 window.DatosDelAsuntoVista = DatosDelAsuntoVista;

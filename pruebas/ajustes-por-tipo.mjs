@@ -120,7 +120,7 @@ await comprobar('la categoría sale al lado',
 await comprobar('la pantalla de Ajustes ha quedado oculta detrás',
   pagina.locator('#pantalla-ajustes').isHidden(), true);
 
-const SECCIONES = ['Datos del tipo', 'Campos', 'Guía', 'Al terminar el asunto', 'Palabras clave',
+const SECCIONES = ['Datos del tipo', 'Datos del asunto', 'Guía', 'Al terminar el asunto', 'Palabras clave',
   'Plantillas de correo y de Séneca', 'Plantilla de documento de Word', 'Plazo', 'Se repite'];
 await pagina.waitForTimeout(300);
 /* Fila 105 (docs/AJUSTES-PLEGADO.md): las nueve secciones nacen
@@ -159,13 +159,13 @@ await comprobar('el plazo de COMPRA se guarda en tipos.json',
 /* Fila 56, 18-sep-2026, docs/CAMPOS-CATALOGO-Y-CALCULADOS.md: el
    catálogo ya no está desplegado en la sección, se abre con
    "+ Añadir campo" (pestaña "De la ficha", la que sale de partida). */
-await pagina.click('#campos-btn-anadir');
-await pagina.waitForSelector('#campos-catalogo-ficha-lista .fila-tipo');
-await pagina.locator('#campos-catalogo-ficha-lista .fila-tipo').first().getByRole('button', { name: 'Añadir' }).click();
-await pagina.click('#campos-catalogo-volver');
-await pagina.waitForSelector('#campos-puestos');
-await comprobar('el campo elegido pasa a la lista de puestos',
-  pagina.locator('#campos-puestos .fila-tipo').count(), 1);
+/* Fila 840: el bloque pasa a «Datos del asunto»; su «+ Añadir dato» abre la ventana de elegir (pruebas/datos-del-tipo-pantalla.mjs). */
+await pagina.waitForSelector('#dt-anadir');
+await pagina.evaluate(() => DatosDelTipoGuardar.cambiar('COMPRA', (est) => DatosDelTipo.anadir(est, { origen: 'calculado', id: 'curso' }, '', []).estado)
+  .then(() => document.querySelector('#pantalla-tipo-asunto details[data-seccion="campos"]').repintarCampos()));
+await pagina.waitForSelector('#dt-mano tbody tr[data-clave]');
+await comprobar('el campo elegido pasa a la lista de «Añadidos a mano»',
+  pagina.locator('#dt-mano tbody tr[data-clave]').count(), 1);
 /* Fila 198, apartado 2: se guarda solo, sin botón "Guardar campos". */
 await pagina.waitForTimeout(300);
 await comprobar('se guarda un campo de COMPRA en campos.json',

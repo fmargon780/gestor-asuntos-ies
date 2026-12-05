@@ -130,7 +130,7 @@ App.pintarCamposEditar = function (tipo, guardados, ficha, nombreAsunto) {
     /* Fila 244: el control según la clase (lista, fecha, importe, número o texto). */
     var control = CamposClases.htmlControl(idBase, it.clase, it.cfg.valores, it.valor);
     return '<div class="campo-fila">' +
-      '<label class="etiqueta">' + U.escapar(it.nombre) + (it.cfg.obligatorio ? ' *' : '') +
+      '<label class="etiqueta">' + U.escapar(it.nombre) +
         (it.soloAqui ? ' <span class="marca-solo-aqui">solo aquí</span>' : '') +
         (it.cfg.hito ? ' <span class="marca-hito">' + U.escapar(tituloDeHito(nombreAsunto, it.cfg.hito)) + '</span>' : '') + '</label>' +
       control +
@@ -373,14 +373,7 @@ async function abrirCuadroDeEdicion(a, p, base) {
   if (pedirTipoPendiente) return { pedirTipo: pedirTipoPendiente, snapshot: snapshotPendiente };
   if (!ok) return { ok: false };
 
-  /* Obligatorio quiere decir que el asunto no se guarda sin él, igual
-     que al crearlo. */
-  for (var i = 0; i < itemsCampos.length; i++) {
-    if (itemsCampos[i].cfg.obligatorio && !valorEditado(itemsCampos[i], i)) {
-      U.aviso('Hace falta rellenar "' + itemsCampos[i].nombre + '".', 'malo');
-      return { ok: false };
-    }
-  }
+  /* Fila 840: ya no hay «Obligatorio»: un dato vacío se escribe después (en amarillo en «Datos»); se avisa, no se impide. */
 
   /* Fila 244: un importe, número o fecha que no se entiende no se guarda hasta corregirlo. */
   for (var j = 0; j < itemsCampos.length; j++) {

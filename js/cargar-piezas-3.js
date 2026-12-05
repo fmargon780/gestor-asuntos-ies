@@ -214,6 +214,12 @@
     'js/campo-colocar.js',
     'js/datos-del-asunto-vista.js',
     'js/campo-elegir-en-asunto.js',
+    // Fila 840 (docs/840-DATOS-DEL-TIPO-Y-DEL-ASUNTO.md): los datos del tipo y del asunto salen solos de sus plantillas. Después de js/datos-del-asunto*.js y js/campo-elegir-en-asunto.js; antes de js/ajustes-tipo.js y de js/ficha-bloques.js (que los llaman al pintar).
+    'js/datos-del-tipo.js',
+    'js/datos-del-tipo-leer.js',
+    'js/datos-del-tipo-guardar.js',
+    'js/asunto-datos-filas.js',
+    'js/ajustes-tipo-datos.js',
     'js/datos-de-la-tarea.js',
     'js/datos-del-asunto-cuadro.js',
     // Fila 659 (docs/659-DONDE-SE-HACE-Y-NOMBRES.md): «Dónde se hace» de una tarea (sitios y zonas).

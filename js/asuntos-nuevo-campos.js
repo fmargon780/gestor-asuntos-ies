@@ -25,7 +25,7 @@ App.filaCampoNuevo = function (item) {
 
   var etiqueta = document.createElement('label');
   etiqueta.className = 'etiqueta';
-  etiqueta.textContent = item.nombre + (cfg.obligatorio ? ' *' : '');
+  etiqueta.textContent = item.nombre;   /* fila 840: ya no hay «Obligatorio»: lo que se pide al crear se puede dejar vacío y escribir después */
   fila.appendChild(etiqueta);
 
   /* Fila 244: el control según la clase del campo (lista, fecha, importe, número o texto). */
@@ -122,21 +122,16 @@ App.valoresCamposActuales = function () {
        `texto`, lo que se ve y va al nombre (`1.234,50 €`, `01/10/2026`). */
     var lc = CamposClases.leerControl(item.entradaEl, item.clase || 'texto');
     return { clave: item.clave, nombre: item.nombre, valor: lc.valor, texto: lc.texto, ok: lc.ok,
-             enNombre: false, obligatorio: !!item.cfg.obligatorio };
+             enNombre: false, obligatorio: false };
   }).concat(deHito);
 };
 
-/* Antes de crear: si falta un campo obligatorio, no se crea, se dice
-   cuál es y se enfoca. */
+/* Antes de crear: un importe, número o fecha que no se entiende no se guarda hasta corregirlo. Fila 840: ya no hay «Obligatorio»; un dato
+   que se pide al crear y se deja vacío se escribe después en el asunto (en amarillo en «Datos»): se avisa, no se impide. */
 App.validarCamposObligatorios = function () {
   var items = App.E.nuevo.configCampos || [];
   for (var i = 0; i < items.length; i++) {
     var item = items[i];
-    if (item.cfg.obligatorio && !(item.entradaEl.value || '').trim()) {
-      U.aviso('Hace falta rellenar "' + item.nombre + '".', 'malo');
-      item.entradaEl.focus();
-      return false;
-    }
     /* Fila 244: un importe, número o fecha que no se entiende no se guarda hasta corregirlo. */
     if (!CamposClases.leerControl(item.entradaEl, item.clase || 'texto').ok) {
       U.aviso('Revisa "' + item.nombre + '": ' + CamposClases.avisoDeAmbar(item.clase) + '.', 'malo');
