@@ -24,11 +24,12 @@
       await Carpetas.escribirBytes(carpeta, nombre, bytes, P.WORD);
     }
     await docx('Nota de baja médica.docx', 'NOTA DE BAJA MÉDICA');
-    /* Fila 322: «Aviso de revisión», para probar «Retocar»: una errata («el alunmo»), un hueco, «2025» dos veces y un párrafo que sobra. */
+    /* Fila 322: «Aviso de revisión», para probar «Retocar»: una errata («el alunmo»), un hueco, «2025» dos veces, un párrafo que sobra y (fila 839) una línea vacía. */
     await Carpetas.escribirBytes(carpeta, 'Aviso de revisión.docx', P.docx([
       P.p([P.r('AVISO DE REVISIÓN', true)], true),
       P.p([P.r('Se informa de que el alunmo {{NOMBRE NATURAL}} debe presentar su documentación antes del 30 de junio de 2025.')]),
       P.p([P.r('Este aviso vale para el curso 2025 y no sustituye a ningún otro.')]),
+      P.p([]),   /* fila 839: una línea vacía, para probar «Poner un campo aquí…» */
       P.p([P.r('En caso de no presentar los documentos, se archivará el expediente sin más trámite.')]),
       P.p([P.r('En Localidad de pruebas, a {{HOY}}')])
     ]), P.WORD);

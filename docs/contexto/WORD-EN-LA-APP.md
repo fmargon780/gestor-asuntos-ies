@@ -105,7 +105,7 @@ también se convierte: ver más abajo.
 
 Botón «Retocar» en cada plantilla de Word: Herramientas → «Plantillas» (entre «Ver» y «Cambiar»; apagado en solo
 consultar y si falta el fichero) y la tarjeta del tipo de asunto en Ajustes. No es un editor de Word (descartado, fila 165):
-se selecciona un trozo y se cambia por otro texto, por un dato o «se pregunta cada vez», o se quita el trozo o el párrafo entero.
+se selecciona un trozo y se cambia por otro texto o por un campo («Poner un campo en su lugar…»), o se quita el trozo o el párrafo entero; con un clic sin señalar nada sale «Poner un campo aquí…» (fila 839, abajo).
 
 - `js/plantilla-retocar.js` (lógica, sin pantalla): `nueva(buffer)` da una sesión con la lista de cambios; cada cambio
   (`aplicar`) se hace siempre desde los bytes originales con `DocxSustituir.aplicar` (el más largo primero), así que
@@ -116,8 +116,25 @@ se selecciona un trozo y se cambia por otro texto, por un dato o «se pregunta c
   fichero nuevo (`PlantillasFichero.guardarBytes`, nombre libre, sin borrar el anterior); `PlantillasFichero.apuntarAlNuevo`
   apunta la plantilla (mismo `id`) y da el aviso «Plantilla retocada.» con «Deshacer».
 - `js/plantilla-retocar-pantalla.js`: la pantalla (`#retocar-plantilla`, clases `.cep` de `css/convertir-en-plantilla.css`).
-- Copia de pruebas: «Aviso de revisión» (`js/demo/datos-plantillas-pantalla.js`, con «el alunmo», «2025» dos veces y un párrafo que sobra).
+- Copia de pruebas: «Aviso de revisión» (`js/demo/datos-plantillas-pantalla.js`, con «el alunmo», «2025» dos veces, un párrafo que sobra y una línea vacía).
 - Pruebas: `pruebas/plantilla-retocar.mjs` (sin navegador) y `pruebas/plantilla-retocar-pantalla.mjs`.
+
+### Poner un campo con un clic (fila 839, `docs/839-PONER-UN-CAMPO-CON-UN-CLIC.md`)
+
+En «Retocar» y «Convertir en plantilla», un clic sin señalar nada (entre palabras, al final de una línea o en una línea vacía; no sobre un
+campo ya puesto) saca el menú de una opción «Poner un campo aquí…»; con texto señalado, la primera opción es «Poner un campo en su lugar…».
+Las dos abren `CamposElegir` (fila 838). «Esto se pregunta cada vez» ya no se ofrece (los `{campo:…}` escritos a mano o de plantillas viejas se
+rellenan igual); tampoco el catálogo de campos para copiar en Ajustes › Tipo › «Plantilla de documento de Word».
+- `js/plantilla-insertar.js` (pura): el cambio `{ tipo: 'insertar', indice, antes, poner, nombreCampo }`; `indice` es el del párrafo en el Word
+  original (como el texto condicional) y `antes` el texto del párrafo delante del punto. `posicion` busca el punto contando solo letras (la vista
+  junta espacios y tabuladores; si lo de delante ya no está, busca su final de 4 letras o más); `enParrafo` escribe con `DocxParrafo.insertar`.
+  `DocxSustituir.aplicar` recibe `op.inserciones` (`PlantillaInsertar.agrupar`), las pone tras los cambios de texto y la marca condicional, y
+  anota en `veces[id]` si entró. `PlantillaRetocar.parrafoOriginal` ya sabe cuál es una línea vacía de la vista.
+- `js/plantilla-seleccion.js`: `puntoValido` (el clic, con `opcionesPunto` en `montar`); `js/plantilla-poner-campo.js`: las dos opciones y la
+  ventana, comunes a las dos pantallas; `js/convertir-en-plantilla-campo.js`: lo propio de «Convertir» (el membrete que la copia de trabajo lleva
+  delante, y la línea de «Lo que has marcado tú»).
+- «Lo que has cambiado»: «Campo «x» puesto» o «“texto” → campo «x»».
+- Pruebas: `pruebas/plantilla-insertar.mjs` (sin navegador) y `pruebas/poner-campo-con-un-clic.mjs` (Chromium, con el .docx guardado).
 
 ### PDF sin su Word (fila 281, `docs/CONVERTIR-EN-PLANTILLA-DESDE-PDF.md`)
 

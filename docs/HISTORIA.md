@@ -5,6 +5,10 @@ nuevas arriba, de lo más nuevo a lo más viejo.
 
 ---
 
+## 5-dic-2026 — Fila 839: poner un campo en el Word con un clic
+
+En «Retocar» y «Convertir en plantilla», pulsar sin señalar nada saca «Poner un campo aquí…» y el campo entra en ese punto del párrafo (también en una línea vacía); con texto señalado, la primera opción pasa a «Poner un campo en su lugar…». Las dos usan la ventana de la fila 838. «Esto se pregunta cada vez» sale del menú y de Ajustes › Tipo desaparece la lista de campos para copiar. Cambio nuevo `{ tipo: 'insertar', indice, antes, poner }`, aplicado por `DocxSustituir.aplicar` (`op.inserciones`) con `DocxParrafo.insertar`; el punto se halla contando solo letras porque la vista junta espacios y tabuladores del XML. Decisión: las inserciones se aplican tras los cambios de texto y la marca condicional, así `antes` es siempre lo que se ve. Pruebas: `plantilla-insertar` y `poner-campo-con-un-clic`.
+
 ## 5-dic-2026 — Fila 762: carpetas perdidas aunque esté guardando
 
 `FichasHuerfanas.buscarSiToca` abandonaba la búsqueda si `ColaGuardado.hayGuardado()` y no volvía; ahora reintenta a los 500 ms (un solo reintento pendiente; se para solo cuando «Problemas» deja de estar a la vista). Era la causa de que `carpetas-perdidas` fallara a ratos. Prueba nueva: paso 10, con `hayGuardado` forzado a true hasta ver el reintento.

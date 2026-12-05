@@ -75,7 +75,7 @@ const ficheroAntes = await ficheroDe(p, 'Aviso de revisión');
 await retocar(p, 'Aviso de revisión');
 await comprobar('1. título, ayuda, lista vacía y nota del pie', p.evaluate(() => {
   const c = document.getElementById('retocar-plantilla');
-  return [c.querySelector('.cer-titulo').textContent, c.querySelector('.cep-lateral').textContent.indexOf('Selecciona con el ratón el trozo que quieras cambiar.') !== -1,
+  return [c.querySelector('.cer-titulo').textContent, c.querySelector('.cep-lateral').textContent.indexOf('Pulsa en un sitio para poner un campo ahí. Señala un trozo para cambiarlo.') !== -1,
     c.querySelector('.cep-lineas').textContent, /Para añadir párrafos, tablas o cambiar el formato: corrígelo en Word y usa «Sustituir el fichero»\./.test(c.querySelector('.cep-lateral').textContent)];
 }), ['Retocar «Aviso de revisión»', true, 'Todavía no has cambiado nada.', true]);
 await comprobar('1. el documento, con sus huecos resaltados', p.evaluate(() => [document.querySelector('#retocar-plantilla .cep-doc').innerText.indexOf('el alunmo') !== -1, [...document.querySelectorAll('#retocar-plantilla mark.cep-hueco')].map((m) => m.textContent).join('|')]), [true, '{{NOMBRE NATURAL}}|{{HOY}}']);
@@ -88,7 +88,7 @@ await comprobar('1. ni propuestas del asistente ni datos de la plantilla', p.eva
 /* ---------- 2: cambiar ---------- */
 console.log('--- 2. cambiar por otro texto y deshacer ---');
 await seleccionar(p, 'el alunmo');
-await comprobar('2. el menú tiene las seis opciones', p.locator('.cep-menu-sel button').allTextContents(), ['Cambiar por un campo variable…', 'Cambiar por otro texto…', 'Esto se pregunta cada vez', 'Quitar del documento', 'Quitar el párrafo entero', 'Texto condicional…']);
+await comprobar('2. el menú tiene cinco opciones: la primera «Poner un campo en su lugar…» y ya no está «Esto se pregunta cada vez»', p.locator('.cep-menu-sel button').allTextContents(), ['Poner un campo en su lugar…', 'Cambiar por otro texto…', 'Quitar del documento', 'Quitar el párrafo entero', 'Texto condicional…']);
 await opcion(p, 'Cambiar por otro texto…');
 await p.waitForSelector('#cep-texto-nuevo');
 await comprobar('2. el cuadro lleva el trozo escrito y «Antes»', p.evaluate(() => [document.getElementById('cuadro-titulo').textContent, document.getElementById('cep-texto-nuevo').value, document.getElementById('cuadro-cuerpo').textContent.indexOf('Antes: el alunmo') !== -1, document.getElementById('cuadro-aceptar').textContent]), ['Cambiar este texto', 'el alunmo', true, 'Cambiar']);
@@ -113,32 +113,25 @@ await opcion(p, 'Quitar del documento');
 await p.waitForTimeout(1500);
 await comprobar('3. «Quitar del documento» quita solo esa palabra', [/documentación/.test(await textoDoc(p)), /presentar su antes del 30/.test(await textoDoc(p)), /Se informa de que/.test(await textoDoc(p))], [false, true, true]);
 await seleccionar(p, 'Localidad de pruebas');
-await opcion(p, 'Cambiar por un campo variable…');
+await opcion(p, 'Poner un campo en su lugar…');
 await p.waitForSelector('#ce-buscar');   /* fila 528 */
 await comprobar('3. fila 838: la ventana se abre en «De este tipo» y la cabecera dice «para <tipo>»', p.evaluate(() => [document.querySelector('.campos-grupo.on').firstChild.textContent, /^Elegir un campo.*para \S/.test(document.querySelector('.campos-elegir-cab').textContent)]), ['De este tipo', true]);
 await p.fill('#ce-buscar', 'grupo');
 await p.click('#ce-ver-otros');   /* «Grupo» es de otra clase de persona que la baja médica */
 await p.evaluate(() => [...document.querySelectorAll('.campos-fila-campo')].filter((b) => b.querySelector('.campos-fila-nombre').firstChild.textContent.trim() === 'Grupo')[0].click());   /* fila 806: con «grupo» también sale «Tabla de las personas del grupo», que va delante */
 await p.waitForTimeout(1800);
-await comprobar('3. «Cambiar por un campo variable…»: queda su hueco resaltado', p.evaluate(() => [...document.querySelectorAll('#retocar-plantilla mark.cep-hueco')].map((m) => m.textContent).filter((t) => /grupo/.test(t)).length), 1);
-await seleccionar(p, 'Se informa de que');
-await opcion(p, 'Esto se pregunta cada vez');
-await p.waitForSelector('#cep-nombre-dato');
-await p.fill('#cep-nombre-dato', 'Quién informa');
-await p.click('#cuadro-aceptar');
-await p.waitForTimeout(1500);
-await comprobar('3. «Esto se pregunta cada vez» deja su campo', [(await lineas(p)).some((l) => /Se pregunta cada vez: Quién informa/.test(l)), /\{campo:Quién informa\}/.test(await textoDoc(p))], [true, true]);
+await comprobar('3. «Poner un campo en su lugar…»: queda su hueco resaltado', p.evaluate(() => [...document.querySelectorAll('#retocar-plantilla mark.cep-hueco')].map((m) => m.textContent).filter((t) => /grupo/.test(t)).length), 1);
 await seleccionar(p, '{{NOMBRE NATURAL}}');
-await comprobar('3. un hueco entero también se puede seleccionar', p.locator('.cep-menu-sel button').count(), 6);
+await comprobar('3. un hueco entero también se puede seleccionar', p.locator('.cep-menu-sel button').count(), 5);
 await p.keyboard.press('Escape');
 
 console.log('--- 4. cancelar ---');
 await p.click('#retocar-plantilla .cep-pie button:has-text("Cancelar")');
 await p.waitForSelector('#capa:not(.oculto)');
-await comprobar('4. con cambios pregunta, con las dos respuestas', p.evaluate(() => [document.getElementById('cuadro-titulo').textContent, document.getElementById('cuadro-aceptar').textContent, document.getElementById('cuadro-cancelar').textContent]), ['Has cambiado 5 cosas. ¿Salir sin guardar?', 'Salir sin guardar', 'Seguir retocando']);
+await comprobar('4. con cambios pregunta, con las dos respuestas', p.evaluate(() => [document.getElementById('cuadro-titulo').textContent, document.getElementById('cuadro-aceptar').textContent, document.getElementById('cuadro-cancelar').textContent]), ['Has cambiado 4 cosas. ¿Salir sin guardar?', 'Salir sin guardar', 'Seguir retocando']);
 await p.click('#cuadro-cancelar');
 await p.waitForTimeout(400);
-await comprobar('4. «Seguir retocando»: no se pierde nada', [(await lineas(p)).length, await p.locator('#retocar-plantilla').count(), await p.evaluate(() => document.getElementById('cuadro-cancelar').textContent)], [5, 1, 'Cancelar']);
+await comprobar('4. «Seguir retocando»: no se pierde nada', [(await lineas(p)).length, await p.locator('#retocar-plantilla').count(), await p.evaluate(() => document.getElementById('cuadro-cancelar').textContent)], [4, 1, 'Cancelar']);
 
 /* ---------- 5: guardar ---------- */
 console.log('--- 5. guardar, generar y deshacer ---');

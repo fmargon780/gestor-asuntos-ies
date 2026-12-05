@@ -242,15 +242,20 @@ var ConvertirEnPlantilla = (function () {
       if (l.grupo === 'genero' && !l.tambien) dobles.push(c); else conHueco.push(c);
     });
     conHueco.sort(porLargo);
-    var manuales = lineasManualesActivas().map(function (m) { return { id: m.id, buscar: m.buscar, poner: m.poner }; }).sort(porLargo);
+    var activas = lineasManualesActivas();
+    var manuales = activas.filter(function (m) { return m.tipo !== 'insertar'; })
+      .map(function (m) { return { id: m.id, buscar: m.buscar, poner: m.poner }; }).sort(porLargo);
     return {
       cambios: conHueco.concat(manuales, dobles), quitarParrafos: quitarParrafos,
+      inserciones: PlantillaInsertar.agrupar(activas), sobrevivientes: [],   /* fila 839: campos puestos con un clic */
       sinCabecera: estado.membrete, membrete: estado.membrete
     };
   }
 
   async function recalcular() {
-    estado.trabajo = await DocxSustituir.aplicar(estado.orig.buffer, opcionesDeAplicar());
+    var op = opcionesDeAplicar();
+    estado.trabajo = await DocxSustituir.aplicar(estado.orig.buffer, op);
+    estado.trabajo.sobrevivientes = op.sobrevivientes;   /* el índice original de cada párrafo que queda (js/convertir-en-plantilla-campo.js) */
     return estado.trabajo;
   }
 
@@ -266,7 +271,7 @@ var ConvertirEnPlantilla = (function () {
 
   async function cambiarMembrete(valor) { estado.membrete = !!valor; marcarTocado(); return recalcular(); }
 
-  /* Lo marcado a mano: `tipo` 'dato' (poner = un hueco), 'cadavez' (poner = {campo:nombre}) o 'quitar'. */
+  /* Lo marcado a mano: `tipo` 'dato' (poner = un hueco), 'insertar' (fila 839: un campo en un punto), 'cadavez' (poner = {campo:nombre}) o 'quitar'. */
   async function anadirManual(m) {
     estado.cuenta++;
     var linea = Object.assign({ id: 'man' + estado.cuenta, grupo: 'manual' }, m);

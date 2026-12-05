@@ -21,6 +21,8 @@ var PlantillaRetocar = (function () {
     if (l.tipo === 'condicion') return { antes: 'Texto condicional: «' + l.resumen + '» solo sale si «' + l.campo + '» es «' + l.valor + '»', despues: '' };
     if (l.tipo === 'quitar') return { antes: l.buscar, despues: 'se quita' };
     if (l.tipo === 'cadavez') return { antes: l.buscar, despues: 'Se pregunta cada vez: ' + l.nombreDato };
+    var d = PlantillaInsertar.descripcion(l);   /* fila 839: un campo puesto con un clic */
+    if (d) return d;
     return { antes: l.buscar, despues: l.poner };
   }
 
@@ -36,8 +38,19 @@ var PlantillaRetocar = (function () {
      saber con seguridad cuál es. */
   function parrafoOriginal(textosDom, posicion, textosTrabajo, sobrevivientes) {
     var D = textosDom.map(plano), W = textosTrabajo.map(plano), t = D[posicion];
-    if (!t || W.length !== sobrevivientes.length) return null;
+    if (t === undefined || W.length !== sobrevivientes.length) return null;
     var k = -1;
+    if (!t) {
+      /* Fila 839: una línea vacía (donde también se puede poner un campo). Si la vista y el Word tienen los mismos párrafos, es el mismo
+         lugar; si no, la que ocupa el mismo puesto entre las vacías, siempre que haya las mismas. */
+      if (D.length === W.length && !W[posicion]) k = posicion;
+      else {
+        var vacios = function (L) { var r = []; L.forEach(function (x, i) { if (!x) r.push(i); }); return r; };
+        var dv = vacios(D), wv = vacios(W);
+        if (dv.length === wv.length) k = wv[dv.indexOf(posicion)];
+      }
+      return k === undefined || k === -1 ? null : sobrevivientes[k];
+    }
     if (D.length === W.length && W[posicion] === t) k = posicion;
     else {
       var cand = [];
@@ -54,12 +67,12 @@ var PlantillaRetocar = (function () {
     var s = { lineas: [], trabajo: null, cuenta: 0 };
 
     function opciones() {
-      var cambios = s.lineas.filter(function (l) { return l.tipo !== 'parrafo' && l.tipo !== 'condicion'; })
+      var cambios = s.lineas.filter(function (l) { return l.tipo !== 'parrafo' && l.tipo !== 'condicion' && l.tipo !== 'insertar'; })
         .map(function (l) { return { id: l.id, buscar: l.buscar, poner: l.poner }; }).sort(porLargo);
       var condiciones = {};
       s.lineas.forEach(function (l) { if (l.tipo === 'condicion') condiciones[l.indice] = TextoCondicional.marcaEscrita(l.campo, l.valor); });
       return {
-        cambios: cambios, sobrevivientes: [], condiciones: condiciones,
+        cambios: cambios, sobrevivientes: [], condiciones: condiciones, inserciones: PlantillaInsertar.agrupar(s.lineas),
         quitarParrafos: s.lineas.filter(function (l) { return l.tipo === 'parrafo'; }).map(function (l) { return l.indice; })
       };
     }
@@ -78,7 +91,8 @@ var PlantillaRetocar = (function () {
     s.tocado = function () { return s.lineas.length > 0; };
 
     /* Añade un cambio: { tipo: 'texto'|'dato'|'cadavez'|'quitar', buscar, poner, nombreDato? }, o
-       { tipo: 'parrafo', indice, resumen }, o { tipo: 'condicion', indice, resumen, campo, valor } (fila 510). Devuelve { linea } o { aviso } si no se puede. */
+       { tipo: 'parrafo', indice, resumen }, o { tipo: 'condicion', indice, resumen, campo, valor } (fila 510), o
+       { tipo: 'insertar', indice, antes, poner, nombreCampo } (fila 839: un campo en un punto, sin texto seleccionado). Devuelve { linea } o { aviso } si no se puede. */
     s.anadir = async function (m) {
       s.cuenta++;
       var linea = Object.assign({ id: 'ret' + s.cuenta }, m);
@@ -94,6 +108,14 @@ var PlantillaRetocar = (function () {
         s.lineas.push(linea);
         await s.aplicar();
         return { linea: linea };
+      }
+      if (linea.tipo === 'insertar') {
+        s.lineas.push(linea);
+        await s.aplicar();
+        if (s.veces(linea)) return { linea: linea };
+        s.lineas.pop();
+        await s.aplicar();
+        return { aviso: 'No he podido poner el campo ahí. Prueba en otro sitio del párrafo.' };
       }
       s.lineas.push(linea);
       await s.aplicar();
