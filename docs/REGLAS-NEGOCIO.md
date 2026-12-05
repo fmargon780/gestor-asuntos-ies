@@ -7,6 +7,11 @@ su fecha. Una regla nueva va a su zona y sustituye a la que cambie; lo sustituid
 de `docs/reglas-negocio/HISTORIA.md`. Una regla que toca dos zonas se escribe en una y la otra
 remite a ella. Tope: este índice, 8 KB; cada zona, 20 KB.
 
+**Prueba de diseño (del 5-dic-2026 al 3-ene-2027, decidida por Francisco el 5-dic-2026).** Hasta esa fecha, toda
+idea o tema de esta app se diseña como dice `revisiones/PRUEBA-DISENO.md` de `fmargon780/metodo-apps`:
+léelo antes de tu primer mensaje de diseño. Lo grande, por sus cuatro pasos; lo pequeño y lo mediano,
+por su versión corta. Pasado el 3-ene-2027 esta nota no vale.
+
 ## Reglas para toda la app
 
 - **Un asunto es un solo hecho:** se hace un asunto por cada expulsión, «y esta es la norma general» (5-nov-2026, tema 518).
