@@ -109,6 +109,18 @@
     "cuerpo": "Les comunicamos que la Dirección del {{CENTRO}} ha resuelto la baja de la matrícula de {{NOMBRE NATURAL}}, de {campo:Curso}, con efectos desde el {campo:Fecha de efectos de la baja}, por traslado de residencia de la familia a {campo:País de destino}. Adjuntamos la resolución, a efectos del cierre del protocolo de absentismo."
   },
   {
+    "nombre": "Fallecimiento · Servicios Sociales",
+    "categoria": "ALUMNADO",
+    "tipo": "BAJA MATRICULA",
+    "clase": "correo",
+    "id": "pl-baja-fallecimiento",
+    "para": [
+      "relac"
+    ],
+    "saludo": "Estimados señores:",
+    "cuerpo": "Les comunicamos que {{NOMBRE NATURAL}}, alumno/a de este centro con quien se había iniciado el protocolo de absentismo escolar, falleció el {campo:Fecha de efectos de la baja}. Por este motivo causa baja en la matrícula del centro y el protocolo queda cerrado.\n\nQuedamos a su disposición para cualquier cuestión."
+  },
+  {
     "nombre": "Resolución de baja por traslado al extranjero",
     "categoria": "ALUMNADO",
     "tipo": "BAJA MATRICULA",
