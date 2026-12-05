@@ -4,7 +4,7 @@
    1. La plantilla «Relación del grupo para firmar»: la pone la app sola, sin tipo, con su Word (título y centro en el encabezado,
       la tabla con «Apellidos y nombre», «Sí», «No» y «Firma»); otra pasada no la duplica; con «solo consultar» no se pone;
       si ya hay una con ese nombre, no se toca.
-   2. La ventana «Campo variable» ofrece «Tabla de las personas del grupo» (grupo «Asunto») y la pone con sus columnas.
+   2. La ventana «Campo variable» ofrece «Tabla de las personas del grupo» (grupo «Asunto»), pide sus columnas y escribe lo escrito.
    3. «Generar documento ▾ › Otra plantilla…» en el asunto de grupo saca UN solo Word: una página por unidad, en orden natural, las
       personas por apellidos, «Sin unidad» al final, «Sí», «No» y «Firma» en blanco, la fila de títulos repetida, título y centro
       en el encabezado.
@@ -91,7 +91,31 @@ await pagina.waitForFunction(() => document.querySelectorAll('.campos-grupo').le
 await pagina.click('.campos-grupo[data-g="Asunto"]');
 await comprobar('2. el grupo «Asunto» ofrece «Tabla de las personas del grupo»', pagina.$$eval('.campos-fila-campo .campos-fila-nombre', (f) => f.map((x) => x.firstChild.textContent.trim()).filter((t) => /personas del grupo/i.test(t))), ['Tabla de las personas del grupo']);
 await pagina.click('.campos-fila-campo:has-text("Tabla de las personas del grupo")');
-await comprobar('2. al elegirla escribe sus columnas', pagina.evaluate(() => window.__elegido && window.__elegido.marca), '{{TABLA PERSONAS DEL GRUPO: Apellidos y nombre | Nº escolar | Unidad}}');
+await pagina.waitForSelector('#cuadro-cuerpo #ce-columnas');
+await comprobar('2. pide las columnas, con las de partida', pagina.inputValue('#ce-columnas'), 'Apellidos y nombre | Sí | No | Firma');
+await comprobar('2. explica cuáles se rellenan solas', pagina.evaluate(() => /se rellenan solas/.test(document.getElementById('cuadro-cuerpo').textContent)), true);
+await pagina.fill('#ce-columnas', 'Apellidos y nombre | Nº escolar | Observaciones');
+await pagina.click('#cuadro-aceptar');
+await pagina.waitForFunction(() => window.__elegido);
+await comprobar('2. escribe lo escrito', pagina.evaluate(() => window.__elegido.marca), '{{TABLA PERSONAS DEL GRUPO: Apellidos y nombre | Nº escolar | Observaciones}}');
+/* vacío: las de partida; Cancelar no inserta */
+await pagina.evaluate(() => { window.__elegido = null; CamposElegir.abrir({ tipo: '', alElegir: (c) => { window.__elegido = c; } }); });
+await pagina.waitForSelector('.capa-campos #ce-buscar');
+await pagina.click('.campos-grupo[data-g="Asunto"]');
+await pagina.click('.campos-fila-campo:has-text("Tabla de las personas del grupo")');
+await pagina.waitForSelector('#ce-columnas');
+await pagina.fill('#ce-columnas', ' | ');
+await pagina.click('#cuadro-aceptar');
+await pagina.waitForFunction(() => window.__elegido);
+await comprobar('2. sin columnas válidas, las de partida', pagina.evaluate(() => window.__elegido.marca), '{{TABLA PERSONAS DEL GRUPO: Apellidos y nombre | Sí | No | Firma}}');
+await pagina.evaluate(() => { window.__elegido = null; CamposElegir.abrir({ tipo: '', alElegir: (c) => { window.__elegido = c; } }); });
+await pagina.waitForSelector('.capa-campos #ce-buscar');
+await pagina.click('.campos-grupo[data-g="Asunto"]');
+await pagina.click('.campos-fila-campo:has-text("Tabla de las personas del grupo")');
+await pagina.waitForSelector('#ce-columnas');
+await pagina.click('#cuadro-cancelar');
+await pagina.waitForTimeout(300);
+await comprobar('2. Cancelar no inserta nada', pagina.evaluate(() => window.__elegido), null);
 
 /* ================= 3. GENERAR EN EL ASUNTO DE GRUPO ================= */
 console.log('--- 3. generar en el asunto de grupo ---');

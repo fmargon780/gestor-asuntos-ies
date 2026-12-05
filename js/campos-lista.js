@@ -78,7 +78,7 @@ var CamposLista = (function () {
     'horario de atencion': ['Centro', 'Centro de datos', 'Datos del centro', 'Horario de atención al público'],
     'horario lectivo': ['Centro', 'Centro de datos', 'Datos del centro', 'Horario lectivo'],
     /* Fila 806: la tabla de las personas del asunto de grupo (una página por unidad); sus columnas se escriben al ponerla. */
-    '{TABLA PERSONAS DEL GRUPO: Apellidos y nombre | Nº escolar | Unidad}': ['Asunto', 'El asunto', 'Personas del grupo', 'Una página por unidad: Apellidos y nombre, Nº escolar y Unidad (otras columnas, en blanco)']
+    '{TABLA PERSONAS DEL GRUPO: Apellidos y nombre | Nº escolar | Unidad}': ['Asunto', 'El asunto', 'Personas del grupo', 'Una página por unidad. «Apellidos y nombre», «Nº escolar» y «Unidad» se rellenan solas; las demás columnas salen en blanco']
   };
 
   /* Fila 629: los cinco datos de siempre del asunto, que cada tipo pide (o no) al crear (`datosAlCrear`). */
