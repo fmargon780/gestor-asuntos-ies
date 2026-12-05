@@ -51,7 +51,7 @@ const pura = await pagina.evaluate(() => {
     camino: CamposLista.camino(por('Nº Id. Escolar'))
   };
 });
-await comprobar('1. cinco grupos como mucho y ninguno «Calculados», «Manuales» ni «Tablas»', pura.grupos, ['Asunto', 'Centro', 'Persona', 'Tutores']);
+await comprobar('1. cinco grupos como mucho y ninguno «Calculados», «Manuales» ni «Tablas»', pura.grupos, ['Asunto', 'Centro', 'Fechas', 'Persona', 'Tutores']);   /* fila 860: «Fecha de hoy» ya está en «Fechas» */
 await comprobar('1. los orígenes', pura.origenes, ['Ajustes del centro', 'Calculado', 'Centro de datos', 'El asunto', 'Manual', 'Tabla de datos']);
 await comprobar('1. el nombre del tercero sale del Centro de datos, grupo Persona', pura.nombre, ['Centro de datos', 'Persona']);
 await comprobar('1. el primer tutor es del grupo Tutores', pura.tutor, 'Tutores');

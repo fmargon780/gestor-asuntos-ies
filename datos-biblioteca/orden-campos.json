@@ -1,0 +1,984 @@
+{
+ "fila": 862,
+ "para": 860,
+ "fecha": "2026-12-04",
+ "aprobada": true,
+ "grupos": [
+  "De este tipo (se calcula, no se guarda)",
+  "Persona",
+  "Tutores",
+  "Asunto",
+  "Documento",
+  "Fechas",
+  "Centro",
+  "Firmantes",
+  "Del trámite"
+ ],
+ "materias": [
+  "Actividades extraescolares",
+  "Admisión",
+  "Ayudas y becas",
+  "Certificados",
+  "Compras y facturas",
+  "Convivencia",
+  "Libros de texto",
+  "Matrícula",
+  "Personal"
+ ],
+ "propios": [
+  {
+   "id": "pmu9zgq49bhz0",
+   "nombre": "Protocolo",
+   "grupo": "Del trámite",
+   "materia": "Convivencia",
+   "que": "Protocolo de actuación que se pone en marcha: acoso escolar, maltrato infantil, violencia de género…"
+  },
+  {
+   "id": "pmu9zgqbhqo40",
+   "nombre": "Clase de compromiso",
+   "grupo": "Del trámite",
+   "materia": "Convivencia",
+   "que": "Si el compromiso con la familia es educativo o de convivencia."
+  },
+  {
+   "id": "pmu9zgqia6wx0",
+   "nombre": "Convocatoria",
+   "grupo": "Del trámite",
+   "materia": "Ayudas y becas",
+   "que": "Nombre de la convocatoria de la beca, ayuda o subvención."
+  },
+  {
+   "id": "pmu9zgqorqok0",
+   "nombre": "Colectivo",
+   "grupo": "Del trámite",
+   "materia": "Personal",
+   "que": "Colectivo de quien lo pide: docente, funcionario de administración o laboral."
+  },
+  {
+   "id": "pmu9zgrt2h140",
+   "nombre": "Objeto",
+   "grupo": "Del trámite",
+   "materia": "Compras y facturas",
+   "que": "Si lo que se contrata es una obra, un suministro o un servicio."
+  },
+  {
+   "id": "pmu9zgrvxba11",
+   "nombre": "Importe sin IVA",
+   "grupo": "Del trámite",
+   "materia": "Compras y facturas",
+   "que": "Importe de la compra o del contrato, sin IVA."
+  },
+  {
+   "id": "pmuffcba4esx0",
+   "nombre": "Cursos que pide",
+   "grupo": "Del trámite",
+   "materia": "Personal",
+   "que": "Cursos de los que el profesorado pide la tutoría."
+  },
+  {
+   "id": "p1790818126684688",
+   "nombre": "Importe cobrado",
+   "grupo": "Del trámite",
+   "materia": "Matrícula",
+   "que": "Dinero que el centro ha cobrado del seguro escolar."
+  },
+  {
+   "id": "p-act-desde",
+   "nombre": "Actividades desde",
+   "grupo": "Del trámite",
+   "materia": "Actividades extraescolares",
+   "que": "Primer día del periodo de actividades que se certifica."
+  },
+  {
+   "id": "p-act-hasta",
+   "nombre": "Actividades hasta",
+   "grupo": "Del trámite",
+   "materia": "Actividades extraescolares",
+   "que": "Último día del periodo de actividades que se certifica."
+  },
+  {
+   "id": "p1792059825295331",
+   "nombre": "Nº de Factura",
+   "grupo": "Del trámite",
+   "materia": "Compras y facturas",
+   "que": "Número que lleva la factura del proveedor."
+  },
+  {
+   "id": "p1792059864879332",
+   "nombre": "Total Factura (€)",
+   "grupo": "Del trámite",
+   "materia": "Compras y facturas",
+   "que": "Total que dice la factura del proveedor, con IVA."
+  },
+  {
+   "id": "p17937023663266",
+   "nombre": "Asunto Comunicado",
+   "grupo": "Documento",
+   "materia": null,
+   "que": "Asunto o título de la comunicación que hemos recibido, tal como viene."
+  },
+  {
+   "id": "p-libros-dup",
+   "nombre": "Duplicado por extravío",
+   "grupo": "Del trámite",
+   "materia": "Libros de texto",
+   "que": "Se marca cuando el alumno pide un duplicado por haber perdido el libro."
+  },
+  {
+   "id": "p-libros-fecha",
+   "nombre": "Fecha de la entrega original",
+   "grupo": "Del trámite",
+   "materia": "Libros de texto",
+   "que": "Fecha en que se hizo la entrega de libros original."
+  },
+  {
+   "id": "p1794310329492977",
+   "nombre": "el sexo de la persona del asunto (en su ficha, «Datos y contacto» → Sexo, o la columna «Sexo» del RegAlum.csv)",
+   "grupo": "Persona",
+   "materia": null,
+   "que": "Sexo de la persona del asunto, para escribir en masculino o femenino."
+  },
+  {
+   "id": "p179438097344460623",
+   "nombre": "¿Cómo hemos recibido la factura?",
+   "grupo": "Del trámite",
+   "materia": "Compras y facturas",
+   "que": "Cómo ha llegado la factura: en mano o por la carpeta digital de entrada."
+  },
+  {
+   "id": "p179438097888137214",
+   "nombre": "¿El Expediente Académico del Alumno está en Séneca?",
+   "grupo": "Del trámite",
+   "materia": "Matrícula",
+   "que": "Si el expediente académico del alumno ya está en Séneca."
+  },
+  {
+   "id": "pmwc8ptl5cic0",
+   "nombre": "Motivo de la baja",
+   "grupo": "Del trámite",
+   "materia": "Matrícula",
+   "que": "Por qué se da de baja la matrícula."
+  },
+  {
+   "id": "pmwc8ptn76if1",
+   "nombre": "País de destino",
+   "grupo": "Del trámite",
+   "materia": "Matrícula",
+   "que": "País al que se traslada el alumno."
+  },
+  {
+   "id": "pmwc8ptpo3rw2",
+   "nombre": "Fecha de efectos de la baja",
+   "grupo": "Del trámite",
+   "materia": "Matrícula",
+   "que": "Día desde el que vale la baja de matrícula."
+  },
+  {
+   "id": "pmwc8ptrogzy3",
+   "nombre": "Protocolo de absentismo iniciado",
+   "grupo": "Del trámite",
+   "materia": "Matrícula",
+   "que": "Si el centro ya había iniciado el protocolo de absentismo."
+  },
+  {
+   "id": "pmwc8ptu7txu4",
+   "nombre": "Cómo se acredita el traslado",
+   "grupo": "Del trámite",
+   "materia": "Matrícula",
+   "que": "Con qué papel se prueba el traslado: declaración de la familia o diligencia de Dirección."
+  },
+  {
+   "id": "pmwc8ptw4xaf5",
+   "nombre": "Aporta matrícula del país de destino",
+   "grupo": "Del trámite",
+   "materia": "Matrícula",
+   "que": "Si la familia entrega la matrícula del centro del país de destino."
+  },
+  {
+   "id": "pmwop4efzrlt0",
+   "nombre": "Primer día",
+   "grupo": "Del trámite",
+   "materia": "Convivencia",
+   "que": "Primer día que el alumno está en el aula de convivencia."
+  },
+  {
+   "id": "pmwop4etk6qo1",
+   "nombre": "Días lectivos",
+   "grupo": "Del trámite",
+   "materia": "Convivencia",
+   "que": "Número de días lectivos que dura la estancia en el aula de convivencia."
+  },
+  {
+   "id": "p179517156676120619",
+   "nombre": "¿Cómo se recibe la solicitud?",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Por dónde y quién entrega la solicitud: en persona (alumno, otro alumno o tutor), por teléfono o por correo."
+  },
+  {
+   "id": "p1795429231310809",
+   "nombre": "¿Quién hace la solicitud?",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Quién hace la solicitud: el alumnado, un tutor legal u otra persona."
+  },
+  {
+   "id": "p1795432314688876",
+   "nombre": "Cómo llega la petición",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Por qué medio llega la petición: en persona, teléfono, correo o iPasen/Séneca."
+  },
+  {
+   "id": "p1795596435727832",
+   "nombre": "Curso Abono AITE",
+   "grupo": "Del trámite",
+   "materia": "Ayudas y becas",
+   "que": "Curso al que corresponde el abono de la ayuda de transporte (AITE)."
+  },
+  {
+   "id": "p179560074100070",
+   "nombre": "AITE - Fecha Transferencia",
+   "grupo": "Del trámite",
+   "materia": "Ayudas y becas",
+   "que": "Fecha en que se hizo la transferencia de la ayuda de transporte (AITE)."
+  },
+  {
+   "id": "p179560077003689",
+   "nombre": "AITE - Importe (€)",
+   "grupo": "Del trámite",
+   "materia": "Ayudas y becas",
+   "que": "Importe que se paga de la ayuda de transporte (AITE)."
+  },
+  {
+   "id": "p1795601750681585",
+   "nombre": "AITE - Kms reconocidos",
+   "grupo": "Del trámite",
+   "materia": "Ayudas y becas",
+   "que": "Kilómetros que se reconocen para la ayuda de transporte (AITE)."
+  },
+  {
+   "id": "p1795679451467438",
+   "nombre": "AITE - Persona Perceptora",
+   "grupo": "Del trámite",
+   "materia": "Ayudas y becas",
+   "que": "Persona que cobra la ayuda de transporte, elegida entre las personas del asunto."
+  },
+  {
+   "id": "p179570078234345",
+   "nombre": "Nombre de la Persona Perceptora",
+   "grupo": "Del trámite",
+   "materia": "Ayudas y becas",
+   "que": "Nombre de la persona que cobra la ayuda, escrito a mano."
+  },
+  {
+   "id": "p179570078269527",
+   "nombre": "DNI de la Persona perceptora",
+   "grupo": "Del trámite",
+   "materia": "Ayudas y becas",
+   "que": "DNI de la persona que cobra la ayuda, escrito a mano."
+  },
+  {
+   "id": "p1795694441242991",
+   "nombre": "Fecha Factura",
+   "grupo": "Del trámite",
+   "materia": "Compras y facturas",
+   "que": "Fecha que lleva la factura del proveedor."
+  },
+  {
+   "id": "p1796205798693794",
+   "nombre": "Datos solicitante plaza - Dirección",
+   "grupo": "Del trámite",
+   "materia": "Admisión",
+   "que": "Dirección de quien solicita la plaza."
+  },
+  {
+   "id": "p1796205815605616",
+   "nombre": "Datos solicitante plaza - Código Postal + Población",
+   "grupo": "Del trámite",
+   "materia": "Admisión",
+   "que": "Código postal y población de quien solicita la plaza."
+  },
+  {
+   "id": "p1796205840845578",
+   "nombre": "Datos solicitante plaza - Provincia",
+   "grupo": "Del trámite",
+   "materia": "Admisión",
+   "que": "Provincia de quien solicita la plaza."
+  },
+  {
+   "id": "p179620609899147",
+   "nombre": "Datos solicitante plaza - Tutor contacto",
+   "grupo": "Del trámite",
+   "materia": "Admisión",
+   "que": "Nombre del tutor al que se llama o escribe por la solicitud de plaza."
+  },
+  {
+   "id": "p1796205883833901",
+   "nombre": "Datos solicitante plaza - Mail contacto",
+   "grupo": "Del trámite",
+   "materia": "Admisión",
+   "que": "Correo del tutor de contacto de la solicitud de plaza."
+  },
+  {
+   "id": "p1796205923465376",
+   "nombre": "Datos solicitante plaza - Curso solicitado",
+   "grupo": "Del trámite",
+   "materia": "Admisión",
+   "que": "Curso para el que se pide la plaza."
+  },
+  {
+   "id": "p1796212276496655",
+   "nombre": "Datos solicitante plaza - Tutor contacto (Sexo)",
+   "grupo": "Del trámite",
+   "materia": "Admisión",
+   "que": "Sexo del tutor de contacto, para escribir en masculino o femenino."
+  },
+  {
+   "id": "p1796212562008789",
+   "nombre": "Datos solicitante plaza - Sistema Educativo Centro Procedencia",
+   "grupo": "Del trámite",
+   "materia": "Admisión",
+   "que": "Sistema educativo del centro del que viene quien pide la plaza."
+  },
+  {
+   "id": "pmx76cr7atng0",
+   "nombre": "¿Hay que subsanar?",
+   "grupo": "Del trámite",
+   "materia": "Admisión",
+   "que": "Si a la solicitud le falta algo y hay que pedir que lo arreglen."
+  },
+  {
+   "id": "pmx76cs1qhz41",
+   "nombre": "Fecha de la ausencia",
+   "grupo": "Del trámite",
+   "materia": "Personal",
+   "que": "Día en que falta la persona."
+  },
+  {
+   "id": "pmx76cs7o2112",
+   "nombre": "Tipo de ausencia",
+   "grupo": "Del trámite",
+   "materia": "Personal",
+   "que": "Clase de ausencia que se justifica."
+  },
+  {
+   "id": "pmx76csdv1i53",
+   "nombre": "Estado de los libros",
+   "grupo": "Del trámite",
+   "materia": "Libros de texto",
+   "que": "Cómo están los libros que devuelve el alumno."
+  },
+  {
+   "id": "pmx76cso2t1o4",
+   "nombre": "¿A quién va el informe?",
+   "grupo": "Del trámite",
+   "materia": null,
+   "que": "A quién se dirige el informe de valoración del equipo educativo."
+  },
+  {
+   "id": "pmx76ct4t1g05",
+   "nombre": "Mes del servicio",
+   "grupo": "Del trámite",
+   "materia": "Compras y facturas",
+   "que": "Mes al que corresponde el servicio que se da por conforme."
+  }
+ ],
+ "calculados": [
+  {
+   "id": "curso",
+   "grupo": "Persona",
+   "que": "Curso de la persona (3.º ESO, 1.º Bachillerato…), sacado de su grupo."
+  },
+  {
+   "id": "c1794472266824152",
+   "grupo": "Asunto",
+   "que": "Año académico siguiente al del asunto."
+  }
+ ],
+ "uniones": [
+  {
+   "se_queda": {
+    "tipo": "propio",
+    "id": "p179620609899147",
+    "nombre": "Datos solicitante plaza - Tutor contacto"
+   },
+   "desaparece": {
+    "tipo": "propio",
+    "id": "p1796205870233110",
+    "nombre": "Datos solicitante plaza - Tutor contacto"
+   },
+   "motivo": "Mismo nombre y mismo dato; el que se queda es el que usa ADMISION."
+  },
+  {
+   "se_queda": {
+    "tipo": "propio",
+    "id": "p1795601750681585",
+    "nombre": "AITE - Kms reconocidos"
+   },
+   "desaparece": {
+    "tipo": "propio",
+    "id": "p1795602338334520",
+    "nombre": "Kilómetros reconocidos"
+   },
+   "motivo": "Los dos son los kilómetros reconocidos; se queda el de clase número, que usa PAGO AYUDA TRANSPORTE."
+  },
+  {
+   "se_queda": {
+    "tipo": "propio",
+    "id": "p1795679451467438",
+    "nombre": "AITE - Persona Perceptora"
+   },
+   "desaparece": {
+    "tipo": "propio",
+    "id": "p1796028752909290",
+    "nombre": "Perceptor"
+   },
+   "motivo": "Los dos eligen a quien cobra de entre las personas del asunto."
+  },
+  {
+   "se_queda": {
+    "tipo": "app",
+    "clave": "horario de atencion"
+   },
+   "desaparece": {
+    "tipo": "propio",
+    "id": "p1795601986154452",
+    "nombre": "Horario de atención al público"
+   },
+   "motivo": "Ya viene del Centro de datos (fila 861). Las plantillas que lo usan pasan al del Centro de datos."
+  },
+  {
+   "se_queda": {
+    "tipo": "app",
+    "clave": "firmante"
+   },
+   "desaparece": {
+    "tipo": "propio",
+    "id": "p1795594346160432",
+    "nombre": "Quien firma el documento (según el cargo, en su fecha)"
+   },
+   "motivo": "Es copia de un campo que ya trae la app, con el mismo nombre."
+  },
+  {
+   "se_queda": {
+    "tipo": "app",
+    "clave": "cargo firmante"
+   },
+   "desaparece": {
+    "tipo": "propio",
+    "id": "p1795594346839436",
+    "nombre": "El cargo de quien firma"
+   },
+   "motivo": "Es copia de un campo que ya trae la app, con el mismo nombre."
+  }
+ ],
+ "no_unidos": [
+  {
+   "ids": [
+    "p179517156676120619",
+    "p1795432314688876"
+   ],
+   "nombres": [
+    "¿Cómo se recibe la solicitud?",
+    "Cómo llega la petición"
+   ],
+   "motivo": "Se parecen (cómo llega la solicitud), pero tienen opciones distintas y los usan sitios distintos. Los dejo separados."
+  }
+ ],
+ "app": [
+  {
+   "clave": "nombre",
+   "grupo": "Persona",
+   "materia": null,
+   "que": "Nombre y apellidos de la persona del asunto, apellidos primero."
+  },
+  {
+   "clave": "nombreNatural",
+   "grupo": "Persona",
+   "materia": null,
+   "que": "Nombre de la persona del asunto, nombre primero."
+  },
+  {
+   "clave": "grupo",
+   "grupo": "Persona",
+   "materia": null,
+   "que": "Grupo del instituto en que está matriculado el alumno o la alumna."
+  },
+  {
+   "clave": "referencia",
+   "grupo": "Persona",
+   "materia": null,
+   "que": "Número que identifica a la persona: escolar, DNI o NIF."
+  },
+  {
+   "clave": "dni",
+   "grupo": "Persona",
+   "materia": null,
+   "que": "DNI del alumnado o del personal."
+  },
+  {
+   "clave": "telefono",
+   "grupo": "Persona",
+   "materia": null,
+   "que": "Teléfono de la persona del asunto."
+  },
+  {
+   "clave": "correo",
+   "grupo": "Persona",
+   "materia": null,
+   "que": "Correo de la persona del asunto."
+  },
+  {
+   "clave": "especialidad",
+   "grupo": "Persona",
+   "materia": null,
+   "que": "Especialidad del profesor o la profesora, del Centro de datos."
+  },
+  {
+   "clave": "{DATO tabla: columna}",
+   "grupo": "Persona",
+   "materia": null,
+   "que": "Un dato suelto de una tabla de datos, el de su curso más reciente."
+  },
+  {
+   "clave": "{TABLA tabla: columna | columna}",
+   "grupo": "Persona",
+   "materia": null,
+   "que": "Una tabla de datos entera, con las columnas que se elijan."
+  },
+  {
+   "clave": "{TABLA CONSEJO ESCOLAR}",
+   "grupo": "Persona",
+   "materia": null,
+   "que": "Periodos como miembro del Consejo Escolar: sector, cargo, nombramiento y cese."
+  },
+  {
+   "clave": "{TABLA TUTORIAS}",
+   "grupo": "Persona",
+   "materia": null,
+   "que": "Periodos de tutoría: cargo, curso, toma de posesión y cese."
+  },
+  {
+   "clave": "tutor1",
+   "grupo": "Tutores",
+   "materia": null,
+   "que": "Nombre del primer tutor legal."
+  },
+  {
+   "clave": "tutor1telefono",
+   "grupo": "Tutores",
+   "materia": null,
+   "que": "Teléfono del primer tutor legal."
+  },
+  {
+   "clave": "tutor1correo",
+   "grupo": "Tutores",
+   "materia": null,
+   "que": "Correo del primer tutor legal."
+  },
+  {
+   "clave": "tutor2",
+   "grupo": "Tutores",
+   "materia": null,
+   "que": "Nombre del segundo tutor legal."
+  },
+  {
+   "clave": "tutor2telefono",
+   "grupo": "Tutores",
+   "materia": null,
+   "que": "Teléfono del segundo tutor legal."
+  },
+  {
+   "clave": "tutor2correo",
+   "grupo": "Tutores",
+   "materia": null,
+   "que": "Correo del segundo tutor legal."
+  },
+  {
+   "clave": "curso",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Año académico del asunto."
+  },
+  {
+   "clave": "tipo",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Tipo del asunto."
+  },
+  {
+   "clave": "descripcion",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Descripción que se escribió al crear el asunto."
+  },
+  {
+   "clave": "estado",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "En qué punto de la tramitación está el asunto."
+  },
+  {
+   "clave": "numero del asunto",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Número único del asunto, con el año (A26-0137)."
+  },
+  {
+   "clave": "limite",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Fecha límite del asunto."
+  },
+  {
+   "clave": "quienlopide",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Quién ha pedido el asunto."
+  },
+  {
+   "clave": "quienlopiderelacion",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Qué es quien lo pide de la persona del asunto."
+  },
+  {
+   "clave": "quienlopidevia",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Por dónde lo pidió: en persona, teléfono, correo…"
+  },
+  {
+   "clave": "quienlopidefecha",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Día en que lo pidió."
+  },
+  {
+   "clave": "quienlopidecontacto",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Contacto que se apuntó de quien lo pide."
+  },
+  {
+   "clave": "quienlopidetelefono",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Teléfono de quien lo pide."
+  },
+  {
+   "clave": "quienlopidecorreo",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Correo de quien lo pide."
+  },
+  {
+   "clave": "hiton",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Número del hito en que está el asunto."
+  },
+  {
+   "clave": "hitosm",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Cuántos hitos tiene el asunto en total."
+  },
+  {
+   "clave": "{LO QUE FALTA}",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Lo que hay que reunir, cuando se pide desde un hito."
+  },
+  {
+   "clave": "hito",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Hito desde el que se genera el documento o se avisa."
+  },
+  {
+   "clave": "plazo del hito",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Fecha límite de ese hito."
+  },
+  {
+   "clave": "formularios",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "Formularios oficiales del tipo y de sus hitos, uno por línea."
+  },
+  {
+   "clave": "registro",
+   "grupo": "Documento",
+   "materia": null,
+   "que": "Número de registro de Séneca del asunto."
+  },
+  {
+   "clave": "fecha de registro",
+   "grupo": "Documento",
+   "materia": null,
+   "que": "Fecha de registro de ese mismo documento."
+  },
+  {
+   "clave": "tipo de documento",
+   "grupo": "Documento",
+   "materia": null,
+   "que": "Tipo del documento que se genera o se registra."
+  },
+  {
+   "clave": "fecha del documento",
+   "grupo": "Documento",
+   "materia": null,
+   "que": "Fecha del documento."
+  },
+  {
+   "clave": "numero del documento",
+   "grupo": "Documento",
+   "materia": null,
+   "que": "Número único del documento, con el año (D26-01234)."
+  },
+  {
+   "clave": "hoy",
+   "grupo": "Fechas",
+   "materia": null,
+   "que": "Fecha de hoy, en números."
+  },
+  {
+   "clave": "hoyLargo",
+   "grupo": "Fechas",
+   "materia": null,
+   "que": "Fecha de hoy, con el mes en letra."
+  },
+  {
+   "clave": "lugarYFecha",
+   "grupo": "Fechas",
+   "materia": null,
+   "que": "Localidad y fecha de hoy, en letra, para cerrar un documento."
+  },
+  {
+   "clave": "centro",
+   "grupo": "Centro",
+   "materia": null,
+   "que": "Nombre del centro."
+  },
+  {
+   "clave": "localidad",
+   "grupo": "Centro",
+   "materia": null,
+   "que": "Localidad del centro."
+  },
+  {
+   "clave": "provincia",
+   "grupo": "Centro",
+   "materia": null,
+   "que": "Provincia del centro."
+  },
+  {
+   "clave": "direccionCentro",
+   "grupo": "Centro",
+   "materia": null,
+   "que": "Dirección del centro."
+  },
+  {
+   "clave": "codigoCentro",
+   "grupo": "Centro",
+   "materia": null,
+   "que": "Código del centro."
+  },
+  {
+   "clave": "telefono del centro",
+   "grupo": "Centro",
+   "materia": null,
+   "que": "Teléfono del centro, del Centro de datos."
+  },
+  {
+   "clave": "correo del centro",
+   "grupo": "Centro",
+   "materia": null,
+   "que": "Correo común del centro, del Centro de datos."
+  },
+  {
+   "clave": "horario de atencion",
+   "grupo": "Centro",
+   "materia": null,
+   "que": "Horario de atención al público, del Centro de datos."
+  },
+  {
+   "clave": "horario lectivo",
+   "grupo": "Centro",
+   "materia": null,
+   "que": "Horario lectivo, del Centro de datos."
+  },
+  {
+   "clave": "consejeria",
+   "grupo": "Centro",
+   "materia": null,
+   "que": "Nombre de la Consejería, para el membrete."
+  },
+  {
+   "clave": "departamento",
+   "grupo": "Centro",
+   "materia": null,
+   "que": "Departamento del organismo al que se escribe."
+  },
+  {
+   "clave": "departamentocorreo",
+   "grupo": "Centro",
+   "materia": null,
+   "que": "Correo de ese departamento."
+  },
+  {
+   "clave": "organismooficial",
+   "grupo": "Centro",
+   "materia": null,
+   "que": "Nombre oficial del organismo o del centro."
+  },
+  {
+   "clave": "usuario",
+   "grupo": "Firmantes",
+   "materia": null,
+   "que": "Quien firma, según los Ajustes."
+  },
+  {
+   "clave": "cargo",
+   "grupo": "Firmantes",
+   "materia": null,
+   "que": "Cargo de quien firma, según los Ajustes."
+  },
+  {
+   "clave": "firma",
+   "grupo": "Firmantes",
+   "materia": null,
+   "que": "Firma completa, ya rellena."
+  },
+  {
+   "clave": "firmante",
+   "grupo": "Firmantes",
+   "materia": null,
+   "que": "Quien firma el documento, según el cargo y la fecha."
+  },
+  {
+   "clave": "cargo firmante",
+   "grupo": "Firmantes",
+   "materia": null,
+   "que": "Cargo de quien firma."
+  },
+  {
+   "clave": "tratamiento firmante",
+   "grupo": "Firmantes",
+   "materia": null,
+   "que": "Tratamiento de quien firma («El Director»)."
+  },
+  {
+   "clave": "visto bueno",
+   "grupo": "Firmantes",
+   "materia": null,
+   "que": "Quien da el visto bueno."
+  },
+  {
+   "clave": "cargo visto bueno",
+   "grupo": "Firmantes",
+   "materia": null,
+   "que": "Cargo de quien da el visto bueno."
+  },
+  {
+   "clave": "tratamiento visto bueno",
+   "grupo": "Firmantes",
+   "materia": null,
+   "que": "Tratamiento de quien da el visto bueno."
+  },
+  {
+   "clave": "especialidad firmante",
+   "grupo": "Firmantes",
+   "materia": null,
+   "que": "Especialidad de quien firma, del Centro de datos."
+  },
+  {
+   "clave": "especialidad visto bueno",
+   "grupo": "Firmantes",
+   "materia": null,
+   "que": "Especialidad de quien da el visto bueno, del Centro de datos."
+  },
+  {
+   "clave": "primer día",
+   "grupo": "Del trámite",
+   "materia": "Convivencia",
+   "que": "Primer día del aula de convivencia, sacado del dato «Primer día» del asunto."
+  },
+  {
+   "clave": "duración",
+   "grupo": "Del trámite",
+   "materia": "Convivencia",
+   "que": "Días lectivos del aula de convivencia, sacados del dato «Días lectivos»."
+  },
+  {
+   "clave": "comenzarán",
+   "grupo": "Del trámite",
+   "materia": "Convivencia",
+   "que": "«Comenzará» o «comenzarán», según los días lectivos."
+  },
+  {
+   "clave": "actividad",
+   "grupo": "Del trámite",
+   "materia": "Actividades extraescolares",
+   "que": "Nombre de la actividad extraescolar."
+  },
+  {
+   "clave": "actividad fechas",
+   "grupo": "Del trámite",
+   "materia": "Actividades extraescolares",
+   "que": "Fechas de la actividad extraescolar."
+  },
+  {
+   "clave": "actividad lugar",
+   "grupo": "Del trámite",
+   "materia": "Actividades extraescolares",
+   "que": "Lugar de la actividad extraescolar."
+  },
+  {
+   "clave": "actividad departamento",
+   "grupo": "Del trámite",
+   "materia": "Actividades extraescolares",
+   "que": "Departamento que organiza la actividad."
+  },
+  {
+   "clave": "actividad salida",
+   "grupo": "Del trámite",
+   "materia": "Actividades extraescolares",
+   "que": "Hora de salida de la actividad."
+  },
+  {
+   "clave": "actividad regreso",
+   "grupo": "Del trámite",
+   "materia": "Actividades extraescolares",
+   "que": "Hora de regreso de la actividad."
+  },
+  {
+   "clave": "actividad alumnado",
+   "grupo": "Del trámite",
+   "materia": "Actividades extraescolares",
+   "que": "Cuántos alumnos y alumnas van a la actividad."
+  },
+  {
+   "clave": "actividad profesorado",
+   "grupo": "Del trámite",
+   "materia": "Actividades extraescolares",
+   "que": "Profesorado que va a la actividad."
+  },
+  {
+   "clave": "actividades periodo",
+   "grupo": "Del trámite",
+   "materia": "Actividades extraescolares",
+   "que": "Periodo de «Actividades desde» y «Actividades hasta», escrito «entre el … y el …»."
+  },
+  {
+   "clave": "{TABLA ACTIVIDADES EXTRAESCOLARES}",
+   "grupo": "Del trámite",
+   "materia": "Actividades extraescolares",
+   "que": "Actividades extraescolares realizadas: fecha, actividad, lugar y participación."
+  }
+ ],
+ "aprobada_el": "2026-12-04"
+}
