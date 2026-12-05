@@ -88,10 +88,10 @@ await comprobar('las listas comunes llevan sus hitos y tareas', pagina.evaluate(
 }), [1, 1, 1, 1, 1, 1, 1]);
 
 console.log('--- 4. las plantillas ---');
-await comprobar('resolución, anexo I, anexo II, solicitud, devolución de libros y tres correos, colgados del tipo (las tres últimas, de la fila 807)', pagina.evaluate(async (T) => {
+await comprobar('resolución, anexo I, anexo II, solicitud, devolución de libros y cuatro correos, colgados del tipo (de la fila 807 y, el de Fallecimiento, de la 844)', pagina.evaluate(async (T) => {
   const pl = await Plantillas.cargar(App.E.gestor);
   return pl.documentos.concat(pl.lista).filter((p) => p.tipo === T).map((p) => p.nombre).sort();
-}, TIPO), ['Anexo I · Declaración de traslado de residencia al extranjero', 'Anexo II · Diligencia de la Dirección', 'Baja de matrícula aceptada', 'Devolución de libros de gratuidad',
+}, TIPO), ['Anexo I · Declaración de traslado de residencia al extranjero', 'Anexo II · Diligencia de la Dirección', 'Baja de matrícula aceptada', 'Devolución de libros de gratuidad', 'Fallecimiento · Servicios Sociales',
   'Resolución de baja por traslado al extranjero', 'Resolución de baja · Servicios Sociales', 'Resolución de baja · familia', 'Solicitud de baja de matrícula']);
 
 await comprobar('los correos proponen a quien toca: la familia a los tutores legales; Servicios Sociales a los relacionados, con su saludo',
