@@ -118,7 +118,8 @@ App.IDENTIDAD_LISTA = {
   encargos: function (e) { return (e && e.id) || ''; },   /* fila 289 */
   avisosActividad: function (x) { return (x && x.cuando) || ''; },   /* fila 309 */
   candidaturas: function (c) { return (c && c.id) || ''; },   /* fila 347 */
-  actasMesa: function (x) { return (x && x.id) || ''; }   /* fila 813 */
+  actasMesa: function (x) { return (x && x.id) || ''; },   /* fila 813 */
+  fijadas: function (x) { return (x && x.nota || '') + '|' + (x && x.el || '') + '|' + (x && x.fijada ? 1 : 0); }   /* fila 867: cada fijar o quitar es un elemento nuevo */
 };
 
 App.unirPorIdentidad = function (a, b, identidad) {

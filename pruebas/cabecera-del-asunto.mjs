@@ -130,7 +130,7 @@ await pagina.waitForTimeout(100);
 /* Fila 637: el menú trae también «Copiar» (Asunto, NIE; DNI y Nombre salen cuando llega el dato del tercero). */
 await comprobar('3. las opciones a la vista, en orden',
   pagina.evaluate(() => Array.from(document.querySelectorAll('.ficha-menu:not(.oculto) .ficha-menu-opcion')).filter((b) => !b.hidden).map((b) => b.textContent.trim())),
-  ['Cambiar el asunto', 'Índice del expediente', 'Marcar como reservado', 'Asunto', 'NIE', 'Borrar el asunto']);
+  ['Cambiar el asunto', 'Escribir algo importante…', 'Índice del expediente', 'Marcar como reservado', 'Asunto', 'NIE', 'Borrar el asunto']);
 await comprobarQue('3. "Borrar el asunto" se ve en rojo',
   pagina.evaluate(() => Array.from(document.querySelectorAll('.ficha-menu:not(.oculto) .ficha-menu-opcion'))
     .some((b) => b.textContent.trim() === 'Borrar el asunto' && b.classList.contains('ficha-menu-peligro'))));

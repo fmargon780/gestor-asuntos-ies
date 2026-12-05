@@ -113,6 +113,8 @@
         finally { if (App.repintarAccionesFicha) App.repintarAccionesFicha(); }
       } });
     }
+    /* Fila 867: «Escribir algo importante…», solo mientras no hay franja «Importante» (js/notas-fijadas-ver.js). */
+    if (abierto && window.NotasFijadas) lista.push({ texto: 'Escribir algo importante…', clave: 'escribir-importante', oculto: true, alPulsar: function () { NotasFijadas.escribir(a); } });
     /* Fila 137: «Índice del expediente», abierto o archivado. */
     if (window.IndiceExpediente) lista.push(IndiceExpediente.opcionDelMenu(a));
     /* Fila 135: «Marcar como reservado» / «Quitar la reserva». */
@@ -144,6 +146,7 @@
         revelarDatosDelTercero(viendo, menu);
         if (window.AsuntoSinHitos && AsuntoSinHitos.revelarMenu) AsuntoSinHitos.revelarMenu();   /* fila 701 */
         revelarPlazo(viendo, modoDelAsunto === 'abierto');   /* fila 775 */
+        if (window.NotasFijadasVer) NotasFijadasVer.sincronizarMenu();   /* fila 867 */
       }
     }
   }
