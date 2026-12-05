@@ -137,6 +137,42 @@
      }
     }
    ]
+  },
+  {
+   "id": "expulsion-centro-2026-12-05-1916",
+   "tipo": "EXPULSIÓN DEL CENTRO",
+   "fecha": "2026-12-05T18:16:00.000Z",
+   "campos": [],
+   "tiposDocumento": [
+    {
+     "nombre": "NOTIFICACIÓN SANCIÓN",
+     "recorrido": {
+      "entra": true,
+      "devuelve": true,
+      "firma": "Nadie",
+      "registro": false,
+      "registroSalida": true,
+      "envia": true,
+      "aquien": "Familia",
+      "via": "Correo electrónico"
+     }
+    }
+   ],
+   "guia": [
+    {
+     "texto": "Recibir la notificación de Jefatura de Estudios, registrarla de salida y enviarla a la familia",
+     "papel": "NOTIFICACIÓN SANCIÓN",
+     "comoSeHace": "Jefatura de Estudios entrega la notificación de la sanción ya firmada: pon el sello redondo sobre la firma, escanéala y añádela al asunto. Antes de registrar, mira si el texto ocupa la parte superior izquierda: si es así, pulsa «Ajustar tamaño» en el PDF, para que el sello de salida no pise nada. Después, con «Enviar ▾», el correo «Notificación Sanción Tutor/a y Familia»: va a la familia con el PDF registrado y al tutor o tutora en copia oculta. Si el documento no sale marcado para adjuntar, márcalo."
+    },
+    {
+     "texto": "Preparar el sobre para la familia",
+     "comoSeHace": "Imprime dos copias del PDF registrado. Una, con el sello «Copia para el Interesado», va dentro del sobre. La otra, con el sello «Devolver firmado al Centro Educativo», se une con un clip al sobre cerrado."
+    },
+    {
+     "texto": "Entregar el sobre a Jefatura de Estudios",
+     "comoSeHace": "Jefatura se lo da al alumno o alumna. La copia que devuelve firmada la familia se queda en Jefatura de Estudios: no vuelve a Administración."
+    }
+   ]
   }
  ]
 }
