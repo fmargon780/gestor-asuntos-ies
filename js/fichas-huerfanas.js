@@ -295,10 +295,17 @@
     Problemas.registrar('carpetas', d);
   }
 
+  var reintentoPendiente = false;   /* un solo reintento a la vez */
   async function buscarSiToca(forzar) {
     if (!window.CarpetasPerdidasBuscar || !window.CarpetasPerdidasEnlazar) return;
     if (estado.buscando || !problemasALaVista()) return;
-    if (window.ColaGuardado && ColaGuardado.hayGuardado()) return;
+    if (window.ColaGuardado && ColaGuardado.hayGuardado()) {   /* con un guardado en marcha se vuelve a intentar enseguida (fila 762) */
+      if (!reintentoPendiente) {
+        reintentoPendiente = true;
+        setTimeout(function () { reintentoPendiente = false; buscarSiToca(forzar); }, 500);
+      }
+      return;
+    }
     var claves = estado.claves.slice();
     if (!claves.length) { estado.propuestas = []; estado.firma = ''; return; }
     var firma = claves.slice().sort().join('|');
