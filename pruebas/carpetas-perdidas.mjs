@@ -281,6 +281,11 @@ await consulta.close();
 console.log('--- 8. uno falla ---');
 const falla = await nuevaPagina();
 await esperarBloque(falla);
+await falla.evaluate(() => {   /* la lista que se enseña se queda como está: al borrar, la propia app recalcularía «Problemas» (fila 762) y la lista ya no traería el asunto */
+  const vistas = FichasHuerfanas._estado.propuestas.slice();
+  CarpetasPerdidasBuscar.proponer = async () => ({ propuestas: vistas });
+  Problemas.registrar = function () {};
+});
 await falla.evaluate(async () => {   /* el compañero lo quita desde el otro ordenador mientras se mira la lista */
   const k = Object.keys(App.E.registro.asuntos).find((x) => x.includes('Navarro Pons'));
   await App.guardarRegistroFresco((r) => { delete r.asuntos[k]; });
