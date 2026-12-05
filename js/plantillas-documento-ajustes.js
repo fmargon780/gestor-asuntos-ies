@@ -30,7 +30,12 @@
   async function pintarDeTipo(contenedor, tipo) {
     if (!contenedor) return;
     if (App.E.gestor) datosDeAjustes = await Plantillas.cargar(App.E.gestor);
-    refrescarSeccionActual = function () { pintarDeTipo(contenedor, tipo); };
+    refrescarSeccionActual = function () {
+      pintarDeTipo(contenedor, tipo);
+      /* Fila 840: un campo nuevo en la plantilla sale ya en «Datos del asunto» (Los que usan sus plantillas). */
+      var datos = document.querySelector('#pantalla-tipo-asunto details[data-seccion="campos"]');
+      if (datos && datos.repintarCampos) datos.repintarCampos();
+    };
 
     var lista = (datosDeAjustes ? datosDeAjustes.documentos : [])
       .filter(function (p) { return p.tipo === tipo.tipo; })
