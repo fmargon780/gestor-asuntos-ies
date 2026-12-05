@@ -24,11 +24,10 @@ Por la presente le remito listado alumnado absentista correspondiente {{MESES}}.
 
 Un saludo.
 
-> ^^{{TRATAMIENTO FIRMANTE}}^^
->
-> Firma digital
->
-> {{FIRMANTE}}
+| V.º B.º | ^^{{TRATAMIENTO FIRMANTE}}^^ |
+| ^^{{TRATAMIENTO VISTO BUENO}}^^ | Firma digital |
+| Firma digital | {{FIRMANTE}} |
+| {{VISTO BUENO}} | |
 
 ===
 

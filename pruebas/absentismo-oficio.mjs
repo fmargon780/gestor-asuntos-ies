@@ -178,8 +178,10 @@ await comprobar('5. el oficio lleva la frase de los meses, el asunto y el destin
   t.indexOf('Por la presente le remito listado alumnado absentista correspondiente ' + esperado.frase + '.') !== -1,
   t.some((x) => /Alumnado absentista/.test(x)), t.some((x) => /Servicios Sociales Municipales/.test(x)), t.some((x) => /Plaza Falsa, 1/.test(x)), t.some((x) => /serviciossociales@example\.com/.test(x)),
   t.some((x) => /N\/Ref/i.test(x)), xml.indexOf('{{'), xml.indexOf('falta')], [true, true, true, true, true, false, -1, -1]);
-await comprobar('5. un salto de página y, detrás, una sola tabla', [(xml.match(/<w:br w:type="page"\/>|<w:pageBreakBefore\/>/g) || []).length >= 1, (xml.match(/<w:tbl>/g) || []).length], [true, 1]);
-const tabla = xml.slice(xml.indexOf('<w:tbl>'));
+const firma = t.slice(t.indexOf('V.º B.º'));
+await comprobar('5. la firma lleva las dos: Secretaría arriba y, con «V.º B.º», Dirección', [t.indexOf('V.º B.º') !== -1, firma.some((x) => /secretari/i.test(x)), firma.some((x) => /director/i.test(x)), firma.filter((x) => x === 'Firma digital').length], [true, true, true, 2]);
+await comprobar('5. un salto de página y, detrás de la firma, el listado (dos tablas: la firma y el listado)', [(xml.match(/<w:br w:type="page"\/>|<w:pageBreakBefore\/>/g) || []).length >= 1, (xml.match(/<w:tbl>/g) || []).length], [true, 2]);
+const tabla = xml.slice(xml.lastIndexOf('<w:tbl>'));
 const celdas = textos(tabla);
 const centro = await pagina.evaluate(async () => (await Plantillas.cargar(App.E.gestor)).centro || '');
 await comprobar('5. título con los meses y el centro, y las seis columnas', celdas.slice(0, 8),
@@ -191,6 +193,10 @@ await comprobar('5. tres filas, por unidad y apellidos; sin segundo tutor, vací
 await comprobar('5. los títulos se repiten en cada hoja (la fila del título y la de las columnas)', (xml.match(/<w:tblHeader\/>/g) || []).length, 2);
 await comprobar('5. el aviso ámbar cuenta al que no tiene teléfono (uno), una sola vez; sin segundo tutor no avisa', pagina.evaluate(() => window.__avisos.filter((x) => /teléfono|ya no está/i.test(x))),
   ['A 1 alumno le falta el teléfono. Sale con la celda vacía.']);
+await hasta(() => Array.from(document.querySelectorAll('.mensaje')).some((m) => /le falta el teléfono/.test(m.textContent)), null);
+await comprobar('5. el aviso ámbar sigue a la vista tras el «Documento generado», y sale después de él', pagina.evaluate(() => [
+  Array.from(document.querySelectorAll('.mensaje')).some((m) => /le falta el teléfono/.test(m.textContent) && m.classList.contains('ambar')),
+  window.__avisos.findIndex((x) => /^Documento generado/.test(x)) < window.__avisos.findIndex((x) => /le falta el teléfono/.test(x))]), [true, true]);
 
 /* ================= 6. NO SE OFRECE POR PERSONA ================= */
 console.log('--- 6. por persona ---');

@@ -89,9 +89,18 @@ var AbsentismoListado = (function () {
   async function personas(asunto) {
     var r = await filasDe(asunto);
     var sinTelefono = r.filas.filter(function (f) { return faltaTelefono(f.datos); }).length;
-    if (sinTelefono) U.aviso(textoAviso(sinTelefono), 'ambar', { fijo: true });
-    if (r.fuera) U.aviso(textoFuera(r.fuera), 'ambar', { fijo: true });
+    pendientes = [];
+    if (sinTelefono) pendientes.push(textoAviso(sinTelefono));
+    if (r.fuera) pendientes.push(textoFuera(r.fuera));
     return r.filas;
+  }
+
+  /* Los avisos se enseñan al acabar de generar (js/plantillas-documento.js), después del «Documento generado», que si no los pisa.
+     Ámbar y fijos; no impiden nada. */
+  var pendientes = [];
+  function avisarPendientes() {
+    var l = pendientes; pendientes = [];
+    l.forEach(function (t) { U.aviso(t, 'ambar', { fijo: true }); });
   }
 
   /* «Listado de contacto del alumnado absentista · a los meses de … · IES …», en dos líneas. */
@@ -106,6 +115,6 @@ var AbsentismoListado = (function () {
   }
 
   return { NOMBRE: NOMBRE, COLUMNAS: COLUMNAS, esDelTipo: esDelTipo, ordenar: ordenar, faltaTelefono: faltaTelefono, textoAviso: textoAviso,
-    textoFuera: textoFuera, filasDe: filasDe, personas: personas, titulo: titulo };
+    textoFuera: textoFuera, filasDe: filasDe, personas: personas, titulo: titulo, avisarPendientes: avisarPendientes };
 })();
 window.AbsentismoListado = AbsentismoListado;
