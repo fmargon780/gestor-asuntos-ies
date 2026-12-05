@@ -6,6 +6,12 @@
      `Docx.ponerImagen` (js/docx-imagen.js). Sustituye el párrafo cuyo
      texto sea `{{nombreHueco}}` por un `<w:tbl>` con la cabecera en
      negrita, bordes finos y el ancho útil de la página.
+     Fila 872: 5.º parámetro opcional `{ repetirCabecera: true }` (la fila de
+     títulos lleva `w:tblHeader` y se repite en cada hoja); sin él, igual que siempre.
+   - `Docx.tablaXml(cabecera, filas, opciones)` y `Docx.ponerBloque(buffer,
+     nombreHueco, xml)` (fila 872): el XML de una tabla, y poner en el sitio
+     del hueco cualquier XML de cuerpo (varias tablas con título, saltos…).
+     Los usa js/tabla-personas.js.
    - `Docx.resaltarFaltas(buffer)`: lo que ha quedado como
      `⟦falta: Especialidad⟧` (lo pone js/tablas-datos.js en los huecos sin
      dato) se escribe como «[falta: Especialidad]» resaltado en amarillo.
@@ -76,7 +82,8 @@
 
   /* Una tabla de Word: cabecera en negrita, bordes finos, a 9.000 dxa
      (el ancho útil de un A4 con los márgenes de las plantillas del centro). */
-  function tablaXml(cabecera, filas) {
+  function tablaXml(cabecera, filas, opciones) {
+    var repetir = !!(opciones && opciones.repetirCabecera);
     var total = 9000;
     var ancho = Math.floor(total / Math.max(1, cabecera.length));
     var borde = '<w:top w:val="single" w:sz="4" w:space="0" w:color="808080"/><w:left w:val="single" w:sz="4" w:space="0" w:color="808080"/>' +
@@ -85,20 +92,34 @@
     return '<w:tbl><w:tblPr><w:tblW w:w="' + total + '" w:type="dxa"/><w:tblBorders>' + borde + '</w:tblBorders>' +
       '<w:tblLook w:val="04A0"/></w:tblPr><w:tblGrid>' +
       cabecera.map(function () { return '<w:gridCol w:w="' + ancho + '"/>'; }).join('') + '</w:tblGrid>' +
-      '<w:tr>' + cabecera.map(function (c) { return celda(c, ancho, true); }).join('') + '</w:tr>' +
+      '<w:tr>' + (repetir ? '<w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>' : '') + cabecera.map(function (c) { return celda(c, ancho, true); }).join('') + '</w:tr>' +
       filas.map(function (f) { return '<w:tr>' + f.map(function (c) { return celda(c, ancho, false); }).join('') + '</w:tr>'; }).join('') +
       '</w:tbl><w:p/>';
   }
 
   /* Devuelve { bytes, encontrado }. */
-  async function ponerTabla(bufferDocx, nombreHueco, cabecera, filas) {
+  async function ponerTabla(bufferDocx, nombreHueco, cabecera, filas, opciones) {
     var re = huecoRegex(nombreHueco);
     var encontrado = false;
     var bytes = await reescribir(bufferDocx, function (nombre, texto) {
       return texto.replace(I.RE_PARRAFO, function (p) {
         if (!re.test(textoDeParrafo(p))) return p;
         encontrado = true;
-        return tablaXml(cabecera, filas);
+        return tablaXml(cabecera, filas, opciones);
+      });
+    });
+    return { bytes: bytes, encontrado: encontrado };
+  }
+
+  /* Fila 872: como `ponerTabla`, pero con el XML de cuerpo que se le dé (un texto, o una función que lo devuelva). */
+  async function ponerBloque(bufferDocx, nombreHueco, xml) {
+    var re = huecoRegex(nombreHueco);
+    var encontrado = false;
+    var bytes = await reescribir(bufferDocx, function (nombre, texto) {
+      return texto.replace(I.RE_PARRAFO, function (p) {
+        if (!re.test(textoDeParrafo(p))) return p;
+        encontrado = true;
+        return typeof xml === 'function' ? xml() : xml;
       });
     });
     return { bytes: bytes, encontrado: encontrado };
@@ -147,6 +168,9 @@
   }
 
   Docx.ponerTabla = ponerTabla;
+  Docx.ponerBloque = ponerBloque;
+  Docx.tablaXml = tablaXml;
+  Docx.escaparTexto = escapar;
   Docx.resaltarFaltas = resaltarFaltas;
   Docx.textoDelDocumento = textoDelDocumento;
   Docx.MARCA_FALTA = function (texto) { return MARCA_INI + 'falta: ' + texto + MARCA_FIN; };

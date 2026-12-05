@@ -5,6 +5,10 @@ nuevas arriba, de lo más nuevo a lo más viejo.
 
 ---
 
+## 5-dic-2026 — Fila 872: pieza común de la tabla de personas en un Word
+
+Sin cambio visible. `js/tabla-personas.js` (`TablaPersonas`) pone en un hueco `{{TABLA <nombre>: col | col …}}` una tabla con las personas del asunto, o una por unidad (título, salto de página, «Sin unidad» al final), con la fila de títulos repetida (`w:tblHeader`). Cada fila (872, 806, 864) da su nombre al hueco con `TablaPersonas.registrar`; `Docx.ponerTabla` gana un parámetro opcional y `Docx.ponerBloque` / `Docx.tablaXml` salen de `js/docx-tabla.js`. `TablasDatos.prepararDocumento` la llama antes del hueco genérico `TABLA`.
+
 ## 4-dic-2026 — Fila 859: cambiar y unir campos del centro
 
 Segunda parte de «Los campos de las plantillas, fáciles de usar». Un campo creado por el centro tiene «Cambiar» (nombre, «Qué es», grupo, materia, clase y opciones de la lista) y «Unir con otro campo…» en Ajustes › El centro › Campos; los de la app no. Cambiar el nombre lo cambia en todo lo que lo nombra (correos, Word con la marca partida en carreras gracias a `DocxParrafo`, guías, biblioteca de hitos) y antes dice «Se cambiará en N plantillas». Una opción elegida no se quita; al cambiar la clase los valores que no encajan se quedan y salen en amarillo. Unir pasa el valor al campo que se queda y, si estaban rellenos los dos, apunta el otro en el registro del asunto. La función de unir admite que el que se queda sea un campo de la app (fila 860).

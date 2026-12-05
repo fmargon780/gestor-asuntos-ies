@@ -365,6 +365,7 @@
     'js/tablas-datos-cursos.js',
     'js/tablas-datos-consejo.js',
     'js/tablas-datos-tutorias.js',
+    'js/tabla-personas.js',   // fila 872: la tabla de personas en un Word (antes de js/tablas-datos.js, que la llama)
     'js/tablas-datos.js',
     'js/tablas-datos-pantalla.js',
     // Fila 102 (docs/DOCUMENTOS-DESDE-EL-HITO.md): «Generar documento»

@@ -138,3 +138,5 @@ a leer aunque haya caché). Una fila por profesor y actividad que cuenta (`Activ
 `claveNombre`. Hueco `{{TABLA ACTIVIDADES EXTRAESCOLARES}}` (Fecha · Actividad · Lugar · Participación, y Horas si alguna fila las tiene; se pueden elegir
 columnas) filtrado por los campos del asunto «Actividades desde» / «Actividades hasta»; `{{ACTIVIDADES PERIODO}}` da «, entre el … y el …». Tipo y plantilla
 llegan solos con `ActividadesTabla.pasada` (marca `certMarcado` en `actividades.json`); también salen en la biblioteca (`CertActExtra`).
+
+**Tabla de personas (fila 872, `js/tabla-personas.js`):** pieza común de los huecos `{{TABLA <nombre>[ POR UNIDAD]: col | col}}` cuyas filas son personas (`{ unidad, datos }`, columnas comparadas con `TablaPersonas.claveColumna`; las que no son de datos salen vacías). `registrar(nombre, { personas(asunto), columnas, porUnidad })` da su nombre a cada hueco (872: `PERSONAS DEL ASUNTO`; 806 y 864 registran el suyo); `xml` es pura; con corte por unidad, título + tabla por unidad, salto de página y «Sin unidad» al final; cabecera repetida con `w:tblHeader`. `prepararDocumento` la llama antes del hueco genérico.
