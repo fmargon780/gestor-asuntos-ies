@@ -99,6 +99,7 @@
     if (window.Demo.aula) await Demo.aula.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 723 */
     if (window.Demo.absentismo) await Demo.absentismo.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 864: ?absentismo=1 */
     if (window.Demo.bajaPeticion) await Demo.bajaPeticion.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 807: ?bajapeticion=1 */
+    if (window.Demo.cambioCentro) await Demo.cambioCentro.construir({ crearAsunto: crearAsunto, hace: hace });   /* fila 809: ?cambiocentro=1 */
     if (window.Demo.material) { try { await Demo.material.construir({ crearAsunto: crearAsunto, hace: hace }); } catch (e) { /* sin material de demostración */ } }   /* fila 750: «Material» */
     if (window.Demo.guiaSinHitos) await Demo.guiaSinHitos.construir({ crearTipoConGuia: crearTipoConGuia });   /* fila 737: «IPASEN ALUMNADO», sin hitos, para el editor de la guía a toda la pantalla */
     if (window.Demo.nosLlega) await Demo.nosLlega.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 802: «Nos llega y lo devolvemos resuelto» */
@@ -128,6 +129,7 @@
     if (window.Demo.absentismo) await Demo.absentismo.alAcabar();   /* fila 864: la guía del alumnado absentista y su asunto */
     if (window.Demo.bajaPeticion) await Demo.bajaPeticion.alAcabar();
     if (window.Demo.anulacionTraslado) await Demo.anulacionTraslado.alAcabar();   /* fila 808: la anulación a petición y de oficio, el traslado y sus asuntos */   /* fila 807: la baja a petición del alumno y sus asuntos */
+    if (window.Demo.cambioCentro) await Demo.cambioCentro.alAcabar();   /* fila 809: el expediente de cambio de centro y sus asuntos */
     /* Fila 285: ya recargado, la pasada que coloca el PDF sellado (sale «1 listos para enviar»). */
     if (window.Gestor && Gestor.recargar) await Gestor.recargar();
     if (window.Demo.libros) await Demo.libros.construir();   /* fila 501: ?libros=1 */

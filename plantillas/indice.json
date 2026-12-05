@@ -163,6 +163,61 @@
     "vistoBueno": ""
   },
   {
+    "nombre": "Comunicación a la Inspección del inicio",
+    "categoria": "ALUMNADO",
+    "tipo": "CAMBIO CENTRO",
+    "clase": "documento",
+    "fichero": "comunicacion-inspeccion-inicio-cambio-centro.docx",
+    "tipoDocumento": "OFICIO",
+    "texto": "inspeccion inicio",
+    "firmante": "direccion",
+    "vistoBueno": ""
+  },
+  {
+    "nombre": "Medida provisional",
+    "categoria": "ALUMNADO",
+    "tipo": "CAMBIO CENTRO",
+    "clase": "documento",
+    "fichero": "medida-provisional-cambio-centro.docx",
+    "tipoDocumento": "RESOLUCIÓN DISCIPLINARIA",
+    "texto": "medida provisional",
+    "firmante": "direccion",
+    "vistoBueno": ""
+  },
+  {
+    "nombre": "Vista del expediente",
+    "categoria": "ALUMNADO",
+    "tipo": "CAMBIO CENTRO",
+    "clase": "documento",
+    "fichero": "vista-expediente-cambio-centro.docx",
+    "tipoDocumento": "VISTA DEL EXPEDIENTE",
+    "texto": "vista expediente",
+    "firmante": "",
+    "vistoBueno": ""
+  },
+  {
+    "nombre": "Resolución del expediente de cambio de centro",
+    "categoria": "ALUMNADO",
+    "tipo": "CAMBIO CENTRO",
+    "clase": "documento",
+    "fichero": "resolucion-cambio-centro.docx",
+    "tipoDocumento": "RESOLUCIÓN DISCIPLINARIA",
+    "texto": "resolucion cambio centro",
+    "firmante": "direccion",
+    "vistoBueno": ""
+  },
+  {
+    "nombre": "Comunicación a la Inspección de la resolución",
+    "categoria": "ALUMNADO",
+    "tipo": "CAMBIO CENTRO",
+    "clase": "documento",
+    "fichero": "comunicacion-inspeccion-resolucion-cambio-centro.docx",
+    "tipoDocumento": "OFICIO",
+    "texto": "inspeccion resolucion",
+    "firmante": "direccion",
+    "vistoBueno": ""
+  },
+  {
     "nombre": "Envío de la resolución de la solicitud",
     "categoria": "ALUMNADO",
     "tipo": "CAMBIO DE GRUPO",

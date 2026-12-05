@@ -148,6 +148,7 @@ var MoldeNuevoAplicar = (function () {
   /* Una tarea de las del archivo de datos, como la guarda la guía de un tipo «sin hitos». */
   function tareaDe(t, ajustes) {
     var g = { id: GuiasGuion.nuevoId(), texto: t.texto };
+    if (t.rotulo) { g.rotulo = true; return g; }   /* fila 809: un rótulo solo nombra el grupo de tareas de debajo (fila 706) */
     if (t.comoSeHace) g.comoSeHace = t.comoSeHace;
     if (t.papel) g.papel = t.papel;
     if (t.soloSi) g.soloSi = { campo: t.soloSi.campo, valores: (t.soloSi.valores || []).slice() };
