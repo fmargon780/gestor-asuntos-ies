@@ -36,6 +36,7 @@ var GenerarParaRelacionados = (function () {
   function botonHTML(a, plantilla) {
     var n = relacionadosDe(a).length;
     if (!n) return '';
+    if (window.RelacionGrupo && RelacionGrupo.sabidaDelGrupo(plantilla) && window.AsuntoDeGrupo && AsuntoDeGrupo.esGrupo(a)) return '';   /* fila 806 */
     /* Fila 306: en un asunto de actividad los relacionados son el alumnado; la plantilla de los profesores no se ofrece. */
     if (window.Actividades && Actividades.tieneActividad(a) && Actividades.esPlantillaVieja(plantilla)) return '';
     return '<button type="button" class="boton boton-chico mesa-plantilla-cada" ' +
@@ -45,6 +46,8 @@ var GenerarParaRelacionados = (function () {
   function enganchar(caja, a, h, plantillas) {
     /* Fila 501: la ficha de entrega de libros avisa de quien no puede tenerla y cuenta «Generar para N de M». */
     if (window.LibrosFicha) LibrosFicha.alPintarMesa(caja, a, plantillas).catch(function () { /* solo avisos */ });
+    /* Fila 806: en un asunto de grupo, una plantilla con la tabla de las personas del grupo se hace una sola vez, no una por relacionado. */
+    if (window.RelacionGrupo) RelacionGrupo.alPintarMesa(caja, a, plantillas).catch(function () { /* se queda el botón */ });
     Array.prototype.forEach.call(caja.querySelectorAll('.mesa-plantilla-cada'), function (b) {
       b.onclick = async function () {
         var id = b.closest('.mesa-plantilla').dataset.id;

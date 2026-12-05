@@ -118,8 +118,7 @@ await p.waitForSelector('#ce-buscar');   /* fila 528 */
 await comprobar('3. fila 838: la ventana se abre en «De este tipo» y la cabecera dice «para <tipo>»', p.evaluate(() => [document.querySelector('.campos-grupo.on').firstChild.textContent, /^Elegir un campo.*para \S/.test(document.querySelector('.campos-elegir-cab').textContent)]), ['De este tipo', true]);
 await p.fill('#ce-buscar', 'grupo');
 await p.click('#ce-ver-otros');   /* «Grupo» es de otra clase de persona que la baja médica */
-await p.focus('#ce-buscar');
-await p.keyboard.press('Enter');
+await p.evaluate(() => [...document.querySelectorAll('.campos-fila-campo')].filter((b) => b.querySelector('.campos-fila-nombre').firstChild.textContent.trim() === 'Grupo')[0].click());   /* fila 806: con «grupo» también sale «Tabla de las personas del grupo», que va delante */
 await p.waitForTimeout(1800);
 await comprobar('3. «Cambiar por un campo variable…»: queda su hueco resaltado', p.evaluate(() => [...document.querySelectorAll('#retocar-plantilla mark.cep-hueco')].map((m) => m.textContent).filter((t) => /grupo/.test(t)).length), 1);
 await seleccionar(p, 'Se informa de que');

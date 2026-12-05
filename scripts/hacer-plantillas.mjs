@@ -234,12 +234,25 @@ function parrafosDeBloque(bloque) {
   return parrafo(lineas);
 }
 
-function documentoXmlDe(cuerpoMd) {
+/* Fila 806: con `encabezado:` en el frontmatter, la hoja lleva su encabezado (sale en todas las páginas) y es A4. */
+const SECCION_CON_ENCABEZADO = '<w:sectPr><w:headerReference w:type="default" r:id="rId1"/><w:pgSz w:w="11906" w:h="16838"/>' +
+  '<w:pgMar w:top="1701" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr>';
+
+function documentoXmlDe(cuerpoMd, conEncabezado) {
   const bloques = cuerpoMd.replace(/\r\n/g, '\n').split(/\n\s*\n+/).map((b) => b.trim()).filter(Boolean);
   const parrafos = bloques.map(parrafosDeBloque).join('');
   return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
-    '<w:body>' + parrafos + '<w:sectPr/></w:body></w:document>';
+    '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"' +
+    (conEncabezado ? ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"' : '') + '>' +
+    '<w:body>' + parrafos + (conEncabezado ? SECCION_CON_ENCABEZADO : '<w:sectPr/>') + '</w:body></w:document>';
+}
+
+/* El encabezado: una línea por trozo del texto separado con « // »; la primera, en negrita y más grande. */
+function encabezadoXmlDe(texto) {
+  const lineas = String(texto).split('//').map((l) => l.trim()).filter(Boolean);
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+    lineas.map((l, i) => parrafo([l], i === 0 ? { negrita: true, tamano: 28 } : {})).join('') + '</w:hdr>';
 }
 
 /* El cuerpo de una plantilla de CORREO: mismas marcas, pero a texto
@@ -283,13 +296,21 @@ function stylesXmlDe(fuente) {
 const RELS_DOCUMENTO_VACIO = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
   '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>';
 
-function construirDocx(cuerpoMd, fuente) {
+const CONTENT_TYPES_CON_ENCABEZADO = CONTENT_TYPES.replace('</Types>',
+  '<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/></Types>');
+const RELS_DOCUMENTO_CON_ENCABEZADO = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+  '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+  '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/></Relationships>';
+
+function construirDocx(cuerpoMd, fuente, encabezado) {
+  const con = !!encabezado;
   return construirZip([
-    { nombre: '[Content_Types].xml', texto: CONTENT_TYPES },
+    { nombre: '[Content_Types].xml', texto: con ? CONTENT_TYPES_CON_ENCABEZADO : CONTENT_TYPES },
     { nombre: '_rels/.rels', texto: RELS_PAQUETE },
-    { nombre: 'word/document.xml', texto: documentoXmlDe(cuerpoMd) },
+    { nombre: 'word/document.xml', texto: documentoXmlDe(cuerpoMd, con) },
     { nombre: 'word/styles.xml', texto: stylesXmlDe(fuente) },
-    { nombre: 'word/_rels/document.xml.rels', texto: RELS_DOCUMENTO_VACIO }
+    ...(con ? [{ nombre: 'word/header1.xml', texto: encabezadoXmlDe(encabezado) }] : []),
+    { nombre: 'word/_rels/document.xml.rels', texto: con ? RELS_DOCUMENTO_CON_ENCABEZADO : RELS_DOCUMENTO_VACIO }
   ]);
 }
 
@@ -304,7 +325,22 @@ function ficherosMd() {
 const CAMPOS_OBLIGATORIOS = ['nombre', 'tipo', 'categoria'];
 const SEPARADOR_SENECA = /^[ \t]*=== SÉNECA ===[ \t]*$/m;
 
+/* Fila 806: las plantillas que la app pone ella sola, sin tipo (`scripts/plantillas-propias/*.md`). Solo dan su `.docx` en
+   `plantillas/`: no entran en `indice.json` ni se cargan con «Cargar las plantillas del centro». Frontmatter: `fichero` (el
+   nombre del .docx), `encabezado` (opcional, líneas separadas por « // ») y `fuente` (opcional). */
+function hacerPropias() {
+  const carpeta = path.join(RAIZ, 'scripts', 'plantillas-propias');
+  if (!fs.existsSync(carpeta)) return;
+  for (const f of fs.readdirSync(carpeta).filter((x) => x.endsWith('.md')).sort()) {
+    const { datos, cuerpo } = leerFrontmatter(fs.readFileSync(path.join(carpeta, f), 'utf8'));
+    if (!datos.fichero) { console.error(f + ': falta `fichero` en el frontmatter.'); process.exitCode = 1; continue; }
+    fs.writeFileSync(path.join(CARPETA_PLANTILLAS, datos.fichero), construirDocx(cuerpo, datos.fuente, datos.encabezado));
+    console.log('escrito  ' + datos.fichero + ' (propia)');
+  }
+}
+
 async function main() {
+  hacerPropias();
   const indice = [];
   const errores = [];
 

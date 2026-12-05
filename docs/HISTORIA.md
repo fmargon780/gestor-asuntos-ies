@@ -5,6 +5,10 @@ nuevas arriba, de lo más nuevo a lo más viejo.
 
 ---
 
+## 5-dic-2026 — Fila 806: relación del grupo para firmar
+
+`js/relacion-grupo.js` registra el hueco `{{TABLA PERSONAS DEL GRUPO: …}}` en la pieza de la fila 872 (por unidad, con las personas de `AsuntoDeGrupo.personasDe`; fuera de un asunto de grupo, amarillo «[falta: Personas del grupo]»), lo ofrece en «Campo variable» como «Tabla de las personas del grupo» y hace que una plantilla con él se genere una sola vez en un asunto de grupo (no sale por persona). La plantilla «Relación del grupo para firmar» la pone la app sola, sin tipo, una vez al entrar; su Word lleva el título y el centro en el encabezado (`scripts/hacer-plantillas.mjs` gana `scripts/plantillas-propias/` y la clave `encabezado:`). Hallazgo: `AsuntoDeGrupo.personasDe` no estaba exportada (la pieza de la 872 la llamaba y solo la probaban simulacros); ahora sí. Demostración con `?relacion=1`.
+
 ## 5-dic-2026 — Fila 872: pieza común de la tabla de personas en un Word
 
 Sin cambio visible. `js/tabla-personas.js` (`TablaPersonas`) pone en un hueco `{{TABLA <nombre>: col | col …}}` una tabla con las personas del asunto, o una por unidad (título, salto de página, «Sin unidad» al final), con la fila de títulos repetida (`w:tblHeader`). Cada fila (872, 806, 864) da su nombre al hueco con `TablaPersonas.registrar`; `Docx.ponerTabla` gana un parámetro opcional y `Docx.ponerBloque` / `Docx.tablaXml` salen de `js/docx-tabla.js`. `TablasDatos.prepararDocumento` la llama antes del hueco genérico `TABLA`.

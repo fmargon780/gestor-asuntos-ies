@@ -160,6 +160,7 @@ await pagina.waitForTimeout(1500);
 await pagina.evaluate(() => FichaTarjetas.abrir('relacionados'));
 await pagina.waitForSelector('.pg-tabla');
 await pagina.click('.pg-generar');
+await pagina.waitForSelector('.pg-menu button');   /* fila 806: el menú tarda un poco más (mira qué Word llevan la tabla del grupo) */
 await comprobar('4. el menú ofrece la plantilla del tipo', pagina.locator('.pg-menu button').allTextContents(), ['Certificado de notas']);
 await pagina.click('.pg-menu button');
 await pagina.waitForSelector('.word-visor-franja .muestra-generar');   /* fila 294: antes, una muestra */
@@ -179,6 +180,7 @@ await pagina.evaluate(async () => {
   await Plantillas.guardar(App.E.gestor, (actual) => { actual.documentos.push(Object.assign({}, base, { id: Plantillas.idNuevoDocumento(), nombre: 'Otro certificado' })); return actual; });
 });
 await pagina.click('.pg-generar');
+await pagina.waitForSelector('.pg-menu button');   /* fila 806: el menú tarda un poco más (mira qué Word llevan la tabla del grupo) */
 await comprobar('4. con dos plantillas en el tipo, el menú las ofrece', pagina.locator('.pg-menu button').allTextContents(), ['Certificado de notas', 'Otro certificado']);
 await pagina.locator('.pg-menu button', { hasText: 'Otro certificado' }).click();
 await pagina.waitForSelector('.word-visor-franja .muestra-generar');

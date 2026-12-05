@@ -190,7 +190,7 @@ var AsuntoDeGrupo = (function () {
   botonDeNuevo();
 
   return {
-    esGrupo: esGrupo, cuantas: cuantas, textoCabecera: textoCabecera, terceroEnLista: terceroEnLista,
+    esGrupo: esGrupo, personasDe: personasDe, cuantas: cuantas, textoCabecera: textoCabecera, terceroEnLista: terceroEnLista,
     textoDeBusqueda: textoDeBusqueda, personaDelGrupo: personaDelGrupo, titularTarjeta: titularTarjeta,
     alDatosNuevos: alDatosNuevos, montarEditar: montarEditar, grupoRenombrado: grupoRenombrado,
     fijar: fijar,

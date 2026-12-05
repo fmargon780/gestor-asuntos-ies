@@ -89,6 +89,7 @@
     await crearAsuntosAbiertos(tipos);
     await crearArchivados(tipos);
     if (window.Demo.grupo) await Demo.grupo.construir({ tipo: tipos['CERTIFICADO DE NOTAS'], crearAsunto: crearAsunto, hace: hace });   /* fila 293 */
+    if (window.Demo.relacion) await Demo.relacion.construir({ tipo: tipos['CERTIFICADO DE NOTAS'], crearAsunto: crearAsunto, hace: hace });   /* fila 806: ?relacion=1 */
     if (window.Demo.actividades) await Demo.actividades.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 306 */
     if (window.Demo.biblioteca) await Demo.biblioteca.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 297 */
     if (window.Demo.tutor) await Demo.tutor.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 299 */
@@ -119,6 +120,7 @@
     }
     if (window.Demo.baja) await Demo.baja.alAcabar();   /* fila 592: BAJA pasa a BAJA MATRICULA (antes de recargar) */
     if (window.Demo.aula) await Demo.aula.alAcabar();   /* fila 723: la guía de la expulsión al aula de convivencia */
+    if (window.Demo.relacion) await Demo.relacion.alAcabar();   /* fila 806: la plantilla «Relación del grupo para firmar» */
     /* Fila 285: ya recargado, la pasada que coloca el PDF sellado (sale «1 listos para enviar»). */
     if (window.Gestor && Gestor.recargar) await Gestor.recargar();
     if (window.Demo.libros) await Demo.libros.construir();   /* fila 501: ?libros=1 */
