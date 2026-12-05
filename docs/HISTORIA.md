@@ -5,6 +5,10 @@ nuevas arriba, de lo más nuevo a lo más viejo.
 
 ---
 
+## 5-dic-2026 — Fila 762: carpetas perdidas aunque esté guardando
+
+`FichasHuerfanas.buscarSiToca` abandonaba la búsqueda si `ColaGuardado.hayGuardado()` y no volvía; ahora reintenta a los 500 ms (un solo reintento pendiente; se para solo cuando «Problemas» deja de estar a la vista). Era la causa de que `carpetas-perdidas` fallara a ratos. Prueba nueva: paso 10, con `hayGuardado` forzado a true hasta ver el reintento.
+
 ## 5-dic-2026 — Fila 806: relación del grupo para firmar
 
 `js/relacion-grupo.js` registra el hueco `{{TABLA PERSONAS DEL GRUPO: …}}` en la pieza de la fila 872 (por unidad, con las personas de `AsuntoDeGrupo.personasDe`; fuera de un asunto de grupo, amarillo «[falta: Personas del grupo]»), lo ofrece en «Campo variable» como «Tabla de las personas del grupo» y hace que una plantilla con él se genere una sola vez en un asunto de grupo (no sale por persona). La plantilla «Relación del grupo para firmar» la pone la app sola, sin tipo, una vez al entrar; su Word lleva el título y el centro en el encabezado (`scripts/hacer-plantillas.mjs` gana `scripts/plantillas-propias/` y la clave `encabezado:`). Hallazgo: `AsuntoDeGrupo.personasDe` no estaba exportada (la pieza de la 872 la llamaba y solo la probaban simulacros); ahora sí. Demostración con `?relacion=1`.

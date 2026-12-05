@@ -26,7 +26,7 @@ async function comprobar(titulo, promesa, esperado) {
 
 const navegador = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const errores = [];
-async function nuevaPagina(extra) {
+async function nuevaPagina(extra, antesDeProblemas) {
   const pagina = await navegador.newPage({ viewport: { width: 1500, height: 1100 } });
   pagina.on('console', (m) => { if (m.type() === 'error' && m.text().indexOf('favicon') === -1) errores.push(m.text()); });
   pagina.on('pageerror', (e) => errores.push('EXCEPCIÓN: ' + e.message));
@@ -39,8 +39,9 @@ async function nuevaPagina(extra) {
     window.__avisos = [];
     const original = U.aviso;
     U.aviso = function (texto, clase, accion) { window.__avisos.push({ texto, clase }); return original.apply(this, arguments); };
-    App.ir('ajustes'); App.cambiarPestanaAjustes('problemas');
   });
+  if (antesDeProblemas) await pagina.evaluate(antesDeProblemas);
+  await pagina.evaluate(() => { App.ir('ajustes'); App.cambiarPestanaAjustes('problemas'); });
   return pagina;
 }
 const esperarBloque = (p) => p.waitForSelector('#problema-carpetas-enlazar-todos', { timeout: 30000 });
@@ -320,6 +321,22 @@ await comprobar('9. ningún asunto nuevo sin carpeta', trasElTipo.perdidos, ante
 await comprobar('9. ninguna ficha ni hitos se quedan con el nombre viejo', [trasElTipo.claves, trasElTipo.hitos], [antesDelTipo.claves, antesDelTipo.hitos]);
 await comprobar('9. y cada asunto abierto del tipo tiene su ficha con el nombre nuevo', trasElTipo.conNombreNuevo, antesDelTipo.conFichaDelTipo);
 await tipo.close();
+
+/* ================= 10. CON UN GUARDADO EN MARCHA (fila 762) ================= */
+
+console.log('--- 10. un guardado en marcha no hace perder la lista de carpetas encontradas ---');
+const guardando = await nuevaPagina('', () => {
+  window.__consultas = 0; window.__guardando = true;
+  const original = ColaGuardado.hayGuardado;
+  ColaGuardado.hayGuardado = function () { if (window.__guardando) { window.__consultas++; return true; } return original.apply(this, arguments); };
+});
+await guardando.waitForFunction(() => window.__consultas >= 3, null, { timeout: 30000, polling: 50 });   /* reintenta solo, sin acumular */
+await comprobar('10. con el guardado en marcha, aún no hay bloque', guardando.locator('#problema-carpetas-enlazar-todos').count(), 0);
+await guardando.evaluate(() => { window.__guardando = false; });   /* el guardado termina */
+await esperarBloque(guardando);
+await comprobar('10. al terminar de guardar sale «La app ha encontrado la carpeta de 2 de ellos»',
+  guardando.evaluate(() => /encontrado la carpeta de 2 de ellos/.test(document.body.textContent)), true);
+await guardando.close();
 
 await comprobar('sin errores en la consola', errores, []);
 await navegador.close();
