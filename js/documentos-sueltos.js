@@ -59,6 +59,8 @@ App.pintarSueltos = async function () {
   /* Saber la fecha de cada documento obliga a abrirlo, así que solo se
      hace cuando esta lista está a la vista. */
   if (App.E.vista !== 'clasificar') return;
+  /* Fila 869: los asuntos cerrados se leen una vez; cuando llegan, se pinta otra vez con ellos. */
+  if (lista.length && window.CerradosReconocer) CerradosReconocer.asegurar(App.pintarSueltos);
 
   var caja = $('lista-sueltos');
   if (!lista.length) {

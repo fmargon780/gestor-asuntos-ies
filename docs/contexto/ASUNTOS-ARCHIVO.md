@@ -575,3 +575,6 @@ esperando. Los guardados de datos que fallan van por el guardado pendiente de la
 `pruebas/archivar-sin-esperar.mjs`; las pruebas que archivan por pantalla esperan a
 `ArchivarFondo.hayEnMarcha()`.
 
+### La entrada del índice lleva los hilos (fila 869, 5-dic-2026)
+
+`IndiceArchivo.entradaDe` guarda además `hilos: [{ id, matriculas }]` (solo esos dos campos de cada hilo de la ficha; sin hilos, sin el dato). Sirve para reconocer la respuesta a un correo de un asunto ya cerrado aunque cambien el asunto del correo (`CerradosReconocer.delHilo` y `deLaMatricula`, `js/asuntos-cerrados-reconocer.js`). Los asuntos archivados antes de esta fila no lo tienen hasta que se reconstruya el índice (se reconocen solo por número y nombre). Al reabrir, la ficha vuelve con sus hilos como siempre.
