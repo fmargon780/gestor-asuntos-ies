@@ -124,6 +124,7 @@
     base.pendientesRegistro = unirLista(a, b, 'pendientesRegistro');
     if ((a.candidaturas || []).length || (b.candidaturas || []).length) base.candidaturas = unirLista(a, b, 'candidaturas');   /* fila 347 */
     if ((a.actasMesa || []).length || (b.actasMesa || []).length) base.actasMesa = unirLista(a, b, 'actasMesa');   /* fila 813 */
+    if ((a.fijadas || []).length || (b.fijadas || []).length) base.fijadas = unirLista(a, b, 'fijadas');   /* fila 867 */
     return base;
   }
 

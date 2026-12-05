@@ -46,6 +46,7 @@ var SenecaCuadro = (function () {
     var cuerpoYPlantilla = bloqueCuerpo(a);
 
     return '<div id="seneca-formulario">' +
+           (window.NotasFijadasVer && a && a.ficha ? NotasFijadasVer.html(a, { botones: false }) : '') +   /* fila 867: lo importante del asunto, sin botones */
            '<div class="cuadro-cabecera-ruta"><span id="seneca-ruta-lugar"></span></div>' +
            '<div id="seneca-ruta-en-linea" class="oculto"></div>' +
            '<div class="seneca-aviso-arriba">' +

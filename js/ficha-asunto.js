@@ -249,6 +249,7 @@
           '</div>' +
         '</div>' +
       '</header>' +
+      '<div id="ficha-importante"></div>' +   /* fila 867: la franja «Importante» */
       '<div id="ficha-presencia"></div>' +
       '<div id="ficha-sellos"></div>' +
       '<div id="ficha-firmas"></div>' +
@@ -279,6 +280,7 @@
     if (sitioRuta && window.RutaCarpetas) sitioRuta.appendChild(RutaCarpetas.boton(a, N.modoActual));   /* fila 637: a la vista, junto a «Archivar» */
     if (sitioRuta && window.RutaChromebook && RutaChromebook.activo()) sitioRuta.appendChild(RutaChromebook.botonDrive(a));   /* fila 770 */
     pintarAcciones(a, abierto);
+    if (window.NotasFijadasVer) NotasFijadasVer.pintarFranja(a);   /* fila 867 */
     N.pintarNotas(a, abierto);
     N.pintarAvisoDeTipo(a, tipo);
     N.pintarGuia(a, tipo, abierto);

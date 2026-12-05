@@ -38,6 +38,7 @@ var CorreoCuadroNucleo = CorreoCuadroNucleo || {};
     var cuerpoYPlantilla = bloqueCuerpo(a);
 
     return '<div id="correo-formulario">' +
+             (window.NotasFijadasVer && a && a.ficha ? NotasFijadasVer.html(a, { botones: false }) : '') +   /* fila 867: lo importante del asunto, sin botones */
              '<div class="cuadro-cabecera-ruta"><span id="correo-ruta-lugar"></span></div>' +
              '<div id="correo-ruta-en-linea" class="oculto"></div>' +
              '<div class="correo-grid">' +

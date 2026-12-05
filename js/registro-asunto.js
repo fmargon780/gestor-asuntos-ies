@@ -100,7 +100,7 @@ var RegistroAsunto = (function () {
         (l.quien ? '<span class="nota-quien">' + U.escapar(l.quien) + '</span>' : '') + hito +
         (l.delAsunto ? '<span class="registro-del-asunto" data-ayuda-clave="nota-del-asunto">del asunto</span>' : '') +
         (l.llamada && window.Llamadas && Llamadas.marcasHTML ? Llamadas.marcasHTML(l.llamada) : '') +   /* fila 639: «corregida» y «⋮ → Corregir» */
-        (editable ? '<span class="registro-menu"><button type="button" class="registro-mas" data-ayuda-clave="cambiar-o-borrar" aria-label="Cambiar o borrar esta línea">⋮</button>' +
+        (editable ? '<span class="registro-menu">' + (window.NotasFijadasVer ? NotasFijadasVer.botonHtml(l.propia) : '') + '<button type="button" class="registro-mas" data-ayuda-clave="cambiar-o-borrar" aria-label="Cambiar o borrar esta línea">⋮</button>' +
           '<span class="registro-acciones oculto"><button type="button" class="boton registro-cambiar">Cambiar</button>' +
           '<button type="button" class="boton registro-borrar">Borrar</button></span></span>' : '') +
       '</div>' +
