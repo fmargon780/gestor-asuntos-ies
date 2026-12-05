@@ -1,0 +1,37 @@
+{
+ "version": 1,
+ "para": "demostración",
+ "fuente": "Propuestas de prueba de la copia de pruebas (js/demo/datos-guia-propuesta.js), en la misma forma que datos-biblioteca/guias-propuestas.json. Todo inventado.",
+ "propuestas": [
+  {
+   "id": "certificado-de-convivencia-2026-12-05-1000",
+   "tipo": "CERTIFICADO DE CONVIVENCIA",
+   "fecha": "2026-12-05T10:00:00.000Z",
+   "campos": [
+    { "nombre": "Cómo se entrega", "clase": "lista", "valores": ["En mano", "Por correo"], "obligatorio": false, "sinPedirAlCrear": true }
+   ],
+   "tiposDocumento": [
+    { "nombre": "SOLICITUD DEL CERTIFICADO", "recorrido": { "entra": true, "firma": "Nadie", "registro": true, "envia": false, "aquien": "", "via": "" } },
+    { "nombre": "JUSTIFICANTE DE ENTREGA", "recorrido": { "entra": false, "firma": "Nadie", "registro": false, "envia": false, "aquien": "", "via": "" } }
+   ],
+   "guia": [
+    { "texto": "Al recibir la petición", "rotulo": true },
+    { "texto": "Comprobar quién lo pide", "comoSeHace": "Si es el alumno, comprueba su foto en Séneca. Si es un tutor legal, pídele un documento oficial de identidad." },
+    { "texto": "Guardar la solicitud firmada", "papel": "SOLICITUD DEL CERTIFICADO" },
+    { "texto": "Al entregarlo", "rotulo": true },
+    { "texto": "Entregar el certificado en mano", "papel": "JUSTIFICANTE DE ENTREGA", "comoSeHace": "Imprímelo y entrégalo solo a quien se comprobó.", "soloSi": { "campo": "Cómo se entrega", "valores": ["En mano"] } },
+    { "texto": "Enviar el certificado por correo", "comoSeHace": "Envíalo desde «Enviar ▾», sin imprimir.", "soloSi": { "campo": "Cómo se entrega", "valores": ["Por correo"] }, "esperaA": "Familia" }
+   ]
+  },
+  {
+   "id": "ausencia-justificada-2026-12-05-1010",
+   "tipo": "AUSENCIA JUSTIFICADA",
+   "fecha": "2026-12-05T10:10:00.000Z",
+   "guia": [
+    { "texto": "Recibir el justificante", "comoSeHace": "Anota la fecha en que llega, aunque venga por iPasen." },
+    { "texto": "Comprobar que el motivo es de los que justifican", "comoSeHace": "Mira la lista de motivos del protocolo de absentismo." },
+    { "texto": "Avisar al tutor", "esperaA": "Familia" }
+   ]
+  }
+ ]
+}

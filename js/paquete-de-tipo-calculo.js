@@ -74,12 +74,14 @@ var PaqueteDeTipoCalculo = (function () {
      `tareas`: las del paquete (`lista`); `hacerTarea(t)` las convierte; `nuevoId()` da el id del paso. Los pasos de antes se
      quedan donde estaban, sin usarse (como en la fila 787). Si ya hay una lista con tareas, no se toca y se dice.
      Devuelve { pasos, cambia, hecho, saltado }. */
-  function listaNueva(pasos, tareas, hacerTarea, nuevoId) {
+  function listaNueva(pasos, tareas, hacerTarea, nuevoId, sustituir) {
     var copia = clon(pasos || []), r = { pasos: copia, cambia: false, hecho: [], saltado: [] };
     if (!(tareas || []).length) return r;
     var hay = listaDe(copia);
-    if (hay && (hay.guion || []).length) { r.saltado.push('La guía ya tiene una lista de tareas escrita: no se toca'); return r; }
+    /* Fila 858: `sustituir` (la guía propuesta por Claude) cambia la lista que haya por la del paquete. */
+    if (hay && (hay.guion || []).length && !sustituir) { r.saltado.push('La guía ya tiene una lista de tareas escrita: no se toca'); return r; }
     var guion = tareas.map(hacerTarea);
+    if (hay && (hay.guion || []).length) r.hecho.push('Sustituye a la guía de ' + hay.guion.filter(function (g) { return !g.rotulo; }).length + ' tareas que tenía');
     if (hay) hay.guion = guion;
     else copia.push({ id: nuevoId(), titulo: 'Tareas', cuerpo: '', opciones: [], listaDeTareas: true, guion: guion });
     r.cambia = true; r.hecho.push('Guía de ' + guion.length + (guion.length === 1 ? ' tarea' : ' tareas') + ' escrita');
