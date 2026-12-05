@@ -95,6 +95,9 @@ await comprobar('5. el número se ve y se guarda en Ajustes › El centro › «
 })(), ['1', 2, true]);
 await abrirFicha(A);
 await tareas().nth(0).locator('.tp-boton').click();
+await pagina.waitForSelector('#cuadro-titulo:has-text("¿Quién lo firma?")', { timeout: 8000 });   /* fila 803: antes pregunta quién lo firma; viene marcado lo del tipo */
+await pagina.click('#cuadro-aceptar');
+await pagina.waitForSelector('#capa.oculto', { state: 'attached', timeout: 8000 });
 await pagina.waitForSelector('#ficha-guia .ash-espera', { timeout: 8000 });
 const DIA = await pagina.evaluate(() => TareaPapel.diaPropuesto());
 await comprobar('6. «Poner a la firma» deja la tarea esperando a quien firma, con el día propuesto', espera().then((l) => l[0]), ['Carta uno', 'firmado', 'Secretaría y Dirección', DIA]);

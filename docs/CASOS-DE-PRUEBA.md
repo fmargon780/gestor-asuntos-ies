@@ -58,6 +58,7 @@ La descripción «CASO …» solo se ve en «⋯» → «Cambiar el asunto»; el
 | Caso | Cómo verlo |
 |---|---|
 | «Nos llega y lo devolvemos resuelto» (fila 802) | con `?demo=1&auto=1`: asunto «Lara Vidal, Nuria» (ANULACIÓN MATRÍCULA): la solicitud llega con una firma y su registro de entrada, y «Firmado» no sale; asunto «Moya Ríos, Álvaro»: la solicitud con dos firmas y un PDF suelto con los dos sellos (ENTRADA y SALIDA): al elegir el documento se anota el de salida y «Registrado de salida» se marca solo. Pruebas: `pruebas/nos-llega-y-lo-devolvemos.mjs` |
+| Elegir quién firma un papel (fila 803) | con `?demo=1&auto=1`: en un asunto «lista de tareas», una tarea de papel con un OFICIO («Secretaría, con visto bueno de Dirección») ya generado: «Poner a la firma» → «¿Quién lo firma?» con el visto bueno marcado; elegir «Dirección» → «A la firma de Dirección» y una sola firma lo da por firmado; dejarlo como estaba → «Secretaría y Dirección» y hacen falta dos. Prueba: `pruebas/elegir-quien-firma.mjs` |
 | PDF sin Word con tabla y recuadro con líneas (fila 812) | asunto «Aguilar Ponce, Pablo» → Documentos → «RELACION» → ⋮ → «Convertir en plantilla»: tabla de 4 × 3 con la última fila unida y un recuadro (con `?demo=1&auto=1`) |
 | Cambiar un dato ya escrito y volver a generar la nota (fila 837) | con `?demo=1&auto=1&aula=1`: asunto «Rubio Vega» (EXPULSIÓN AULA CONVIVENCIA) → Campos de este asunto → «Días lectivos» → «Cambiar»: la ventana trae el valor de ahora; al guardar, el aviso verde trae «Volver a generar «…»» |
 
