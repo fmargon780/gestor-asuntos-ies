@@ -194,11 +194,13 @@ var FichaDocumentosFila = (function () {
     /* Borrar, con papelera (11-sep-2026): siempre el último del menú. */
     if (window.Papelera) {
       var borrar = window.Papelera.botonBorrar(async function () {
-        var ok = await window.Papelera.preguntarBorrar(f.nombre);
+        var enTarea = window.TareaDocumentoBorrar ? await TareaDocumentoBorrar.preparar(a, f.nombre) : null;   /* fila 832 */
+        var ok = await window.Papelera.preguntarBorrar(f.nombre, enTarea && enTarea.nota);
         if (!ok) return;
         borrar.disabled = true;
         try {
           await Papelera.mandarDocumentoDeAsunto(a, f.nombre);
+          if (enTarea) await enTarea.aplicar();
           U.aviso('Documento mandado a la papelera.', 'bueno');
           I.pintar(a);
           if (I.alBorrar()) await I.alBorrar()();

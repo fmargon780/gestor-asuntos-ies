@@ -159,6 +159,35 @@ window.TareasConDocumento = (function () {
     });
   }
 
-  return { conDocumento: conDocumento, colgable: colgable, mismo: mismo, de: de, asignar: asignar, elegirPaso: elegirPaso, alMarcar: alMarcar,
+  /* Fila 832: las tareas del asunto que tienen colgado ese documento (o su gemelo: el Word y el PDF son el mismo).
+     `hitos`: los hitos del asunto. Puro, salvo por `Hitos.guionDe`, que da el texto de cada tarea. Devuelve
+     [{ hito, id, texto }] en el orden de los hitos y de su guion. */
+  function tareasConElDocumento(a, hitos, nombre) {
+    var salida = [];
+    recorrer(hitos, function (h) {
+      var m = h.guionDocumento;
+      if (!m || !window.Hitos) return;
+      Hitos.guionDe(a, h).forEach(function (g) {
+        var e = m[g.id];
+        if (e && e.doc && mismo(e.doc, nombre)) salida.push({ hito: h, id: g.id, texto: g.texto });
+      });
+    });
+    return salida;
+  }
+
+  /* Fila 832: se ha borrado `nombre` y, si quedaba un gemelo (`gemelo`), la tarea pasa a enseñarlo; si no, deja de tener
+     documento (lo único que conserva es la versión de «_Previas», que no se ha borrado). Puro, sobre un hito. */
+  function alBorrar(h, nombre, gemelo) {
+    var m = h && h.guionDocumento;
+    if (!m) return;
+    Object.keys(m).forEach(function (id) {
+      if (!m[id].doc || !mismo(m[id].doc, nombre)) return;
+      if (gemelo) m[id].doc = gemelo;
+      else if (m[id].version) delete m[id].doc;
+      else poner(h, id, null);
+    });
+  }
+
+  return { tareasConElDocumento: tareasConElDocumento, alBorrar: alBorrar, conDocumento: conDocumento, colgable: colgable, mismo: mismo, de: de, asignar: asignar, elegirPaso: elegirPaso, alMarcar: alMarcar,
            alGenerar: alGenerar, versionConservada: versionConservada, alRenombrar: alRenombrar, mover: mover, claveDe: claveDe, recorrer: recorrer };
 })();
