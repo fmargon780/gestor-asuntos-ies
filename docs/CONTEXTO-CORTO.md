@@ -21,7 +21,7 @@ Al terminar cualquier instrucción de la cola (`docs/COLA.md`):
 - Repositorio: `fmargon780/gestor-asuntos-ies`, rama `main`, público.
 - **Cada dirección es un sitio distinto para el navegador**: al cambiarla hay que volver a
   señalar las carpetas y entrar. Los ajustes del centro viven en `_GESTOR`.
-- Dirección de prueba con datos inventados (filas 222, 710 y 713): **https://fmargon780.github.io/gestor-asuntos-ies/** (GitHub Pages, abre en el instituto; la publica la acción `pruebas-pages.yml` a mano; ya no hay rama `pruebas`). Solo entra en demostración, sola y sin señalar carpetas; nada se guarda y producción nunca la carga. Desde el 4-dic-2026 ninguna fila espera ahí: la grande aprobada por el segundo revisor se publica como las pequeñas (`CLAUDE.md`, «El revisor»). `?demo=1&auto=1` sigue valiendo en cualquier dirección.
+- Dirección de prueba con datos inventados (filas 222, 710 y 713): **https://fmargon780.github.io/gestor-asuntos-ies/** (GitHub Pages, abre en el instituto; la publica la acción `pruebas-pages.yml` a mano; ya no hay rama `pruebas`). Solo entra en demostración, sola y sin señalar carpetas; nada se guarda y producción nunca la carga. Desde el 4-dic-2026 ninguna fila espera ahí (`CLAUDE.md`, «El revisor»). `?demo=1&auto=1` sigue valiendo en cualquier dirección.
 
 ## 2. Francisco y los textos de la app
 
@@ -67,8 +67,7 @@ comparten `RegAlum.csv` y `ALUMNADO-BD.json`: lo hace el Centro de datos y el ge
 
 ## 5. Qué está hecho
 
-La lista completa (una línea por cosa, con su fila) está en `docs/contexto/QUE-ESTA-HECHO.md`
-(pasada tal cual el 2-nov-2026, fila 498). **Léela antes de proponer o programar algo que pueda
+La lista completa está en `docs/contexto/QUE-ESTA-HECHO.md`. **Léela antes de proponer o programar algo que pueda
 existir ya.** Lo principal, en una línea cada cosa:
 
 - Asuntos con guía de hitos (un tipo con la casilla «Sin hitos» da asuntos nuevos como lista de tareas con panel, `js/asunto-sin-hitos.js`, fila 699, y su guía es una lista de frases con «Solo si» —dato de lista o clase del tercero— copiada al nacer el asunto, «⋯» › «Cambiar la guía…», fila 701, que se edita a toda la pantalla con la tarea elegida a la derecha, fila 737; una tarea puede ponerse «Esperando a…» con su día para volver a mirar, y al llegar el día el asunto vuelve a Administración con «Reclamar a…» y un aviso en Inicio, fila 702, `js/tarea-espera.js`; cada hito y tarea con «Cuándo se hace»: «Siempre» o «Solo si» un campo de lista), estado automático, «Qué me toca», «Cuentas», reservados y recurrentes.
