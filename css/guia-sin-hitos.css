@@ -44,7 +44,7 @@
 .gsh-fila:hover .gsh-meter { display: block; }
 .gsh-anadir { display: flex; gap: 8px; margin-top: 12px; }
 .gsh-anadir .boton { flex: 1 1 0; }
-.gsh-fila.no-sale .gsh-texto { text-decoration: line-through; color: #9aa5b1; }
+.gsh-fila.no-sale .gsh-texto, .gsh-fila.no-sale .gp-texto { text-decoration: line-through; color: #9aa5b1; }
 .gsh-fila.no-sale .gsh-marca { opacity: .5; }
 .gsh-fila.no-sale .gsh-num { color: #c3cad2; }
 
@@ -86,3 +86,17 @@ textarea.gsh-como { min-height: 40vh; resize: vertical; line-height: 1.45; displ
 .gsh-cambio-asuntos { margin: 6px 0 8px; padding-left: 18px; }
 .gsh-cambio-botones { display: flex; gap: 8px; flex-wrap: wrap; }
 .tarjeta-tipo-cambios { color: #9a5b00; font-weight: 600; }
+/* Fila 858: la guía propuesta por Claude (js/guia-propuesta.js y js/guia-propuesta-vista.js). */
+.tarjeta-tipo-propuesta { margin-left: 6px; border: 1px solid #1f4e79; background: #e8f0f8; color: #1f4e79; font: inherit; font-size: 12px; font-weight: 600; border-radius: 10px; padding: 1px 9px; cursor: pointer; }
+.gp-franja { display: flex; align-items: center; gap: 12px; flex: 0 0 auto; margin: 0 0 8px; padding: 6px 10px; border: 1px solid #1f4e79; border-radius: 6px; background: #e8f0f8; font-weight: 600; }
+.gp-franja-ver { border: 0; background: none; color: #1f4e79; font: inherit; text-decoration: underline; cursor: pointer; }
+.gp-texto { padding: 3px 5px; overflow-wrap: anywhere; }
+.gsh-fila.gsh-rotulo .gp-texto { font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: #34475c; }
+.gp-extras { margin: 12px 0 4px; padding-left: 20px; color: #44515e; }
+.gp-valor { padding: 4px 0 8px; overflow-wrap: anywhere; }
+.gp-como { white-space: pre-wrap; }
+.gp-sep { margin-top: 6px; }
+.gp-falta, .gp-error { color: #a12c2c; font-weight: 600; margin: 6px 0; }
+.gp-pie { flex: 0 0 auto; margin-top: 10px; padding-top: 10px; border-top: 1px solid #d5dde6; }
+.gp-botones { display: flex; gap: 8px; }
+.gp-pregunta { margin: 0 0 8px; }

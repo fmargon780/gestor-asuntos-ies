@@ -159,7 +159,7 @@ var PaqueteDeTipo = (function () {
     var hacer = function (t) { return MoldeNuevoAplicar._tareaDe(t, ajustes); };
     var calc = null;
     await GuiasDelCentro.cambiarPasos(tipo.tipo, function (pasos) {
-      var base = C.listaNueva(pasos, paquete.lista, hacer, Guias.nuevoId);
+      var base = C.listaNueva(pasos, paquete.lista, hacer, Guias.nuevoId, !!paquete.sustituirLista);
       var ops = C.guia(base.pasos, paquete.guia, hacer);
       calc = { cambia: base.cambia || ops.cambia, pasos: ops.pasos, hecho: base.hecho.concat(ops.hecho), saltado: base.saltado.concat(ops.saltado) };
       if (!calc.cambia) return false;

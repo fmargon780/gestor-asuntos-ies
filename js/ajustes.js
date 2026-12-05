@@ -271,6 +271,10 @@ App.tarjetaTipoAjustes = function (tipo, mostrarCategoria) {
     m.textContent = ' · ' + t;
     linea2.appendChild(m);
   }, function () { /* sin el rótulo, la tarjeta sale como siempre */ });
+  /* Fila 858: «Guía propuesta por Claude» (js/guia-propuesta.js), solo si hay una por decidir; pulsarla la abre. */
+  if (window.GuiaPropuesta) GuiaPropuesta.marcaDeTarjeta(tipo, function () { App.pintarTiposAjustes(); }).then(function (b) {
+    if (b) linea2.appendChild(b);
+  }, function () { /* sin la marca, la tarjeta sale como siempre */ });
   f.appendChild(linea2);
 
   f.appendChild(App.botonMenuTarjeta([
