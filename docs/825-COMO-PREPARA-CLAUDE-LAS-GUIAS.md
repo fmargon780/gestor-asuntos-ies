@@ -39,3 +39,13 @@ tipos que quedan de la fila 825.
   `plantillas.json`…), para ver asuntos reales de cada tipo y preguntar menos.
 - Idea 879, ampliada: la esquina del sello es la de arriba a la derecha en el registro de entrada y la de arriba a la
   izquierda en el de salida (lo decía la guía vieja de EXPULSIÓN DEL CENTRO).
+
+## Lo visto en `asuntos.json` (compartido el 5-dic-2026)
+
+- Solo trae los asuntos abiertos (59). Los cerrados están en el archivo; para ver más historia haría falta `indice-archivo.json`.
+- Hay un tipo **PEDIDO** aparte de COMPRA: Diego abrió uno el 2-dic-2026 (Lyreco) con su documento PEDIDO. La guía de COMPRA
+  también cubre el pedido. Pendiente de decidir con Francisco si PEDIDO sigue aparte.
+- Hay un tipo **SANCION** (2 asuntos de Diego, 14-oct-2026, «A. Convivencia»): COMUNICACION registrada de salida. Se
+  parece a EXPULSIÓN AULA CONVIVENCIA y a EXPULSIÓN DEL CENTRO. Pendiente de hablar.
+- La guía de EXPULSIÓN DEL CENTRO usa un tipo de documento propio, NOTIFICACIÓN SANCIÓN, porque COMUNICACION se dejó
+  sin recorrido a propósito (fila 787) y ponérselo cambiaría todos los trámites que lo usan.
