@@ -422,3 +422,5 @@ Después de los pasos de `docs/TE-TOCA.md` (fila 411):
 - (Fila 803, 5-dic-2026) Con un OFICIO real puesto a la firma de Dirección solamente, guardar el PDF con una sola firma y mirar que «Firmado» se marca (la demo no deja dar firmas con clics; lo cubre la prueba `elegir-quien-firma`). Y abrir el Word generado y ver que el pie de firma sigue siendo el de la plantilla.
 
 - (fila 807, 5-dic-2026) Con una baja real a petición: generar «Solicitud de baja de matrícula» y mirar en Word que la solicitud y la resolución de Dirección caben en una hoja y se leen bien; comprobar que el correo «Comunicación baja matrícula» existe en el centro (la tarea 5 lo nombra).
+
+- (Fila 809, 5-dic-2026) Con un expediente real de cambio de centro: generar el acuerdo de iniciación y la resolución, escribir la «Fecha de efectos» al pedirla y leerlos enteros en Word (que el recibí quede en su hoja y la fecha se lea como fecha).
