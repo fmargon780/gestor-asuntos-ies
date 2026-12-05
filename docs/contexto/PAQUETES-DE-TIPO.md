@@ -61,6 +61,9 @@ en el resultado. Si algo falla a medias no hay marca y la próxima pasada sigue 
 - `plantillas.tipoDocumento`: `[{ nombre, de, a }]`, cambia el tipo de documento de una plantilla ya cargada en el centro, solo si es del tipo de asunto y su tipo de documento es `de` (si es `a` no hace nada; si es otro, lo cambió alguien y no se toca). `PaqueteDeTipoCalculo.tipoDocumentoDePlantillas`.
 - Ejemplo: `datos-biblioteca/baja-a-peticion.json`, aplicado por `js/baja-a-peticion.js` una vez al entrar; `necesita.marcas` espera a `baja-matricula.json` (fila 592) y `solicitud-resolucion.json` (fila 802, que a su vez espera al botón de la 787).
 
+## Fila 808
+
+- Un paquete es para **un** tipo: la fila 808 usa dos, `anulacion-matricula.json` (ANULACIÓN MATRÍCULA, con `cambiar`, dos `anadir` encadenados con `detras` y un `quitar`) y `traslado-autorizacion.json` (TRAS. MATR. VIVA, un `anadir` con `antesDe`), aplicados seguidos por `js/anulacion-traslado.js`. Sin `lista`: los dos tipos ya tenían lista de tareas (fila 787). `necesita.marcas` espera a `solicitud-resolucion.json` (fila 802) y a `molde-nuevo.json` (fila 787).
 ## Añadidos de la fila 844
 
 - El `soloSi` de una tarea que se añade (`anadir`) puede llevar `ademas` (otras condiciones a la vez, `js/solo-si.js`); `MoldeNuevoAplicar._tareaDe` lo copia. En `cambiar`, el `soloSi` nuevo ya se copiaba tal cual.

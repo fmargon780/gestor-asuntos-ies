@@ -102,6 +102,7 @@
     if (window.Demo.material) { try { await Demo.material.construir({ crearAsunto: crearAsunto, hace: hace }); } catch (e) { /* sin material de demostración */ } }   /* fila 750: «Material» */
     if (window.Demo.guiaSinHitos) await Demo.guiaSinHitos.construir({ crearTipoConGuia: crearTipoConGuia });   /* fila 737: «IPASEN ALUMNADO», sin hitos, para el editor de la guía a toda la pantalla */
     if (window.Demo.nosLlega) await Demo.nosLlega.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 802: «Nos llega y lo devolvemos resuelto» */
+    if (window.Demo.anulacionTraslado) await Demo.anulacionTraslado.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 808: ?anulaciontraslado=1 (después de la 802: completa su guía) */
     if (window.Demo.ventanillaComunicacion) { try { await Demo.ventanillaComunicacion.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace }); } catch (e) { console.warn('demo ventanilla', e); } }   /* fila 826: la comunicación de la Ventanilla */
     if (window.Demo.facturaRepetida) { try { await Demo.facturaRepetida.construir({ crearAsunto: crearAsunto, hace: hace }); } catch (e) { /* sin esta demostración */ } }   /* fila 810: «Factura repetida» */
     if (window.Demo.cambiarCampos) { try { await Demo.cambiarCampos.construir(); } catch (e) { /* sin esta demostración */ } }   /* fila 859: dos campos repetidos, una lista y un texto con valor, y sus plantillas */
@@ -125,7 +126,8 @@
     if (window.Demo.aula) await Demo.aula.alAcabar();   /* fila 723: la guía de la expulsión al aula de convivencia */
     if (window.Demo.relacion) await Demo.relacion.alAcabar();   /* fila 806: la plantilla «Relación del grupo para firmar» */
     if (window.Demo.absentismo) await Demo.absentismo.alAcabar();   /* fila 864: la guía del alumnado absentista y su asunto */
-    if (window.Demo.bajaPeticion) await Demo.bajaPeticion.alAcabar();   /* fila 807: la baja a petición del alumno y sus asuntos */
+    if (window.Demo.bajaPeticion) await Demo.bajaPeticion.alAcabar();
+    if (window.Demo.anulacionTraslado) await Demo.anulacionTraslado.alAcabar();   /* fila 808: la anulación a petición y de oficio, el traslado y sus asuntos */   /* fila 807: la baja a petición del alumno y sus asuntos */
     /* Fila 285: ya recargado, la pasada que coloca el PDF sellado (sale «1 listos para enviar»). */
     if (window.Gestor && Gestor.recargar) await Gestor.recargar();
     if (window.Demo.libros) await Demo.libros.construir();   /* fila 501: ?libros=1 */

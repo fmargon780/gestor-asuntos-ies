@@ -782,6 +782,54 @@
     "antes": "Devolución de libros de gratuidad por traslado"
   },
   {
+    "nombre": "Petición de motivos de la ausencia",
+    "categoria": "ALUMNADO",
+    "tipo": "ANULACIÓN MATRÍCULA",
+    "clase": "documento",
+    "id": "pd-anulacion-motivos",
+    "fichero": "peticion-motivos-ausencia.docx",
+    "tipoDocumento": "REQUERIMIENTO",
+    "texto": "anulacion motivos ausencia",
+    "firmante": "direccion",
+    "vistoBueno": ""
+  },
+  {
+    "nombre": "Resolución de anulación de matrícula",
+    "categoria": "ALUMNADO",
+    "tipo": "ANULACIÓN MATRÍCULA",
+    "clase": "correo",
+    "id": "pl-anulacion-resuelta",
+    "para": [
+      "interesado",
+      "legales"
+    ],
+    "cuerpo": "Les enviamos firmada la resolución de la Dirección sobre la matrícula de Bachillerato de {{NOMBRE NATURAL}} en el {{CENTRO}}.\n\nSi necesitan cualquier documento del expediente, pueden pedirlo en la Secretaría del centro."
+  },
+  {
+    "nombre": "Resolución de anulación de matrícula de oficio",
+    "categoria": "ALUMNADO",
+    "tipo": "ANULACIÓN MATRÍCULA",
+    "clase": "documento",
+    "id": "pd-anulacion-resolucion",
+    "fichero": "resolucion-anulacion-oficio.docx",
+    "tipoDocumento": "RESOLUCIÓN ANULACIÓN",
+    "texto": "anulacion resolucion oficio",
+    "firmante": "direccion",
+    "vistoBueno": ""
+  },
+  {
+    "nombre": "Solicitud de anulación de matrícula",
+    "categoria": "ALUMNADO",
+    "tipo": "ANULACIÓN MATRÍCULA",
+    "clase": "documento",
+    "id": "pd-anulacion-solicitud",
+    "fichero": "solicitud-anulacion-matricula.docx",
+    "tipoDocumento": "SOLICITUD-RESOLUCIÓN",
+    "texto": "anulacion solicitud",
+    "firmante": "direccion",
+    "vistoBueno": ""
+  },
+  {
     "nombre": "Devolución de libros de gratuidad",
     "categoria": "ALUMNADO",
     "tipo": "TRAS. MATR. VIVA",
