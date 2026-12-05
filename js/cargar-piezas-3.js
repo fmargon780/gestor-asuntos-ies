@@ -248,6 +248,9 @@
     'js/molde-nuevo.js',   // fila 787
     'js/molde-nuevo-aplicar.js',
     'js/molde-nuevo-pantalla.js',
+    'js/campos-orden.js',   // fila 860: «Poner en orden los campos»
+    'js/campos-orden-aplicar.js',
+    'js/campos-orden-pantalla.js',
     'js/paquete-de-tipo-calculo.js',   // fila 871: la pieza común «poner al día un tipo con un paquete» (después de js/molde-nuevo-aplicar.js, que le presta la tarea)
     'js/paquete-de-tipo.js',
     'js/tipos-y-su-uso.js',   // fila 543

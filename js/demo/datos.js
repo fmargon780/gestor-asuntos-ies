@@ -104,6 +104,7 @@
     if (window.Demo.ventanillaComunicacion) { try { await Demo.ventanillaComunicacion.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace }); } catch (e) { console.warn('demo ventanilla', e); } }   /* fila 826: la comunicación de la Ventanilla */
     if (window.Demo.facturaRepetida) { try { await Demo.facturaRepetida.construir({ crearAsunto: crearAsunto, hace: hace }); } catch (e) { /* sin esta demostración */ } }   /* fila 810: «Factura repetida» */
     if (window.Demo.cambiarCampos) { try { await Demo.cambiarCampos.construir(); } catch (e) { /* sin esta demostración */ } }   /* fila 859: dos campos repetidos, una lista y un texto con valor, y sus plantillas */
+    if (window.Demo.ordenCampos) { try { await Demo.ordenCampos.construir(); } catch (e) { /* sin esta demostración */ } }   /* fila 860: campos sin grupo ni «Qué es» y una pareja repetida con uno de la app */
     if (window.Demo.grande) Demo.grande.resumen = await Demo.grande.construirAsuntos({ tipos: tipos, crearAsunto: crearAsunto, archivar: I.archivarDeMentira, hace: hace });   /* fila 711 */
     var sinCarpeta = await crearFichaSinCarpeta(tipos);   /* fila 288: «Problemas» tiene algo que enseñar */
     if (window.Demo.problemas) await Demo.problemas.construir(tipos, sinCarpeta);   /* fila 291: y más (js/demo/datos-problemas.js) */

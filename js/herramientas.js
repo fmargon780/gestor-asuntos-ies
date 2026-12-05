@@ -29,6 +29,9 @@ App.pintarHerramientas = async function () {
   /* Fila 787: «Pasar los tipos al molde nuevo» (js/molde-nuevo-pantalla.js); sale al entrar y desaparece al pasarlos. */
   if (window.MoldeNuevo) await MoldeNuevo.leerMarca();
   if (window.MoldeNuevoPantalla) MoldeNuevoPantalla.crear(true);
+  /* Fila 860: «Poner en orden los campos» (js/campos-orden-pantalla.js); sale al entrar y desaparece al hacerlo. */
+  if (window.CamposOrden) await CamposOrden.leerMarca();
+  if (window.CamposOrdenPantalla) CamposOrdenPantalla.crear(true);
   /* Fila 259: al entrar se ve la lista de bloques; el control del registro se abre con su botón. */
   if (window.ControlRegistroPantalla) ControlRegistroPantalla.cerrar();
   /* Fila 344: las etiquetas también se cierran (antes de cualquier espera: se abren desde un asunto con App.ir); su botón se engancha. */

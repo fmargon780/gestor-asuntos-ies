@@ -1,0 +1,98 @@
+{
+ "fila": 860,
+ "para": "demostración",
+ "fuente": "Lista de prueba de la copia de pruebas, en el mismo formato que docs/860-DATOS.json (js/demo/datos-orden-campos.js).",
+ "grupos": [
+  "Persona",
+  "Tutores",
+  "Asunto",
+  "Documento",
+  "Fechas",
+  "Centro",
+  "Firmantes",
+  "Del trámite"
+ ],
+ "materias": [
+  "Convivencia",
+  "Ayudas y becas",
+  "Compras y facturas"
+ ],
+ "propios": [
+  {
+   "id": "po-compromiso",
+   "nombre": "Compromiso con la familia",
+   "grupo": "Del trámite",
+   "materia": "Convivencia",
+   "que": "Si el compromiso con la familia es educativo o de convivencia."
+  },
+  {
+   "id": "po-convocatoria",
+   "nombre": "Beca solicitada",
+   "grupo": "Del trámite",
+   "materia": "Ayudas y becas",
+   "que": "Nombre de la convocatoria de la beca, ayuda o subvención."
+  },
+  {
+   "id": "po-importe",
+   "nombre": "Suministro contratado",
+   "grupo": "Del trámite",
+   "materia": "Compras y facturas",
+   "que": "Importe de la compra o del contrato, sin IVA."
+  },
+  {
+   "id": "po-protocolo",
+   "nombre": "Protocolo en marcha",
+   "grupo": "Del trámite",
+   "materia": "Convivencia",
+   "que": "Protocolo de actuación que se pone en marcha: acoso escolar, maltrato infantil…"
+  },
+  {
+   "id": "p-aite-kms",
+   "nombre": "AITE - Kms reconocidos",
+   "grupo": "Del trámite",
+   "materia": "Ayudas y becas",
+   "que": "Kilómetros que se reconocen para la ayuda de transporte (AITE)."
+  },
+  {
+   "id": "po-ya-no-esta",
+   "nombre": "Un campo que ya no existe",
+   "grupo": "Asunto",
+   "materia": null,
+   "que": "No debe aparecer: ya no está en la copia de pruebas."
+  }
+ ],
+ "calculados": [
+  {
+   "id": "curso",
+   "grupo": "Persona",
+   "que": "Curso de la persona (3.º ESO, 1.º Bachillerato…), sacado de su grupo."
+  }
+ ],
+ "uniones": [
+  {
+   "se_queda": {
+    "tipo": "propio",
+    "id": "p-aite-kms",
+    "nombre": "AITE - Kms reconocidos"
+   },
+   "desaparece": {
+    "tipo": "propio",
+    "id": "p-kms",
+    "nombre": "Kilómetros reconocidos"
+   },
+   "motivo": "Los dos son los kilómetros reconocidos; se queda el de «AITE»."
+  },
+  {
+   "se_queda": {
+    "tipo": "app",
+    "clave": "horario de atencion"
+   },
+   "desaparece": {
+    "tipo": "propio",
+    "id": "po-horario",
+    "nombre": "Horario de atención al público"
+   },
+   "motivo": "Ya viene del Centro de datos."
+  }
+ ]
+}

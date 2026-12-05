@@ -61,8 +61,8 @@ async function aceptar() { await p.click('#cuadro-aceptar'); }
 
 console.log('--- A. quién tiene los botones ---');
 await p.fill('#cl-buscar', 'Fecha de hoy');
-await p.waitForFunction(() => { const f = document.querySelectorAll('#lista-campos-cuerpo tbody tr[data-id]'); return f.length > 0 && [...f].every((r) => /fecha de hoy/i.test(r.textContent)); });
-await p.click('#lista-campos-cuerpo tbody tr[data-id]');
+await p.waitForSelector('#lista-campos-cuerpo tbody tr[data-id="h:hoy"]');   /* fila 860: la búsqueda también encuentra los campos que dicen «fecha de hoy» en su «Qué es» */
+await p.click('#lista-campos-cuerpo tbody tr[data-id="h:hoy"]');
 await p.waitForSelector('#cl-que');
 await comprobar('A. un campo de la app: ni «Cambiar» ni «Unir»', p.evaluate(() => [!!document.getElementById('cl-cambiar'), !!document.getElementById('cl-unir'), !!document.getElementById('ce-solo-lectura')]), [false, false, true]);
 await elegir('Kilómetros reconocidos', 'p:p-kms');

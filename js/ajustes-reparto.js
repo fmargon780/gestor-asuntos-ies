@@ -79,6 +79,7 @@ var AjustesReparto = (function () {
     { id: 'bloque-plan-guias', donde: 'herramientas', otras: 'guías, tareas, hitos, plan, aplicar, listas comunes, limpiar' },   /* fila 551 */
     { id: 'bloque-repaso-lista', donde: 'herramientas', otras: 'guías, tareas, hitos, repaso, fases, listas comunes, aplicar, unir' },   /* fila 657 */
     { id: 'bloque-repaso-donde', donde: 'herramientas', otras: 'guías, tareas, dónde se hace, sitios, repaso, aplicar, documento' },   /* fila 659 */
+    { id: 'bloque-orden-campos', donde: 'herramientas', otras: 'campos, grupo, materia, qué es, poner en orden, unir, repetidos' },   /* fila 860 */
     { id: 'bloque-molde-nuevo', donde: 'herramientas', otras: 'tipos, guías, tareas, molde nuevo, sin hitos, lista de tareas, pasar, unir' },   /* fila 787 */
     { id: 'bloque-tipos-uso', donde: 'herramientas', otras: 'tipos, uso, guías, desactivar, limpiar, enviar a Claude' },   /* fila 543 */
     { id: 'bloque-fichas-archivo', donde: 'herramientas', otras: 'fichas, ARCHIVO, poner en orden' },

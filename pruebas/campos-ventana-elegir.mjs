@@ -55,9 +55,9 @@ await p.keyboard.press('Escape');
 console.log('--- B. «Qué es» y las materias ---');
 await abrir('CERTIFICADO DE NOTAS');
 await p.click('.campos-grupo[data-g="Del trámite"]');
-await comprobar('B. «Del trámite» va por rótulos de materia y «Sin materia» al final', p.$$eval('#ce-centro .campos-materia', (h) => h.map((x) => x.textContent)), ['Compras y facturas', 'Sin materia']);
+await comprobar('B. «Del trámite» va por rótulos de materia y «Sin materia» al final', p.$$eval('#ce-centro .campos-materia', (h) => h.map((x) => x.textContent)), ['Actividades extraescolares', 'Compras y facturas', 'Convivencia', 'Sin materia']);   /* fila 860: los campos de la app ya traen su materia */
 await comprobar('B. cada línea trae su «Qué es» bajo el nombre', p.$$eval('.campos-fila-campo', (f) => f.filter((x) => /Importe de la factura/.test(x.textContent)).map((x) => x.querySelector('.campos-fila-que').textContent)), ['Dinero total que dice la factura del proveedor, con IVA']);
-await comprobar('B. el contador del grupo cuenta sus campos', p.$$eval('.campos-grupo', (g) => g.filter((x) => x.dataset.g === 'Del trámite').map((x) => x.lastChild.textContent)), ['3']);
+await comprobar('B. el contador del grupo cuenta sus campos', p.$$eval('.campos-grupo', (g) => g.filter((x) => x.dataset.g === 'Del trámite').map((x) => x.lastChild.textContent)), ['16']);   /* 3 del centro y 13 de la app (fila 860) */
 
 console.log('--- C. el buscador y «+ Crear» ---');
 await p.fill('#ce-buscar', 'proveedor');
@@ -96,7 +96,7 @@ await comprobar('D. el campo queda puesto y guardado con su «Qué es», grupo y
 }), ['Cantidad de camisetas', ['Camisetas que se piden al proveedor para el viaje', 'Del trámite', 'Actividades extraescolares']]);
 await abrir('CERTIFICADO DE NOTAS');
 await p.click('.campos-grupo[data-g="Del trámite"]');
-await comprobar('D. la vez siguiente sale en su grupo y su materia', p.$$eval('#ce-centro .campos-materia', (h) => h.map((x) => x.textContent)), ['Actividades extraescolares', 'Compras y facturas', 'Sin materia']);
+await comprobar('D. la vez siguiente sale en su grupo y su materia', p.$$eval('#ce-centro .campos-materia', (h) => h.map((x) => x.textContent)), ['Actividades extraescolares', 'Compras y facturas', 'Convivencia', 'Sin materia']);
 await p.fill('#ce-buscar', 'Importe de la tasa');
 await p.click('#ce-crear-linea');
 await comprobar('D. con campos parecidos sale «¿Es alguno de estos?» con ellos y los dos botones', p.evaluate(() => [document.querySelector('.campos-crear-paso h3').textContent,
@@ -147,7 +147,7 @@ await p.selectOption('#ced-materia', 'Convivencia');
 await p.click('#ced-guardar');
 await p.waitForFunction(() => /Día que pone la factura/.test(document.getElementById('cl-que').textContent));
 await comprobar('F. cambiado: sale en la lista de campos con su nueva materia', p.evaluate(async () => { const c = (await CamposListaDatos.lista()).find((x) => x.nombre === 'Fecha de la factura'); return [c.que, c.materia]; }), ['Día que pone la factura', 'Convivencia']);
-await comprobar('F. una materia con campos no se puede quitar', p.evaluate(() => { const f = [...document.querySelectorAll('.campos-materia-fila[data-i]')].find((x) => x.querySelector('input').value === 'Convivencia'); return [!f.querySelector('[data-accion="quitar"]'), /Tiene 1 campo/.test(f.textContent)]; }), [true, true]);
+await comprobar('F. una materia con campos no se puede quitar', p.evaluate(() => { const f = [...document.querySelectorAll('.campos-materia-fila[data-i]')].find((x) => x.querySelector('input').value === 'Convivencia'); return [!f.querySelector('[data-accion="quitar"]'), /Tiene 4 campos/.test(f.textContent)]; }), [true, true]);   /* 3 de la app (fila 860) y este */
 await p.fill('#cm-nueva', 'compras y facturas');
 await p.click('#cm-anadir');
 await comprobar('F. una materia repetida no se crea', p.evaluate(() => document.getElementById('cm-error').textContent), 'Ya hay una materia con ese nombre.');
