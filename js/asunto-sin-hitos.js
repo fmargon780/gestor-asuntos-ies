@@ -91,7 +91,7 @@ var AsuntoSinHitos = (function () {
     if (!siguiente) {
       return '<div class="ash-panel ash-listo"><div class="ash-panel-texto"><b>Listo para cerrar</b>' +
         '<span>Todas las tareas están hechas.</span></div>' + cuenta +
-        (abierto ? '<button type="button" class="boton boton-principal ash-cerrar">Cerrar el asunto</button>' : '') + '</div>';
+        (abierto ? '<button type="button" class="boton boton-principal ash-cerrar">' + esc(window.PorLiquidar ? PorLiquidar.textoDelBoton(a) : 'Cerrar el asunto') + '</button>' : '')   /* fila 708 */ + '</div>';
     }
     var espera = window.TareaEspera ? TareaEspera.panelDe(siguiente) : null;   /* fila 702: la primera tarea sin hacer espera */
     if (espera) return '<div class="ash-panel ' + espera.clase + '"><div class="ash-panel-texto"><b>' + esc(espera.titulo) + '</b><span>' + esc(espera.sub) + '</span></div>' + cuenta + '</div>';
@@ -248,6 +248,7 @@ var AsuntoSinHitos = (function () {
           if (hecha && window.EsperaDespues && await EsperaDespues.alMarcar(a, h, g)) return;
           await Hitos.marcarGuion(a.nombre, h.id, g.id, { hecho: hecha });
           await apuntar(a, g, hecha ? 'hecha' : 'sin hacer');
+          if (window.PorLiquidar) await PorLiquidar.alMarcarTarea(a, h, g, hecha);   /* fila 708: la última tarea pasa el asunto a Por liquidar */
           if (hecha && window.PapelEsperaRecibir) await PapelEsperaRecibir.alEnviar(a);   /* fila 785: lo que espera a que esta se haga */
         });
       };

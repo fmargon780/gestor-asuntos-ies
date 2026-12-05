@@ -137,6 +137,32 @@ window.PorLiquidar = (function () {
     }
   }
 
+  /* Fila 708: lo mismo para un asunto de lista de tareas (js/asunto-sin-hitos.js), tras marcar o desmarcar una tarea.
+     Al marcar la última, el asunto pasa solo; el «Deshacer» deja esa tarea sin hacer. */
+  async function alMarcarTarea(a, h, g, hecha) {
+    try {
+      if (!hecha) return alDesmarcar(a);
+      if (!exige(a) || estaPorLiquidar(a)) return;
+      var datos = await Hitos.leer();
+      var entrada = datos.porAsunto[a.nombre];
+      if (!entrada || !entrada.hitos.length) return;
+      if (!sinNadaPorHacer(a, datos)) return;
+      await pasar(a, { auto: true });
+      U.aviso('Pasa a Por liquidar.', 'bueno', {
+        boton: 'Deshacer',
+        alPulsar: async function () {
+          try {
+            await Hitos.marcarGuion(a.nombre, h.id, g.id, { hecho: false });
+            await quitar(a);
+            if (window.HitosPanel) HitosPanel.programarRepintado();
+          } catch (e) { U.fallo('No he podido deshacerlo', e); }
+        }
+      });
+    } catch (e) {
+      U.accesorio('La tarea está hecha, pero no he podido pasar el asunto a Por liquidar', e);
+    }
+  }
+
   /* Un hito vuelve a «pendiente»: un asunto que entró solo vuelve a su pestaña. */
   async function alDesmarcar(a) {
     try { if (estaPorLiquidar(a) && a.ficha.porLiquidar.auto) await quitar(a); } catch (e) { /* se arregla al repintar */ }
@@ -168,6 +194,8 @@ window.PorLiquidar = (function () {
   function pasosPorCargar(a, datos) {
     var entrada = datos.porAsunto && datos.porAsunto[a.nombre];
     var pasos = (window.GuiasDelCentro && GuiasDelCentro.pasosDe(nombreDeTipo(a))) || [];
+    /* Fila 708: el paso `listaDeTareas` no es un hito (como en Hitos.pasosDeLaGuia); un asunto de lista de tareas no tiene pasos por cargar. */
+    pasos = pasos.filter(function (p) { return !(p && p.listaDeTareas); });
     var recibePasos = pasos.length && !(a.ficha && a.ficha.tipoUnidoDe);
     if (!entrada || !entrada.hitos || !entrada.hitos.length) return !!recibePasos;
     return !!(recibePasos && Hitos.pasosQueFaltan && Hitos.pasosQueFaltan(entrada.hitos, pasos, entrada.pasosConocidos).anadidos);
@@ -456,7 +484,7 @@ window.PorLiquidar = (function () {
     exige: exige, hayTipos: hayTipos, estaPorLiquidar: estaPorLiquidar, tipoDe: tipoDe, lista: lista,
     revisar: revisar, pasosPorCargar: pasosPorCargar, rechazado: rechazado, alCambiarTipo: alCambiarTipo, alMarcarCasilla: alMarcarCasilla,
     pasar: pasar, quitar: quitar, destapar: destapar, archivarOPasar: archivarOPasar,
-    textoDelBoton: textoDelBoton, alMarcarHecho: alMarcarHecho, alDesmarcar: alDesmarcar,
+    textoDelBoton: textoDelBoton, alMarcarHecho: alMarcarHecho, alMarcarTarea: alMarcarTarea, alDesmarcar: alDesmarcar,
     importeDe: importeDe, campoImporte: campoImporte, sumar: sumar, euros: euros,
     pintarTabla: pintarTabla, soltarTabla: soltarTabla, desmarcar: desmarcar,
     /* para las pruebas */
