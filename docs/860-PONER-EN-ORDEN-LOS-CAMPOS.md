@@ -39,3 +39,12 @@ Idea de la fila 841 (3-dic-2026): poner en orden los campos que ya hay (los de l
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude)
+- 5-dic-2026, segundo revisor (agente aparte, sin ver el código): APROBADA.
+  1. Herramientas tiene «Poner en orden los campos»; el resumen sale al abrirlo y no cambia nada hasta «Ponerlos en orden» — coincide.
+  2. Después, los campos están en su grupo y materia y enseñan su «Qué es» — coincide (comprobó 3 de los 4 a mano).
+  3. La pareja unida: el que desaparece ya no está y la plantilla usa el que se queda (también con el campo de la app) — coincide.
+  4. «No he tocado» dice el campo cambiado a mano y el que ya no existe — coincide.
+  5. El botón ya no sale al volver a Herramientas (en el momento de aplicar sigue el «Hecho: …», como el del molde nuevo) — coincide.
+  6. Los campos de la app enseñan su «Qué es» y su grupo — coincide. Nada de más.
+- Se ajustaron cinco pruebas viejas a la tabla del código ya rellena (campos-ventana-elegir, lista-de-campos, ajustes-cuatro-pestanas, campos-cambiar-y-unir) y «Formularios oficiales» pasó a «Impresos» (vocabulario).
+- Lo que no hace esta fila: los campos nuevos que la app trae después de la lista aprobada (meses, organismo, tablas del grupo y del absentismo…) siguen sin «Qué es» hasta una fila nueva.
