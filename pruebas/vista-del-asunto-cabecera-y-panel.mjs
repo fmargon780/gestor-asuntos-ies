@@ -72,7 +72,7 @@ await pagina.click('.ficha-nombre-menu-boton');
 await pagina.waitForTimeout(300);
 await comprobar('2. el menú, en su orden',
   pagina.evaluate(() => Array.from(document.querySelectorAll('.ficha-menu:not(.oculto) > *')).filter((e) => !e.hidden).map((e) => e.tagName === 'HR' ? '—' : e.textContent.trim()).filter((t) => t !== 'DNI')),
-  ['Cambiar el asunto', 'Índice del expediente', 'Marcar como reservado', '—', 'Copiar', 'Asunto', 'NIE', 'Nombre', '—', 'Borrar el asunto']);
+  ['Cambiar el asunto', 'Escribir algo importante…', 'Índice del expediente', 'Marcar como reservado', '—', 'Copiar', 'Asunto', 'NIE', 'Nombre', '—', 'Borrar el asunto']);
 await pagina.click('.ficha-menu:not(.oculto) .ficha-menu-opcion:has-text("Nombre")');
 await pagina.waitForTimeout(300);
 await comprobar('2. «Nombre» copia sin romper nada y avisa', pagina.evaluate(() => /Copiado/.test(document.body.innerText)), true);

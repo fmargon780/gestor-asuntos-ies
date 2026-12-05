@@ -192,7 +192,17 @@
     await marcarPrimerHito(claveDuarte, 'hecho', 'Cobrado.');
     await crearAsunto(tipos['SEGURO ESCOLAR'], 'ALUMNADO', Nombres.terceroAlumno({ nombre: 'Esteban Roca, Iván', id: '2100021' }), hace(0), {
       abiertoEl: new Date().toISOString(),
-      datos: { campos: { 'propio:p-importe': { valor: '1,12', enNombre: false } } }
+      datos: { campos: { 'propio:p-importe': { valor: '1,12', enNombre: false } },
+        /* Fila 867: dos notas fijadas arriba («Importante») y una del diario sin fijar. */
+        notas: [
+          { texto: 'Pide que se le envíe el documento a otro correo: madre.esteban@correo-demo.es', quien: 'Revisor', cuando: hace(1) + 'T10:20:00.000Z' },
+          { texto: 'Llamó la madre; pasará a firmar el viernes por la mañana.', quien: 'Compañero', cuando: hace(1) + 'T12:05:00.000Z' },
+          { texto: 'Falta confirmar el teléfono de contacto.', quien: 'Revisor', cuando: hace(0) + 'T08:30:00.000Z' }
+        ],
+        fijadas: [
+          { nota: hace(1) + 'T10:20:00.000Z', fijada: true, por: 'Revisor', el: hace(1) + 'T10:21:00.000Z' },
+          { nota: hace(1) + 'T12:05:00.000Z', fijada: true, por: 'Compañero', el: hace(1) + 'T12:06:00.000Z' }
+        ] }
     });
 
     /* 6c. fila 238: un certificado de miembro del Consejo Escolar. */

@@ -70,6 +70,8 @@
     'js/material-factura.js',
     'js/material-factura-guardar.js',
     'js/notas.js',
+    'js/notas-fijadas.js',   // fila 867: «Importante», las notas fijadas arriba
+    'js/notas-fijadas-ver.js',
     // Fila 89, docs/COPIA-SIN-INTERNET.md: leer un dato estático (JSON o
     // binario) tanto por http(s) (fetch) como abierto desde el disco
     // (file://, la copia sin internet), y la carga compartida de
