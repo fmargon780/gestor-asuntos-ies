@@ -218,3 +218,6 @@ Si necesitan cualquier documento del expediente, pueden pedirlo en la Secretarí
 ## Revisión y respuestas durante el trabajo
 
 - (las apunta Claude Code, para Claude)
+- Segundo revisor (local, `?demo=1&auto=1&bajapeticion=1`): APROBADA a la primera. 13 puntos BIEN y el 14 («al entrar dos veces no se duplica nada») NO COMPROBADO: la copia se monta desde cero en cada carga; lo cubre la prueba `baja-a-peticion` (pasada forzada, sin duplicados). Punto 11: la copia no tiene correo del alumno, así que solo se vio a la familia como destinatario propuesto.
+- Lo que el revisor anota que la app hace y el texto no pide: la tarea 5 nombra el correo «Comunicación baja matrícula», que es del centro y no está en el repositorio (como dice la instrucción); «Cómo se acredita el traslado» y «Aporta matrícula del país de destino» salen también con la baja a petición (vienen de la fila 592, sin tocar); el título de la tarea 5 dice «la tutoría del grupo» (texto pedido tal cual; el vocabulario pide «tutor/a del grupo»); en Inicio el asunto nuevo sale con el nombre corto BAJA MATRICULA. Una vez, «Falta: Enseñanza del alumno» salió un instante en la tarea 7 (llega de la unidad del Centro de datos; no reproducido).
+- Sin ver: Word reales ni Chromebook; la pasada con un centro real (espera a las marcas de las filas 592 y 802).
