@@ -102,6 +102,7 @@ var PaqueteDeTipo = (function () {
       });
       if (cambio) { r.hecho.push.apply(r.hecho, cambio.hecho); r.saltado.push.apply(r.saltado, cambio.saltado); }
     }
+    if ((p.alDia || []).length) await ponerAlDiaPlantillas(p.alDia, tipo, r);   /* fila 809 */
     if ((p.pasan || []).length) {
       var movidas = 0;
       await Plantillas.guardar(App.E.gestor, function (a) {
@@ -114,6 +115,41 @@ var PaqueteDeTipo = (function () {
       });
       if (movidas) r.hecho.push(movidas + (movidas === 1 ? ' plantilla pasa' : ' plantillas pasan') + ' al tipo'); else r.saltado.push('Plantillas que pasan: no hay ninguna que pasar');
     }
+  }
+
+  /* Fila 809: las plantillas de Word que cambian y que ya están en el centro. Cada una: { nombre, fichero, huellas: [las de las versiones
+     de antes de la app], alLado: { nombre, fichero } }. Si el Word del centro es uno de antes, se sustituye por el de ahora; si alguien lo
+     cambió, no se toca, se añade la versión nueva al lado con otro nombre y sale un aviso ámbar. */
+  async function ponerAlDiaPlantillas(lista, tipo, r) {
+    var carpeta = await Carpetas.crear(App.E.gestor, 'PLANTILLAS');
+    var propios = window.TiposNombre ? TiposNombre.nombresDe(tipo.tipo) : [n(tipo.tipo)];
+    var avisar = [];
+    for (var i = 0; i < lista.length; i++) {
+      var e = lista[i];
+      var a = await Plantillas.cargar(App.E.gestor);
+      var doc = (a.documentos || []).filter(function (p) { return p.fichero === e.fichero && n(p.nombre) === n(e.nombre) && propios.indexOf(n(p.tipo)) !== -1; })[0];
+      if (!doc) { r.saltado.push('Plantilla «' + e.nombre + '»: no está en el centro'); continue; }
+      var actual;
+      try { actual = await (await (await carpeta.getFileHandle(doc.fichero)).getFile()).arrayBuffer(); } catch (err) { r.saltado.push('Plantilla «' + e.nombre + '»: no está su fichero'); continue; }
+      var nuevo = await App.leerFicheroDeLaApp('plantillas/' + e.fichero, 'binario');
+      var que = C.alDiaDePlantilla(C.huella(actual), C.huella(nuevo), e.huellas);
+      if (que === 'igual') { r.saltado.push('Plantilla «' + e.nombre + '»: ya está al día'); continue; }
+      if (que === 'poner') { await Carpetas.escribirBytes(carpeta, doc.fichero, nuevo); r.hecho.push('Plantilla «' + e.nombre + '» puesta al día'); continue; }
+      var lado = e.alLado || {};
+      if (!lado.nombre || !lado.fichero || (a.documentos || []).some(function (p) { return p.fichero === lado.fichero || n(p.nombre) === n(lado.nombre); })) {
+        r.saltado.push('Plantilla «' + e.nombre + '»: la has cambiado tú, no se toca (la nueva ya está al lado)'); continue;
+      }
+      await Carpetas.escribirBytes(carpeta, lado.fichero, nuevo);
+      await Plantillas.guardar(App.E.gestor, function (x) {
+        x.documentos = (x.documentos || []).concat([{ id: Plantillas.idNuevoDocumento(), tipo: doc.tipo, categoria: doc.categoria, nombre: lado.nombre, fichero: lado.fichero,
+          tipoDocumento: doc.tipoDocumento, texto: doc.texto || '', firmante: doc.firmante || '', vistoBueno: doc.vistoBueno || '' }]);
+        return x;
+      });
+      r.hecho.push('Plantilla «' + lado.nombre + '» añadida al lado de la tuya');
+      r.saltado.push('Plantilla «' + e.nombre + '»: la has cambiado tú, no se toca');
+      avisar.push(e.nombre);
+    }
+    if (avisar.length && window.U && U.aviso) U.aviso('La plantilla «' + avisar[0] + '» la has cambiado tú: no la he puesto al día. Al lado tienes la nueva, para que la compares.', 'ambar');
   }
 
   /* La guía: todas las operaciones en una sola escritura. `lista` (fila 807) la escribe antes, si el tipo aún no tiene lista. */

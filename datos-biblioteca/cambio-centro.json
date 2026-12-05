@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "cambio-centro",
+  "fuente": "docs/809-CAMBIO-CENTRO.md (fila 809, 5-dic-2026). Lo aplica js/cambio-centro.js una vez por centro, con la pieza de la fila 871 (docs/contexto/PAQUETES-DE-TIPO.md); los Word están en plantillas/*cambio-centro*.md (tipo «CAMBIO CENTRO»).",
+  "tipo": "Expediente de cambio de centro docente",
+  "necesita": { "marcas": ["molde-nuevo.json"] },
+  "marcas": { "sinHitos": true, "activar": true },
+  "campos": [
+    { "nombre": "Conductas imputadas", "clase": "texto", "valores": [], "obligatorio": false, "sinPedirAlCrear": true },
+    { "nombre": "Instructor del expediente", "clase": "texto", "valores": [], "obligatorio": false, "sinPedirAlCrear": true },
+    { "nombre": "Hechos probados", "clase": "texto", "valores": [], "obligatorio": false, "sinPedirAlCrear": true },
+    { "nombre": "Atenuantes y agravantes", "clase": "texto", "valores": [], "obligatorio": false, "sinPedirAlCrear": true },
+    { "nombre": "Fecha de efectos", "clase": "fecha", "valores": [], "obligatorio": false, "sinPedirAlCrear": true }
+  ],
+  "tiposDocumento": [
+    { "nombre": "ACUERDO", "recorrido": { "entra": false, "firma": "Dirección", "registro": true, "envia": true, "aquien": "Familia", "via": "En mano" } },
+    { "nombre": "ALEGACIONES", "recorrido": { "entra": true, "registro": true } },
+    { "nombre": "PROPUESTA RESOLUCIÓN", "recorrido": { "entra": true, "registro": false } },
+    { "nombre": "RESOLUCIÓN DISCIPLINARIA", "recorrido": { "entra": false, "firma": "Dirección", "registro": true, "envia": true, "aquien": "Familia", "via": "En mano" } },
+    { "nombre": "VISTA DEL EXPEDIENTE", "recorrido": { "entra": false, "firma": "Nadie", "registro": true, "envia": true, "aquien": "Familia", "via": "En mano" } }
+  ],
+  "plantillas": {
+    "indice": "CAMBIO CENTRO",
+    "alDia": [
+      { "nombre": "Acuerdo de iniciación de expediente de cambio de centro", "fichero": "acuerdo-iniciacion-cambio-centro.docx",
+        "huellas": ["4210:84cbbde7"],
+        "alLado": { "nombre": "Acuerdo de iniciación de expediente de cambio de centro (nueva versión)", "fichero": "acuerdo-iniciacion-cambio-centro-nueva.docx" } }
+    ]
+  },
+  "lista": [
+    { "texto": "Inicio", "rotulo": true },
+    { "texto": "Preparar el acuerdo de iniciación", "papel": "ACUERDO",
+      "comoSeHace": "Dirección lo acuerda en los 2 días siguientes a conocer la conducta. Lleva las conductas que se le imputan y el nombre del instructor, que es un profesor del centro. Se entrega en mano al alumno y, si es menor, a su familia, que firman el recibí. Desde que lo reciben tienen 2 días lectivos para alegar. En acoso escolar, la medida general es el cambio de centro (Decreto 483/2026)." },
+    { "texto": "Recibir las alegaciones", "papel": "ALEGACIONES", "esperaA": "Familia",
+      "comoSeHace": "Si no alegan en 2 días lectivos, márcala “No aplica”. Si piden recusar al instructor, el escrito entra aquí y lo decide Dirección." },
+    { "texto": "Comunicar el inicio a la Inspección", "papel": "OFICIO",
+      "comoSeHace": "Con la plantilla “Comunicación a la Inspección del inicio”, por la Ventanilla Electrónica. A la Inspección se la tiene informada hasta la resolución." },
+    { "texto": "Instrucción", "rotulo": true },
+    { "texto": "Preparar la medida provisional", "papel": "RESOLUCIÓN DISCIPLINARIA",
+      "comoSeHace": "Solo si Dirección la acuerda: no venir al centro de 3 días lectivos a un mes mientras dura el expediente. Si no, márcala “No aplica”." },
+    { "texto": "Notificar la vista del expediente", "papel": "VISTA DEL EXPEDIENTE",
+      "comoSeHace": "La escribe y la firma el instructor (plantilla “Vista del expediente”, o “Añadir uno ya hecho…”). Dice qué medida puede imponerse. Se entrega en mano con recibí; tienen 3 días lectivos para alegar." },
+    { "texto": "Recibir las alegaciones a la vista", "papel": "ALEGACIONES", "esperaA": "Familia",
+      "comoSeHace": "Si no alegan en 3 días lectivos, márcala “No aplica”." },
+    { "texto": "Recibir la propuesta del instructor", "papel": "PROPUESTA RESOLUCIÓN" },
+    { "texto": "Resolución", "rotulo": true },
+    { "texto": "Preparar la resolución", "papel": "RESOLUCIÓN DISCIPLINARIA",
+      "comoSeHace": "Dirección resuelve en 20 días desde el acuerdo de iniciación (ampliables otros 20). Lleva los hechos probados, las atenuantes y agravantes, la medida y la fecha de efectos. Si la medida no es el cambio de centro, usa “Otra plantilla…”. Se entrega en mano con recibí. Pueden recurrir en alzada ante la Delegación Territorial en un mes." },
+    { "texto": "Comunicar la resolución a la Inspección", "papel": "OFICIO",
+      "comoSeHace": "Con la plantilla “Comunicación a la Inspección de la resolución”, por la Ventanilla Electrónica." },
+    { "texto": "Grabar la medida en Séneca",
+      "comoSeHace": "En los 30 días hábiles siguientes (Orden de 20 de junio de 2011, art. 12.3)." },
+    { "texto": "Abrir el traslado de matrícula",
+      "comoSeHace": "Cuando Dirección diga cuál es el centro nuevo, “Nuevo asunto” TRAS. MATR. VIVA." }
+  ]
+}

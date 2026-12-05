@@ -101,6 +101,22 @@ var PaqueteDeTipoCalculo = (function () {
     return r;
   }
 
+  /* Fila 809: la huella de unos bytes (largo y suma FNV-1a), la misma que usa la pasada del aula de convivencia (fila 836). */
+  function huella(buffer) {
+    var v = new Uint8Array(buffer), h = 0x811c9dc5;
+    for (var i = 0; i < v.length; i++) { h ^= v[i]; h = Math.imul(h, 16777619) >>> 0; }
+    return v.length + ':' + h.toString(16);
+  }
+
+  /* Fila 809: qué hacer con el Word de una plantilla que cambia y que ya está en el centro.
+     `actual`, `nueva`: las huellas del que hay y del de ahora; `anteriores`: las de las versiones de antes de la app.
+     'igual' (ya es el de ahora, nada) · 'poner' (es uno de antes de la app, nadie lo tocó: se sustituye) · 'lado' (alguien lo cambió:
+     no se toca y se añade el nuevo al lado). */
+  function alDiaDePlantilla(actual, nueva, anteriores) {
+    if (actual === nueva) return 'igual';
+    return (anteriores || []).indexOf(actual) !== -1 ? 'poner' : 'lado';
+  }
+
   /* Los datos del asunto. `config` es lo que devuelve `Campos.leer` (`propios`, `porTipo`).
      `campos`: [{ nombre, clase, valores, obligatorio, sinPedirAlCrear }]; `valores`: [{ campo, anadir: [..] }].
      Devuelve { nuevos: [campo del paquete sin propio], colgar: [{ nombre, obligatorio, sinPedirAlCrear }],
@@ -150,6 +166,6 @@ var PaqueteDeTipoCalculo = (function () {
     return r;
   }
 
-  return { guia: guia, listaNueva: listaNueva, tipoDocumentoDePlantillas: tipoDocumentoDePlantillas, campos: campos, tiposDeDocumento: tiposDeDocumento, marcas: marcas, listaDe: listaDe };
+  return { huella: huella, alDiaDePlantilla: alDiaDePlantilla, guia: guia, listaNueva: listaNueva, tipoDocumentoDePlantillas: tipoDocumentoDePlantillas, campos: campos, tiposDeDocumento: tiposDeDocumento, marcas: marcas, listaDe: listaDe };
 })();
 window.PaqueteDeTipoCalculo = PaqueteDeTipoCalculo;

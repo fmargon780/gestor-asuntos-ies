@@ -10,20 +10,21 @@ vistoBueno:
 
 {{MEMBRETE}}
 
-# Acuerdo de iniciación de expediente de cambio de centro docente
+# ACUERDO DE INICIACIÓN DEL PROCEDIMIENTO PARA LA IMPOSICIÓN DE LA MEDIDA DISCIPLINARIA DE CAMBIO DE CENTRO
 
-Esta Dirección acuerda la iniciación de expediente de cambio de centro docente a
-{{NOMBRE NATURAL}}, del grupo {{GRUPO}}, por los hechos que constan en el expediente de
-convivencia de este alumno o alumna.
+**A la atención de:** {{NOMBRE NATURAL}} y, si es menor de edad, de sus representantes legales ({{TUTOR1}}; {{TUTOR2}}).
 
-Se designa como instructor o instructora del expediente a [nombre del instructor], profesor o
-profesora de este centro.
+**Alumno/a:** {{NOMBRE}}
+**N.º de identificación escolar:** {{REFERENCIA}}
+**Grupo:** {{GRUPO}} · Curso académico {{CURSO}}
 
-Dispone de 2 días lectivos, desde la notificación de este acuerdo, para presentar las
-alegaciones que estime oportunas.
+Esta Dirección, conocidos los hechos, y de acuerdo con el artículo 42 del Reglamento Orgánico de los Institutos de Educación Secundaria (Decreto 327/2010, de 13 de julio), **ACUERDA** iniciar el procedimiento para la imposición de la medida disciplinaria de cambio de centro.
 
-Este acuerdo se dicta conforme al artículo 42 y siguientes del Decreto 327/2010, de 13 de
-julio, por el que se aprueba el Reglamento Orgánico de los institutos de educación secundaria.
+**Conductas que se le imputan:** {campo:Conductas imputadas}
+
+**Instructor o instructora:** {campo:Instructor del expediente}, profesor o profesora de este centro (artículo 43.1). Puede recusarlo por escrito ante esta Dirección (artículo 44).
+
+Dispone de **2 días lectivos**, desde el día siguiente a la recepción de este acuerdo, para presentar en la Secretaría del centro las alegaciones que estime oportunas (artículo 43.2).
 
 > {{LUGAR Y FECHA}}
 >
@@ -33,6 +34,12 @@ julio, por el que se aprueba el Reglamento Orgánico de los institutos de educac
 
 ---
 
-Responsable del tratamiento: {{CENTRO}}. Finalidad: la tramitación de este expediente de
-convivencia. Puede ejercer sus derechos de acceso, rectificación y supresión ante la dirección
-del centro, conforme al Reglamento General de Protección de Datos.
+**RECIBÍ**
+
+| **El alumno o la alumna** | **Su padre, madre o tutor legal** |
+| Firma: ________________ | Firma: ________________ |
+| Fecha: ________________ | Nombre y DNI: ________________ |
+
+---
+
+Responsable del tratamiento: {{CENTRO}}. Finalidad: la tramitación de este expediente de convivencia. Puede ejercer sus derechos de acceso, rectificación y supresión ante la dirección del centro, conforme al Reglamento General de Protección de Datos.
