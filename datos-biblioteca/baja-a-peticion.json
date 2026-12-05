@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "baja-a-peticion",
+  "fuente": "docs/807-BAJA-A-PETICION.md (fila 807, 5-dic-2026). Lo aplica js/baja-a-peticion.js una vez por centro, con la pieza de la fila 871 (docs/contexto/PAQUETES-DE-TIPO.md); los Word y el correo nuevos están en plantillas/solicitud-baja-matricula.md y plantillas/correo-baja-aceptada.md.",
+  "tipo": "Baja de matrícula",
+  "necesita": { "marcas": ["baja-matricula.json", "solicitud-resolucion.json"] },
+  "marcas": { "sinHitos": true },
+  "campos": [
+    { "nombre": "Estado de los libros", "clase": "texto", "valores": [], "obligatorio": false, "sinPedirAlCrear": true }
+  ],
+  "valores": [
+    { "campo": "Motivo de la baja", "anadir": ["A petición del alumno"] }
+  ],
+  "tiposDocumento": [
+    { "nombre": "RESOLUCIÓN BAJA", "recorrido": { "entra": false, "firma": "Dirección", "registro": true, "envia": true, "aquien": "Familia", "via": "Correo electrónico" } }
+  ],
+  "plantillas": {
+    "indice": "BAJA MATRICULA",
+    "tipoDocumento": [ { "nombre": "Resolución de baja por traslado al extranjero", "de": "RESOLUCION", "a": "RESOLUCIÓN BAJA" } ]
+  },
+  "lista": [
+    { "texto": "Recibir y resolver la solicitud", "papel": "SOLICITUD-RESOLUCIÓN",
+      "soloSi": { "campo": "Motivo de la baja", "valores": ["A petición del alumno"] },
+      "comoSeHace": "El impreso es la plantilla «Solicitud de baja de matrícula» (Generar documento ▾). La firma el alumno y, si es menor de 18 años, también su familia. En ESO, solo con 16 años cumplidos: antes es edad obligatoria y no cabe la baja. En Bachillerato, si es antes de que acabe abril y algo le impide ir a clase, avisarle de que la anulación de matrícula (otro tipo de asunto) no le cuenta ese curso en los años de permanencia; la baja sí." },
+    { "texto": "Añadir la declaración de la familia o la diligencia de Dirección", "papel": "ANEXO",
+      "soloSi": { "campo": "Motivo de la baja", "valores": ["Traslado al extranjero"] },
+      "comoSeHace": "El anexo I lo firma la familia; el anexo II lo extiende Dirección. Los dos se sacan con Generar documento ▾." },
+    { "texto": "Resolución de baja por traslado al extranjero", "papel": "RESOLUCIÓN BAJA",
+      "soloSi": { "campo": "Motivo de la baja", "valores": ["Traslado al extranjero"] },
+      "comoSeHace": "Al generarla, la app pide los datos que falten. Léela entera antes de ponerla a la firma." },
+    { "texto": "Dar de baja en Séneca con su fecha",
+      "comoSeHace": "En la matrícula del alumno, con la fecha de efectos. En la baja a petición, la del día en que firma Dirección." },
+    { "texto": "Avisar a Jefatura y a la tutoría del grupo",
+      "comoSeHace": "Con Enviar ▾, el correo «Comunicación baja matrícula»; se marca a mano." },
+    { "texto": "Comunicar la baja a Servicios Sociales",
+      "soloSi": { "campo": "Protocolo de absentismo iniciado", "valores": ["Sí"] },
+      "comoSeHace": "Antes, relacionar a Servicios Sociales con el asunto. Con Enviar ▾, el correo «Resolución de baja · Servicios Sociales», con la resolución o la solicitud resuelta adjunta; se marca a mano." },
+    { "texto": "Certificado de devolución de libros", "papel": "CERTIFICADO",
+      "soloSi": { "campo": "Enseñanza del alumno", "valores": ["E.S.O."] },
+      "comoSeHace": "Con la plantilla «Devolución de libros de gratuidad»." }
+  ]
+}

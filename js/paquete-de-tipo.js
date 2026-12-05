@@ -93,6 +93,15 @@ var PaqueteDeTipo = (function () {
       var nuevas = (c.documentosNuevos || 0) + (c.correoNuevo || 0);
       if (nuevas) r.hecho.push(nuevas + (nuevas === 1 ? ' plantilla nueva' : ' plantillas nuevas')); else r.saltado.push('Plantillas de «' + p.indice + '»: ya estaban');
     }
+    if ((p.tipoDocumento || []).length) {   /* fila 807: plantillas que ya estaban y cambian de tipo de documento */
+      var cambio = null;
+      await Plantillas.guardar(App.E.gestor, function (a) {
+        cambio = C.tipoDocumentoDePlantillas((a.documentos || []).concat(a.lista || []), tipo.tipo, p.tipoDocumento);
+        cambio.mover.forEach(function (m) { m.plantilla.tipoDocumento = m.a; });
+        return a;
+      });
+      if (cambio) { r.hecho.push.apply(r.hecho, cambio.hecho); r.saltado.push.apply(r.saltado, cambio.saltado); }
+    }
     if ((p.pasan || []).length) {
       var movidas = 0;
       await Plantillas.guardar(App.E.gestor, function (a) {
@@ -107,14 +116,16 @@ var PaqueteDeTipo = (function () {
     }
   }
 
-  /* La guía: todas las operaciones en una sola escritura. */
+  /* La guía: todas las operaciones en una sola escritura. `lista` (fila 807) la escribe antes, si el tipo aún no tiene lista. */
   async function escribirGuia(paquete, tipo, r) {
-    if (!(paquete.guia || []).length) return;
+    if (!(paquete.guia || []).length && !(paquete.lista || []).length) return;
     var ajustes = ((await Hitos.leer()) || {}).ajustes;
     var hacer = function (t) { return MoldeNuevoAplicar._tareaDe(t, ajustes); };
     var calc = null;
     await GuiasDelCentro.cambiarPasos(tipo.tipo, function (pasos) {
-      calc = C.guia(pasos, paquete.guia, hacer);
+      var base = C.listaNueva(pasos, paquete.lista, hacer, Guias.nuevoId);
+      var ops = C.guia(base.pasos, paquete.guia, hacer);
+      calc = { cambia: base.cambia || ops.cambia, pasos: ops.pasos, hecho: base.hecho.concat(ops.hecho), saltado: base.saltado.concat(ops.saltado) };
       if (!calc.cambia) return false;
       pasos.length = 0; calc.pasos.forEach(function (x) { pasos.push(x); });
     }, { sinLlevar: true });   /* los asuntos abiertos no cambian: solo los nuevos */

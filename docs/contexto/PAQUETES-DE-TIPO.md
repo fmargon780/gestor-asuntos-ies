@@ -54,3 +54,10 @@ en el resultado. Si algo falla a medias no hay marca y la próxima pasada sigue 
 
 - `anadir` admite `antesDe: "<texto de otra tarea>"` (la tarea va justo delante de esa; si no está, se salta; con `detras`, manda `detras`).
 - En la tarea, `naceEsperando: true` junto con `esperaA`: al nacer un asunto «sin hitos» con esa guía, la tarea ya espera a ese responsable (`AsuntoSinHitosGuia.darTareas` pone la espera con el día de volver de `TareaPapel.diaPropuesto()`). `GuiaEsperaA.limpiar` lo quita si la tarea deja de esperar a alguien. Ejemplo: `datos-biblioteca/alumnado-absentista.json`, aplicado por `js/absentismo-tipo.js` una vez al entrar (la primera pasada que usa la pieza).
+
+## Añadidos de la fila 807
+
+- `lista`: las tareas de la guía de un tipo que todavía **no tiene lista de tareas** (un tipo con hitos que pasa a «Sin hitos», como «Baja de matrícula»). Se escribe antes que las operaciones de `guia`, con la forma de las tareas de `docs/787-DATOS.json`; los pasos de hitos de antes se quedan guardados sin usarse (como en la fila 787) y los asuntos abiertos no cambian. Si el tipo ya tiene una lista con tareas, no se toca y se dice en `saltado` (`PaqueteDeTipoCalculo.listaNueva`).
+- `plantillas.tipoDocumento`: `[{ nombre, de, a }]`, cambia el tipo de documento de una plantilla ya cargada en el centro, solo si es del tipo de asunto y su tipo de documento es `de` (si es `a` no hace nada; si es otro, lo cambió alguien y no se toca). `PaqueteDeTipoCalculo.tipoDocumentoDePlantillas`.
+- Ejemplo: `datos-biblioteca/baja-a-peticion.json`, aplicado por `js/baja-a-peticion.js` una vez al entrar; `necesita.marcas` espera a `baja-matricula.json` (fila 592) y `solicitud-resolucion.json` (fila 802, que a su vez espera al botón de la 787).
+

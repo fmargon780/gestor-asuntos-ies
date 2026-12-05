@@ -6,7 +6,7 @@
    2. Los datos: seis campos propios (el motivo se pide al crear, los otros cinco no), el curso y la fecha de nacimiento del alumno.
    3. La guía: seis hitos en orden, los dos primeros «Solo si» el motivo, las tareas de cada uno, «Solo si» protocolo = Sí en la
       de Servicios Sociales; «Pedir datos» pide los cinco datos; las tareas citan las plantillas del tipo.
-   4. Las plantillas: resolución, anexo I, anexo II y dos correos, colgadas del tipo.
+   4. Las plantillas: resolución, anexo I, anexo II, dos correos y (fila 807) la solicitud, la devolución de libros y el correo de baja aceptada, colgadas del tipo.
    5. Una sola vez: otra pasada no corre sola; forzada, no duplica nada.
    6. Un asunto nuevo tiene los seis hitos (los de «Solo si» en amarillo con el motivo vacío); el asunto de antes conserva los suyos.
    7. La resolución: los párrafos según protocolo, acreditación y matrícula, sin marcas sueltas; el correo a la familia cambia igual.
@@ -88,11 +88,11 @@ await comprobar('las listas comunes llevan sus hitos y tareas', pagina.evaluate(
 }), [1, 1, 1, 1, 1, 1, 1]);
 
 console.log('--- 4. las plantillas ---');
-await comprobar('resolución, anexo I, anexo II y dos correos, colgados del tipo', pagina.evaluate(async (T) => {
+await comprobar('resolución, anexo I, anexo II, solicitud, devolución de libros y tres correos, colgados del tipo (las tres últimas, de la fila 807)', pagina.evaluate(async (T) => {
   const pl = await Plantillas.cargar(App.E.gestor);
   return pl.documentos.concat(pl.lista).filter((p) => p.tipo === T).map((p) => p.nombre).sort();
-}, TIPO), ['Anexo I · Declaración de traslado de residencia al extranjero', 'Anexo II · Diligencia de la Dirección', 'Resolución de baja por traslado al extranjero',
-  'Resolución de baja · Servicios Sociales', 'Resolución de baja · familia']);
+}, TIPO), ['Anexo I · Declaración de traslado de residencia al extranjero', 'Anexo II · Diligencia de la Dirección', 'Baja de matrícula aceptada', 'Devolución de libros de gratuidad',
+  'Resolución de baja por traslado al extranjero', 'Resolución de baja · Servicios Sociales', 'Resolución de baja · familia', 'Solicitud de baja de matrícula']);
 
 await comprobar('los correos proponen a quien toca: la familia a los tutores legales; Servicios Sociales a los relacionados, con su saludo',
   pagina.evaluate(async () => { const pl = await Plantillas.cargar(App.E.gestor); const f = (n) => pl.lista.filter((p) => p.nombre === n)[0];
