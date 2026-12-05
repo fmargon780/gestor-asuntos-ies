@@ -65,3 +65,8 @@
 .ash-rotulo { margin: 12px 0 6px; padding: 6px 10px; border-left: 4px solid #3b6ea5; background: #e8f0f9; border-radius: 0 6px 6px 0; font-weight: 700; color: #1f3d5f; }
 .ash-tarea.bajo-rotulo { margin-left: 14px; }
 .gsh-vista-rotulo { list-style: none; margin-left: -18px; color: #1f3d5f; }
+
+/* Fila 803: «¿Quién lo firma?» al poner un papel a la firma */
+.tpf-ayuda { margin: 0 0 8px; color: #4a5560; }
+.tpf-lista { display: flex; flex-direction: column; gap: 6px; }
+.tpf-opcion { display: flex; align-items: center; gap: 8px; cursor: pointer; }

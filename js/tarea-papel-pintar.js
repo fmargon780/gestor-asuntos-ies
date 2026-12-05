@@ -113,7 +113,11 @@ var TareaPapelPintar = (function () {
     var boton = el.querySelector('.tp-boton');
     if (!boton) return;
     if (boton.dataset.paso === 'generar') montarGenerar(el, a, h, g, boton, guardar);
-    else if (boton.dataset.paso === 'firmar') boton.onclick = function () { guardar(boton, 'poner el documento a la firma', function () { return TareaPapel.ponerAFirma(a, h, g); }); };   /* fila 704 */
+    else if (boton.dataset.paso === 'firmar') boton.onclick = async function () {   /* filas 704 y 803: antes de ponerla a la firma, «¿Quién lo firma?» */
+      var elegido = (window.SoloConsulta && SoloConsulta.activo()) ? undefined : await TareaPapelFirmante.preguntar(g);
+      if (elegido === null) return;
+      guardar(boton, 'poner el documento a la firma', function () { return TareaPapel.ponerAFirma(a, h, g, elegido); });
+    };
     else if (boton.dataset.paso === 'registrar') boton.onclick = function () { registrar(a, h, g, boton, guardar); };
     else if (boton.dataset.paso === 'marcarenviado') boton.onclick = function () { guardar(boton, 'apuntar el envío', async function () { await PapelEnviado.marcarEnviado(a, h, g); await TareaPapel.sincronizar(a, h); }); };   /* fila 705 */
     else if (boton.dataset.paso === 'enviarcorreo') PapelEnviado.montarEnviarCorreo(a, h, g, boton);   /* fila 705 */
