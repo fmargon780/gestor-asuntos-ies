@@ -54,6 +54,7 @@ var AjustesTipoDatos = (function () {
       if (mio !== turno) return;
       var est = DatosDelTipoGuardar.estadoDe(App.E.campos, tipo.tipo);
       tablas = DatosDelTipo.clasificar({ usados: hay.usados, lista: est.lista, pide: est.pide, anadidos: est.anadidos, config: App.E.campos, tituloDeHito: tituloDeHito(tipo.tipo) });
+      b.sec.datosContados = tablas.plantillas.length + tablas.aMano.length;   /* el resumen «N campos» cuenta las filas de las dos tablas */
       U.conservandoLoEscrito(cuerpo, function () { dibujar(); });
       if (window.AjustesPlegado && document.body.contains(cuerpo)) AjustesPlegado.resumirTipo();
     }

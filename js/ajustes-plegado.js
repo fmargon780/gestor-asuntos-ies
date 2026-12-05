@@ -171,7 +171,9 @@ var AjustesPlegado = (function () {
       Nombres.categoriasDe(tipo).join(' · ') + (tipo.nombreCorto ? ' · ' + tipo.nombreCorto : ''));
 
     var campos = ((App.E.campos && App.E.campos.porTipo) || {})[tipo.tipo] || [];
-    ponerResumen(seccionDelTipo('campos'), campos.length ? plural(campos.length, 'campo', 'campos') : 'ninguno');
+    var secDatos = seccionDelTipo('campos');
+    var nDatos = secDatos && secDatos.datosContados != null ? secDatos.datosContados : campos.length;   /* fila 840: lo que cuentan las tablas de «Datos del asunto» */
+    ponerResumen(secDatos, nDatos ? plural(nDatos, 'campo', 'campos') : 'ninguno');
 
     var pasos = (window.GuiasDelCentro && GuiasDelCentro.pasosDe(tipo.tipo)) || [];
     var textoPasos = pasos.length ? plural(pasos.length, 'hito', 'hitos') : 'sin guía';

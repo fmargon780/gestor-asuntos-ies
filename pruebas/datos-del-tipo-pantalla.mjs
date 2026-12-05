@@ -121,6 +121,37 @@ await comprobar('B. ya no está en campos.json',
 await comprobarQue('B. quedó la copia de antes del primer cambio',
   p.evaluate(async () => !!(await Carpetas.leerJson(App.E.gestor, DatosDelTipoGuardar.COPIA))));
 
+console.log('--- B3. un campo nuevo en una plantilla de Word sale al volver al tipo, sin recargar ---');
+const resumenCampos = () => p.evaluate(() => document.querySelector('#pantalla-tipo-asunto details[data-seccion="campos"] > summary').textContent.replace(/\s+/g, ' '));
+const cuentaTablas = () => p.evaluate(() => document.querySelectorAll('#dt-plantillas tbody tr[data-clave], #dt-mano tbody tr[data-clave]').length);
+await p.evaluate(() => document.querySelectorAll('#pantalla-tipo-asunto details').forEach((d) => { d.open = true; }));
+await comprobar('B3. antes, «Actividades desde» no está en «Los que usan sus plantillas»', filasPlantillas().then((f) => f.indexOf('Actividades desde') !== -1), false);
+await comprobar('B3. la etiqueta cuenta las filas de las dos tablas', Promise.all([resumenCampos(), cuentaTablas()]).then(([r, n]) => r.indexOf(n + ' campos') !== -1), true);
+await p.locator('#pantalla-tipo-asunto .tarjeta-tipo', { hasText: 'Informe de kilómetros' }).getByRole('button', { name: 'Retocar' }).click();
+const DOC = '#retocar-plantilla .cep-doc .cep-hoja-interior';
+await p.waitForSelector(DOC + ' p', { timeout: 20000 });
+const xy = await p.evaluate((d) => {
+  const w = document.createTreeWalker(document.querySelector(d), NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) {
+    const i = n.nodeValue.indexOf('INFORME DE');
+    if (i !== -1) { n.parentElement.scrollIntoView({ block: 'center' }); const r = document.createRange(); r.setStart(n, i + 7); r.setEnd(n, i + 7); const c = r.getClientRects()[0] || r.getBoundingClientRect(); return { x: c.left, y: c.top + c.height / 2 }; }
+  }
+  return null;
+}, DOC);
+await p.mouse.click(xy.x, xy.y);
+await p.locator('.cep-menu-sel button', { hasText: 'Poner un campo aquí…' }).click();
+await p.waitForSelector('#ce-buscar');
+await p.fill('#ce-buscar', 'Actividades desde');
+await p.locator('.campos-fila-campo', { hasText: 'Actividades desde' }).last().click();
+await p.waitForFunction(() => !document.querySelector('#cer-guardar').disabled, null, { timeout: 15000 });
+await p.click('#cer-guardar');
+await p.waitForSelector('#retocar-plantilla', { state: 'detached', timeout: 20000 });
+await comprobar('B3. al volver, sin hacer nada más, «Actividades desde» sale en «Los que usan sus plantillas»',
+  p.waitForFunction(() => Array.from(document.querySelectorAll('#dt-plantillas tbody tr[data-clave]')).some((f) => f.cells[0].textContent.indexOf('Actividades desde') !== -1), null, { timeout: 15000 }).then(() => true, () => false), true);
+await comprobar('B3. y la etiqueta «N campos» sigue contando las dos tablas',
+  p.waitForFunction(() => { const n = document.querySelectorAll('#dt-plantillas tbody tr[data-clave], #dt-mano tbody tr[data-clave]').length; return document.querySelector('#pantalla-tipo-asunto details[data-seccion="campos"] > summary').textContent.indexOf(n + ' campos') !== -1; }, null, { timeout: 10000 }).then(() => true, () => false), true);
+
 console.log('--- D. un asunto de FACTURA ---');
 const nombreAsunto = await p.evaluate(() => Object.keys(App.E.registro.asuntos).sort().filter((k) => App.E.registro.asuntos[k].tipo === 'FACTURA' && App.E.registro.asuntos[k].estado !== 'archivado')
   .filter((k) => { const c = App.E.registro.asuntos[k].campos; return !c || Array.isArray(c) || !c['propio:p-aite-kms']; })[0]);
