@@ -70,6 +70,37 @@ var PaqueteDeTipoCalculo = (function () {
     return r;
   }
 
+  /* Fila 807: la lista de tareas del tipo cuando todavía no tiene ninguna (un tipo con hitos que pasa a «Sin hitos»).
+     `tareas`: las del paquete (`lista`); `hacerTarea(t)` las convierte; `nuevoId()` da el id del paso. Los pasos de antes se
+     quedan donde estaban, sin usarse (como en la fila 787). Si ya hay una lista con tareas, no se toca y se dice.
+     Devuelve { pasos, cambia, hecho, saltado }. */
+  function listaNueva(pasos, tareas, hacerTarea, nuevoId) {
+    var copia = clon(pasos || []), r = { pasos: copia, cambia: false, hecho: [], saltado: [] };
+    if (!(tareas || []).length) return r;
+    var hay = listaDe(copia);
+    if (hay && (hay.guion || []).length) { r.saltado.push('La guía ya tiene una lista de tareas escrita: no se toca'); return r; }
+    var guion = tareas.map(hacerTarea);
+    if (hay) hay.guion = guion;
+    else copia.push({ id: nuevoId(), titulo: 'Tareas', cuerpo: '', opciones: [], listaDeTareas: true, guion: guion });
+    r.cambia = true; r.hecho.push('Guía de ' + guion.length + (guion.length === 1 ? ' tarea' : ' tareas') + ' escrita');
+    return r;
+  }
+
+  /* Fila 807: cambiar el tipo de documento de plantillas que ya están en el centro.
+     `plantillas`: las del centro (`{ nombre, tipo, tipoDocumento }`); `cambios`: [{ nombre, de, a }]. Solo las del tipo de asunto
+     dado y solo si su tipo de documento es `de` (si alguien lo cambió, no se toca). Devuelve { mover: [{ plantilla, a }], hecho, saltado }. */
+  function tipoDocumentoDePlantillas(plantillas, tipoAsunto, cambios) {
+    var r = { mover: [], hecho: [], saltado: [] };
+    (cambios || []).forEach(function (c) {
+      var p = (plantillas || []).filter(function (x) { return x.nombre === c.nombre && n(x.tipo) === n(tipoAsunto); })[0];
+      if (!p) { r.saltado.push('Plantilla «' + c.nombre + '»: no está'); return; }
+      if (n(p.tipoDocumento) === n(c.a)) { r.saltado.push('Plantilla «' + c.nombre + '»: ya es de «' + c.a + '»'); return; }
+      if (n(p.tipoDocumento) !== n(c.de)) { r.saltado.push('Plantilla «' + c.nombre + '»: su tipo de documento lo ha cambiado alguien, no se toca'); return; }
+      r.mover.push({ plantilla: p, a: c.a }); r.hecho.push('Plantilla «' + c.nombre + '» pasa a «' + c.a + '»');
+    });
+    return r;
+  }
+
   /* Los datos del asunto. `config` es lo que devuelve `Campos.leer` (`propios`, `porTipo`).
      `campos`: [{ nombre, clase, valores, obligatorio, sinPedirAlCrear }]; `valores`: [{ campo, anadir: [..] }].
      Devuelve { nuevos: [campo del paquete sin propio], colgar: [{ nombre, obligatorio, sinPedirAlCrear }],
@@ -119,6 +150,6 @@ var PaqueteDeTipoCalculo = (function () {
     return r;
   }
 
-  return { guia: guia, campos: campos, tiposDeDocumento: tiposDeDocumento, marcas: marcas, listaDe: listaDe };
+  return { guia: guia, listaNueva: listaNueva, tipoDocumentoDePlantillas: tipoDocumentoDePlantillas, campos: campos, tiposDeDocumento: tiposDeDocumento, marcas: marcas, listaDe: listaDe };
 })();
 window.PaqueteDeTipoCalculo = PaqueteDeTipoCalculo;

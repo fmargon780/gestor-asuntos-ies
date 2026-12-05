@@ -1,7 +1,7 @@
 ---
 nombre: Devolución de libros de gratuidad
 tipo: ANULACIÓN MATRÍCULA
-tambien: TRAS. MATR. VIVA
+tambien: TRAS. MATR. VIVA; BAJA MATRICULA
 antes: Devolución de libros de gratuidad por traslado
 categoria: ALUMNADO
 tipoDocumento: CERTIFICADO
