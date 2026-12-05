@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "id": "anulacion-matricula",
+  "fuente": "docs/808-ANULACION-Y-TRASLADO.md (fila 808, 5-dic-2026). Lo aplica js/anulacion-traslado.js una vez por centro, con la pieza de la fila 871 (docs/contexto/PAQUETES-DE-TIPO.md); los Word y el correo nuevos están en plantillas/solicitud-anulacion-matricula.md, plantillas/peticion-motivos-ausencia.md, plantillas/resolucion-anulacion-oficio.md y plantillas/correo-anulacion-resuelta.md.",
+  "tipo": "ANULACIÓN MATRÍCULA",
+  "necesita": {
+    "marcas": [
+      "solicitud-resolucion.json"
+    ]
+  },
+  "campos": [
+    {
+      "nombre": "Cómo empieza la anulación",
+      "clase": "lista",
+      "valores": [
+        "A petición del alumno",
+        "De oficio"
+      ],
+      "obligatorio": true,
+      "sinPedirAlCrear": false
+    },
+    {
+      "nombre": "Respuesta a la petición de motivos",
+      "clase": "lista",
+      "valores": [
+        "Sin respuesta",
+        "Motivos que no justifican la ausencia"
+      ],
+      "obligatorio": false,
+      "sinPedirAlCrear": true
+    }
+  ],
+  "tiposDocumento": [
+    {
+      "nombre": "RESOLUCIÓN ANULACIÓN",
+      "recorrido": {
+        "entra": false,
+        "firma": "Dirección",
+        "registro": true,
+        "envia": true,
+        "aquien": "Familia",
+        "via": "Correo electrónico"
+      }
+    }
+  ],
+  "plantillas": {
+    "indice": "ANULACIÓN MATRÍCULA"
+  },
+  "guia": [
+    {
+      "accion": "cambiar",
+      "texto": "Recibir y resolver la solicitud",
+      "soloSi": {
+        "campo": "Cómo empieza la anulación",
+        "valores": [
+          "A petición del alumno"
+        ]
+      },
+      "comoSeHace": "El impreso es la plantilla «Solicitud de anulación de matrícula» (Generar documento ▾). La firma el alumno y, si es menor de edad, también su familia. Solo se puede pedir hasta que acabe abril, y solo si lo que alega le impide ir a clase. Avísale de que ese curso no le contará en los años que puede estar en Bachillerato. Si Dirección no la acepta, no la firma: la respuesta se hace con Otra plantilla…"
+    },
+    {
+      "accion": "anadir",
+      "detras": "Recibir y resolver la solicitud",
+      "tarea": {
+        "texto": "Pedir los motivos de la ausencia",
+        "papel": "REQUERIMIENTO",
+        "esperaA": "Familia",
+        "soloSi": {
+          "campo": "Cómo empieza la anulación",
+          "valores": [
+            "De oficio"
+          ]
+        },
+        "comoSeHace": "Con la plantilla «Petición de motivos de la ausencia». Antes del 31 de octubre, al alumno que no se ha incorporado o no viene a clase; si es menor de edad, a su familia. La firma Dirección. Le da diez días hábiles para explicarse."
+      }
+    },
+    {
+      "accion": "anadir",
+      "detras": "Pedir los motivos de la ausencia",
+      "tarea": {
+        "texto": "Preparar la resolución de anulación",
+        "papel": "RESOLUCIÓN ANULACIÓN",
+        "soloSi": {
+          "campo": "Cómo empieza la anulación",
+          "valores": [
+            "De oficio"
+          ]
+        },
+        "comoSeHace": "Con la plantilla «Resolución de anulación de matrícula de oficio», cuando ha pasado el plazo sin respuesta o los motivos no justifican la ausencia. Si la justifica, o está estudiando en el extranjero y piensa volver este curso o el siguiente, no se anula: marca esta tarea y las siguientes «No aplica» y cierra el asunto."
+      }
+    },
+    {
+      "accion": "quitar",
+      "texto": "Certificado de devolución de libros"
+    }
+  ]
+}

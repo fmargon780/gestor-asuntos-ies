@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "traslado-autorizacion",
+  "fuente": "docs/808-ANULACION-Y-TRASLADO.md (fila 808, 5-dic-2026). Lo aplica js/anulacion-traslado.js una vez por centro, con la pieza de la fila 871 (docs/contexto/PAQUETES-DE-TIPO.md).",
+  "tipo": "TRAS. MATR. VIVA",
+  "necesita": {
+    "marcas": [
+      "molde-nuevo.json"
+    ]
+  },
+  "guia": [
+    {
+      "accion": "anadir",
+      "antesDe": "Confirmar el traslado en Séneca y quitarle la unidad",
+      "tarea": {
+        "texto": "Recibir la autorización del traslado",
+        "papel": "RESOLUCION",
+        "soloSi": {
+          "campo": "Enseñanza del alumno",
+          "valores": [
+            "Bachillerato"
+          ]
+        },
+        "comoSeHace": "En el primer trimestre la autoriza la dirección del centro al que se va; en el segundo, la Delegación Territorial, o la Dirección General si se va a otra provincia, siempre con informe de Inspección. En el tercer trimestre no se autoriza ningún traslado, salvo los cambios de centro excepcionales. Sin la autorización no se confirma el traslado en Séneca."
+      }
+    }
+  ]
+}
