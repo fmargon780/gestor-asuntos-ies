@@ -67,3 +67,11 @@ Administración, versión 01-dic-2026 · 14:29
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- Tarea pequeña, sin segundo revisor: la sesión comparó lo hecho con la instrucción (5-dic-2026).
+- coincide: el cuadro nombra la tarea («la tarea «X»» / «las tareas «A» y «B»») encima de «Se podrá recuperar…» (prueba, pasos 1, 3 y 6).
+- coincide: al confirmar, la tarea deja de enseñar el documento; la tarea hecha sigue hecha y no se pierde ninguna tarea (pasos 2 y 3).
+- coincide: con el Word y su PDF, sin línea de aviso y la tarea pasa a enseñar el que queda (paso 4).
+- coincide: un documento que no está en ninguna tarea, el cuadro de siempre; cancelar no toca nada (pasos 1 y 5).
+- coincide: recuperarlo de la papelera no lo vuelve a colgar (la tarea ya no lo tiene; no hay código que lo restaure).
+- no lo he podido ver: el botón «Borrar» de la ventana «Documentos» (js/documentos.js) en navegador; usa la misma función que la lista de la ficha, que sí se probó.
+- decisión: una tarea hecha con versión en «_Previas» conserva esa versión (solo pierde el documento actual); el borrado interno (sustituir, unir…) no pasa por aquí.
