@@ -180,12 +180,12 @@ await abrirFicha(MINIMO);
 /* Fila 254: en un asunto abierto «Campos de este asunto» sale siempre, sin filas y con «+ Añadir campo» (fila 637: dentro del
    bloque «Datos»). */
 await pagina.evaluate(() => FichaTarjetas.abrir('datos'));
-await comprobar('"Campos de este asunto" sale sin filas y con «+ Añadir campo»',
+await comprobar('"Campos de este asunto" sale sin filas y con «+ Añadir dato»',
   pagina.evaluate(() => {
     const t = document.getElementById('ficha-datos-tramite');
     return t ? { filas: t.querySelectorAll('.ficha-dato:not(.oculto)').length,
       boton: (document.querySelector('#ficha-datos-bloque #ficha-campo-anadir') || {}).textContent } : null;
-  }), { filas: 0, boton: '+ Añadir campo' });
+  }), { filas: 0, boton: '+ Añadir dato' });
 await comprobar('con un documento dentro, el bloque de Documentos lo cuenta y lo enseña',
   pagina.evaluate(() => { FichaTarjetas.abrir('documentos');
     return [document.getElementById('ficha-cuenta-docs').textContent.trim(), document.querySelectorAll('#ficha-documentos .ficha-documento-fila').length]; }),

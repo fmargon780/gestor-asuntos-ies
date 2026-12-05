@@ -83,7 +83,7 @@ var DatosDeLaTarea = (function () {
     if (!r) { el.innerHTML = ''; return; }
     var editable = !!abierto && !(window.SoloConsulta && SoloConsulta.activo());
     var faltan = r.datos.filter(function (d) { return d.falta; }).length;
-    var html = cabeza(true, 'Datos') + DatosDelAsuntoVista.html(a, r.datos, { titulo: r.titulo, prefijo: 'dat-' + g.id, soloLectura: !editable, pedirAntes: esDePlantilla(g) });
+    var html = cabeza(true, 'Datos') + DatosDelAsuntoVista.html(a, r.datos, { titulo: r.titulo, prefijo: 'dat-' + g.id, soloLectura: !editable });
     if (esDePedir(g)) {
       if (!r.datos.length) html = cabeza(true, 'Datos') + '<p class="vacio pequeno dat-vacio">Sin campos todavía.</p>';
       if (editable) html += '<div class="dat-anadir"><button type="button" class="boton boton-chico dat-anadir-campo">+ Añadir campo</button></div>';

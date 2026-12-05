@@ -3,7 +3,7 @@
    asunto, y decir si vale también para los siguientes (fila 530,
    docs/530-DATOS-EN-EL-ASUNTO.md, puntos 7 y 8).
 
-   Lo usan «Pedirlo antes» (js/datos-del-asunto-vista.js) y «+ Añadir campo»
+   Lo usa «+ Añadir campo»
    (js/campo-elegir-en-asunto.js). Dónde:
 
      'crear'    la parte general, pedido al crear el asunto (porTipo de siempre)

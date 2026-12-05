@@ -150,34 +150,24 @@ await pagina.evaluate(() => {
 const tarjetaSancion1 = pagina.locator('#tabla-tipos .tarjeta-tipo').filter({ hasText: 'SANCION' });
 await tarjetaSancion1.locator('.tarjeta-tipo-nombre').click();
 await pagina.waitForSelector('#pantalla-tipo-asunto:not(.oculto)');
-await pagina.waitForSelector('#campos-puestos');
+await pagina.waitForSelector('#dt-mano');
 await comprobar('la pantalla del tipo usa el ancho grande, no un cuadro estrecho',
   pagina.evaluate(() => document.getElementById('pantalla-tipo-asunto').getBoundingClientRect().width > 900), true);
 
-/* Fila 56, 18-sep-2026, docs/CAMPOS-CATALOGO-Y-CALCULADOS.md: el
-   catálogo ya no está desplegado en la propia sección, se abre con
-   "+ Añadir campo" (pestaña "De la ficha", la que sale de partida). */
-await pagina.click('#campos-btn-anadir');
-await pagina.waitForSelector('#campos-catalogo-buscar');
-await pagina.fill('#campos-catalogo-buscar', 'unidad');
-await pagina.locator('#campos-catalogo-ficha-lista .fila-tipo').filter({ hasText: 'Unidad' })
-  .getByRole('button', { name: 'Añadir' }).click();
-await pagina.fill('#campos-catalogo-buscar', 'modalidad');
-await pagina.locator('#campos-catalogo-ficha-lista .fila-tipo').filter({ hasText: 'Modalidad' })
-  .getByRole('button', { name: 'Añadir' }).click();
-await pagina.click('#campos-catalogo-volver');
-await pagina.waitForSelector('#campos-puestos');
-
+/* Fila 840: el bloque «Datos del asunto» sustituye a «Campos» (su «+ Añadir dato» abre la ventana de elegir, probada en pruebas/datos-del-tipo-pantalla.mjs);
+   aquí se ponen los dos campos por el mismo camino que usa esa pantalla y se sigue con lo que hacen después. */
+await pagina.evaluate(async () => {
+  for (const columna of ['Unidad', 'Modalidad de Bachillerato']) {
+    await DatosDelTipoGuardar.cambiar('SANCION', (est) => { const e = DatosDelTipo.anadir(est, { origen: 'fichero', columna }, '', []).estado; e.lista.forEach((c) => { delete c.sinPedirAlCrear; }); return e; });   /* con «Pedir al crear» marcada */
+  }
+});
+await pagina.evaluate(() => document.querySelector('.tipo-asunto-seccion[data-seccion="campos"]').repintarCampos());
+await pagina.waitForSelector('#dt-mano tbody tr[data-clave]');
 await comprobar('los dos campos quedan puestos, en orden',
-  pagina.locator('#campos-puestos .fila-tipo .nombre-tipo').allTextContents(),
+  pagina.locator('#dt-mano tbody tr td:first-child').allTextContents(),
   ['Unidad', 'Modalidad de Bachillerato']);
-
-/* Fila 198, apartado 2, docs/AJUSTES-DEL-TIPO-Y-HERRAMIENTAS.md: no hay
-   botón "Guardar campos", se guarda solo al marcar cada casilla. */
-const filaUnidad = pagina.locator('#campos-puestos .fila-tipo').filter({ hasText: 'Unidad' });
-await filaUnidad.locator('label:has-text("Obligatorio") input').check();
-await comprobar('los campos puestos ya no ofrecen «Añadir al nombre» (fila 251)',
-  pagina.locator('#campos-puestos label:has-text("Añadir al nombre")').count(), 0);
+await comprobar('los datos añadidos no ofrecen «Añadir al nombre» ni «Obligatorio» (fila 251, fila 840)',
+  pagina.locator('#dt-mano label:has-text("Añadir al nombre"), #dt-mano label:has-text("Obligatorio")').count(), 0);
 
 await pagina.locator('.tipo-asunto-seccion[data-seccion="campos"]').screenshot({
   path: path.join(CARPETA_CAPTURAS, 'campos-cuadro-ajustes.png')
@@ -186,8 +176,8 @@ await pagina.locator('.tipo-asunto-seccion[data-seccion="campos"]').screenshot({
 await pagina.waitForTimeout(500);
 
 await comprobar('campos.json guarda la configuración de SANCION', leerJson('campos.json').then(j => j.porTipo.SANCION), [
-  { origen: 'fichero', columna: 'Unidad', obligatorio: true, enNombre: false },
-  { origen: 'fichero', columna: 'Modalidad de Bachillerato', obligatorio: false, enNombre: false }
+  { origen: 'fichero', columna: 'Unidad', obligatorio: false, enNombre: false, aMano: true },
+  { origen: 'fichero', columna: 'Modalidad de Bachillerato', obligatorio: false, enNombre: false, aMano: true }
 ]);
 
 /* ================================================================
@@ -206,11 +196,11 @@ await pagina.waitForSelector('#bloque-campos:not(.oculto)');
 
 await comprobar('salen las dos filas de campos',
   pagina.locator('#campos-lista-nuevo .campo-fila').count(), 2);
-await comprobar('Unidad sale marcada como obligatoria y ya rellena',
+await comprobar('Unidad sale sin asterisco (ya no hay «Obligatorio», fila 840) y ya rellena',
   pagina.evaluate(() => {
     const filas = document.querySelectorAll('#campos-lista-nuevo .campo-fila');
     return { etiqueta: filas[0].querySelector('.etiqueta').textContent, valor: filas[0].querySelector('input,select').value };
-  }), { etiqueta: 'Unidad *', valor: '1º Bach A' });
+  }), { etiqueta: 'Unidad', valor: '1º Bach A' });
 await comprobar('Modalidad sale opcional y ya rellena',
   pagina.evaluate(() => {
     const filas = document.querySelectorAll('#campos-lista-nuevo .campo-fila');
@@ -297,9 +287,9 @@ await comprobar('deja crear el asunto igual',
   nombresDeAbiertos().then(n => n.some(x => /^260912 A\d{2}-\d{4} SANCION Ferrer Nuño, Iker 1150002$/.test(x))), true);
 
 /* ================================================================
-   5. Con Unidad obligatoria y vacía, no deja crear y dice qué falta.
+   5. Con Unidad vacía, ya no hay «Obligatorio» (fila 840): deja crear el asunto y el dato se escribe después en su ficha.
    ================================================================ */
-console.log('--- 5. Unidad obligatoria y vacía: no deja crear ---');
+console.log('--- 5. Unidad vacía: deja crear, sin bloquear ---');
 
 await pagina.click('.pestana[data-pantalla="nuevo"]');
 await pagina.click('.categoria-boton[data-categoria="ALUMNADO"]');
@@ -314,19 +304,12 @@ await rellenarOculto(pagina, '#campo-curso', '');
 await comprobar('la Unidad de Marta sale vacía',
   pagina.evaluate(() => document.querySelectorAll('#campos-lista-nuevo .campo-fila')[0]
     .querySelector('input,select').value), '');
+await comprobar('sin asterisco: no es obligatoria',
+  pagina.evaluate(() => document.querySelectorAll('#campos-lista-nuevo .campo-fila')[0].querySelector('.etiqueta').textContent), 'Unidad');
 
-await pagina.click('#btn-crear');
-await pagina.waitForTimeout(200);
-await comprobar('no se sale del formulario', pagina.locator('#pantalla-nuevo').isHidden(), false);
-await comprobar('el aviso dice qué falta',
-  pagina.locator('#mensajes').textContent().then(t => t.indexOf('Unidad') !== -1), true);
-await comprobar('el foco va al campo que falta',
-  pagina.evaluate(() => {
-    const primero = document.querySelectorAll('#campos-lista-nuevo .campo-fila')[0].querySelector('input,select');
-    return document.activeElement === primero;
-  }), true);
-await comprobar('no se ha creado ninguna carpeta para Marta',
-  nombresDeAbiertos().then(n => n.some(x => x.indexOf('Blanco Nulo') !== -1)), false);
+await crearAsunto();
+await comprobar('se crea la carpeta de Marta aunque la Unidad esté vacía',
+  nombresDeAbiertos().then(n => n.some(x => x.indexOf('Blanco Nulo') !== -1)), true);
 
 /* ================================================================
    6. El campo calculado Curso: 1ºBachA da 1ºBach y 1ºA da 1º.
@@ -350,27 +333,17 @@ await pagina.click('[data-ajustes-pestana="dia"]');
 const tarjetaSancion2 = pagina.locator('#tabla-tipos .tarjeta-tipo').filter({ hasText: 'SANCION' });
 await tarjetaSancion2.locator('.tarjeta-tipo-nombre').click();
 await pagina.waitForSelector('#pantalla-tipo-asunto:not(.oculto)');
-await pagina.waitForSelector('#campos-puestos');
-await pagina.click('#campos-btn-anadir');
-await pagina.waitForSelector('.pestana-categoria[data-pestana="mios"]');
-await pagina.click('.pestana-categoria[data-pestana="mios"]');
-await pagina.click('#campos-mios-crear');
-await pagina.waitForSelector('#propio-nombre');
-await pagina.fill('#propio-nombre', 'Trimestre');
-await pagina.selectOption('#propio-clase', 'lista');
-await pagina.fill('#propio-valores', '1º\n2º\n3º');
-await pagina.click('#propio-crear');
-await pagina.waitForTimeout(300);
-
+await pagina.waitForSelector('#dt-mano');
+/* Fila 840: se crea el campo propio y se añade al tipo por el camino de «+ Añadir dato» (la ventana de elegir se prueba en pruebas/datos-del-tipo-pantalla.mjs). */
+await pagina.evaluate(async () => {
+  App.E.campos = await Campos.guardarPropios(App.E.gestor, (propios) => { propios.push({ id: 'p-trimestre', nombre: 'Trimestre', clase: 'lista', valores: ['1º', '2º', '3º'] }); return propios; });
+  await DatosDelTipoGuardar.cambiar('SANCION', (est) => { const e = DatosDelTipo.anadir(est, { origen: 'propio', id: 'p-trimestre' }, '', []).estado; e.lista.forEach((c) => { delete c.sinPedirAlCrear; }); return e; });
+});
 await comprobar('el campo propio queda creado, con sus valores', leerJson('campos.json').then(j =>
   (j.propios || []).some(p => p.nombre === 'Trimestre' && p.clase === 'lista' && p.valores.join(',') === '1º,2º,3º')),
   true);
 await comprobar('y ya queda puesto en SANCION, guardado solo (sin botón)', leerJson('campos.json').then(j =>
   (j.porTipo.SANCION || []).some(c => c.origen === 'propio')), true);
-
-await pagina.click('#campos-catalogo-volver');
-await pagina.waitForSelector('#campos-puestos');
-await pagina.waitForTimeout(300);
 
 await pagina.click('.pestana[data-pantalla="nuevo"]');
 await pagina.click('.categoria-boton[data-categoria="ALUMNADO"]');
@@ -449,7 +422,7 @@ await comprobar('el cuadro de editar trae los mismos campos, con lo guardado',
     etiqueta: f.querySelector('.etiqueta').textContent.trim(),
     valor: f.querySelector('input,select').value
   }))), [
-    { etiqueta: 'Unidad *', valor: '1º Bach A' },
+    { etiqueta: 'Unidad', valor: '1º Bach A' },
     { etiqueta: 'Modalidad de Bachillerato', valor: 'Ciencias' },
     { etiqueta: 'Trimestre', valor: '' }
   ]);

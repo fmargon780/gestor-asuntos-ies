@@ -130,29 +130,11 @@ await comprobar('se guarda en localStorage (gestor-ajustes-plegado)',
 console.log('--- 3. añadir un campo se guarda solo, y el resumen se pone al día ---');
 await pagina.evaluate(() => App.cerrarTipoDeAsunto());
 await abrirTipo('MATRICULA');
-await pagina.click('#campos-btn-anadir');
-await pagina.waitForTimeout(300);
-/* Se añade el primer campo que ofrezca el catálogo, en su pestaña de
-   calculados (el disco de mentira no trae columnas de fichero). */
-await pagina.evaluate(() => {
-  const pestana = Array.from(document.querySelectorAll('#pantalla-tipo-asunto details[data-seccion="campos"] button'))
-    .filter((x) => /^Calculados/.test(x.textContent.trim()))[0];
-  if (pestana) pestana.click();
-});
-await pagina.waitForTimeout(300);
-const anadido = await pagina.evaluate(() => {
-  const b = Array.from(document.querySelectorAll('#pantalla-tipo-asunto details[data-seccion="campos"] button'))
-    .filter((x) => /^(\+ )?Añadir$/.test(x.textContent.trim()) && !x.disabled)[0];
-  if (!b) return false;
-  b.click();
-  return true;
-});
-await comprobar('el catálogo deja añadir un campo', anadido, true);
-await pagina.evaluate(() => {
-  const volver = Array.from(document.querySelectorAll('#pantalla-tipo-asunto details[data-seccion="campos"] button'))
-    .filter((x) => /Volver|Listo|Hecho/.test(x.textContent))[0];
-  if (volver) volver.click();
-});
+/* Fila 840: el bloque pasa a «Datos del asunto» y su «+ Añadir dato» abre la ventana de elegir (pruebas/datos-del-tipo-pantalla.mjs);
+   aquí se añade un dato por el mismo camino de guardado y se mira que el resumen se ponga al día solo. */
+await pagina.waitForSelector('#dt-anadir');
+await pagina.evaluate(() => DatosDelTipoGuardar.cambiar('MATRICULA', (est) => DatosDelTipo.anadir(est, { origen: 'calculado', id: 'curso' }, '', []).estado)
+  .then(() => document.querySelector('#pantalla-tipo-asunto details[data-seccion="campos"]').repintarCampos()));
 /* Ya no hay `#campos-guardar` que pulsar: se espera el debounce de
    `AjustesPlegado.resumirTipo()` (250-1500 ms) y se comprueba el
    resultado final directamente. */

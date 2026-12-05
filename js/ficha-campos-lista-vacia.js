@@ -48,7 +48,7 @@ var FichaCamposListaVacia = (function () {
           '" data-valor="' + U.escapar(f.valor) + '" data-valores="' + U.escapar(JSON.stringify(f.elegir.valores)) + (f.elegir.persona ? '" data-persona="1' : '') +
           '" title="Cambiar «' + U.escapar(f.titulo) + '»">Cambiar</button>' : '') + '</span></div>';
     }
-    return '<div class="ficha-dato"><span>' + U.escapar(f.titulo) + '</span><span>' +
+    return '<div class="ficha-dato ficha-dato-falta" title="Falta: elígelo aquí"><span>' + U.escapar(f.titulo) + '</span><span>' +
       '<select class="campo ficha-dato-elegir" data-nombre="' + U.escapar(f.elegir.nombre) + '"' + (abierto() ? '' : ' disabled') + '>' +
       '<option value="">Elegir…</option>' +
       f.elegir.valores.map(function (v) { return '<option value="' + U.escapar(v) + '">' + U.escapar(v) + '</option>'; }).join('') +

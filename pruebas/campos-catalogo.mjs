@@ -79,7 +79,25 @@ await pagina.evaluate(() => {
 const tarjetaMatricula = pagina.locator('#tabla-tipos .tarjeta-tipo').filter({ hasText: 'MATRICULA' });
 await tarjetaMatricula.locator('.tarjeta-tipo-nombre').click();
 await pagina.waitForSelector('#pantalla-tipo-asunto:not(.oculto)');
-await pagina.waitForSelector('#campos-puestos');
+await pagina.waitForSelector('#dt-mano');
+/* Fila 840: la pantalla de un tipo ya no abre este panel (su sitio es ahora «+ Añadir dato», la ventana de elegir). El panel sigue siendo la pieza
+   js/campos-catalogo.js, y aquí se abre con un cuerpo de prueba que hace de la antigua sección «Campos» (lista de puestos y botón «+ Añadir campo»). */
+await pagina.evaluate(() => {
+  const cuerpo = document.querySelector('#pantalla-tipo-asunto details[data-seccion="campos"] .bloque-cuerpo') || document.querySelector('#pantalla-tipo-asunto details[data-seccion="campos"]');
+  const tipo = { tipo: 'MATRICULA', categoria: 'ALUMNADO' };
+  let lista = [];
+  const guardar = async () => { App.E.campos = await App.enFila('campos.json', () => Campos.guardarConfigDeTipo(App.E.gestor, tipo.tipo, lista)); };
+  const pintar = () => {
+    cuerpo.innerHTML = '<div id="campos-puestos">' + lista.map((c) => '<div class="fila-tipo"><span class="nombre-tipo">' + Campos.nombreDeCampo(c, App.E.campos) + '</span></div>').join('') +
+      '</div><button type="button" id="campos-btn-anadir">+ Añadir campo</button>';
+    document.getElementById('campos-btn-anadir').onclick = () => {
+      cuerpo.innerHTML = '';
+      CamposCatalogo.abrir(cuerpo, tipo, lista, { onCambio: guardar, onVolver: pintar });
+    };
+  };
+  pintar();
+});
+await pagina.waitForSelector('#campos-puestos', { state: 'attached' });
 
 /* ============================================================
    1. "+ Añadir campo" abre el panel, con las tres pestañas y su cuenta
@@ -145,7 +163,7 @@ await comprobarQue('el nuevo calculado se ha guardado en campos.json',
    ============================================================ */
 console.log('--- 4. se añade al tipo y se guarda solo; "← Volver" no pregunta nada ---');
 await pagina.click('#campos-catalogo-volver');
-await pagina.waitForSelector('#campos-puestos');
+await pagina.waitForSelector('#campos-puestos', { state: 'attached' });
 await comprobarQue('"Nivel" ya sale en los campos puestos',
   pagina.locator('#campos-puestos .fila-tipo').filter({ hasText: 'Nivel' }).count().then((n) => n === 1));
 await pagina.waitForTimeout(300);
