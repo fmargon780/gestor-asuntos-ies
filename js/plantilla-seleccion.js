@@ -3,8 +3,8 @@
    (js/convertir-en-plantilla-pantalla.js, fila 280) y «Retocar»
    (js/plantilla-retocar-pantalla.js, fila 322): pintar el Word con sus
    huecos resaltados, saber qué se ha seleccionado con el ratón, el menú
-   que sale sobre la selección y los cuadros pequeños de «Cambiar por un
-   dato…» y «Cambiar por otro texto…».
+   que sale sobre la selección (o sobre un clic sin señalar nada, fila 839)
+   y el cuadro pequeño de «Cambiar por otro texto…».
 
    Sacado de js/convertir-en-plantilla-pantalla.js sin cambiar lo que
    hace (fila 322, docs/RETOCAR-UNA-PLANTILLA.md).
@@ -77,8 +77,26 @@ var PlantillaSeleccion = (function () {
     return { texto: texto, rect: sel.getRangeAt(0).getBoundingClientRect(), parrafo: pa };
   }
 
+  /* Fila 839: un clic sin señalar nada (entre dos palabras, al final de una línea o en una línea vacía) dentro de un párrafo del cuerpo
+     de `doc`. No vale sobre un campo ya puesto. Devuelve { texto: '', antes, rect, parrafo, punto: true } o null; `antes` es el texto
+     del párrafo que hay justo delante del punto. `ev`: el mouseup (la ventana sale donde se ha pulsado). */
+  function puntoValido(doc, ev) {
+    var sel = window.getSelection();
+    if (!sel || !sel.isCollapsed || !sel.rangeCount || !doc || !ev || !ev.target || !doc.contains(ev.target)) return null;
+    var nodo = sel.anchorNode, el = nodo && (nodo.nodeType === 3 ? nodo.parentNode : nodo);
+    if (!el || !doc.contains(el) || el.closest('mark.cep-hueco, mark.cep-condicion')) return null;
+    var p = el.closest('p');
+    if (!p || p.closest('header, footer') || !doc.contains(p)) return null;
+    var r = document.createRange();
+    r.selectNodeContents(p);
+    r.setEnd(sel.anchorNode, sel.anchorOffset);
+    var x = ev.clientX || 0, y = ev.clientY || 0;
+    return { texto: '', antes: r.toString(), rect: { left: x, right: x, top: y, bottom: y + 4 }, parrafo: p, punto: true };
+  }
+
   /* El menú sobre la selección. `opc`: { documento: () => el documento pintado, activo: () => bool, conHuecos: bool,
-     opciones: (s) => [[texto, acción, clase opcional]] }. Devuelve { ocultar, hayMenu, destruir }. */
+     opciones: (s) => [[texto, acción, clase opcional]], opcionesPunto: (s) => [[...]] (fila 839: el menú de un clic sin señalar nada;
+     sin ella, ese clic no hace nada) }. Devuelve { ocultar, hayMenu, destruir }. */
   function montar(opc) {
     var menu = null;
 
@@ -94,7 +112,7 @@ var PlantillaSeleccion = (function () {
       menu = document.createElement('div');
       menu.className = 'cep-menu-sel';
       menu.addEventListener('mousedown', function (e) { e.preventDefault(); });
-      opc.opciones(s).forEach(function (o) {
+      (s.punto ? opc.opcionesPunto(s) : opc.opciones(s)).forEach(function (o) {
         var b = document.createElement('button');
         b.type = 'button'; b.textContent = o[0];
         if (o[2]) b.className = o[2];
@@ -111,6 +129,7 @@ var PlantillaSeleccion = (function () {
       if (!opc.activo() || (menu && menu.contains(ev.target))) return;
       setTimeout(function () {
         var s = opc.activo() ? seleccionValida(opc.documento(), opc.conHuecos) : null;
+        if (!s && opc.activo() && opc.opcionesPunto) s = puntoValido(opc.documento(), ev);
         if (!s) { if (!menu || !menu.matches(':hover')) ocultar(); return; }
         mostrar(s);
       }, 0);
@@ -132,26 +151,6 @@ var PlantillaSeleccion = (function () {
 
   /* ---------- los cuadros pequeños ---------- */
 
-  /* «Cambiar por un campo variable…»: el buscador de huecos de siempre. `alElegir(hueco)`. */
-  function cambiarPorUnDato(s, alElegir, tipo) {
-    var viejo = document.getElementById('cep-hueco-temporal');
-    if (viejo) viejo.remove();
-    var caja = document.createElement('div');
-    caja.id = 'cep-hueco-temporal';
-    caja.style.cssText = 'position:fixed;left:' + Math.round(s.rect.left) + 'px;top:' + Math.round(s.rect.bottom) + 'px;width:1px;height:1px;overflow:hidden';
-    var campo = document.createElement('input'), boton = document.createElement('button');
-    boton.type = 'button';
-    caja.appendChild(campo); caja.appendChild(boton);
-    document.body.appendChild(caja);
-    HuecosBuscador.montar({ boton: boton, campos: [campo], tipo: tipo });
-    campo.addEventListener('input', function () {
-      var hueco = campo.value.trim();
-      caja.remove();
-      if (hueco) alElegir(hueco);
-    });
-    boton.click();
-  }
-
   /* «Cambiar por otro texto…» (fila 322): el trozo seleccionado ya escrito, para corregirlo. Devuelve el texto nuevo, o
      null si se cancela o no hay nada que cambiar (vacío, o igual que antes). */
   async function cuadroCambiarTexto(texto) {
@@ -168,6 +167,6 @@ var PlantillaSeleccion = (function () {
   }
 
   return { pintarDocumento: pintarDocumento, resaltarHuecos: resaltarHuecos, primerSitioDeTexto: primerSitioDeTexto,
-    seleccionValida: seleccionValida, montar: montar, cambiarPorUnDato: cambiarPorUnDato, cuadroCambiarTexto: cuadroCambiarTexto };
+    seleccionValida: seleccionValida, puntoValido: puntoValido, montar: montar, cuadroCambiarTexto: cuadroCambiarTexto };
 })();
 window.PlantillaSeleccion = PlantillaSeleccion;

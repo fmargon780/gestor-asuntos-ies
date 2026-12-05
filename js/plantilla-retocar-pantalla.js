@@ -31,7 +31,7 @@ var PlantillaRetocarPantalla = (function () {
         '<div class="cep-doc"></div>' +
         '<div class="cep-lateral">' +
           '<h3 class="cer-titulo"></h3>' +
-          '<p class="nota">Selecciona con el ratón el trozo que quieras cambiar.</p>' +
+          '<p class="nota">Pulsa en un sitio para poner un campo ahí. Señala un trozo para cambiarlo.</p>' +
           '<div class="cep-rotulo">Lo que has cambiado</div>' +
           '<div class="cep-lineas"></div>' +
           '<p class="nota cer-pie-nota">Para añadir párrafos, tablas o cambiar el formato: corrígelo en Word y usa «Sustituir el fichero».</p>' +
@@ -49,14 +49,14 @@ var PlantillaRetocarPantalla = (function () {
       conHuecos: true,
       opciones: function (s) {
         return [
-          ['Cambiar por un campo variable…', function () { cambiarPorUnDato(s); }],
+          PlantillaPonerCampo.opcionDeSeleccion(s, contextoDeCampo),
           ['Cambiar por otro texto…', function () { cambiarPorOtroTexto(s); }],
-          ['Esto se pregunta cada vez', function () { sePreguntaCadaVez(s); }],
           ['Quitar del documento', function () { anadir({ tipo: 'quitar', buscar: s.texto, poner: '' }); }],
           ['Quitar el párrafo entero', function () { quitarElParrafo(s); }],
           ['Texto condicional…', function () { textoCondicional(s); }, 'cep-menu-nuevo']
         ];
-      }
+      },
+      opcionesPunto: function (s) { return PlantillaPonerCampo.opcionesDePunto(s, contextoDeCampo); }   /* fila 839 */
     });
   }
 
@@ -197,36 +197,17 @@ var PlantillaRetocarPantalla = (function () {
     await refrescar();
   }
 
-  function cambiarPorUnDato(s) {
-    PlantillaSeleccion.cambiarPorUnDato(s, function (hueco) { anadir({ tipo: 'dato', buscar: s.texto, poner: hueco }); }, plantilla.tipo);
-  }
+  /* Fila 839: lo que necesita js/plantilla-poner-campo.js. */
+  var contextoDeCampo = {
+    tipo: function () { return plantilla && plantilla.tipo; },
+    indiceDe: function (s) { return Promise.resolve(indiceDelParrafo(s)); },
+    anadir: function (m) { return anadir(m); }
+  };
 
   async function cambiarPorOtroTexto(s) {
     sel.ocultar();
     var nuevo = await PlantillaSeleccion.cuadroCambiarTexto(s.texto);
     if (nuevo) await anadir({ tipo: 'texto', buscar: s.texto, poner: nuevo });
-  }
-
-  /* Un nombre que ya es un hueco del catálogo o un campo del tipo no vale como «se pregunta cada vez». */
-  function nombreOcupado(nombre) {
-    var k = U.normalizar(nombre).replace(/\s+/g, '');
-    if (Plantillas.HUECOS.some(function (h) { return U.normalizar(h.clave).replace(/\s+/g, '') === k || U.normalizar(h.etiqueta).replace(/\s+/g, '') === k; })) return true;
-    var config = (App.E.campos && App.E.campos.porTipo && App.E.campos.porTipo[plantilla.tipo]) || [];
-    return config.some(function (cfg) {
-      try { return U.normalizar(Campos.nombreDeCampo(cfg, App.E.campos)).replace(/\s+/g, '') === k; } catch (e) { return false; }
-    });
-  }
-
-  async function sePreguntaCadaVez(s) {
-    sel.ocultar();
-    var ok = await U.preguntar('¿Cómo se llama este dato?',
-      '<input id="cep-nombre-dato" class="campo" placeholder="Motivo de la salida" autocomplete="off">' +
-      '<p class="nota">Se preguntará cada vez que se genere el documento, en «Faltan datos para este documento».</p>', 'Aceptar');
-    if (!ok) return;
-    var nombre = ((document.getElementById('cep-nombre-dato') || {}).value || '').trim();
-    if (!nombre) return;
-    if (nombreOcupado(nombre)) { U.aviso('Ya hay un dato con ese nombre. Elígelo en «Cambiar por un campo variable…».', 'ambar'); return; }
-    await anadir({ tipo: 'cadavez', buscar: s.texto, poner: '{campo:' + nombre + '}', nombreDato: nombre });
   }
 
   /* El índice, en el Word original, del párrafo donde está lo seleccionado (null si no se sabe cuál es). */

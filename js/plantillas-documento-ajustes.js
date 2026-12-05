@@ -17,56 +17,12 @@
      Hermana de la de correo (js/plantillas-ajustes.js): buscador ya no
      hace falta, porque solo se ven las de un tipo. Tarjetas, alta con
      el .docx elegido de entre los que ya estén subidos a
-     _GESTOR/PLANTILLAS, edición y borrado con Papelera, y debajo el
-     catálogo de huecos con un botón de copiar en cada uno.
+     _GESTOR/PLANTILLAS, edición y borrado con Papelera. El catálogo de huecos
+     para copiar y pegar se quitó en la fila 839: los campos se ponen con un clic en «Retocar».
      ========================================================== */
 
   var datosDeAjustes = null;
   var refrescarSeccionActual = function () {};
-
-  /* Los huecos "de llave doble" (20-sep-2026, fila 81): se resuelven
-     aparte, antes que los demás, así que se escriben con doble llave
-     para que no se confundan con un dato de asunto corriente. `{LO QUE
-     FALTA}` ya trae sus propias llaves dentro de la clave (viene de
-     antes); los de aquí, no. */
-  var HUECOS_DE_LLAVE_DOBLE = ['firmante', 'cargo firmante', 'tratamiento firmante',
-    'visto bueno', 'cargo visto bueno', 'tratamiento visto bueno', 'consejeria', 'formularios', 'especialidad'];
-
-  function textoDelHueco(h) {
-    if (h.clave.indexOf('{') !== -1) return '{' + h.clave + '}';    /* {LO QUE FALTA} */
-    if (HUECOS_DE_LLAVE_DOBLE.indexOf(h.clave) !== -1) return '{{' + h.clave.toUpperCase() + '}}';
-    return '{' + h.clave + '}';
-  }
-
-  function pintarHuecos(caja) {
-    if (!caja) return;
-    caja.innerHTML = '';
-    Plantillas.HUECOS.forEach(function (h) {
-      var texto = textoDelHueco(h);
-      var fila = document.createElement('div');
-      fila.className = 'pd-hueco-fila';
-      fila.innerHTML = '<code>' + U.escapar(texto) + '</code><span class="suave">' + U.escapar(h.etiqueta) + '</span>';
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'boton';
-      b.textContent = 'Copiar';
-      b.onclick = function () { copiarHueco(texto, b); };
-      fila.appendChild(b);
-      caja.appendChild(fila);
-    });
-    /* Fila 111 (js/genero.js): las formas dobles, y de quién son. */
-    var genero = document.createElement('p');
-    genero.className = 'suave pd-hueco-genero';
-    genero.innerHTML = 'Masculino o femenino: escribe las dos formas con barra (<code>el/la alumno/a</code>, ' +
-      '<code>D./Dña.</code>) y sale solo la que toca. Son de la persona del asunto; para otra, pega detrás ' +
-      '<code>:tutor1</code>, <code>:tutor2</code>, <code>:firmante</code> o <code>:vistobueno</code> ' +
-      '(<code>hijo/a:tutor1</code>). «Director/a» y los demás cargos ya son de quien firma.';
-    caja.appendChild(genero);
-  }
-
-  function copiarHueco(texto, boton) {
-    U.copiar(texto, boton);
-  }
 
   /* Pinta, dentro de `contenedor`, solo las plantillas de documento de
      `tipo`. Se llama desde la sección "Plantilla de documento de Word"
@@ -87,11 +43,7 @@
       '"Generar documento" de la ficha saca una copia ya rellena, sin preguntar nada.</p>' +
       '<div id="tipo-pd-lista" class="rejilla-tipos"></div>' +
       '<button type="button" class="boton boton-principal" id="tipo-pd-nueva" ' +
-      'style="margin-top:10px">+ Nueva plantilla</button>' +
-      '<hr>' +
-      '<label class="etiqueta">Campos variables que se pueden usar en el Word</label>' +
-      '<p class="nota">Cópialos y pégalos donde haga falta, escritos igual, entre llaves.</p>' +
-      '<div id="tipo-pd-huecos" class="rejilla-huecos"></div>';
+      'style="margin-top:10px">+ Nueva plantilla</button>';
 
     var caja = $('tipo-pd-lista');
     if (!lista.length) {
@@ -102,7 +54,6 @@
     $('tipo-pd-nueva').onclick = function () { abrirCuadroDePlantillaDoc(null, tipo, refrescarSeccionActual); };
     /* Fila 320: la pantalla «Plantillas», con este tipo ya puesto. */
     if (window.PlantillasPantalla) PlantillasPantalla.enlaceDeTipo($('tipo-pd-nueva'), 'word', tipo.tipo);
-    pintarHuecos($('tipo-pd-huecos'));
   }
 
   function tarjetaDePlantillaDoc(p) {

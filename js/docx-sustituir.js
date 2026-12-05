@@ -125,6 +125,18 @@ var DocxSustituir = (function () {
     return salida;
   }
 
+  /* Fila 839: los campos puestos con un clic en un punto del párrafo (js/plantilla-insertar.js, que usa `DocxParrafo.insertar`), uno detrás
+     de otro y en el orden en que se pusieron: cada `antes` se mira sobre el párrafo tal como ha quedado. `veces[id]` queda en 1 si entró. */
+  function ponerCampos(parrafo, lista, veces) {
+    lista.forEach(function (c) {
+      var r = PlantillaInsertar.enParrafo(parrafo, c.antes, c.poner);
+      if (!r.puesto) return;
+      parrafo = r.xml;
+      veces[c.id] = 1;
+    });
+    return parrafo;
+  }
+
   /* El texto de cada párrafo de un trozo de xml, en orden (es el índice que usa `quitarParrafos`). */
   function textosDeParrafos(xml) {
     var lista = [];
@@ -143,6 +155,7 @@ var DocxSustituir = (function () {
       if (quitar[indice]) return '';
       var nuevo = cambiarParrafo(p, op.cambios || [], veces);
       if (esCuerpo && nuevo !== '' && op.condiciones && op.condiciones[indice]) nuevo = ponerMarca(nuevo, op.condiciones[indice]);
+      if (esCuerpo && nuevo !== '' && op.inserciones && op.inserciones[indice]) nuevo = ponerCampos(nuevo, op.inserciones[indice], veces);
       /* Fila 322: el índice, en el original, de cada párrafo del cuerpo que sobrevive (para «Retocar»). */
       if (esCuerpo && op.sobrevivientes && nuevo !== '') op.sobrevivientes.push(indice);
       return nuevo;
@@ -190,7 +203,8 @@ var DocxSustituir = (function () {
     return { bytes: salida, blob: new Blob([salida], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }) };
   }
 
-  /* op: { cambios: [{ id, buscar, poner }], quitarParrafos: [índices del cuerpo], condiciones: { índice del cuerpo: '{si:Campo=Valor}' }, sinCabecera, membrete,
+  /* op: { cambios: [{ id, buscar, poner }], quitarParrafos: [índices del cuerpo], condiciones: { índice del cuerpo: '{si:Campo=Valor}' },
+     inserciones: { índice del cuerpo: [{ id, antes, poner }] } (fila 839, `PlantillaInsertar.agrupar`), sinCabecera, membrete,
      sobrevivientes: [] (opcional: se llena con el índice original de cada párrafo del cuerpo que queda) }.
      Devuelve { bytes, blob, veces: { id: n } }. */
   async function aplicar(buffer, op) {

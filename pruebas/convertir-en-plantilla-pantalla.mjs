@@ -97,33 +97,28 @@ await comprobar('3. marcar otra vez: vuelve el hueco', [/2100006/.test(await tex
 
 console.log('--- 4. lo marcado a mano ---');
 await seleccionar('la solicitud de beca');
-await comprobar('4. sale el menú con cuatro opciones', pagina.locator('.cep-menu-sel button').allTextContents(), ['Cambiar por un campo variable…', 'Cambiar por otro texto…', 'Esto se pregunta cada vez', 'Quitar del documento']);
-await pagina.locator('.cep-menu-sel button', { hasText: 'Esto se pregunta cada vez' }).click();
-await pagina.waitForSelector('#cep-nombre-dato');
-await comprobar('4. pide el nombre del dato', pagina.locator('#cuadro-titulo').textContent(), '¿Cómo se llama este dato?');
-await pagina.fill('#cep-nombre-dato', 'Nombre del tercero');
-await pagina.click('#cuadro-aceptar');
-await pagina.waitForTimeout(500);
-await comprobar('4. un nombre que ya es un dato no se crea', [(await avisos()).some((a) => /Ya hay un dato con ese nombre\. Elígelo en «Cambiar por un campo variable…»\.\|ambar/.test(a)), (await lineas()).some((l) => /Se pregunta cada vez/.test(l))], [true, false]);
+await comprobar('4. sale el menú con tres opciones: la primera «Poner un campo en su lugar…» y ya no está «Esto se pregunta cada vez»', pagina.locator('.cep-menu-sel button').allTextContents(), ['Poner un campo en su lugar…', 'Cambiar por otro texto…', 'Quitar del documento']);
+await pagina.keyboard.press('Escape');
+/* Fila 839: ya no se crea «Esto se pregunta cada vez» desde el menú, pero un campo escrito a mano, `{campo:…}`, sigue funcionando igual. */
 await seleccionar('la solicitud de beca');
-await pagina.locator('.cep-menu-sel button', { hasText: 'Esto se pregunta cada vez' }).click();
-await pagina.waitForSelector('#cep-nombre-dato');
-await pagina.fill('#cep-nombre-dato', 'Para qué se presenta');
+await pagina.locator('.cep-menu-sel button', { hasText: 'Cambiar por otro texto…' }).click();
+await pagina.waitForSelector('#cep-texto-nuevo');
+await pagina.fill('#cep-texto-nuevo', '{campo:Para qué se presenta}');
 await pagina.click('#cuadro-aceptar');
 await pagina.waitForTimeout(2000);
-await comprobar('4. aparece «Lo que has marcado tú» con esa línea y el hueco en el documento', [
+await comprobar('4. un campo `{campo:…}` escrito a mano entra en «Lo que has marcado tú» y en el documento', [
   await pagina.locator('.cep-rotulo', { hasText: 'Lo que has marcado tú' }).count(),
-  (await lineas()).some((l) => /la solicitud de beca → Se pregunta cada vez: Para qué se presenta/.test(l)),
+  (await lineas()).some((l) => /la solicitud de beca → \{campo:Para qué se presenta\}/.test(l)),
   /\{campo:Para qué se presenta\}/.test(await textoDoc())], [1, true, true]);
 
 await seleccionar('el presente certificado');
-await pagina.locator('.cep-menu-sel button', { hasText: 'Cambiar por un campo variable…' }).click();
+await pagina.locator('.cep-menu-sel button', { hasText: 'Poner un campo en su lugar…' }).click();
 await pagina.waitForSelector('#ce-buscar');   /* fila 528: la ventana de elegir un campo */
 await pagina.fill('#ce-buscar', 'grupo');
 await pagina.keyboard.press('Enter');
 await pagina.waitForTimeout(2000);
-await comprobar('4. «Cambiar por un campo variable…» abre la ventana de elegir un campo y cambia el trozo por el elegido', [
-  (await lineas()).some((l) => /el presente certificado → /.test(l)), /\{grupo\}/.test(await textoDoc())], [true, true]);
+await comprobar('4. «Poner un campo en su lugar…» abre la ventana de elegir un campo y cambia el trozo por el elegido (fila 839: «“texto” → campo «nombre»»)', [
+  (await lineas()).some((l) => /^“el presente certificado” → campo «[^»]+» · 1 vez/.test(l)), /\{grupo\}/.test(await textoDoc()), await pagina.locator('.cep-rotulo', { hasText: 'Lo que has marcado tú' }).count()], [true, true, 1]);
 
 /* Fila 322: «Cambiar por otro texto…» también aquí. */
 await seleccionar('Y para que conste');
@@ -156,7 +151,7 @@ await pagina.waitForTimeout(4000);
 const col0 = await pagina.locator('.cep-col').nth(0).innerText();
 const col1 = await pagina.locator('.cep-col').nth(1).innerText();
 await comprobar('6. dos columnas con sus títulos', [/El original/.test(col0), /Con la plantilla nueva/.test(col1)], [true, true]);
-await comprobar('6. a la derecha se lee lo mismo que en el original', ['Carla Espejo Montes', '2100006', 'Fernando Reyes Palma', 'la alumna', 'la solicitud de beca'].map((t) => col1.indexOf(t) !== -1), [true, true, true, true, true]);
+await comprobar('6. a la derecha se lee lo mismo que en el original', ['Carla Espejo Montes', '2100006', 'Fernando Reyes Palma', 'la alumna'].map((t) => col1.indexOf(t) !== -1), [true, true, true, true]);
 await comprobar('6. lleva el membrete (una imagen) y ya no el rótulo de la cabecera antigua', [await pagina.locator('.cep-col').nth(1).locator('img').count() > 0, /JUNTA DE ANDALUCÍA - Consejería de Educación/.test(col1)], [true, false]);
 
 console.log('--- 7. volver a corregir y guardar ---');

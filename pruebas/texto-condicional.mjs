@@ -27,7 +27,7 @@ const win = dom.window;
 Object.assign(win, { DecompressionStream, CompressionStream, TextEncoder, TextDecoder, Blob, Response });
 win.Carpetas = { leerJson: async () => null, crear: async () => ({}), ficheros: async () => [] };
 win.App = { E: {}, LARGO_MAXIMO_NOMBRE: 180 };
-for (const f of ['util.js', 'texto-condicional.js', 'plantillas.js', 'docx.js', 'genero.js', 'docx-sustituir.js', 'plantilla-retocar.js']) {
+for (const f of ['util.js', 'texto-condicional.js', 'plantillas.js', 'docx.js', 'genero.js', 'docx-parrafo.js', 'plantilla-insertar.js', 'docx-sustituir.js', 'plantilla-retocar.js']) {
   win.eval(fs.readFileSync(RAIZ + f, 'utf8'));
 }
 const { Docx, DocxSustituir, Plantillas, PlantillaRetocar, TextoCondicional } = win;

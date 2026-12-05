@@ -348,6 +348,7 @@
     // Fila 280, «Convertir en plantilla»: detrás de js/plantillas-documento-ajustes.js; js/plantilla-de-lo-escrito.js y js/genero.js ya están cargados.
     // Fila 873: escribir dentro de un párrafo del Word (pieza pura; la usarán las filas 839 y 859).
     'js/docx-parrafo.js',
+    'js/plantilla-insertar.js',   // fila 839
     'js/docx-sustituir.js',
     'js/convertir-en-plantilla-propuestas.js',
     'js/docx-crear.js',
@@ -355,8 +356,10 @@
     'js/pdf-a-tablas.js',   // fila 812
     'js/convertir-en-plantilla.js',
     'js/plantilla-seleccion.js',
+    'js/plantilla-poner-campo.js',   // fila 839
     'js/plantilla-retocar.js',
     'js/plantilla-retocar-pantalla.js',
+    'js/convertir-en-plantilla-campo.js',   // fila 839
     'js/convertir-en-plantilla-pantalla.js',
     'js/plantillas-centro.js',
     'js/plantilla-buscar.js',

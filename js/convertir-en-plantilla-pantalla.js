@@ -49,12 +49,12 @@ var ConvertirEnPlantillaPantalla = (function () {
       activo: function () { return !!capa && paso === 1; },
       opciones: function (s) {
         return [
-          ['Cambiar por un campo variable…', function () { cambiarPorUnDato(s); }],
+          PlantillaPonerCampo.opcionDeSeleccion(s, contextoDeCampo),
           ['Cambiar por otro texto…', function () { cambiarPorOtroTexto(s); }],
-          ['Esto se pregunta cada vez', function () { sePreguntaCadaVez(s); }],
           ['Quitar del documento', function () { quitarDelDocumento(s); }]
         ];
-      }
+      },
+      opcionesPunto: function (s) { return PlantillaPonerCampo.opcionesDePunto(s, contextoDeCampo); }   /* fila 839 */
     });
   }
 
@@ -179,7 +179,8 @@ var ConvertirEnPlantillaPantalla = (function () {
     var antes = l.mostrar || l.buscar;
     var despues = l.grupo === 'quitar' ? 'se quita' : (l.mostrarPoner || l.etiqueta);
     var tipoManual = l.tipo === 'cadavez' ? 'Se pregunta cada vez: ' + l.nombreDato : null;
-    texto.innerHTML = '<span class="cep-antes">' + esc(antes) + '</span> → <span class="cep-despues">' + esc(tipoManual || despues) + '</span>' +
+    texto.innerHTML = l.tipo === 'insertar' ? '<span class="cep-antes">' + esc(antes) + '</span>' :   /* fila 839: «Campo «x» puesto» */
+      '<span class="cep-antes">' + esc(antes) + '</span> → <span class="cep-despues">' + esc(tipoManual || despues) + '</span>' +
       ' · <span class="cep-veces">' + textoVeces(api.veces(l)) + '</span>' +
       (l.nota ? ' <span class="cep-nota">' + esc(l.nota) + '</span>' : '');
     texto.onclick = function () { irADocumento(l); };
@@ -332,32 +333,18 @@ var ConvertirEnPlantillaPantalla = (function () {
     await refrescar();
   }
 
-  function cambiarPorUnDato(s) {
-    PlantillaSeleccion.cambiarPorUnDato(s, function (hueco) {
-      marcarManual({ tipo: 'dato', buscar: s.texto, poner: hueco, mostrarPoner: hueco, etiqueta: ConvertirEnPlantillaPropuestas.etiquetaDe(hueco) });
-    }, st.plantilla && st.plantilla.tipo);
-  }
+  /* Fila 839: lo que necesita js/plantilla-poner-campo.js (la pieza propia de esta pantalla: js/convertir-en-plantilla-campo.js). */
+  var contextoDeCampo = ConvertirEnPlantillaCampo.contexto({
+    estado: function () { return st; },
+    documento: function () { return capa && capa.querySelector('.cep-doc .cep-hoja-interior'); },
+    anadir: function (linea) { return marcarManual(linea); }
+  });
 
   /* Fila 322: un trozo por otro texto, que se escribe. Entra en «Lo que has marcado tú» como los demás. */
   async function cambiarPorOtroTexto(s) {
     sel.ocultar();
     var nuevo = await PlantillaSeleccion.cuadroCambiarTexto(s.texto);
     if (nuevo) await marcarManual({ tipo: 'otrotexto', buscar: s.texto, poner: nuevo, mostrarPoner: nuevo, etiqueta: nuevo });
-  }
-
-  async function sePreguntaCadaVez(s) {
-    sel.ocultar();
-    var ok = await U.preguntar('¿Cómo se llama este dato?',
-      '<input id="cep-nombre-dato" class="campo" placeholder="Motivo de la salida" autocomplete="off">' +
-      '<p class="nota">Se preguntará cada vez que se genere el documento, en «Faltan datos para este documento».</p>', 'Aceptar');
-    if (!ok) return;
-    var nombre = ((document.getElementById('cep-nombre-dato') || {}).value || '').trim();
-    if (!nombre) return;
-    if (api.nombreDeDatoOcupado(nombre)) {
-      U.aviso('Ya hay un dato con ese nombre. Elígelo en «Cambiar por un campo variable…».', 'ambar');
-      return;
-    }
-    await marcarManual({ tipo: 'cadavez', buscar: s.texto, poner: '{campo:' + nombre + '}', nombreDato: nombre, etiqueta: nombre });
   }
 
   function quitarDelDocumento(s) {
