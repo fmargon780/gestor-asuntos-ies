@@ -50,8 +50,13 @@
     if (window.RecorridoTipo) await RecorridoTipo.poner('SOLICITUD-RESOLUCIÓN', RECORRIDO_SOLICITUD);
     /* «ANULACIÓN MATRÍCULA» ya la ha puesto la demostración de la fila 802 (dos tareas): aquí se completa su guía. */
     var anulacion = (App.E.tipos || []).filter(function (t) { return t.tipo === ANULACION; })[0];
+    /* Los asuntos que ya había (fila 802) guardan su lista de dos tareas antes de cambiar la guía: así «los de antes» siguen como estaban. */
+    if (anulacion && window.AsuntoSinHitos && window.Gestor && Gestor.asuntos) {
+      var previos = Gestor.asuntos().filter(function (x) { return (x.ficha && x.ficha.tipo) === ANULACION || (x.leido && x.leido.tipo) === ANULACION; });
+      for (var q = 0; q < previos.length; q++) { try { await AsuntoSinHitos.crear(previos[q].nombre, ANULACION); } catch (e) { /* se abre con la guía de entonces */ } }
+    }
     if (!anulacion) anulacion = await o.crearTipoConGuia(ANULACION, 'ALUMNADO', [paso(guiaAnulacion())], null);
-    else await GuiasDelCentro.guardarPasos(ANULACION, Guias.normalizar([paso(guiaAnulacion())]));
+    else await GuiasDelCentro.guardarPasos(ANULACION, Guias.normalizar([paso(guiaAnulacion())]), { sinLlevar: true });   /* los asuntos abiertos de la fila 802 no cambian */
     anulacion.sinHitos = true;
     var traslado = await o.crearTipoConGuia(TRASLADO, 'ALUMNADO', [paso(guiaTraslado())], null);
     traslado.sinHitos = true;

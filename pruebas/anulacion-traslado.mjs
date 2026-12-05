@@ -176,12 +176,10 @@ await comprobar('6. de oficio: salen la petición de motivos, la resolución y l
 await comprobar('6. en ningún asunto nuevo de anulación sale el certificado de libros', Promise.all([rubén, vera].map((n) => sale(n).then((r) => r.some((x) => /devolución de libros/.test(x[0]))))), [false, false]);
 await comprobar('6. traslado de Bachillerato: sale «Recibir la autorización del traslado» justo antes de «Confirmar el traslado en Séneca…»', esperarGuia(diego, 6).then((r) => { const i = r.map((x) => x[0]).indexOf('Recibir la autorización del traslado'); return [r[i][1], r[i + 1][0]]; }), ['sale', 'Confirmar el traslado en Séneca y quitarle la unidad']);
 await comprobar('6. traslado de ESO: no sale la autorización, y sí el certificado de libros', esperarGuia(marina, 6).then((r) => [r.filter((x) => /autorización/.test(x[0])).map((x) => x[1]), r.filter((x) => /libros/.test(x[0])).map((x) => x[1])]), [['quita'], ['sale']]);
-await comprobar('6. el asunto de antes de la anulación (de la fila 802) sigue con su guía de dos tareas', pagina.evaluate(async () => {
-  const a = App.E.listaAbiertos.filter((x) => x.ficha && x.ficha.tipo === 'ANULACIÓN MATRÍCULA' && /Lara Vidal/.test(x.nombre))[0];
-  if (!a) return 'no está';
-  const d = await Hitos.leer(); const e = (d.porAsunto[a.nombre] || { hitos: [{}] }).hitos[0];
-  return (e.guionPropio || []).map((t) => t.texto);
-}), ['Recibir y resolver la solicitud', 'Anular la matrícula en Séneca y quitarle la unidad']);
+await pagina.evaluate(() => App.abrirFicha(App.E.listaAbiertos.filter((x) => x.ficha && x.ficha.tipo === 'ANULACIÓN MATRÍCULA' && /Lara Vidal/.test(x.nombre))[0], 'abierto'));
+await pagina.waitForSelector('.ash-cuenta', { timeout: 20000 });
+await pagina.waitForTimeout(1500);
+await comprobar('6. el asunto de antes de la anulación (de la fila 802) sigue con sus dos tareas en la ficha', pagina.evaluate(() => document.querySelector('.ash-cuenta').textContent.trim()), '0 de 2 tareas hechas');
 
 await comprobar('sin errores en la consola', Promise.resolve(errores), []);
 await navegador.close();

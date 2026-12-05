@@ -29,8 +29,30 @@ var AnulacionTraslado = (function () {
     if (!window.PaqueteDeTipo || !window.App || !App.E || !App.E.gestor) return null;
     if (window.SoloConsulta && SoloConsulta.activo()) return null;
     var r = {};
-    for (var i = 0; i < PAQUETES.length; i++) r[PAQUETES[i].id] = await PaqueteDeTipo.aplicarDe(PAQUETES[i].id, opciones);
+    for (var i = 0; i < PAQUETES.length; i++) {
+      r[PAQUETES[i].id] = await PaqueteDeTipo.aplicarDe(PAQUETES[i].id, opciones);
+      if (r[PAQUETES[i].id] && r[PAQUETES[i].id].estado === 'hecho') await sellarAbiertos(PAQUETES[i].tipo);
+    }
     return r;
+  }
+
+  /* Los asuntos que ya estaban abiertos no cambian (instrucción de la fila): al abrirlos, la app les entrega las tareas de la guía que
+     no conocen, así que las de ahora se marcan como ya conocidas en cada uno. Los asuntos nuevos nacen con la guía entera. */
+  async function sellarAbiertos(tipo) {
+    if (!window.AsuntoSinHitos || !window.AsuntoSinHitosGuia || !window.GuiasDelCentro || !window.Gestor || !Gestor.asuntos || !window.Hitos) return;
+    var ids = AsuntoSinHitosGuia.tareasDe(GuiasDelCentro.pasosDe(tipo)).map(function (g) { return g.id; });
+    var claves = Gestor.asuntos().filter(function (a) { return ((a.ficha && a.ficha.tipo) || (a.leido && a.leido.tipo)) === tipo; }).map(function (a) { return a.nombre; });
+    if (!ids.length || !claves.length) return;
+    await Hitos.cambiar(function (d) {
+      claves.forEach(function (clave) {
+        var e = d.porAsunto[clave], h = e && AsuntoSinHitos.hitoDe(e.hitos);
+        if (!h) return;
+        var c = h.tareasConocidas || [];
+        ids.forEach(function (id) { if (c.indexOf(id) === -1) c = c.concat([id]); });
+        h.tareasConocidas = c;
+      });
+      return d;
+    });
   }
 
   /* La frase del aviso verde; vacía si no ha cambiado nada. */
