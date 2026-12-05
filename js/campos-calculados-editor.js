@@ -11,7 +11,7 @@
 
    Se pinta directo en el hueco que le pasan (`abrir(caja, ctx)`, con
    `ctx.existente`, `ctx.alGuardar(calculado, esNuevo)` y
-   `ctx.alCancelar()`), como el de antes: lo llaman la lista de campos
+   `ctx.alCancelar()`; fila 859: `ctx.confirmar(calculado)` opcional, antes de guardar), como el de antes: lo llaman la lista de campos
    (js/campos-lista-pantalla.js), la ventana de elegir campo
    (js/campos-elegir.js) y el catálogo (js/campos-catalogo.js). Los
    pasos de cada operación están en js/campos-pasos.js; sus casillas,
@@ -255,15 +255,18 @@ var CamposCalculadosEditor = (function () {
     }
 
     async function guardar() {
-      var calculado = {
+      /* Fila 859: al cambiar uno que ya existe se conserva lo demás que lleve (su «Qué es», su materia). */
+      var calculado = Object.assign({}, existente && existente.id ? existente : {}, {
         id: existente && existente.id ? existente.id : ('c' + Date.now() + Math.floor(Math.random() * 1000)),
         nombre: estado.nombre.trim(), categorias: categorias(), grupo: estado.grupo,
         origen: estado.desde, operacion: 'pasos', parametros: {},
         pasos: JSON.parse(JSON.stringify(estado.pasos))
-      };
+      });
       var motivos = Calculo.validar(calculado, App.E.campos);
       var error = $(caja, 'calc-error');
       if (motivos.length) { if (error) error.textContent = motivos[0]; U.aviso(motivos[0], 'malo'); return; }
+      /* Fila 859: quien cambia un campo que ya existe puede preguntar antes de guardar («Se cambiará en N plantillas»); `false` no guarda. */
+      if (ctx.confirmar && (await ctx.confirmar(calculado)) === false) return;
       U.mientrasGuarda($(caja, 'calc-guardar'), async function () {
         try {
           var esNuevo = !(existente && existente.id);

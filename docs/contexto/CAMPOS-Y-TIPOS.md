@@ -427,3 +427,23 @@ desde su pantalla). Siguen viendo todos los tipos: Ajustes, la lista y los filtr
   genérica sola, `CamposParecidos.parecidos`, formulario `CamposManualNuevo`), igual en la ventana y en Ajustes; siempre por `App.enFila('campos.json', …)`. Ajustes › Campos: detalle en `CamposListaDetalle`
   (`js/campos-lista-detalle.js`), que acepta bloques con `alAnadir` (cambiar «Qué es», grupo y materia: `campos-lista-editar.js`; «Materias de Del trámite»: `campos-materias-panel.js`). Ya no hay «Crear a partir de otros»
   ni «+ Campo manual nuevo» en la ventana; «Crear a partir de otros» sigue en Ajustes.
+
+### Cambiar y unir campos del centro (4-dic-2026, fila 859, `docs/859-CAMBIAR-Y-UNIR-CAMPOS.md`)
+
+En Ajustes › El centro › Campos, un campo del centro (manual o hecho a partir de otros) tiene «Cambiar» y «Unir con otro campo…»
+(`js/campos-lista-editar.js`); uno de la app, solo un texto de solo lectura. Piezas, todas en `js/cargar-piezas-3.js`:
+- Puras: `CamposCambioMarcas` (cambia `{campo:}`, `{{campo:}}` y `{si:Campo=Valor}` en un texto y en el XML de Word con `DocxParrafo.sustituir`,
+  y el `soloSi` de guías e hitos; un plan es `{de, a, marca?, hermanos?, opciones:[{de,a}]}`), `CamposCambiarPlan` (opciones, valores que no
+  encajan en la clase nueva, quién tiene elegida una opción), `CamposUnirPlan` (resumen, unir en la ficha y en `campos.json`; el que se queda
+  puede ser un campo de la app, para la fila 860), `CamposCambiarResumen` (el HTML de lo que se dice antes de guardar).
+- Con disco: `CamposCambiarTextos` (`usos(plan)` para «Se cambiará en N plantillas»; `aplicar(plan)` cambia `plantillas.json`,
+  `textoPorTipoDocumento`, guías, biblioteca de hitos y los .docx con `DocxSustituir.reescribir`; un Word que no se escribe queda en `pendientes`),
+  `CamposCambiarAplicar` (`cambiar`, `unir`; guarda por `App.enFila('campos.json')` y, en los asuntos abiertos, por `App.guardarRegistroFresco`;
+  los cerrados no se tocan).
+- Pantalla: `CamposCambiarPanel` (nombre, «Qué es», grupo, materia, clase, opciones una a una; el aviso ámbar con «Reintentar») y `CamposUnirPanel`.
+- Una opción que algún asunto tiene elegida no se quita («La tienen elegida N asuntos»). Al cambiar la clase, los valores que no encajan
+  no se tocan y salen en amarillo en «Campos de este asunto» (también en listas: `ficha-bloques.js`).
+- Al unir con los dos rellenos, el valor del que desaparece queda en `ficha.notas` («Al unir los campos, «X» tenía: V»). No se unen campos si
+  un calculado parte del que desaparece. Límites: los `soloSi` de los hitos ya copiados en asuntos abiertos (`hitos.json`) y las cabeceras
+  de Word no se reescriben.
+- Demostración: `js/demo/datos-cambiar-campos.js` (sin asuntos nuevos).

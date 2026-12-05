@@ -193,6 +193,15 @@
     'js/campos-lista-detalle.js',
     'js/campos-lista-editar.js',
     'js/campos-materias-panel.js',
+    // Fila 859 (docs/859-CAMBIAR-Y-UNIR-CAMPOS.md): «Cambiar» un campo y «Unir con otro campo…». Las cuentas (puras) primero, después lo que escribe y las pantallas.
+    'js/campos-cambio-marcas.js',
+    'js/campos-cambiar-plan.js',
+    'js/campos-unir-plan.js',
+    'js/campos-cambiar-resumen.js',
+    'js/campos-cambiar-textos.js',
+    'js/campos-cambiar-aplicar.js',
+    'js/campos-cambiar-panel.js',
+    'js/campos-unir-panel.js',
     'js/campos-lista-pantalla.js',
     'js/campos-de-hito.js',
     'js/campo-desde-el-asunto-escribir.js',   // fila 530

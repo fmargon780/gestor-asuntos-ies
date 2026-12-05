@@ -5,6 +5,10 @@ nuevas arriba, de lo más nuevo a lo más viejo.
 
 ---
 
+## 4-dic-2026 — Fila 859: cambiar y unir campos del centro
+
+Segunda parte de «Los campos de las plantillas, fáciles de usar». Un campo creado por el centro tiene «Cambiar» (nombre, «Qué es», grupo, materia, clase y opciones de la lista) y «Unir con otro campo…» en Ajustes › El centro › Campos; los de la app no. Cambiar el nombre lo cambia en todo lo que lo nombra (correos, Word con la marca partida en carreras gracias a `DocxParrafo`, guías, biblioteca de hitos) y antes dice «Se cambiará en N plantillas». Una opción elegida no se quita; al cambiar la clase los valores que no encajan se quedan y salen en amarillo. Unir pasa el valor al campo que se queda y, si estaban rellenos los dos, apunta el otro en el registro del asunto. La función de unir admite que el que se queda sea un campo de la app (fila 860).
+
 ## 4-dic-2026 — Fila 873: pieza común para escribir en un párrafo del Word
 
 Nueva pieza pura `js/docx-parrafo.js` (`DocxParrafo`, sin cambio visible): `leer` (texto seguido y mapa letra a trozo), `insertar` (principio, mitad, final, párrafo vacío) y `sustituir` (también con el texto partido en varias carreras, varias apariciones, sin tildes o sin mayúsculas). La primera letra sustituida manda el formato; el resto del tramo se vacía. La usarán las filas 839 y 859. Prueba: `pruebas/docx-parrafo.mjs`.

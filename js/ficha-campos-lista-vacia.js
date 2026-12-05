@@ -43,7 +43,7 @@ var FichaCamposListaVacia = (function () {
 
   function filaHtml(f) {
     if (f.valor) {   /* fila 738: con valor, su texto y «Cambiar» (solo si el asunto está abierto) */
-      return '<div class="ficha-dato"><span>' + U.escapar(f.titulo) + '</span><span class="ficha-dato-valor-lista">' + U.escapar(f.valor) +
+      return '<div class="ficha-dato' + (f.ambar ? ' ficha-dato-ambar' : '') + '"><span>' + U.escapar(f.titulo) + '</span><span class="ficha-dato-valor-lista"' + (f.ambar ? ' title="' + U.escapar(f.ayuda || '') + '"' : '') + '>' + U.escapar(f.valor) +
         (abierto() ? ' <button type="button" class="boton boton-chico ficha-dato-cambiar" data-nombre="' + U.escapar(f.elegir.nombre) +
           '" data-valor="' + U.escapar(f.valor) + '" data-valores="' + U.escapar(JSON.stringify(f.elegir.valores)) + (f.elegir.persona ? '" data-persona="1' : '') +
           '" title="Cambiar «' + U.escapar(f.titulo) + '»">Cambiar</button>' : '') + '</span></div>';

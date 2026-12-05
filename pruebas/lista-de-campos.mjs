@@ -61,6 +61,32 @@ await comprobar('1. un manual puesto en un tipo no se puede quitar', pura.enTipo
 await comprobar('1. un {campo:…} escrito a mano entra en la lista', pura.aMano, 'Manual');
 await comprobar('1. el camino de una columna del RegAlum', pura.camino, 'Centro de datos → RegAlum → columna Nº Id. Escolar');
 
+/* Fila 859 (revisor): las marcas {si:Campo=Valor}, los «Solo si» y los Word también son usos; el nombre repetido solo cuenta si cambia. */
+const usosSi = await pagina.evaluate(() => {
+  const l = CamposLista.reunir({
+    config: { propios: [{ id: 'p1', nombre: 'Tipo de ayuda', clase: 'lista', valores: ['Beca'], grupo: 'Asunto' }, { id: 'p2', nombre: 'Libre', clase: 'texto', valores: [], grupo: 'Asunto' },
+      { id: 'p3', nombre: 'Por guía', clase: 'lista', valores: ['a'], grupo: 'Asunto' }, { id: 'p4', nombre: 'Por Word', clase: 'texto', valores: [], grupo: 'Asunto' }] },
+    textos: [{ donde: 'Correo «B»', texto: 'Hola {si:tipo de ayuda=Beca}con beca{/si}' }, { donde: 'Documento «Informe de kilómetros»', texto: 'x\n{campo:Por Word}' }],
+    soloSi: [{ campo: 'Por guía', donde: 'La guía de «T» («Solo si»)' }]
+  });
+  const por = (n) => l.find((c) => c.nombre === n);
+  return {
+    si: [por('Tipo de ayuda').usos, CamposLista.sePuedeQuitar(por('Tipo de ayuda'))],
+    libre: [por('Libre').usos.length, CamposLista.sePuedeQuitar(por('Libre'))],
+    guia: [por('Por guía').usos, CamposLista.sePuedeQuitar(por('Por guía'))],
+    word: por('Por Word').usos
+  };
+});
+await comprobar('1. {si:Campo=Valor} cuenta como uso y el campo no se quita', usosSi.si, [['Correo «B»'], false]);
+await comprobar('1. un campo sin ningún uso sí se quita', usosSi.libre, [0, true]);
+await comprobar('1. un «Solo si» de una guía cuenta como uso', usosSi.guia, [['La guía de «T» («Solo si»)'], false]);
+await comprobar('1. el Word de una plantilla sale en «Se usa en»', usosSi.word, ['Documento «Informe de kilómetros»']);
+const nombres = await pagina.evaluate(() => {
+  const otros = [{ nombre: 'Curso' }, { nombre: 'Otro' }];
+  return [CamposManualNuevo.validar('Curso', otros, 'Curso'), CamposManualNuevo.validar('curso', otros, 'Curso'), CamposManualNuevo.validar('Otro', otros, 'Curso'), CamposManualNuevo.validar('Nuevo', otros, 'Curso'), CamposManualNuevo.validar('Curso', otros)];
+});
+await comprobar('1. el nombre repetido solo cuenta si el nombre cambia', nombres, ['', '', 'Ya hay un campo con ese nombre.', '', 'Ya hay un campo con ese nombre.']);
+
 console.log('--- 2. la sección «Campos» ---');
 await pagina.click('.pestana[data-pantalla="ajustes"]');
 await pagina.waitForTimeout(1500);
