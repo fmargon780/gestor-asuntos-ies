@@ -49,6 +49,12 @@ var AsuntoSinHitosGuia = (function () {
     return c;
   }
 
+  /* El día para volver a mirar una tarea que nace esperando: el que propone la app (hoy más los días hábiles de Ajustes). */
+  function diaDeVolver() {
+    try { if (window.TareaPapel && TareaPapel.diaPropuesto) return TareaPapel.diaPropuesto(); } catch (e) { /* hoy */ }
+    return U.hoyIso();
+  }
+
   /* Pone en el hito oculto `h` las tareas de la guía que no le habían llegado. Devuelve cuántas. */
   function darTareas(h, tareas) {
     var conocidas = h.tareasConocidas || [];
@@ -59,7 +65,13 @@ var AsuntoSinHitosGuia = (function () {
       /* Fila 824: si el asunto ya tenía esa misma frase como tarea «solo aquí», esa pasa a ser la de la guía (no sale dos veces). */
       var misma = (h.guionPropio || []).filter(function (x) { return !x.deGuia && !x.origenGuia && U.normalizar(x.texto || '') === U.normalizar(g.texto || ''); })[0];
       if (misma) { misma.deGuia = true; misma.origenGuia = g.id; return; }
-      h.guionPropio = (h.guionPropio || []).concat([copia(g)]);
+      var nueva = copia(g);
+      h.guionPropio = (h.guionPropio || []).concat([nueva]);
+      /* Fila 864: una tarea de la guía con «nace esperando» (`naceEsperando` + `esperaA`) llega ya esperando, con el día que propone la app. */
+      if (g.naceEsperando && g.esperaA) {
+        h.guionHecho = h.guionHecho || {};
+        h.guionHecho[nueva.id] = { espera: { quien: g.esperaA, desde: U.hoyIso(), volver: diaDeVolver() }, esperaPuesta: true };
+      }
       n++;
     });
     h.tareasConocidas = conocidas;

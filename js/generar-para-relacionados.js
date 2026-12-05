@@ -36,7 +36,7 @@ var GenerarParaRelacionados = (function () {
   function botonHTML(a, plantilla) {
     var n = relacionadosDe(a).length;
     if (!n) return '';
-    if (window.RelacionGrupo && RelacionGrupo.sabidaDelGrupo(plantilla) && window.AsuntoDeGrupo && AsuntoDeGrupo.esGrupo(a)) return '';   /* fila 806 */
+    if (window.RelacionGrupo && RelacionGrupo.sabidaDelGrupo(plantilla) && RelacionGrupo.seHaceUnaVez(a)) return '';   /* fila 806 (y 864: el oficio del absentismo) */
     /* Fila 306: en un asunto de actividad los relacionados son el alumnado; la plantilla de los profesores no se ofrece. */
     if (window.Actividades && Actividades.tieneActividad(a) && Actividades.esPlantillaVieja(plantilla)) return '';
     return '<button type="button" class="boton boton-chico mesa-plantilla-cada" ' +

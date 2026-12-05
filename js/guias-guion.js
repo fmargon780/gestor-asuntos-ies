@@ -262,6 +262,8 @@ var GuiasGuion = (function () {
       /* Fila 785: «Después se espera a» (js/guia-espera-a.js): el id de a quién se espera al hacer la tarea. */
       var esperaA = String((g && g.esperaA) || '').trim();
       if (esperaA) base.esperaA = esperaA;
+      /* Fila 864: «nace esperando» (js/asunto-sin-hitos-guia.js): al nacer el asunto, esta tarea ya espera a `esperaA`. */
+      if (esperaA && g && g.naceEsperando) base.naceEsperando = true;
       if (g && g.comun) base.comun = String(g.comun);   /* fila 531: viene de la lista común de tareas (js/comunes.js) */
       /* Fila 138: algo que hay que reunir. */
       if (g && (g.reunir === 'documento' || g.reunir === 'dato')) {

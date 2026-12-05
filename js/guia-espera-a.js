@@ -49,7 +49,7 @@ var GuiaEsperaA = (function () {
 
   /* Al guardar: sin papel ni nada, la tarea no lleva el dato; un rótulo tampoco. */
   function limpiar(g) {
-    if (g.rotulo || !g.esperaA) delete g.esperaA;
+    if (g.rotulo || !g.esperaA) { delete g.esperaA; delete g.naceEsperando; }   /* fila 864: sin a quién, no nace esperando */
     if (g.rotulo) delete g.esperaAlEnviar;
   }
 

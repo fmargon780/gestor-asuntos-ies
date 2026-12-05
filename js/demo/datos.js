@@ -97,6 +97,7 @@
     if (window.Demo.soloSi) await Demo.soloSi.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 576 */
     if (window.Demo.baja) await Demo.baja.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 592 */
     if (window.Demo.aula) await Demo.aula.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 723 */
+    if (window.Demo.absentismo) await Demo.absentismo.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 864: ?absentismo=1 */
     if (window.Demo.material) { try { await Demo.material.construir({ crearAsunto: crearAsunto, hace: hace }); } catch (e) { /* sin material de demostración */ } }   /* fila 750: «Material» */
     if (window.Demo.guiaSinHitos) await Demo.guiaSinHitos.construir({ crearTipoConGuia: crearTipoConGuia });   /* fila 737: «IPASEN ALUMNADO», sin hitos, para el editor de la guía a toda la pantalla */
     if (window.Demo.nosLlega) await Demo.nosLlega.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 802: «Nos llega y lo devolvemos resuelto» */
@@ -121,6 +122,7 @@
     if (window.Demo.baja) await Demo.baja.alAcabar();   /* fila 592: BAJA pasa a BAJA MATRICULA (antes de recargar) */
     if (window.Demo.aula) await Demo.aula.alAcabar();   /* fila 723: la guía de la expulsión al aula de convivencia */
     if (window.Demo.relacion) await Demo.relacion.alAcabar();   /* fila 806: la plantilla «Relación del grupo para firmar» */
+    if (window.Demo.absentismo) await Demo.absentismo.alAcabar();   /* fila 864: la guía del alumnado absentista y su asunto */
     /* Fila 285: ya recargado, la pasada que coloca el PDF sellado (sale «1 listos para enviar»). */
     if (window.Gestor && Gestor.recargar) await Gestor.recargar();
     if (window.Demo.libros) await Demo.libros.construir();   /* fila 501: ?libros=1 */

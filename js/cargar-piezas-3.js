@@ -334,6 +334,9 @@
     'js/libros-hecho.js',   // fila 501: los libros por nivel y su cruce con la matrícula
     'js/libros-ficha.js',   // fila 501: la ficha de entrega de libros
     'js/relacion-grupo.js',   // fila 806: la relación del grupo para firmar (su hueco, «una sola vez» y su plantilla). Después de js/tabla-personas.js y js/plantillas-documento.js
+    'js/absentismo-meses.js',   // fila 864: los meses del oficio del alumnado absentista (propone «Primer mes» y «Último mes»; el hueco {meses}). Después de js/recurrentes.js
+    'js/absentismo-listado.js',   // fila 864: el listado de contacto del alumnado absentista (el hueco {{TABLA ALUMNADO ABSENTISTA}}). Después de js/tabla-personas.js y js/relacion-grupo.js
+    'js/absentismo-tipo.js',   // fila 864: la pasada que pone al día el tipo ALUMNADO ABSENTISTA (guía, datos, plantilla). Después de js/paquete-de-tipo.js
     'js/informar-al-tutor.js',   // fila 299: «Informar al tutor/a» en la guía de las sanciones
     'js/plantilla-va-a-revision.js',   // fila 555: el paso único de «Va a:» a papeles
 

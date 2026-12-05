@@ -64,8 +64,10 @@ var CambiarDato = (function () {
   /* Los datos de los que sale un hueco calculado (en minúsculas y sin acentos). */
   function datosDelHueco(hueco) {
     var h = norm(hueco), salida = [h];
-    var d = window.AulaConvivenciaTexto && AulaConvivenciaTexto.datosDe;
-    if (d) Object.keys(d).forEach(function (k) { if (norm(k) === h) d[k].forEach(function (x) { salida.push(norm(x)); }); });
+    [window.AulaConvivenciaTexto, window.AbsentismoMeses].forEach(function (m) {   /* fila 864: también los meses del oficio del absentismo */
+      var d = m && m.datosDe;
+      if (d) Object.keys(d).forEach(function (k) { if (norm(k) === h) d[k].forEach(function (x) { salida.push(norm(x)); }); });
+    });
     return salida;
   }
 
