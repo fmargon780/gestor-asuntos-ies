@@ -2,9 +2,9 @@
  "version": 1,
  "propuestas": [
   {
-   "id": "compra-2026-12-05-1815",
+   "id": "compra-2026-12-05-1829",
    "tipo": "COMPRA",
-   "fecha": "2026-12-05T17:15:00.000Z",
+   "fecha": "2026-12-05T17:29:00.000Z",
    "campos": [
     {
      "nombre": "Pedido nuestro",
@@ -20,7 +20,8 @@
      "nombre": "La factura",
      "clase": "lista",
      "valores": [
-      "Llega a nosotros en papel",
+      "Llega en PDF",
+      "Llega en papel",
       "No pasa por nosotros"
      ],
      "obligatorio": false,
@@ -78,21 +79,23 @@
      "soloSi": {
       "campo": "La factura",
       "valores": [
-       "Llega a nosotros en papel"
+       "Llega en PDF",
+       "Llega en papel"
       ]
      },
      "comoSeHace": "Tiene que decir «Factura», llevar el NIF del proveedor y expresar la base imponible y el tipo de IVA, salvo que sea simplificada."
     },
     {
-     "texto": "Registrar la factura",
+     "texto": "Registrar de entrada la factura",
      "papel": "FACTURA",
      "soloSi": {
       "campo": "La factura",
       "valores": [
-       "Llega a nosotros en papel"
+       "Llega en PDF",
+       "Llega en papel"
       ]
      },
-     "comoSeHace": "Registra la entrada en Séneca. Estampa el tampón en el original y rellena los campos que correspondan. Si ya tienes guardada una factura con el mismo NIF, número y año, la app avisa."
+     "comoSeHace": "Antes de registrar, mira si el texto de la factura ocupa la parte superior derecha. Si es así, pulsa «Ajustar tamaño» en el PDF, para que el sello de registro no pise nada importante. Si llega en PDF, se guarda desde «Por clasificar»; si llega en papel, se registra el original que te da Secretaría. Si ya tienes guardada una factura con el mismo NIF, número y año, la app avisa."
     },
     {
      "texto": "Comprobar la factura con el pedido y lo recibido",
@@ -105,7 +108,8 @@
        {
         "campo": "La factura",
         "valores": [
-         "Llega a nosotros en papel"
+         "Llega en PDF",
+         "Llega en papel"
         ]
        }
       ]
@@ -113,39 +117,49 @@
      "comoSeHace": "En «Pedido y factura», apunta número, fecha, base, IVA y total. Tiene que salir «Factura conforme»; si no, revisa lo marcado en rojo."
     },
     {
-     "texto": "Entregar la factura al director para la conformidad",
-     "soloSi": {
-      "campo": "La factura",
-      "valores": [
-       "Llega a nosotros en papel"
-      ]
-     },
-     "comoSeHace": "Con el original ya sellado."
-    },
-    {
-     "texto": "Entregar el original a Secretaría",
-     "soloSi": {
-      "campo": "La factura",
-      "valores": [
-       "Llega a nosotros en papel"
-      ]
-     }
-    },
-    {
      "texto": "Poner a la firma digital de Dirección",
      "soloSi": {
       "campo": "La factura",
       "valores": [
-       "Llega a nosotros en papel"
+       "Llega en PDF"
+      ]
+     },
+     "comoSeHace": "Con el PDF ya registrado. Se marca a mano cuando vuelve firmado."
+    },
+    {
+     "texto": "Imprimir la factura firmada y entregarla a Secretaría",
+     "soloSi": {
+      "campo": "La factura",
+      "valores": [
+       "Llega en PDF"
       ]
      }
     },
     {
-     "texto": "Entregar una copia impresa a Secretaría",
+     "texto": "Poner el sello de validación al original registrado",
      "soloSi": {
       "campo": "La factura",
       "valores": [
-       "Llega a nosotros en papel"
+       "Llega en papel"
+      ]
+     },
+     "comoSeHace": "Rellena en el sello los campos que correspondan."
+    },
+    {
+     "texto": "Entregar el original al director para que lo firme",
+     "soloSi": {
+      "campo": "La factura",
+      "valores": [
+       "Llega en papel"
+      ]
+     }
+    },
+    {
+     "texto": "Entregar el original validado y firmado a Secretaría",
+     "soloSi": {
+      "campo": "La factura",
+      "valores": [
+       "Llega en papel"
       ]
      }
     }
