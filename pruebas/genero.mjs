@@ -128,6 +128,13 @@ await comprobar('8e. el par «el/la alumno/a» sigue igual', R('el/la alumno/a y
 await comprobar('8f. «derivarlo/la» no toca «y/o» ni fracciones', R('derivarlo/la y/o 1/2', { tercero: 'M' }), 'derivarla y/o 1/2');
 await comprobar('8g. el artículo de un cargo va con quien firma', R('el Director/a firma', { tercero: 'M', firmante: 'H' }), 'el Director firma');
 await comprobar('8h. «los/las» pegado: «verlos/las»', R('verlos/las', { tercero: 'M' }), 'verlas');
+const F846 = 'nuestro hijo/a, Nuestro hijo/a, vuestro hijo/a, nuestros hijos/as, vuestros hijos/as, aquellos alumnos/as, mi hijo/a.';
+await comprobar('8i. (fila 846) con una alumna, «nuestro», «vuestro» y «aquellos» van al femenino', R(F846, { tercero: 'M' }),
+  'nuestra hija, Nuestra hija, vuestra hija, nuestras hijas, vuestras hijas, aquellas alumnas, mi hija.');
+await comprobar('8j. (fila 846) con un alumno, queda en masculino', R(F846, { tercero: 'H' }),
+  'nuestro hijo, Nuestro hijo, vuestro hijo, nuestros hijos, vuestros hijos, aquellos alumnos, mi hijo.');
+await comprobar('8k. (fila 846) sin sexo, queda como está escrito', R(F846, {}),
+  'nuestro hijo/hija, Nuestro hijo/hija, vuestro hijo/hija, nuestros hijos/as, vuestros hijos/as, aquellos alumnos/as, mi hijo/hija.');
 
 if (errores.length) { fallos++; console.log(errores.join('\n')); }
 await navegador.close();

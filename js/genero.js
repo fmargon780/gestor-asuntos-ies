@@ -134,9 +134,10 @@ var Genero = (function () {
 
   /* Fila 836: la palabra suelta de delante de una forma doble («el alumno/a», «del alumno/a», «los alumnos/as»), si la hay.
      No vale con un par conocido («el/la alumno/a», que ya resuelve el otro) ni con una forma doble (nunca delante). */
-  var ARTICULOS = { el: 'la', del: 'de la', al: 'a la', un: 'una', los: 'las', unos: 'unas', este: 'esta', ese: 'esa', aquel: 'aquella', estos: 'estas', esos: 'esas' };
+  var ARTICULOS = { el: 'la', del: 'de la', al: 'a la', un: 'una', los: 'las', unos: 'unas', este: 'esta', ese: 'esa', aquel: 'aquella', estos: 'estas', esos: 'esas', nuestro: 'nuestra', vuestro: 'vuestra', nuestros: 'nuestras', vuestros: 'vuestras', aquellos: 'aquellas' };
   function articuloDeDelante(texto, e, anterior) {
-    if (PARES.some(function (p) { return p[0].toLowerCase() === e.formas[0].toLowerCase() && p[1].toLowerCase() === e.formas[1].toLowerCase(); })) return null;
+    /* Fila 846: «hijo/a», «padre/madre»… sí llevan artículo delante («nuestro hijo/a»); solo el par de un artículo («el/la») no. */
+    if (ARTICULOS[e.formas[0].toLowerCase()]) return null;
     var m = new RegExp('(^|[^' + LETRA + '0-9\\/.:@])(' + Object.keys(ARTICULOS).join('|') + ')[ \\t]+$', 'i').exec(texto.slice(0, e.inicio));
     if (!m) return null;
     var inicio = m.index + m[1].length;
