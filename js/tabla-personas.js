@@ -7,7 +7,9 @@
 
    API (todo sale en `window.TablaPersonas`; se carga después de js/docx-tabla.js):
 
-   - `registrar(nombre, { personas: async (asunto) => [persona…], columnas: [..], porUnidad: bool })`
+   - `registrar(nombre, { personas: async (asunto) => [persona…], columnas: [..], porUnidad: bool, titulo: async (asunto) => 'texto' })`
+     Fila 864: `titulo` (opcional) pone en el hueco una fila de título de ancho completo sobre la de las columnas, que se repite en cada hoja.
+     Una columna repetida («Teléfono | … | Teléfono») lee de `datos` «Teléfono» y, la segunda vez, «Teléfono 2».
      Da de alta un hueco `{{TABLA <nombre>: col | col | …}}`. `columnas` son las de
      fábrica (sin nada tras los dos puntos); `porUnidad` es lo de fábrica de ese
      hueco, y el texto «<nombre> POR UNIDAD» / «<nombre> SIN UNIDADES» lo cambia.
@@ -47,11 +49,14 @@
 
   /* ---------- el XML (puro) ---------- */
 
+  /* Una columna repetida («Teléfono | … | Teléfono», fila 864) lee de `datos` la primera vez «Teléfono», la segunda «Teléfono 2», etc. */
   function celdasDe(columnas, persona) {
-    var datos = {};
+    var datos = {}, vistas = {};
     Object.keys((persona && persona.datos) || {}).forEach(function (k) { datos[claveColumna(k)] = persona.datos[k]; });
     return columnas.map(function (c) {
-      var v = datos[claveColumna(c)];
+      var k = claveColumna(c);
+      vistas[k] = (vistas[k] || 0) + 1;
+      var v = datos[vistas[k] > 1 ? k + ' ' + vistas[k] : k];
       return v === undefined || v === null ? '' : String(v);
     });
   }
@@ -68,13 +73,14 @@
       '<w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t xml:space="preserve">' + Docx.escaparTexto(texto) + '</w:t></w:r></w:p>';
   }
 
-  function tabla(columnas, personas) {
-    return Docx.tablaXml(columnas, ordenadas(personas, columnas).map(function (p) { return celdasDe(columnas, p); }), { repetirCabecera: true });
+  function tabla(columnas, personas, titulo) {
+    return Docx.tablaXml(columnas, ordenadas(personas, columnas).map(function (p) { return celdasDe(columnas, p); }), { repetirCabecera: true, titulo: titulo || '', literal: true });
   }
 
   function xml(columnas, personas, opciones) {
     personas = personas || [];
-    if (!(opciones && opciones.porUnidad)) return tabla(columnas, personas);
+    var tituloTabla = (opciones && opciones.titulo) || '';   /* fila 864: una fila de título que se repite en cada hoja */
+    if (!(opciones && opciones.porUnidad)) return tabla(columnas, personas, tituloTabla);
     var porUnidad = {}, sin = [];
     personas.forEach(function (p) {
       var u = String((p && p.unidad) || '').trim();
@@ -83,8 +89,8 @@
     });
     var grupos = Object.keys(porUnidad).sort(compararUnidades).map(function (u) { return { titulo: u, personas: porUnidad[u] }; });
     if (sin.length) grupos.push({ titulo: SIN_UNIDAD, personas: sin });
-    if (!grupos.length) return tabla(columnas, []);
-    return grupos.map(function (g, i) { return titulo(g.titulo, i > 0) + tabla(columnas, g.personas); }).join('');
+    if (!grupos.length) return tabla(columnas, [], tituloTabla);
+    return grupos.map(function (g, i) { return titulo(g.titulo, i > 0) + tabla(columnas, g.personas, tituloTabla); }).join('');
   }
 
   /* ---------- los huecos ---------- */
@@ -102,14 +108,15 @@
     if (!r) return null;
     var columnas = (m[2] || '').split('|').map(function (c) { return c.trim(); }).filter(Boolean);
     return { nombre: r.nombre, columnas: columnas.length ? columnas : (r.def.columnas || []).slice(),
-      porUnidad: porUnidad === null ? !!r.def.porUnidad : porUnidad, personas: r.def.personas || null, falta: r.def.falta || '' };
+      porUnidad: porUnidad === null ? !!r.def.porUnidad : porUnidad, personas: r.def.personas || null, falta: r.def.falta || '', titulo: r.def.titulo || null };
   }
 
   async function ponerEn(buffer, textoDelHueco, personas, opciones) {
     var d = deHueco(textoDelHueco) || {};
     var columnas = (opciones && opciones.columnas) || d.columnas || [];
     var porUnidad = opciones && opciones.porUnidad !== undefined ? !!opciones.porUnidad : !!d.porUnidad;
-    return Docx.ponerBloque(buffer, textoDelHueco.replace(/^\s*\{\{\s*|\s*\}\}\s*$/g, ''), function () { return xml(columnas, personas, { porUnidad: porUnidad }); });
+    var titulo = (opciones && typeof opciones.titulo === 'string') ? opciones.titulo : '';
+    return Docx.ponerBloque(buffer, textoDelHueco.replace(/^\s*\{\{\s*|\s*\}\}\s*$/g, ''), function () { return xml(columnas, personas, { porUnidad: porUnidad, titulo: titulo }); });
   }
 
   /* ---------- las personas de un asunto (relacionados) ---------- */

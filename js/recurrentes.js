@@ -50,6 +50,7 @@
 
   var lista = [];
   var yaLeido = false;
+  var alCrearFicha = [];   /* fila 864: funciones (r, ficha, hoyIso) que ponen datos a la ficha de un asunto nuevo */
 
   function $(id) { return document.getElementById(id); }
 
@@ -245,6 +246,10 @@
       abiertoEl: U.ahora(), abiertoPor: window.Gestor.usuario()
     };
     if (r.plazo) ficha.limite = Plazos.sumarDias(hoy, r.plazo);
+    /* Fila 864: lo que un tipo pone al nacer desde un asunto que se repite (los meses del absentismo, js/absentismo-meses.js). */
+    for (var k = 0; k < alCrearFicha.length; k++) {
+      try { await alCrearFicha[k](r, ficha, hoy); } catch (eFicha) { U.accesorio('El asunto se crea, pero no he podido ponerle sus datos de partida', eFicha); }
+    }
     await window.Gestor.anotar(nombre, ficha);
 
     r.ultima = hoy;
@@ -628,6 +633,7 @@
     contarDeTipo: contarDeTipo,
     alActivarTipo: alActivarTipo,
     alta: alta,
+    alCrearFicha: alCrearFicha,
     /* para pruebas/recurrentes.mjs (fila 69, docs/PRUEBAS-QUE-FALTAN.md, 2.3;
        fila 75, docs/HUECOS-ENCONTRADOS-FILA-69.md, 2) */
     _cargar: cargar,

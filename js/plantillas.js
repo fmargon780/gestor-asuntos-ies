@@ -107,6 +107,8 @@ var Plantillas = (function () {
     { clave: 'departamento', etiqueta: 'Departamento del organismo' },
     { clave: 'departamentocorreo', etiqueta: 'Correo del departamento' },
     { clave: 'organismooficial', etiqueta: 'Nombre oficial del organismo o del centro' },
+    { clave: 'organismodireccion', etiqueta: 'Dirección del organismo' },   /* fila 864 */
+    { clave: 'organismocorreo', etiqueta: 'Correo del organismo' },
     /* "Lo pide" (17-sep-2026, fila 28, docs/LO-PIDE.md): quién ha
        pedido esta gestión, si se ha apuntado. */
     { clave: 'quienlopide', etiqueta: 'Quien lo pide' },
@@ -181,8 +183,11 @@ var Plantillas = (function () {
     { clave: 'especialidad visto bueno', etiqueta: 'Especialidad de quien da el visto bueno (del RelPerCen)' },
     { clave: '{TABLA CONSEJO ESCOLAR}', etiqueta: 'Tabla de periodos como miembro del Consejo Escolar: sector, cargo, nombramiento y cese' },
     { clave: '{TABLA ACTIVIDADES EXTRAESCOLARES}', etiqueta: 'Tabla de las actividades extraescolares realizadas: fecha, actividad, lugar y participación (y horas)' },
+    /* Fila 864 (js/absentismo-meses.js): la frase de los meses del oficio del alumnado absentista, de «Primer mes» y «Último mes». */
+    { clave: 'meses', etiqueta: 'Meses' },
     { clave: 'actividades periodo', etiqueta: 'El periodo de «Actividades desde» y «Actividades hasta»: «, entre el … y el …»' },
     { clave: '{TABLA PERSONAS DEL GRUPO: Apellidos y nombre | Nº escolar | Unidad}', etiqueta: 'Tabla de las personas del grupo' },
+    { clave: '{TABLA ALUMNADO ABSENTISTA}', etiqueta: 'Listado de contacto del alumnado absentista: alumno, unidad, tutores y teléfonos' },   /* fila 864 */
     { clave: '{TABLA TUTORIAS}', etiqueta: 'Tabla de periodos de tutoría: cargo, curso, toma de posesión y cese' },
     { clave: '{DATO tabla: columna}', etiqueta: 'Un dato suelto de una tabla de datos (el de su curso más reciente)' },
     { clave: '{TABLA tabla: columna | columna}', etiqueta: 'Una tabla de datos entera, con esas columnas' }

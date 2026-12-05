@@ -336,6 +336,7 @@ var Docx = (function () {
 
   function rellenarXml(textoXml, valores, faltanTotal) {
     return textoXml.replace(RE_PARRAFO, function (parrafo) {
+      if (parrafo.indexOf('w:rsidRDefault="00864864"') !== -1 && /^<w:p\s[^>]*w:rsidRDefault="00864864"/.test(parrafo)) return parrafo;   /* fila 864: celdas de una tabla de personas, ya puestas (js/docx-tabla.js) */
       var teniaTexto = !!textoPlanoDeXml(parrafo);
       var relleno = repararYRellenarParrafo(parrafo, valores, faltanTotal);
       if (teniaTexto && !textoPlanoDeXml(relleno)) return '';

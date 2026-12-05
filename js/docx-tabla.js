@@ -8,6 +8,7 @@
      negrita, bordes finos y el ancho útil de la página.
      Fila 872: 5.º parámetro opcional `{ repetirCabecera: true }` (la fila de
      títulos lleva `w:tblHeader` y se repite en cada hoja); sin él, igual que siempre.
+     Fila 864: `{ titulo: 'texto' }` pone encima una fila de título de ancho completo (y, con `repetirCabecera`, se repite también).
    - `Docx.tablaXml(cabecera, filas, opciones)` y `Docx.ponerBloque(buffer,
      nombreHueco, xml)` (fila 872): el XML de una tabla, y poner en el sitio
      del hueco cualquier XML de cuerpo (varias tablas con título, saltos…).
@@ -75,15 +76,26 @@
     return new RegExp('\\{\\{\\s*' + nombre.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*') + '\\s*\\}\\}', 'i');
   }
 
-  function celda(texto, ancho, negrita) {
-    return '<w:tc><w:tcPr><w:tcW w:w="' + ancho + '" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:spacing w:before="40" w:after="40"/></w:pPr>' +
+  /* Fila 864: un párrafo «literal» (`opciones.literal`) no se vuelve a rellenar al generar el Word: son datos ya puestos (nombres, «Alumno/a»…). */
+  var P_LITERAL = '<w:p w:rsidRDefault="00864864">';
+
+  function celda(texto, ancho, negrita, literal) {
+    return '<w:tc><w:tcPr><w:tcW w:w="' + ancho + '" w:type="dxa"/></w:tcPr>' + (literal ? P_LITERAL : '<w:p>') + '<w:pPr><w:spacing w:before="40" w:after="40"/></w:pPr>' +
       '<w:r>' + (negrita ? '<w:rPr><w:b/></w:rPr>' : '') + '<w:t xml:space="preserve">' + escapar(texto) + '</w:t></w:r></w:p></w:tc>';
+  }
+
+  /* Fila 864: una fila de título que ocupa todo el ancho, encima de la de las columnas; con `repetirCabecera`, sale también en cada hoja. */
+  function filaDeTitulo(texto, columnas, total, literal) {
+    return '<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr><w:tc><w:tcPr><w:tcW w:w="' + total + '" w:type="dxa"/><w:gridSpan w:val="' + columnas + '"/></w:tcPr>' +
+      (literal ? P_LITERAL : '<w:p>') + '<w:pPr><w:spacing w:before="60" w:after="60"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="26"/></w:rPr>' +
+      String(texto).split('\n').map(function (l) { return '<w:t xml:space="preserve">' + escapar(l) + '</w:t>'; }).join('<w:br/>') + '</w:r></w:p></w:tc></w:tr>';
   }
 
   /* Una tabla de Word: cabecera en negrita, bordes finos, a 9.000 dxa
      (el ancho útil de un A4 con los márgenes de las plantillas del centro). */
   function tablaXml(cabecera, filas, opciones) {
     var repetir = !!(opciones && opciones.repetirCabecera);
+    var literal = !!(opciones && opciones.literal);
     var total = 9000;
     var ancho = Math.floor(total / Math.max(1, cabecera.length));
     var borde = '<w:top w:val="single" w:sz="4" w:space="0" w:color="808080"/><w:left w:val="single" w:sz="4" w:space="0" w:color="808080"/>' +
@@ -92,8 +104,9 @@
     return '<w:tbl><w:tblPr><w:tblW w:w="' + total + '" w:type="dxa"/><w:tblBorders>' + borde + '</w:tblBorders>' +
       '<w:tblLook w:val="04A0"/></w:tblPr><w:tblGrid>' +
       cabecera.map(function () { return '<w:gridCol w:w="' + ancho + '"/>'; }).join('') + '</w:tblGrid>' +
-      '<w:tr>' + (repetir ? '<w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>' : '') + cabecera.map(function (c) { return celda(c, ancho, true); }).join('') + '</w:tr>' +
-      filas.map(function (f) { return '<w:tr>' + f.map(function (c) { return celda(c, ancho, false); }).join('') + '</w:tr>'; }).join('') +
+      (opciones && opciones.titulo ? filaDeTitulo(opciones.titulo, cabecera.length, total, literal) : '') +
+      '<w:tr>' + (repetir ? '<w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>' : '') + cabecera.map(function (c) { return celda(c, ancho, true, literal); }).join('') + '</w:tr>' +
+      filas.map(function (f) { return '<w:tr>' + f.map(function (c) { return celda(c, ancho, false, literal); }).join('') + '</w:tr>'; }).join('') +
       '</w:tbl><w:p/>';
   }
 

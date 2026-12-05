@@ -40,6 +40,12 @@ var PaqueteDeTipoCalculo = (function () {
         if (pos(t.texto) !== -1) { r.saltado.push('«' + t.texto + '»: ya está'); return; }
         var detras = op.detras ? pos(op.detras) : g.length - 1;
         if (op.detras && detras === -1) { r.saltado.push('«' + t.texto + '»: no está la tarea «' + op.detras + '», detrás de la que iba'); return; }
+        /* Fila 864: `antesDe` pone la tarea delante de otra (con `detras`, manda `detras`). */
+        if (op.antesDe && !op.detras) {
+          var delante = pos(op.antesDe);
+          if (delante === -1) { r.saltado.push('«' + t.texto + '»: no está la tarea «' + op.antesDe + '», delante de la que iba'); return; }
+          detras = delante - 1;
+        }
         g.splice(detras + 1, 0, hacerTarea(t));
         r.cambia = true; r.hecho.push('Tarea «' + t.texto + '» añadida');
       } else if (op.accion === 'cambiar') {

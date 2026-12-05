@@ -66,3 +66,5 @@ Un asunto con 30 tareas · un asunto cerrado y reabierto · documentos Word en c
 plazos en festivo o en el cambio de curso · los listados de Séneca en Latin-1 con `;` y fechas `dd/mm/aaaa` (los de la demostración se escriben en UTF-8).
 
 - (fila 824) Con `?demo=1&auto=1&aula=1`, el tipo EXPULSIÓN AULA CONVICENCIA trae cambios por repasar de cada clase (`js/demo/datos-cambios.js`): una tarea añadida igual en dos asuntos, una frase cambiada, una tarea borrada, un dato añadido y una plantilla usada.
+
+- (fila 864) Con `?demo=1&auto=1&absentismo=1`: tres alumnos inventados en el RegAlum (`js/demo/datos-absentismo.js`): Ruiz Moreno, Elena (1º B, dos tutores con teléfono), Vega Lozano, Paula (1º B, un solo tutor) y Castillo Pardo, Mario (2º A, dos tutores y ningún teléfono); el organismo «Servicios Sociales Municipales» y un asunto de ALUMNADO ABSENTISTA con los meses puestos y cuatro tareas (la primera esperando a Jefatura). Para el listado: «+ Añadir varios» › «Pegar una lista» con esos tres nombres y «Lorente Casas, Álvaro» (no está en el centro) y, en «Generar documento ▾ › Otra plantilla…», «Oficio de remisión de alumnado absentista».

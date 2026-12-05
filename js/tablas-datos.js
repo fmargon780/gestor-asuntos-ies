@@ -262,7 +262,8 @@ var TablasDatos = (function () {
           valores.datosTablas[U.normalizar(h)] = Docx.MARCA_FALTA(dePersonas.falta || dePersonas.nombre);
           continue;
         }
-        buffer = (await TablaPersonas.ponerEn(buffer, h, gente, dePersonas)).bytes;
+        var tituloDeLaTabla = dePersonas.titulo ? await dePersonas.titulo(asunto) : '';   /* fila 864 */
+        buffer = (await TablaPersonas.ponerEn(buffer, h, gente, Object.assign({}, dePersonas, { titulo: tituloDeLaTabla }))).bytes;
         continue;
       }
       var tabla = h.match(/^TABLA\s+([^:]+?)\s*(?::\s*(.*))?$/i);

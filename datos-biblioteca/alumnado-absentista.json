@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "alumnado-absentista",
+  "fuente": "docs/notas-diseno/absentista-oficio-y-listado.md, parte B (fila 864, 5-dic-2026). Lo aplica js/absentismo-tipo.js una vez por centro; el Word del oficio está en plantillas/oficio-remision-absentismo.md.",
+  "tipo": "ALUMNADO ABSENTISTA",
+  "marcas": { "sinHitos": true },
+  "campos": [
+    { "nombre": "Primer mes", "clase": "texto", "valores": [], "obligatorio": false, "sinPedirAlCrear": true },
+    { "nombre": "Último mes", "clase": "texto", "valores": [], "obligatorio": false, "sinPedirAlCrear": true }
+  ],
+  "tiposDocumento": [
+    { "nombre": "INFORME ABSENTISMO", "recorrido": { "entra": true, "registro": false } }
+  ],
+  "plantillas": { "indice": "ALUMNADO ABSENTISTA" },
+  "guia": [
+    { "accion": "quitar", "texto": "Oficio a Servicios Sociales con la relación de alumnado absentista" },
+    { "accion": "anadir", "antesDe": "Revisar y escanear los protocolos",
+      "tarea": { "texto": "Pedir a Jefatura el informe de absentismo de Séneca", "papel": "INFORME ABSENTISMO", "esperaA": "Jefatura", "naceEsperando": true,
+        "comoSeHace": "El informe lo saca Jefatura de Estudios de Séneca (nuestro perfil no puede). La tarea nace esperando a Jefatura; cuando llegue el informe, se guarda en el asunto y se marca hecha." } },
+    { "accion": "anadir", "antesDe": "Revisar y escanear los protocolos",
+      "tarea": { "texto": "Señalar al alumnado del informe",
+        "comoSeHace": "En «Personas y entidades relacionadas», «+ Añadir varios», «Pegar una lista»: se pega la columna del informe (número escolar, DNI o nombre entero), «Reconocer», y se pulsa «Añadir al asunto los N». La app dice a quién no encuentra; quien ya no está en el centro no entra en el listado." } },
+    { "accion": "anadir",
+      "tarea": { "texto": "Oficio con el listado de contacto", "papel": "OFICIO",
+        "comoSeHace": "«Generar documento» saca un solo Word: el oficio y, en hoja aparte, el listado de contacto (alumno o alumna, unidad, tutores y teléfonos, por unidad y apellidos). Antes de generar, comprobar los meses («Primer mes» y «Último mes»). Firma la secretaria con el visto bueno del director; se registra de salida y se envía por correo a Servicios Sociales Municipales." } }
+  ]
+}

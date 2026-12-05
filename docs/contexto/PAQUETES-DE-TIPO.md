@@ -49,3 +49,8 @@ en el resultado. Si algo falla a medias no hay marca y la próxima pasada sigue 
 - `plantillas.indice`: da de alta las de la biblioteca (`plantillas/*.md`) de ese índice, sin duplicar. `pasan`: pasa al tipo la
   plantilla de ese nombre que estaba en `deTipo`.
 - `marcas`: `sinHitos` pone el tipo en «Sin hitos»; `activar` quita «desactivado».
+
+## Añadidos de la fila 864
+
+- `anadir` admite `antesDe: "<texto de otra tarea>"` (la tarea va justo delante de esa; si no está, se salta; con `detras`, manda `detras`).
+- En la tarea, `naceEsperando: true` junto con `esperaA`: al nacer un asunto «sin hitos» con esa guía, la tarea ya espera a ese responsable (`AsuntoSinHitosGuia.darTareas` pone la espera con el día de volver de `TareaPapel.diaPropuesto()`). `GuiaEsperaA.limpiar` lo quita si la tarea deja de esperar a alguien. Ejemplo: `datos-biblioteca/alumnado-absentista.json`, aplicado por `js/absentismo-tipo.js` una vez al entrar (la primera pasada que usa la pieza).

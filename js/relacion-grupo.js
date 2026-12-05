@@ -24,7 +24,7 @@ var RelacionGrupo = (function () {
   var FICHERO = 'relacion-del-grupo-para-firmar.docx';
   var ID = 'pd-centro-relacion-grupo-para-firmar';
   var HUECO = 'PERSONAS DEL GRUPO';
-  var RE_HUECO = /TABLA\s+PERSONAS\s+DEL\s+GRUPO/i;
+  var RE_HUECO = /TABLA\s+(?:PERSONAS\s+DEL\s+GRUPO|ALUMNADO\s+ABSENTISTA)/i;   /* fila 864: el listado del alumnado absentista también se hace una sola vez */
   var corriendo = false;
   var porClave = {};   /* fichero|tamaño|fecha -> ¿lleva el hueco? (no se vuelve a abrir un Word que no ha cambiado) */
   var porId = {};      /* id de plantilla -> lo último que se supo, para pintar sin esperar */
@@ -32,6 +32,8 @@ var RelacionGrupo = (function () {
   function n(t) { return U.normalizar(String(t || '')).trim(); }
   function gestor() { return window.Gestor && window.Gestor.carpetaGestor(); }
   function esGrupo(a) { return !!(window.AsuntoDeGrupo && AsuntoDeGrupo.esGrupo(a)); }
+  /* Fila 864: un asunto de grupo, o uno de alumnado absentista (con su listado de contacto), hace UNA vez una plantilla con ese hueco. */
+  function seHaceUnaVez(a) { return esGrupo(a) || !!(window.AbsentismoListado && AbsentismoListado.esDelTipo(a)); }
 
   /* ---------- 1. el hueco ---------- */
 
@@ -65,7 +67,7 @@ var RelacionGrupo = (function () {
 
   /* `lista` sin las plantillas con el hueco, si el asunto es de grupo; si no, tal cual. */
   async function sinLasDelGrupo(lista, a) {
-    if (!esGrupo(a)) return lista;
+    if (!seHaceUnaVez(a)) return lista;
     var salida = [];
     for (var i = 0; i < lista.length; i++) { if (!(await esDelGrupo(lista[i]))) salida.push(lista[i]); }
     return salida;
@@ -73,7 +75,7 @@ var RelacionGrupo = (function () {
 
   /* En la mesa del hito de un asunto de grupo: sin «… para cada relacionado (N)» en las plantillas con el hueco. */
   async function alPintarMesa(caja, a, plantillas) {
-    if (!caja || !esGrupo(a)) return;
+    if (!caja || !seHaceUnaVez(a)) return;
     for (var i = 0; i < (plantillas || []).length; i++) {
       var p = plantillas[i];
       if (!(await esDelGrupo(p))) continue;
@@ -147,7 +149,7 @@ var RelacionGrupo = (function () {
 
   return {
     VERSION: VERSION, MARCA: MARCA, NOMBRE: NOMBRE, FICHERO: FICHERO, pasada: pasada,
-    esDelGrupo: esDelGrupo, sabidaDelGrupo: sabidaDelGrupo, sinLasDelGrupo: sinLasDelGrupo, alPintarMesa: alPintarMesa,
+    esDelGrupo: esDelGrupo, seHaceUnaVez: seHaceUnaVez, sabidaDelGrupo: sabidaDelGrupo, sinLasDelGrupo: sinLasDelGrupo, alPintarMesa: alPintarMesa,
     _alEntrar: function () { yaMirado = false; alEntrar(); }
   };
 })();

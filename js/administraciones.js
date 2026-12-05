@@ -433,7 +433,7 @@ var Administraciones = (function () {
     return (vivo && vivo.correo) || (dep && dep.correo) || o.correo || '';
   }
 
-  /* Los huecos de plantilla nuevos: {departamento}, {departamentocorreo}, {organismooficial}. */
+  /* Los huecos de plantilla nuevos: {departamento}, {departamentocorreo}, {organismooficial} (y, fila 864, {organismodireccion} y {organismocorreo}). */
   function valoresDe(a) {
     var o = organismoDelAsunto(a);
     var dep = a && a.ficha && a.ficha.departamento;
@@ -441,7 +441,9 @@ var Administraciones = (function () {
     return {
       departamento: (vivo && vivo.nombre) || (dep && dep.nombre) || '',
       departamentocorreo: (vivo && vivo.correo) || (dep && dep.correo) || '',
-      organismooficial: o ? (o.oficial || o.corto) : ''
+      organismooficial: o ? (o.oficial || o.corto) : '',
+      organismodireccion: o ? (o.direccion || '') : '',   /* fila 864: la dirección y el correo del organismo, para el destinatario de un oficio */
+      organismocorreo: o ? (o.correo || '') : ''
     };
   }
 

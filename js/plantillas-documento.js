@@ -273,6 +273,8 @@
       /* Fila 285 («Hacer este hito»): quien lo pide hace algo con el visor ya pintado (guardar el PDF solo). */
       if (opciones && opciones.alAbrirVisor) await opciones.alAbrirVisor(nombreDoc, abierto);
     }
+    /* Fila 864: los avisos del listado salen al final, después de «Documento generado» y de abrir la ficha (que quita los avisos fijos), para que nada los pise. */
+    if (window.AbsentismoListado) AbsentismoListado.avisarPendientes();
     return { nombre: nombreDoc, numero: numeroDoc, plantilla: plantillaDoc };   /* fila 703: la tarea de papel guarda el número */
   }
 
