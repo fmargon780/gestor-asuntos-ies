@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '863', fecha: '2026-12-05', texto: 'El aviso de los asuntos que se repiten ya no se pierde: si ninguna vez se ha creado y su día ya pasó, sigue avisando hasta que lo crees, y en la lista pone «toca desde el…».' },
   { id: '846', fecha: '2026-12-05', texto: 'Con una alumna, las plantillas dicen «nuestra hija» (y «vuestra», «nuestras», «aquellas»), no «nuestro hija».' },
   { id: '839', fecha: '2026-12-05', texto: 'En «Retocar» una plantilla de Word y en «Convertir en plantilla», ya se puede poner un campo en cualquier sitio, también donde no hay texto: pulsa entre dos palabras, al final de una línea o en una línea vacía y elige «Poner un campo aquí…»; sale la ventana de elegir un campo y el campo queda justo ahí, en amarillo. Si señalas un trozo de texto, la primera opción es ahora «Poner un campo en su lugar…» (antes «Cambiar por un campo variable…»). «Esto se pregunta cada vez» ya no está en el menú: un dato nuevo se crea desde la ventana de elegir. «Lo que has cambiado» apunta «Campo «…» puesto». En Ajustes › Tipo › «Plantilla de documento de Word» se ha quitado la lista «Campos variables que se pueden usar en el Word».' },
   { id: '762', fecha: '2026-12-05', texto: 'En Problemas, la lista de carpetas encontradas ya no falta si la app estaba guardando.' },

@@ -245,5 +245,36 @@ alPulsar();
 await espera(400);
 comprobar('«Crear»: ahora sí se crea', [await facturas(), Recurrentes._pendientes().map((r) => r.id)], [antesDeCrear + 1, []]);
 
+/* ================================================================
+   6. Fila 863: el aviso de los que nunca se han creado no se pierde. La primera fecha se cuenta
+   desde el día en que se apuntó (`desde`), no desde hoy. `_proxima` sola, con fechas fijas, para
+   que no dependa del día en que se pase la prueba.
+   ================================================================ */
+console.log('--- 6. el aviso de los que se repiten no se pierde (fila 863) ---');
+
+const iso = (d) => d ? d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') : null;
+const base = { tipo: 'OFICIO', categoria: 'EMPRESAS', tercero: 'Tercero, SL', ultima: '', parado: false };
+const cuando = (extra) => iso(Recurrentes._proxima(Object.assign({}, base, extra)));
+comprobar('mensual, día 1, apuntado el 4-dic: toca el 1-ene', cuando({ id: 'x1', periodo: 'mensual', dia: 1, desde: '2026-12-04' }), '2027-01-01');
+comprobar('mensual, día 1, apuntado el 1-dic: toca ese mismo día', cuando({ id: 'x2', periodo: 'mensual', dia: 1, desde: '2026-12-01' }), '2026-12-01');
+comprobar('trimestral, día 15, apuntado el 20-dic: toca el 15-mar', cuando({ id: 'x3', periodo: 'trimestral', dia: 15, desde: '2026-12-20' }), '2027-03-15');
+comprobar('anual, marzo, día 10, apuntado el 4-dic: toca el 10-mar del año que viene', cuando({ id: 'x4', periodo: 'anual', mes: 3, dia: 10, desde: '2026-12-04' }), '2027-03-10');
+comprobar('anual, marzo, día 10, apuntado el 4-ene: toca ese mismo año', cuando({ id: 'x4b', periodo: 'anual', mes: 3, dia: 10, desde: '2027-01-04' }), '2027-03-10');
+const idDe = (iso8) => 'r' + new Date(+iso8.slice(0, 4), +iso8.slice(5, 7) - 1, +iso8.slice(8, 10), 12).getTime();
+comprobar('sin «desde» y con el id de esa fecha: igual (mensual)', cuando({ id: idDe('2026-12-04'), periodo: 'mensual', dia: 1 }), '2027-01-01');
+comprobar('sin «desde» y con el id de esa fecha: igual (anual)', cuando({ id: idDe('2026-12-04'), periodo: 'anual', mes: 3, dia: 10 }), '2027-03-10');
+
+/* Nunca creado y apuntado hace 40 días, mensual día 1: está en los pendientes, aunque no sea el día 1. */
+await Carpetas.escribirTexto(gestor, 'recurrentes.json', JSON.stringify([
+  { id: 'n1', tipo: 'OFICIO', categoria: 'EMPRESAS', tercero: 'Antiguo, SL', periodo: 'mensual', dia: 1, ultima: '', desde: hace(40), parado: false },
+  { id: 'n2', tipo: 'OFICIO', categoria: 'EMPRESAS', tercero: 'De hoy, SL', periodo: 'mensual', dia: new Date(Date.now() + 86400000).getDate(), ultima: '', desde: hace(0), parado: false },
+  { id: 'n3', tipo: 'OFICIO', categoria: 'EMPRESAS', tercero: 'Ya creado, SL', periodo: 'mensual', dia: 1, ultima: hace(0), desde: hace(40), parado: false }
+]));
+await Recurrentes._cargar();
+const n2sale = Recurrentes._pendientes().map((r) => r.id);
+comprobar('apuntado hace 40 días y nunca creado: está entre los pendientes', n2sale.includes('n1'), true);
+comprobar('apuntado hoy con el día de mañana: no sale hoy', n2sale.includes('n2'), false);
+comprobar('el ya creado se comporta como antes: su siguiente sale de la última vez', n2sale.includes('n3'), false);
+
 console.log(fallos ? '\n' + fallos + ' FALLOS' : '\nTodo bien');
 process.exit(fallos ? 1 : 0);
