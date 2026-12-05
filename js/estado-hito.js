@@ -82,8 +82,8 @@ var EstadoHito = (function () {
     var clase = l.listo ? ' marca-hito-listo' : l.sinHitos ? ' marca-hito-sin'
       : (l.lado === 'terceros' ? ' marca-hito-terceros' : '');
     var texto = l.texto || Hitos.textoDelEstado(l);
-    /* Fila 249: un asunto ya «Por liquidar» no está «listo para archivar». */
-    if (l.listo && window.PorLiquidar && PorLiquidar.estaPorLiquidar(a)) texto = 'Por liquidar';
+    /* Fila 249: un asunto ya «Por liquidar» no está «listo para archivar»; fila 708: lo dice aunque queden tareas o hitos. */
+    if (window.PorLiquidar && PorLiquidar.estaPorLiquidar(a)) texto = 'Por liquidar';
     var html = sinHito ? '' : l.hito
       ? '<button type="button" class="marca-hito' + clase + '" data-hito="' + esc(l.hito) +
         '"' + (l.listaDeTareas ? '' : ' data-ayuda-clave="abrir-este-hito"') + '>' + esc(texto) + '</button>'
