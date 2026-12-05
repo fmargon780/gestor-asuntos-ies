@@ -419,3 +419,4 @@ Después de los pasos de `docs/TE-TOCA.md` (fila 411):
 - (Fila 810) Con un correo real de la bandeja que traiga una factura adjunta ya guardada, ver que su tarjeta lleva la línea roja «Factura repetida…». En la demostración no se puede ver.
 
 - (Fila 806, 5-dic-2026) Imprimir la «Relación del grupo para firmar» de un asunto de grupo real y mirar que cada unidad sale en su hoja, con el título y el centro arriba en todas las hojas y la fila de títulos repetida si la tabla pasa de página. El revisor solo vio el contenido del .docx y el visor de la app.
+- (Fila 803, 5-dic-2026) Con un OFICIO real puesto a la firma de Dirección solamente, guardar el PDF con una sola firma y mirar que «Firmado» se marca (la demo no deja dar firmas con clics; lo cubre la prueba `elegir-quien-firma`). Y abrir el Word generado y ver que el pie de firma sigue siendo el de la plantilla.
