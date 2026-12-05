@@ -2,9 +2,9 @@
  "version": 1,
  "propuestas": [
   {
-   "id": "compra-2026-12-05-1829",
+   "id": "compra-2026-12-05-1855",
    "tipo": "COMPRA",
-   "fecha": "2026-12-05T17:29:00.000Z",
+   "fecha": "2026-12-05T17:55:00.000Z",
    "campos": [
     {
      "nombre": "Pedido nuestro",
@@ -14,7 +14,7 @@
       "No"
      ],
      "obligatorio": false,
-     "sinPedirAlCrear": true
+     "sinPedirAlCrear": false
     },
     {
      "nombre": "La factura",
@@ -44,8 +44,10 @@
      "nombre": "FACTURA",
      "recorrido": {
       "entra": true,
-      "firma": "Nadie",
+      "devuelve": true,
+      "firma": "Dirección",
       "registro": true,
+      "registroSalida": false,
       "envia": false,
       "aquien": "",
       "via": ""
@@ -86,18 +88,6 @@
      "comoSeHace": "Tiene que decir «Factura», llevar el NIF del proveedor y expresar la base imponible y el tipo de IVA, salvo que sea simplificada."
     },
     {
-     "texto": "Registrar de entrada la factura",
-     "papel": "FACTURA",
-     "soloSi": {
-      "campo": "La factura",
-      "valores": [
-       "Llega en PDF",
-       "Llega en papel"
-      ]
-     },
-     "comoSeHace": "Antes de registrar, mira si el texto de la factura ocupa la parte superior derecha. Si es así, pulsa «Ajustar tamaño» en el PDF, para que el sello de registro no pise nada importante. Si llega en PDF, se guarda desde «Por clasificar»; si llega en papel, se registra el original que te da Secretaría. Si ya tienes guardada una factura con el mismo NIF, número y año, la app avisa."
-    },
-    {
      "texto": "Comprobar la factura con el pedido y lo recibido",
      "soloSi": {
       "campo": "Pedido nuestro",
@@ -114,17 +104,19 @@
        }
       ]
      },
-     "comoSeHace": "En «Pedido y factura», apunta número, fecha, base, IVA y total. Tiene que salir «Factura conforme»; si no, revisa lo marcado en rojo."
+     "comoSeHace": "En «Pedido y factura», apunta número, fecha, base, IVA y total. Tiene que salir «Factura conforme»; si no, revisa lo marcado en rojo antes de seguir."
     },
     {
-     "texto": "Poner a la firma digital de Dirección",
+     "texto": "Registrar la factura y ponerla a la firma de Dirección",
+     "papel": "FACTURA",
      "soloSi": {
       "campo": "La factura",
       "valores": [
-       "Llega en PDF"
+       "Llega en PDF",
+       "Llega en papel"
       ]
      },
-     "comoSeHace": "Con el PDF ya registrado. Se marca a mano cuando vuelve firmado."
+     "comoSeHace": "Añade la factura: si llega en PDF, desde «Por clasificar»; si llega en papel, escanea el original que te da Secretaría. Si ya hay una factura guardada con el mismo NIF, número y año, la app avisa. Antes de registrar, mira si el texto ocupa la parte superior derecha: si es así, pulsa «Ajustar tamaño» en el PDF para que el sello de registro no pise nada. En PDF, «Poner a la firma»: el paso «Firmado» se marca solo cuando vuelve firmado. En papel, pon al original registrado el sello de validación, rellena sus campos y entrégaselo al director; cuando lo firme, marca a mano el paso «Firmado»."
     },
     {
      "texto": "Imprimir la factura firmada y entregarla a Secretaría",
@@ -132,25 +124,6 @@
       "campo": "La factura",
       "valores": [
        "Llega en PDF"
-      ]
-     }
-    },
-    {
-     "texto": "Poner el sello de validación al original registrado",
-     "soloSi": {
-      "campo": "La factura",
-      "valores": [
-       "Llega en papel"
-      ]
-     },
-     "comoSeHace": "Rellena en el sello los campos que correspondan."
-    },
-    {
-     "texto": "Entregar el original al director para que lo firme",
-     "soloSi": {
-      "campo": "La factura",
-      "valores": [
-       "Llega en papel"
       ]
      }
     },
