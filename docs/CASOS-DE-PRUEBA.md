@@ -72,3 +72,5 @@ plazos en festivo o en el cambio de curso · los listados de Séneca en Latin-1 
 
 - (fila 807) Con `?demo=1&auto=1&bajapeticion=1` (`js/demo/datos-baja-peticion.js`): el tipo «BAJA» de antes con el asunto de Delgado Prieto, Iker (con sus tres hitos), los tipos de documento SOLICITUD-RESOLUCIÓN (con el recorrido de la fila 802), ANEXO y CERTIFICADO y la marca de la fila 802; al acabar de montar, la pasada de la fila 592 y la del paquete `baja-a-peticion`, y tres asuntos nuevos de «Baja de matrícula»: Aguilar Ponce, Marina (1º de ESO, a petición), Fuentes Calvo, Rubén (1º de Bachillerato, a petición) y Castro Reina, Noa (2º de ESO, traslado al extranjero). Prueba: `pruebas/baja-a-peticion.mjs`.
 
+- (fila 844) Con `?demo=1&auto=1&bajafallecimiento=1` (lo de la fila 807 más `js/demo/datos-baja-peticion.js`, que además pasa el paquete `baja-fallecimiento`): dos asuntos nuevos de «Baja de matrícula» con motivo «Fallecimiento», Herrera Lozano, Diego (protocolo de absentismo «Sí») e Ibarra Nieto, Sara (protocolo «No»); los tres de la 807 siguen con sus siete tareas. Prueba: `pruebas/baja-fallecimiento.mjs`.
+
