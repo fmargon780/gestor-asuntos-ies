@@ -433,6 +433,7 @@ de `App` va después del fichero que lo define.
 | `js/docx-imagen.js` | `Docx.ponerImagen`: meter el membrete en `{{MEMBRETE}}` (fila 81; sacado de `js/docx.js` en la fila 110) |
 | `js/docx-pie.js` | `Docx.ponerPie`: el pie común con el teléfono y el correo del centro en los Word con `{{MEMBRETE}}` (fila 375) |
 | `js/docx-tabla.js` | `Docx.ponerTabla`, `Docx.resaltarFaltas` y `Docx.textoDelDocumento`: las tablas de datos en un Word y lo que falta en amarillo (fila 110) |
+| `js/tabla-personas.js` | `TablaPersonas`: la tabla de personas (una o por unidad, con título, salto y cabecera repetida) en un hueco de Word; cada fila registra su nombre de hueco (fila 872) |
 | `js/genero.js` | El masculino o el femenino en las plantillas: `Genero.resolver` (formas dobles como «alumno/a», marcas `:tutor1`/`:firmante`…), los sexos de cada persona (`sexosDeAsunto`, `_GESTOR/sexos.json`) y la casilla Sexo de «Datos y contacto» (fila 111) |
 | `js/tablas-datos-leer.js` | Leer las tablas de datos: el PDF de funciones tutoriales de Séneca por posiciones, y CSV/Excel de `datos/Tablas` (fila 110) |
 | `js/tablas-datos-tutorias.js` | Lee las fichas `TUTORIAS-HECHO <curso>.json` y las deja como la tabla TUTORIAS de siempre; avisa de los PDF sueltos de un curso que el Centro de datos no trae (fila 376) |

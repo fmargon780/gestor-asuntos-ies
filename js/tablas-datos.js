@@ -253,6 +253,13 @@ var TablasDatos = (function () {
       }
       /* Fila 311: «, entre el … y el …» según «Actividades desde» y «Actividades hasta» del asunto. */
       if (window.ActividadesTabla && /^actividades\s+periodo$/i.test(h)) { valores['actividades periodo'] = ActividadesTabla.periodoDe(valores); continue; }
+      /* Fila 872 (js/tabla-personas.js): la tabla de las personas del asunto (y la que registren las filas 806 y 864). */
+      var dePersonas = window.TablaPersonas && TablaPersonas.deHueco(h);
+      if (dePersonas) {
+        var gente = dePersonas.personas ? await dePersonas.personas(asunto) : [];
+        buffer = (await TablaPersonas.ponerEn(buffer, h, gente, dePersonas)).bytes;
+        continue;
+      }
       var tabla = h.match(/^TABLA\s+([^:]+?)\s*(?::\s*(.*))?$/i);
       if (tabla) {
         var nombre = nombreTabla(tabla[1]);
