@@ -69,6 +69,8 @@
     'js/hito-mesa-linea.js',
     'js/tareas-con-documento.js',
     'js/tareas-con-documento-vista.js',
+    // Fila 832: al borrar un documento a mano, la tarea que lo tenía colgado deja de enseñarlo.
+    'js/tarea-documento-borrar.js',
     // Fila 524: lo que falta por firmar o registrar (cuadros de marcar, archivar y enviar, y «Sin registrar»). Antes de js/hito-mesa-documentos.js.
     'js/avisos-de-lo-que-falta.js',
     'js/hito-mesa-guion.js',

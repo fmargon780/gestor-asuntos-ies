@@ -235,11 +235,13 @@ var Documentos = (function () {
       b.onclick = async function () {
         var f = lista[Number(b.dataset.borrar)];
         if (!window.Papelera) return;
-        var ok = await window.Papelera.preguntarBorrar(f.nombre);
+        var enTarea = window.TareaDocumentoBorrar ? await TareaDocumentoBorrar.preparar(N.asuntoActual, f.nombre) : null;   /* fila 832 */
+        var ok = await window.Papelera.preguntarBorrar(f.nombre, enTarea && enTarea.nota);
         if (!ok) return;
         b.disabled = true;
         try {
           await Papelera.mandarDocumentoDeAsunto(N.asuntoActual, f.nombre);
+          if (enTarea) await enTarea.aplicar();
           U.aviso('Documento mandado a la papelera.', 'bueno');
           await pintarLista();
         } catch (e) {
