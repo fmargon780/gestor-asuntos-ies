@@ -252,6 +252,7 @@
 
   async function anadirSolicitantes(dirDatos, lista, porId) {
     var manual = await I.cargarLista(dirDatos, 'ALUMNADO', 'ALUMNADO_MANUAL');
+    if (I.pasarCursoSolicitado) await I.pasarCursoSolicitado(dirDatos, manual);   /* fila 868: lo escrito en «Curso de alta» */
     var cuantos = 0;
     for (var i = 0; i < manual.lista.length; i++) {
       var p = manual.lista[i];

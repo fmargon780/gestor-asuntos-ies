@@ -83,6 +83,13 @@
       return fila.concat(['', '', '', '']);
     })));
 
+    /* Fila 868: un solicitante dado de alta con un curso escrito a mano en «Curso de alta» («1º ESO», que no es un año académico),
+       con Nº de identificación y DNI (letra buena) para probar los avisos de «repetido». */
+    await Carpetas.escribirTexto(d, 'solicitantes.csv', csv([
+      ['Nombre', 'Documento de identidad', 'Nº Id. Escolar', 'Fecha de nacimiento', 'Teléfono de contacto', 'Correo de contacto', 'Curso de alta'],
+      ['Aspirante Escrito, Paula', '12345678Z', '3000001', '04/05/2013', '600999000', '', '1º ESO']
+    ]));
+
     /* RelPerCen: profesorado de este curso (Vidal Cano, el ordenanza, va en el listado de no docentes: fila 352). */
     var ayer = hace(2).split('-');
     var ceseDeAyer = ayer[2] + '/' + ayer[1] + '/' + ayer[0];

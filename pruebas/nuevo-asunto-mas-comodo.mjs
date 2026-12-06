@@ -128,6 +128,7 @@ await pagina.fill('#alta-apellidos', 'Martínez Martínez');
 await comprobar('la línea gris no sale con una sola casilla', pagina.locator('#alta-se-guardara').isVisible(), false);
 await pagina.fill('#alta-nombre-pila', 'Daniel');
 await comprobar('la línea gris dice cómo se guardará', pagina.locator('#alta-se-guardara').textContent(), 'Se guardará como: Martínez Martínez, Daniel');
+await pagina.check('#alta-plaza-0');   // fila 868
 await pagina.click('#cuadro-aceptar');
 await pagina.waitForSelector('#capa', { state: 'hidden' });
 await pagina.waitForSelector('#tercero-elegido:not(.oculto)');
