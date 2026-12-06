@@ -1,1 +1,1 @@
-Última pasada completa: 5-dic-2026 08:08 (Madrid) · 42 min · con fallos (molde-nuevo y fecha-de-registro, ya apuntadas en las filas 874 y 875) · commit 69a1d52
+Última pasada completa: 6-dic-2026 06:10 (Madrid) · 41 min · con fallos (molde-nuevo y tipos-nombre, ya apuntadas en las filas 874 y 878) · commit 49570c2

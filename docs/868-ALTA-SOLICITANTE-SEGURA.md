@@ -81,3 +81,6 @@ En `?demo=1&auto=1`, «Nuevo asunto» › ALUMNADO › «+ Dar de alta un solici
 ## Revisión y respuestas durante el trabajo
 
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- Revisor (6-dic-2026): APROBADA, los 10 puntos y las tres fijas en BIEN. Lo de marzo a agosto (ninguna plaza marcada, no guarda sin elegir) lo vio con el reloj simulado al 15-may-2027; no vio el mensaje «Elige para qué curso pide plaza», solo que no cierra.
+- Cambios sobre el texto: los cursos se guardan como `26-27` (formato de la app) y se enseñan `2026-2027`; el paso de lo viejo usa `NN-NN` en vez de `AAAA-AAAA`; la fecha se guarda como `dd/mm/aaaa`, como Séneca; «Curso solicitado» es un desplegable normal (se busca tecleando), sin buscador propio.
+- No lo he podido ver: la lista real de cursos de vuestro Séneca y los solicitantes reales con curso escrito (solo en la app real).
