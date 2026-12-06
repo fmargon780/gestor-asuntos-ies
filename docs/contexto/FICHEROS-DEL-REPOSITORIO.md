@@ -63,6 +63,7 @@ de `App` va después del fichero que lo define.
 | `js/copias.js` | Copia de seguridad diaria de los ficheros de `_GESTOR`, y detección de fichero roto. Se borran solas las de más de 90 días (configurable), aunque no lleguen a 30 (fila 72) |
 | `js/perfil.js`, `js/perfil-ajustes.js` | El perfil de cada nombre (`_GESTOR/perfiles.json`: `{ perfiles: { nombre: { perfil, correo } } }`, un nombre que no está es Administración) y la sección de Ajustes «Quién usa la aplicación» (fila 287); se funde por nombre en un conflicto de Dropbox |
 | `js/encargos.js`, `js/encargos-nuevo.js`, `js/encargos-mios.js`, `js/encargos-llegada.js` | Los encargos de los directivos (fila 289): `_GESTOR/encargos.json` (`{ encargos: [ … ] }`, documentos en `_GESTOR/encargos/<id>/`), «Nuevo encargo», «Mis encargos» y las tarjetas de «Ver todo»; se funde por `id` en un conflicto de Dropbox |
+| `js/llamadas-sin-asunto.js`, `js/llamadas-sin-asunto-personas.js`, `js/llamadas-sin-asunto-ventana.js`, `js/llamadas-sin-asunto-pantalla.js`, `js/llamadas-inicio.js` | Las llamadas apuntadas desde Inicio sin asunto (fila 843): `_GESTOR/llamadas.json` (`{ llamadas: [ … ] }`, por `id`), las personas con teléfono de toda la app y los asuntos de cada una, la ventana «Apuntar llamada» desde Inicio (el punto `montar` de `Llamadas.abrir`), «Llamadas por clasificar» y «Llamadas sueltas», y el botón de la cabecera de Inicio |
 | `js/actividades.js` | Las actividades extraescolares (fila 306): `_GESTOR/actividades.json`, `situacion`, `cuenta`, `unidadesDe`, `fechasLegibles`, la pasada que marca el tipo (`tipo.actividades`), `ponerAlDia`, papelera, unir y renombrar |
 | `js/actividades-formulario.js` | El formulario «La actividad» y el botón «Apuntar la actividad» de «Nuevo asunto» (fila 306) |
 | `js/actividades-informe.js` | El aviso al claustro (fila 309): `datos`, `cambios`, `valores` (huecos `{{ACTIVIDAD…}}`), el PDF, guardarlo en el asunto, `docentesDelCentro` (a quién se avisa, fila 352), `avisar`, `alEnviar` |
@@ -104,6 +105,7 @@ de `App` va después del fichero que lo define.
 | `js/demo/datos-actividades.js` | Tres actividades de la copia de pruebas: prevista, realizada y anulada (fila 306) |
 | `pruebas/actividades.mjs` | La prueba de las actividades extraescolares (fila 306) |
 | `js/demo/datos-encargos.js` | Los encargos de la copia de pruebas (fila 289) |
+| `js/demo/datos-llamadas-sin-asunto.js` | Las llamadas sin asunto de la copia de pruebas (fila 843): tres por clasificar (una corregida) y dos sueltas |
 | `js/demo/datos-problemas.js` | Lo que enseña «Problemas» en la copia de pruebas (fila 291): carpeta sin asunto, hitos de un asunto que no existe, lo guardado a la vez, alumnado viejo, script anticuado |
 | `js/notas-directivos.js`, `js/demo/datos-notas.js` | Las notas de los directivos en un asunto (fila 290): la caja del directivo, «Vista» y «Guardar en el asunto», el aviso de Inicio y la pregunta al archivar; documentos en `_GESTOR/notas-directivos/<carpeta>/` (carpeta de espera que se borra al guardar el último) |
 | `js/usuarios.js` | La lista de nombres de quien entra (`_GESTOR/usuarios.json`), para el desplegable de la pantalla de entrada (fila 72) |

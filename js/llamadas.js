@@ -156,6 +156,6 @@ var Llamadas = (function () {
   }
 
   return { textoDe: textoDe, legible: legible, isoDe: isoDe, camposDe: camposDe, deTarea: deTarea, cuenta: cuenta, quien: quien,
-           apuntar: apuntar, marcarSiHablado: marcarSiHablado, avisoDe: avisoDe, buscar: buscar, corregir: corregir, repintar: repintar };
+           apuntar: apuntar, marcarSiHablado: marcarSiHablado, avisoDe: avisoDe, buscar: buscar, corregir: corregir, repintar: repintar, anadirLinea: anadirLinea };
 })();
 window.Llamadas = Llamadas;

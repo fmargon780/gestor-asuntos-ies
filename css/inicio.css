@@ -166,6 +166,18 @@
   display: none;
 }
 
+/* Fila 843: la cuarta clase, las llamadas apuntadas sin asunto (js/llamadas-sin-asunto-pantalla.js). */
+#zona-clasificar.solo-llamadas #correos-sin-clasificar,
+#zona-clasificar.solo-llamadas #lista-sueltos,
+#zona-clasificar.solo-llamadas #nuevos-sueltos,
+#zona-clasificar.solo-llamadas #btn-sueltos-visto,
+#zona-clasificar.solo-llamadas #zona-encargos,
+#zona-clasificar.solo-correos #zona-llamadas,
+#zona-clasificar.solo-documentos #zona-llamadas,
+#zona-clasificar.solo-encargos #zona-llamadas {
+  display: none;
+}
+
 /* ---------- el badge rojo de vencidos, en la pestaña lateral "Inicio" ---------- */
 
 .pestana .cuenta.cuenta-roja {
