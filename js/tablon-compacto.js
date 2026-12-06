@@ -4,8 +4,7 @@
    (columna a la derecha de los asuntos abiertos, siempre desplegada);
    aquí queda todo lo que es DIBUJAR: la columna compacta que cuelga
    ahora de la cabecera de Inicio (js/tablon.js, `columna()`), cada
-   fila y el papel entero, dentro del overlay que se abre con "y N
-   más"/"Ver las hechas". Leer, guardar y quién ve cada nota se queda
+   fila y el papel entero, dentro del cuadro de la nota abierta (fila 815). Leer, guardar y quién ve cada nota se queda
    en js/tablon.js (window.Tablon), que este fichero solo usa.
 
    Se carga justo detrás de js/tablon.js.
@@ -20,7 +19,6 @@
   function urgencia() { return I.urgencia.apply(this, arguments); }
   function ocupado() { return I.ocupado.apply(this, arguments); }
   function pintar() { return I.pintar.apply(this, arguments); }
-  function casillaSoloParaMi() { return I.casillaSoloParaMi.apply(this, arguments); }
   function darPorAtendidoSiPasado() { return I.darPorAtendidoSiPasado.apply(this, arguments); }
   function marcarHecha() { return I.marcarHecha.apply(this, arguments); }
   function borrarNota() { return I.borrarNota.apply(this, arguments); }
@@ -36,37 +34,29 @@
       campo.value = n.texto;
       d.appendChild(campo);
 
-      var casilla = casillaSoloParaMi('papel-solo-mia', n.privada);
-      d.appendChild(casilla);
-
-      /* Fila 372: «Cambiar» también gana el día, la hora y la antelación. */
-      var cambiaDia = document.createElement('input');
-      cambiaDia.type = 'date';
-      cambiaDia.id = 'papel-para';
-      cambiaDia.className = 'campo tablon-fecha';
-      cambiaDia.setAttribute('data-ayuda-clave', 'para-que-dia-es-si-tiene');
-      cambiaDia.value = n.para;
-      d.appendChild(cambiaDia);
-      var cambiaHora = TablonHora.controles('papel-hora', 'papel-antes', n.hora, n.hora ? n.antes : null);
-      cambiaHora.fijarFecha(n.para);
-      cambiaDia.onchange = function () { cambiaHora.fijarFecha(cambiaDia.value); };
-      d.appendChild(cambiaHora);
+      /* Fila 815: las mismas casillas, con su nombre, que el «Más» de la nota nueva (y el color). */
+      var campos = I.camposMas('papel', {
+        dia: n.para, hora: n.hora, antes: n.hora ? n.antes : null, privada: n.privada, color: n.color
+      });
+      d.appendChild(campos);
 
       var botones = document.createElement('div');
       botones.className = 'papel-botones';
       botones.appendChild(boton('Guardar', function () {
         var nuevo = (campo.value || '').trim();
-        var privadaAhora = !!casilla.querySelector('input').checked;
+        var v = campos.valores();
+        var privadaAhora = v.privada;
         I.S.editando = '';
         if (!nuevo) { pintar(); return; }
+        if (v.dia && v.hora && window.TablonAvisos && TablonAvisos.pedirPermiso) TablonAvisos.pedirPermiso();
         cambiar(function (lista) {
           lista.forEach(function (x) {
             if (x.id !== n.id) return;
             x.texto = nuevo;
             x.privada = privadaAhora;
+            x.color = v.color;
             var antiguaClave = Tablon.claveAviso(x);
-            x.para = cambiaDia.value || '';
-            var v = cambiaHora.valores();
+            x.para = v.dia || '';
             x.hora = x.para ? v.hora : '';
             x.antes = x.hora ? v.antes : 0;
             /* Cambiar el día, la hora o la antelación vuelve a armar el aviso. */
@@ -125,20 +115,13 @@
     var botones = document.createElement('div');
     botones.className = 'papel-botones';
 
+    /* Fila 815: este papel vive en el cuadro de la nota abierta (js/tablon-nota-abierta.js). */
     if (!n.hecha) {
-      botones.appendChild(boton('Hecha', function () { marcarHecha(n); }, true));
+      botones.appendChild(boton('Hecha', function () { I.cerrarNota(); marcarHecha(n); }, true));
       botones.appendChild(boton('Cambiar', function () { I.S.editando = n.id; pintar(); }));
-      botones.appendChild(boton('A asunto', function () { pasarAAsunto(n); }));
+      botones.appendChild(boton('A asunto', function () { I.cerrarNota(); pasarAAsunto(n); }));
     } else {
-      botones.appendChild(boton('Devolver', function () {
-        cambiar(function (lista) {
-          lista.forEach(function (x) {
-            if (x.id !== n.id) return;
-            x.hecha = false; x.hechaPor = ''; x.hechaEl = '';
-          });
-          return lista;
-        });
-      }));
+      botones.appendChild(boton('Devolver', function () { I.cerrarNota(); I.devolverNota(n); }));
     }
 
     botones.appendChild(boton('Borrar', function () { borrarNota(n); }));

@@ -74,6 +74,19 @@
         color: 'azul', autor: App.E.usuario || 'Revisor', creado: U.ahora(),
         para: '', privada: false, hecha: false, hechaPor: '', hechaEl: ''
       });
+      /* Fila 815: una nota de ayer, una antigua (de otro día) y una larga (de más de tres renglones),
+         para ver «quién y cuándo» y el corte con «…». */
+      var hace = function (dias) { return new Date(Date.now() - dias * 86400000).toISOString(); };
+      lista.push({
+        id: U.nuevoId('n'), texto: 'Pedir a la Delegación el certificado de la ruta escolar de las dos líneas de transporte del instituto, con los horarios de cada parada y el nombre de quien nos lo envía, para adjuntarlo al expediente de la subvención del curso. Acordarse de que el plazo termina a final de mes y de mandarlo antes por correo a Jefatura de Estudios, que lo necesita para el claustro.',
+        color: 'verde', autor: 'Diego', creado: hace(1),
+        para: '', privada: false, hecha: false, hechaPor: '', hechaEl: ''
+      });
+      lista.push({
+        id: U.nuevoId('n'), texto: 'Revisar el armario de las llaves de los laboratorios.',
+        color: 'rosa', autor: 'Francisco', creado: hace(9),
+        para: '', privada: false, hecha: false, hechaPor: '', hechaEl: ''
+      });
       /* Fila 372 (avisos a hora fija): una nota compartida con hora dos minutos
          después de cargar la demo y «a la hora justa», y otra de ayer ya pasada y
          sin atender (da la ventana con «era a las 9:30» al entrar). Solo con

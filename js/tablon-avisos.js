@@ -13,6 +13,11 @@
      (`atendido`, con el momento al que respondía) y, siempre, en este
      ordenador. Sin nombre o en solo consulta, solo en este ordenador.
    - «Recordar» se guarda en este ordenador (localStorage).
+   - Fila 815: a la vez que la ventana sale un aviso de Windows (la API
+     `Notification` del navegador), para verlo aunque se esté en otra
+     pestaña u otro programa. El permiso se pide una sola vez, al pegar
+     o guardar la primera nota con hora (`pedirPermiso`). Pulsarlo lleva
+     a la pestaña de la app; «Entendido» o «Recordar» lo cierran.
    Se carga detrás de js/tablon-hora.js.
    ============================================================ */
 (function () {
@@ -28,6 +33,7 @@
   var tituloAntes = null;
   var comprobando = false;
   var contexto = null;         /* el audio, solo si ya se ha pulsado algo en la página */
+  var notificacion = null;     /* el aviso de Windows de la ventana que hay abierta */
 
   function ahora() { return reloj ? reloj() : new Date(); }
 
@@ -154,10 +160,49 @@
     if (tituloAntes === null) tituloAntes = document.title;
     if (document.title.indexOf('🔔 ') !== 0) document.title = '🔔 ' + document.title;
     sonar();
+    notificar(n);
     entendido.focus();
   }
 
+  /* ---------- el aviso de Windows (fila 815) ---------- */
+
+  function hayNotificaciones() { return typeof Notification !== 'undefined'; }
+
+  /* Se llama en el gesto de pegar (o guardar) una nota con hora; solo si el navegador aún no ha respondido. */
+  function pedirPermiso() {
+    try {
+      if (!hayNotificaciones() || Notification.permission !== 'default') return;
+      var r = Notification.requestPermission();
+      if (r && r.then) r.then(function () {}, function () {});
+    } catch (e) { /* sin permiso, solo la ventana de dentro de la app */ }
+  }
+
+  function notificar(n) {
+    quitarNotificacion();
+    try {
+      if (!hayNotificaciones() || Notification.permission !== 'granted') return;
+      var aviso = new Notification('Aviso del tablón', {
+        body: n.texto,
+        /* Mismo `tag` en dos pestañas: el segundo aviso sustituye al primero, no se repite. */
+        tag: 'tablon-' + n.id + '-' + Tablon.claveAviso(n),
+        requireInteraction: true
+      });
+      aviso.onclick = function () {
+        try { window.focus(); } catch (e) { /* ya está delante */ }
+        try { aviso.close(); } catch (e) { /* ya cerrado */ }
+      };
+      notificacion = aviso;
+    } catch (e) { notificacion = null; }
+  }
+
+  function quitarNotificacion() {
+    if (!notificacion) return;
+    try { notificacion.close(); } catch (e) { /* ya cerrado */ }
+    notificacion = null;
+  }
+
   function cerrar() {
+    quitarNotificacion();
     if (ventana && ventana.parentNode) ventana.parentNode.removeChild(ventana);
     ventana = null;
     if (document.title.indexOf('🔔 ') === 0) document.title = document.title.slice(3);
@@ -239,6 +284,7 @@
 
   window.TablonAvisos = {
     revisar: revisar,
+    pedirPermiso: pedirPermiso,
     ahora: ahora,
     abierto: function () { return !!ventana; },
     _interno: { ponerReloj: function (f) { reloj = f; }, tocan: tocan }

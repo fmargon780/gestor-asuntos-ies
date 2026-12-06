@@ -14,61 +14,81 @@ var TablonCompactoNucleo = TablonCompactoNucleo || {};
   function alternarTodas() { return I.alternarTodas.apply(this, arguments); }
   function pintar() { return I.pintar.apply(this, arguments); }
   function marcarHecha() { return I.marcarHecha.apply(this, arguments); }
-  function borrarNota() { return I.borrarNota.apply(this, arguments); }
-  function papel() { return I.papel.apply(this, arguments); }
-  function boton() { return I.boton.apply(this, arguments); }
-  function pasarAAsunto() { return I.pasarAAsunto.apply(this, arguments); }
 
   /* ---------- cada fila compacta ----------
 
-     Una línea: color a la izquierda, texto cortado con «…»
-     (css/tablon.css), y el menú de siempre (⋮) con las mismas cuatro
-     acciones que llevaba cada "papel" entero. Pulsar la fila, fuera del
-     menú, abre el mismo menú (no hay sitio para tenerlas siempre a la
-     vista, como pide el encargo). */
+     Fila 815 (docs/815-TABLON-MAS-COMODO.md): delante, una casilla («Hecha»,
+     con un clic); el texto, hasta tres renglones (css/tablon.css) y, debajo,
+     en pequeño, quién la escribió y cuándo. Pulsar la nota la abre entera
+     en su cuadro (js/tablon-nota-abierta.js), con «Hecha», «Cambiar»,
+     «A asunto» y «Borrar» a la vista: ya no hay menú ⋮. */
   function filaCompacta(n) {
     var fila = document.createElement('div');
-    fila.className = 'tablon-fila-compacta color-' + n.color;
+    fila.className = 'tablon-fila-compacta color-' + n.color + (n.hecha ? ' tablon-fila-hecha' : '');
     fila.dataset.nota = n.id;
+    fila.tabIndex = 0;
+    fila.setAttribute('role', 'button');
+    fila.setAttribute('aria-label', 'Abrir la nota: ' + String(n.texto).replace(/\s+/g, ' ').slice(0, 60));
 
-    if (n.para) {
-      var u = urgencia(n);
-      var marca = document.createElement('span');
-      marca.className = 'tablon-fila-compacta-fecha' + (u === 0 ? ' papel-atrasada' : (u === 1 ? ' papel-hoy' : ''));
-      marca.textContent = u === 0 ? 'Atrasada' : (u === 1 ? 'Hoy' : legible(n.para));
-      /* Fila 372: con hora, relojito y hora; pasada, en gris y sin «Atrasada». */
-      if (n.hora) {
-        marca.textContent = TablonHora.marca(n);
-        marca.className = 'tablon-fila-compacta-fecha' + (TablonHora.pasada(n) ? ' tablon-pasada' : (u === 1 ? ' papel-hoy' : ''));
+    var casilla = document.createElement('input');
+    casilla.type = 'checkbox';
+    casilla.className = 'tablon-fila-compacta-casilla';
+    casilla.checked = !!n.hecha;
+    casilla.title = n.hecha ? 'Hecha: pulsa para devolverla al tablón' : 'Hecha';
+    casilla.setAttribute('aria-label', n.hecha ? 'Hecha (devolverla al tablón)' : 'Hecha');
+    casilla.onchange = function () { if (casilla.checked) marcarHecha(n); else I.devolverNota(n); };
+    fila.appendChild(casilla);
+
+    var cuerpo = document.createElement('div');
+    cuerpo.className = 'tablon-fila-compacta-cuerpo';
+
+    if (n.para || n.privada) {
+      var cab = document.createElement('div');
+      cab.className = 'tablon-fila-compacta-cab';
+      if (n.para) {
+        var u = urgencia(n);
+        var marca = document.createElement('span');
+        marca.className = 'tablon-fila-compacta-fecha' + (u === 0 ? ' papel-atrasada' : (u === 1 ? ' papel-hoy' : ''));
+        marca.textContent = u === 0 ? 'Atrasada' : (u === 1 ? 'Hoy' : legible(n.para));
+        /* Fila 372: con hora, relojito y hora; pasada, en gris y sin «Atrasada». */
+        if (n.hora) {
+          marca.textContent = TablonHora.marca(n);
+          marca.className = 'tablon-fila-compacta-fecha' + (TablonHora.pasada(n) ? ' tablon-pasada' : (u === 1 ? ' papel-hoy' : ''));
+        }
+        cab.appendChild(marca);
       }
-      fila.appendChild(marca);
-    }
-    if (n.privada) {
-      var candado = document.createElement('span');
-      candado.className = 'tablon-fila-compacta-privada';
-      candado.setAttribute('data-ayuda-clave', 'solo-para-mi');
-      candado.textContent = '🔒';
-      fila.appendChild(candado);
+      if (n.privada) {
+        var candado = document.createElement('span');
+        candado.className = 'tablon-fila-compacta-privada';
+        candado.setAttribute('data-ayuda-clave', 'solo-para-mi');
+        candado.textContent = '🔒';
+        cab.appendChild(candado);
+      }
+      cuerpo.appendChild(cab);
     }
 
-    var texto = document.createElement('span');
+    var texto = document.createElement('div');
     texto.className = 'tablon-fila-compacta-texto';
     texto.textContent = n.texto;
-    texto.title = n.texto;
-    fila.appendChild(texto);
+    cuerpo.appendChild(texto);
 
-    var menu = U.menuDeAcciones([
-      boton('Hecha', function () { marcarHecha(n); }, true),
-      boton('Cambiar', function () { I.S.editando = n.id; alternarTodas(); }),
-      boton('A asunto', function () { pasarAAsunto(n); }),
-      boton('Borrar', function () { borrarNota(n); })
-    ]);
-    fila.appendChild(menu);
+    var quien = I.cuandoTexto(n);
+    if (quien) {
+      var pie = document.createElement('div');
+      pie.className = 'tablon-fila-compacta-quien';
+      pie.textContent = quien;
+      cuerpo.appendChild(pie);
+    }
+    fila.appendChild(cuerpo);
 
     fila.onclick = function (ev) {
-      if (ev.target.closest('button, .fila-menu-envoltorio')) return;
-      var btn = menu.querySelector('.fila-menu-btn');
-      if (btn) btn.click();
+      if (ev.target.closest('input, button, label')) return;
+      I.abrirNota(n.id);
+    };
+    fila.onkeydown = function (ev) {
+      if (ev.target !== fila || (ev.key !== 'Enter' && ev.key !== ' ')) return;
+      ev.preventDefault();
+      I.abrirNota(n.id);
     };
     return fila;
   }
@@ -101,7 +121,7 @@ var TablonCompactoNucleo = TablonCompactoNucleo || {};
       vacio.textContent = 'Sin notas pendientes.';
       ov.appendChild(vacio);
     } else {
-      pendientes.forEach(function (n) { ov.appendChild(papel(n)); });
+      pendientes.forEach(function (n) { ov.appendChild(filaCompacta(n)); });
     }
 
     if (hechas.length) {
@@ -114,7 +134,7 @@ var TablonCompactoNucleo = TablonCompactoNucleo || {};
       ver.onclick = function () { I.S.verHechas = !I.S.verHechas; pintar(); };
       ov.appendChild(ver);
       if (I.S.verHechas) {
-        hechas.slice().reverse().forEach(function (n) { ov.appendChild(papel(n)); });
+        hechas.slice().reverse().forEach(function (n) { ov.appendChild(filaCompacta(n)); });
       }
     }
     return ov;

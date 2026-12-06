@@ -39,13 +39,6 @@ var TablonCompactoNucleo = TablonCompactoNucleo || {};
      nada hacia abajo. */
   var TOPE_COMPACTO = 3;
 
-  /* Si el campo de la nota nueva está abierto de verdad (con foco, o
-     con algo ya escrito o con fecha puesta), o si se ha pulsado para
-     abrirlo (`I.S.notaAbierta`): entonces se ven también el resto de
-     opciones (colores, fecha, "Solo para mí", "Pegar la nota"). Cerrado,
-     es solo el campo de una línea con su placeholder. */
-  I.S.notaAbierta = false;
-
   /* La lista entera, por encima de la página. */
   I.S.verTodas = false;
   I.S.cerrarOverlaySiFuera = null, I.S.cerrarOverlayConEscape = null;
@@ -68,9 +61,14 @@ var TablonCompactoNucleo = TablonCompactoNucleo || {};
   }
   I.S.cerrarOverlaySiFuera = function (e) {
     var ov = document.querySelector('.tablon-overlay');
-    if (ov && !ov.contains(e.target)) alternarTodas();
+    if (!ov || ov.contains(e.target)) return;
+    /* Fila 815: el cuadro de una nota abierta (y el de «Borrar») se pulsan sin cerrar la lista de detrás. */
+    if (e.target.closest && e.target.closest('.tablon-nota-fondo, .capa')) return;
+    alternarTodas();
   };
-  I.S.cerrarOverlayConEscape = function (e) { if (e.key === 'Escape') alternarTodas(); };
+  I.S.cerrarOverlayConEscape = function (e) {
+    if (e.key === 'Escape' && !I.S.verNota) alternarTodas();
+  };
 
   /* Lo consulta js/tablon.js antes de releer el fichero en cada vuelta
      de window.Gestor.alRefrescar: mientras se escribe o se edita, el
@@ -79,7 +77,7 @@ var TablonCompactoNucleo = TablonCompactoNucleo || {};
   function ocupado() {
     var campo = $('tablon-texto');
     if (campo && campo === document.activeElement) return true;
-    return !!I.S.editando;
+    return !!I.S.editando || !!I.S.masAbierto;
   }
 
   function pintar() {
@@ -91,11 +89,7 @@ var TablonCompactoNucleo = TablonCompactoNucleo || {};
        se rellena del I.S.borrador guardado en estas variables. */
     var campoTexto = $('tablon-texto');
     var escrito = campoTexto ? campoTexto.value : I.S.borrador;
-    var campoFecha = $('tablon-para');
-    var fechaPuesta = campoFecha ? campoFecha.value : I.S.borradorFecha;
-    var campoHora = $('tablon-hora'), campoAntes = $('tablon-antes');
-    var horaPuesta = campoHora ? campoHora.value : I.S.borradorHora;
-    var antesPuesto = campoAntes ? Number(campoAntes.value) : I.S.borradorAntes;
+    var fechaPuesta = I.S.borradorFecha;
 
     /* Tampoco se pierde el foco ni el cursor: ni del campo de la nota
        nueva, ni del de una nota que se esté cambiando ahora mismo. */
@@ -113,21 +107,21 @@ var TablonCompactoNucleo = TablonCompactoNucleo || {};
     var pendientes = ordenar(mias.filter(function (n) { return !n.hecha; }));
     var hechas = mias.filter(function (n) { return n.hecha; });
 
-    var abierta = I.S.notaAbierta || enNueva || !!escrito || !!fechaPuesta;
-
     /* Plegado: una sola línea. Con algo escrito o una nota en edición no
        se pliega a la fuerza (se perdería el sitio del cursor). */
     if (estaPlegado() && !enNueva && !enEdicion && !escrito && !fechaPuesta && !I.S.editando && !I.S.verTodas) {
       c.className = 'tablon-compacto tablon-cerrado';
       c.innerHTML = '';
       c.appendChild(lineaPlegada(pendientes));
+      I.reanclarMas();
+      I.pintarNotaAbierta();
       return;
     }
 
     c.className = 'tablon-compacto';
     c.innerHTML = '';
     c.appendChild(cabecera(pendientes.length));
-    c.appendChild(formulario(escrito, fechaPuesta, abierta, horaPuesta, antesPuesto));
+    c.appendChild(formulario(escrito));
 
     var fallo = Tablon.fallo();
     if (fallo) {
@@ -154,6 +148,8 @@ var TablonCompactoNucleo = TablonCompactoNucleo || {};
     }
 
     if (I.S.verTodas) c.appendChild(overlayTodas(pendientes, hechas));
+    I.reanclarMas();
+    I.pintarNotaAbierta();
 
     /* Se devuelve el foco y el cursor a donde estaban. */
     if (enNueva) {

@@ -65,7 +65,14 @@
     h.className = 'campo tablon-hora';
     h.setAttribute('data-ayuda-clave', 'a-que-hora-es-si-tiene');
     h.value = hora || '';
-    caja.appendChild(h);
+    /* Fila 815: cada casilla con su nombre. */
+    var etiquetaHora = document.createElement('label');
+    etiquetaHora.className = 'tablon-avisar';
+    var rotuloHora = document.createElement('span');
+    rotuloHora.textContent = 'Hora';
+    etiquetaHora.appendChild(rotuloHora);
+    etiquetaHora.appendChild(h);
+    caja.appendChild(etiquetaHora);
 
     var envoltura = document.createElement('label');
     envoltura.className = 'tablon-avisar';

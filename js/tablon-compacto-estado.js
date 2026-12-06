@@ -17,6 +17,8 @@ var TablonCompactoNucleo = TablonCompactoNucleo || {};
   I.S.editando = '';        /* el id de la nota que se está cambiando */
   I.S.colorElegido = 'amarillo';
   I.S.soloParaMi = false;   /* cómo nacerá la próxima nota */
+  I.S.masAbierto = false;   /* fila 815: el cuadro «Más» de la nota nueva */
+  I.S.verNota = '';         /* fila 815: el id de la nota abierta entera en su cuadro */
 
   /* Lo que se lleva escrito en la nota nueva, guardado aquí (no solo
      en el DOM) para que sobreviva aunque algo de fuera destruya la
@@ -80,10 +82,26 @@ var TablonCompactoNucleo = TablonCompactoNucleo || {};
     return p[2] + '/' + p[1] + '/' + p[0];
   }
 
+  /* Fila 815: «hoy 9:12», «ayer», «27/11» (con año si no es el actual). */
+  function cuandoCorto(iso) {
+    var d = iso ? new Date(iso) : null;
+    if (!d || isNaN(d.getTime())) return '';
+    var hoy = new Date();
+    var mismo = function (a, b) {
+      return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    };
+    if (mismo(d, hoy)) return 'hoy ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+    if (mismo(d, new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 1))) return 'ayer';
+    return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') +
+           (d.getFullYear() === hoy.getFullYear() ? '' : '/' + d.getFullYear());
+  }
+
+  /* Quién la escribió y cuándo: «Diego · hoy 9:12». Sin autor, solo la fecha; sin ninguno, nada. */
   function cuandoTexto(n) {
     var trozos = [];
     if (n.autor) trozos.push(n.autor);
-    if (n.creado) trozos.push(legible(n.creado));
+    var c = cuandoCorto(n.creado);
+    if (c) trozos.push(c);
     return trozos.join(' · ');
   }
 

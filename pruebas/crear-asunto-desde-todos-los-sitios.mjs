@@ -229,7 +229,7 @@ await dejarSucio();
 console.log('--- entrada: el tablón, "A asunto" ---');
 await pagina.click('.pestana[data-pantalla="abiertos"]');
 await pagina.waitForSelector('.tablon-fila-compacta[data-nota="n1"]');
-await pagina.click('.tablon-fila-compacta[data-nota="n1"] .fila-menu-btn');
+await pagina.click('.tablon-fila-compacta[data-nota="n1"] .tablon-fila-compacta-texto');   /* fila 815: la nota se abre entera, con sus botones */
 await pagina.getByRole('button', { name: 'A asunto' }).click();
 await pagina.waitForSelector('#pantalla-nuevo:not(.oculto)');
 await comprobarInvariantes('tablón');
