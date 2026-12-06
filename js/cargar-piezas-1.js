@@ -196,6 +196,10 @@
     'js/asuntos-nuevo-alta.js',
     // Fila 489: el cuadro de los datos de un tercero (Apellidos y Nombre), App.cuadroDeTercero. Solo se usa al ejecutarse.
     'js/tercero-cuadro.js',
+    // Fila 868: lo que lleva de más la ventana de un solicitante (plaza, curso solicitado, DNI, repetidos). Van después de tercero-cuadro.js.
+    'js/alta-solicitante-reglas.js',
+    'js/alta-solicitante-cuadro.js',
+    'js/solicitantes-curso-pasar.js',
     // Fila 489: el cursor salta solo al siguiente hueco de «Nuevo asunto».
     'js/nuevo-siguiente-hueco.js',
     // El buscador de tercero de «Cambiar el asunto» (fila 219): reusa

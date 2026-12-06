@@ -186,6 +186,7 @@ await comprobar('4. nadie con ese nombre', pagina.locator('#ed-tercero-resultado
 
 await pagina.getByRole('button', { name: '+ Dar de alta un solicitante', exact: true }).click();
 await pagina.waitForSelector('#cuadro-titulo:has-text("Dar de alta un solicitante")');
+await pagina.check('#alta-plaza-0');   // fila 868
 await pagina.click('#cuadro-aceptar');   /* el nombre ya viene relleno con lo buscado */
 
 /* El cuadro «Cambiar el asunto» se vuelve a abrir solo, con la recién

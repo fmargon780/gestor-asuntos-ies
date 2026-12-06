@@ -76,6 +76,7 @@ async function darDeAltaAlumno(nombre, id) {
   await pagina.getByRole('button', { name: '+ Dar de alta un solicitante' }).click();
   await pagina.waitForSelector('#capa:not(.oculto)');
   await pagina.fill('#alta-apellidos', nombre);
+  await pagina.check('#alta-plaza-0');   // fila 868
   await pagina.fill('.alta-campo[data-campo="Nº Id. Escolar"]', id);
   await pagina.click('#cuadro-aceptar');
   await pagina.waitForSelector('#tercero-elegido:not(.oculto)');

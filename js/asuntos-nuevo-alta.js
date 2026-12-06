@@ -152,7 +152,12 @@ App.altaTercero = async function (categoria, sugerencia, alDarDeAlta) {
     : 'Dar de alta en ' + categoria;
   var deEntrada = {};
   deEntrada[def.cabecera[0]] = sugerencia || '';
-  var valores = await App.cuadroDeTercero(categoria, deEntrada, titulo);
+  /* Fila 868: «Es esa persona: elegirla» (un Nº de identificación o un documento repetido) la deja elegida, como pulsarla en el buscador. */
+  var elegirExistente = function (p) {
+    if (alDarDeAlta) { alDarDeAlta(p); return; }
+    if (App.E.nuevo.categoria === categoria) { App.fijarTercero(p); App.irAlSiguienteHueco(); }
+  };
+  var valores = await App.cuadroDeTercero(categoria, deEntrada, titulo, null, { alElegirExistente: elegirExistente, propio: '' });
   if (!valores) return;
   var fuente = await Datos.anadirALista(App.E.datos, categoria, valores);
   U.aviso('Dado de alta.', 'bueno');

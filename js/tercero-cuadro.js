@@ -28,6 +28,9 @@ App.unirNombre = function (apellidos, nombre) {
    `opciones.avisarSinComa` (al cambiar los datos de alguien ya guardado):
    si su nombre no tiene coma, avisa dentro del cuadro.
    Devuelve lo escrito, o null si se cancela. */
+/* Fila 868: una categoría puede enganchar su propia ventana (`preparar`, `html`, `abrir`; js/alta-solicitante-cuadro.js). */
+App.GANCHOS_TERCERO = App.GANCHOS_TERCERO || {};
+
 App.cuadroDeTercero = async function (categoria, valores, titulo, botonar, opciones) {
   var def = Datos.LISTAS[categoria];
   if (!def) return null;
@@ -38,7 +41,11 @@ App.cuadroDeTercero = async function (categoria, valores, titulo, botonar, opcio
   var guardado = clavePartida ? (valores[clavePartida] || '') : '';
   var inicial = App.partirNombre(guardado);
 
+  var gancho = App.GANCHOS_TERCERO[categoria] || null;
+  var prep = gancho && gancho.preparar ? await gancho.preparar(valores, opciones) : null;
   var campos = def.cabecera.map(function (c) {
+    var propio = gancho ? gancho.html(c, valores, opciones, prep) : null;
+    if (propio !== null) return propio;
     if (c === clavePartida) {
       return '<div class="alta-partido" style="display:grid;grid-template-columns:3fr 2fr;gap:12px">' +
         '<div><label class="etiqueta" for="alta-apellidos">Apellidos</label>' +
@@ -63,14 +70,23 @@ App.cuadroDeTercero = async function (categoria, valores, titulo, botonar, opcio
   var quitarAvisoDeCaptura = null;
   var promesa = U.preguntar(titulo, aclara + campos, botonar || 'Guardar');
   if (clavePartida) quitarAvisoDeCaptura = enganchar();
+  var enganchado = gancho && gancho.abrir ? gancho.abrir(valores, opciones, prep) : null;
   var ok;
-  try { ok = await promesa; } finally { if (quitarAvisoDeCaptura) quitarAvisoDeCaptura(); }
-  if (!ok) return null;
+  try { ok = await promesa; } finally {
+    if (quitarAvisoDeCaptura) quitarAvisoDeCaptura();
+    if (enganchado) enganchado.cerrar();
+  }
+  if (!ok) {
+    /* «Es esa persona: elegirla» (fila 868): se cierra sin guardar y quien llamó la deja elegida. */
+    if (enganchado && enganchado.elegida && opciones.alElegirExistente) opciones.alElegirExistente(enganchado.elegida);
+    return null;
+  }
 
   var puestos = {};
   Array.prototype.forEach.call(document.querySelectorAll('.alta-campo'), function (i) {
     puestos[i.dataset.campo] = i.value.trim();
   });
+  if (enganchado) enganchado.leer(puestos);
   if (clavePartida) {
     var ap = document.getElementById('alta-apellidos').value;
     var no = document.getElementById('alta-nombre-pila').value;
