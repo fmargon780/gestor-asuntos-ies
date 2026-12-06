@@ -220,6 +220,8 @@ discreto. «Podrían encajar» del cuadro «Guardar en un asunto» pone primero 
 propuesta es errónea: se ve antes de pulsar. Demo: `js/demo/datos-propuesta-de-asunto.js` (Iker con MATRICULA y CERTIFICADO, `demo-correo-4`, `demo-correo-5` con el número de Pablo
 solo en el cuerpo y un PDF suelto de Iker; la bandeja de la demo solo sale con `&latido=hoy`). Prueba `pruebas/propuesta-de-asunto.mjs`.
 
+Fila 869: en «Por clasificar» el número de un asunto **cerrado** (en el nombre del PDF o en su texto) también dice «Es de» con «asunto cerrado», «Reabrir y guardar aquí» y «Guardar sin reabrir»: `SueltoConNumero.delNombre` y el lector (`procesarUno`, que espera a `CerradosReconocer.cargado()`) buscan con `Bandeja.asuntoPorNumeroEnElTexto`, que ya mira los cerrados del índice del ARCHIVO (`js/asuntos-cerrados-reconocer.js`, ver `docs/contexto/CORREO-Y-SENECA.md`). Prueba `pruebas/asuntos-cerrados-reconocer.mjs`.
+
 ### El cuadro de elegir asunto, y "Por clasificar"
 
 El cuadro para escoger un asunto a mano vive en **`js/elegir-asunto.js`** (`window.ElegirAsunto`)

@@ -53,4 +53,12 @@ A la propuesta de Claude (4-dic-2026), con las dos cosas que no había pedido (l
 - Con un correo real a un asunto ya cerrado, que la tarjeta lo reconozca (solo Francisco, en la app real).
 
 ## Revisión y respuestas durante el trabajo
-- (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- Tarea pequeña: sin segundo revisor; la sesión compara lo hecho con la instrucción (5-dic-2026, copia de pruebas en local, `pruebas/asuntos-cerrados-reconocer.mjs`, que sin el cambio falla):
+  - coincide: un correo con el número de un asunto cerrado dice «Es de» ese asunto, «asunto cerrado» y «por el número», con «Reabrir y guardar aquí» (principal) y «Guardar sin reabrir» (en la demostración, el certificado archivado de Sara Ibarra).
+  - coincide: la respuesta con el asunto cambiado se reconoce por el hilo («responde a nuestro correo»); solo con los asuntos que se archiven (o se reconstruya el índice) desde ahora, los de antes solo por número y nombre.
+  - coincide: en «Por clasificar», un PDF con el número del cerrado en el nombre dice «Es de» con «asunto cerrado», «Reabrir y guardar aquí» y «Guardar sin reabrir»; «Crear asunto con él» y «Guardar en un asunto» siguen ahí sin destacar. El lector del texto del PDF espera a que el índice esté leído.
+  - coincide: si encajan un abierto y un cerrado, manda el abierto (en cualquier orden); sin nada que lo nombre, la tarjeta es la de siempre; el número tiene que ir suelto y entero.
+  - coincide: nada se guarda sin pulsar; el índice se lee una sola vez por pintada (`CerradosReconocer`, js/asuntos-cerrados-reconocer.js) y se vuelve a leer solo cuando cambia.
+  - lo que la instrucción no decía y hubo que hacer: «Guardar sin reabrir» sobre un cerrado cuya ficha ya vive en su carpeta dejaba en `asuntos.json` una ficha suelta (solo con notas e hilos); ahora la nota del correo y el hilo se escriben en la `_ficha.json` de su carpeta y en el índice (`js/bandeja-guardar-archivado.js`). Esto arregla también el mismo caso desde «Elegir asunto».
+  - no lo he podido ver: un correo real a un asunto cerrado (solo Francisco, en la app real); por nombre, solo encaja si el asunto del correo lleva el nombre de la carpeta archivada (la fila 648 quita a la persona del nombre al archivar), por número siempre.
+  - la demostración trae ahora `demo-correo-6` y `demo-correo-7` y un PDF suelto más; `pruebas/bandeja-latido.mjs` esperaba solo cinco correos y se ha actualizado.

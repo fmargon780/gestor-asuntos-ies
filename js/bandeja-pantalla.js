@@ -87,6 +87,8 @@ var BandejaPantalla = (function () {
 
     pintarCaja(correos);
     aplicarPlegado();
+    /* Fila 869: los asuntos cerrados se leen una vez; cuando llegan, se pinta otra vez con ellos. */
+    if (n > 0 && window.CerradosReconocer) CerradosReconocer.asegurar(pintar);
   }
 
   function pintarCaja(correos) {
