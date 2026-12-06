@@ -30,15 +30,17 @@
     return lista.filter(function (x) { return x.actual; }).concat(lista.filter(function (x) { return !x.actual; }));
   }
 
+  window.Llamadas.hitosParaElegir = hitosParaElegir;   /* fila 843: la ventana de Inicio las pone al elegir el asunto */
+
   function conDe(p) { return p.nombre + (p.papel ? ' (' + p.papel + ')' : '') + ' · ' + p.telefono; }
 
   window.Llamadas.abrir = async function (a, o) {
     o = o || {};
     var corr = o.corregir ? o.corregir.llamada : null;
-    var S = { sentido: corr ? corr.sentido : (o.cabecera ? 'recibida' : 'emitida'), persona: -1, res: corr && corr.sentido === 'emitida' ? corr.resultado : '',
+    var S = { sentido: corr ? corr.sentido : (o.cabecera || o.sinAsunto ? 'recibida' : 'emitida'), persona: -1, res: corr && corr.sentido === 'emitida' ? corr.resultado : '',
       sel: '', lista: false, hAb: '', tarea: o.tarea || null };
     var personas = [];
-    try { personas = await LlamadasPersonas.personasDe(a); } catch (e) { personas = []; }
+    if (!o.sinAsunto) { try { personas = await LlamadasPersonas.personasDe(a); } catch (e) { personas = []; } }   /* fila 843: desde Inicio no hay asunto: se busca entre todas las personas */
     var hitos = [];
     if (o.cabecera) { try { hitos = await hitosParaElegir(a); } catch (e2) { hitos = []; } }
     if (!corr && S.tarea && S.tarea.g && S.tarea.g.aQuien && LlamadasPersonas.proponerA) S.persona = LlamadasPersonas.proponerA(personas, S.tarea.g.aQuien);   /* fila 659: «A quién» de la tarea */
@@ -130,21 +132,29 @@
       }
       pintar();
 
+      /* La tarea elegida en «¿Es de una tarea?» (desde la cabecera, o desde Inicio una vez elegido el asunto). */
+      function tareaElegida() {
+        var tarea = S.tarea;
+        if ((o.cabecera || o.sinAsunto) && S.sel) {
+          var v = S.sel.split('|'), x = hitos.filter(function (k) { return k.h.id === v[0]; })[0];
+          var g = x && x.tareas.filter(function (t) { return t.id === v[1]; })[0];
+          tarea = g ? { h: x.h, g: g, delActual: x.actual } : null;
+        }
+        return tarea;
+      }
+
       function apuntar() {
+        if (o.llevar && o.resultado && !o.resultado().asunto) { $('ll-falta').textContent = 'Elige el asunto al que va la llamada.'; $('ll-falta').hidden = false; return; }
+        if (o.llevar) { cerrar(Object.assign({ tarea: tareaElegida(), r: null }, o.resultado ? o.resultado() : {})); return; }   /* fila 843: «Llevar a un asunto» */
         var rec = S.sentido === 'recibida', otro = $('ll-otra').value.trim();
         var p = S.persona > -1 ? personas[S.persona] : null;
         var con = p ? conDe(p) : otro;
         var cuando = Llamadas.isoDe($('ll-dia').value, $('ll-hora').value);
         var falta = !cuando ? 'Pon el día y la hora de la llamada.' : !con ? (rec ? 'Di quién ha llamado.' : 'Di a quién has llamado.') : (!rec && !S.res ? 'Di si has hablado o no contesta.' : '');
         if (falta) { $('ll-falta').textContent = falta; $('ll-falta').hidden = false; return; }
-        var tarea = S.tarea;
-        if (o.cabecera && S.sel) {
-          var v = S.sel.split('|'), x = hitos.filter(function (k) { return k.h.id === v[0]; })[0];
-          var g = x && x.tareas.filter(function (t) { return t.id === v[1]; })[0];
-          tarea = g ? { h: x.h, g: g, delActual: x.actual } : null;
-        }
-        cerrar({ tarea: tarea, r: { sentido: S.sentido, con: con, persona: p ? p.nombre : '', telefono: p ? p.telefono : '', resultado: rec ? 'si' : S.res,
-          comentario: $('ll-com').value.trim(), cuando: cuando } });
+        var tarea = tareaElegida();
+        cerrar(Object.assign({ tarea: tarea, r: { sentido: S.sentido, con: con, persona: p ? p.nombre : '', telefono: p ? p.telefono : '', resultado: rec ? 'si' : S.res,
+          comentario: $('ll-com').value.trim(), cuando: cuando } }, o.resultado ? o.resultado() : {}));
       }
 
       capa.addEventListener('click', function (ev) {
@@ -174,6 +184,8 @@
       capa.addEventListener('keydown', function (ev) {
         if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.dataset && ev.target.dataset.per !== undefined) { ev.preventDefault(); ev.target.click(); }
       });
+      /* Fila 843: desde Inicio (sin asunto) la ventana se completa por aquí: la casilla de personas, la del asunto y las tareas. */
+      if (o.montar) o.montar({ capa: capa, S: S, personas: personas, hitos: hitos, pintar: pintar, $: $, cerrar: cerrar, textoTarea: textoTarea });
       var primero = capa.querySelector('input[name="ll-sentido"]:checked') || $('ll-no');
       primero.focus();
     });

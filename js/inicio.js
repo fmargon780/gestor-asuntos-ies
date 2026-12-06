@@ -84,6 +84,12 @@
     return window.Encargos ? Encargos.sinAtender().filter(function (e) { return coincideTexto(texto, [e.texto, e.de]); }).length : 0;
   }
 
+  /* Fila 843: las llamadas apuntadas desde Inicio que aún no están en ningún asunto. */
+  function contarLlamadas(texto) {
+    if (!window.LlamadasSinAsunto || LlamadasSinAsunto.directivo()) return 0;
+    return LlamadasSinAsunto.porClasificar().filter(function (l) { return coincideTexto(texto, [l.llamada.con, l.llamada.comentario]); }).length;
+  }
+
   function trozoHaLlegado(n, singular, plural, soloQue, resaltar) {
     if (!n) return null;
     var b = document.createElement('button');
@@ -101,10 +107,11 @@
     var nCorreos = contarCorreos(texto);
     var nSueltos = contarSueltos(texto);
     var nEncargos = contarEncargos(texto);
+    var nLlamadas = contarLlamadas(texto);
     var hayNuevos = Object.keys(App.E.reciales || {}).length > 0;
 
     caja.innerHTML = '';
-    if (!nCorreos && !nSueltos && !nEncargos) {
+    if (!nCorreos && !nSueltos && !nEncargos && !nLlamadas) {
       caja.innerHTML = '<span class="inicio-ha-llegado-vacio">No ha llegado nada.</span>';
       /* Si #zona-clasificar está a la vista con un filtro puesto (se ha
          llegado desde uno de los dos enlaces y, mientras tanto, ha
@@ -121,7 +128,8 @@
     var trozos = [
       trozoHaLlegado(nCorreos, 'correo', 'correos', 'correos', false),
       trozoHaLlegado(nSueltos, 'documento por clasificar', 'documentos por clasificar', 'documentos', hayNuevos),
-      trozoHaLlegado(nEncargos, 'encargo', 'encargos', 'encargos', true)   /* fila 289: resaltado, solo cuenta los sin atender */
+      trozoHaLlegado(nEncargos, 'encargo', 'encargos', 'encargos', true),   /* fila 289: resaltado, solo cuenta los sin atender */
+      trozoHaLlegado(nLlamadas, 'llamada por clasificar', 'llamadas por clasificar', 'llamadas', false)   /* fila 843 */
     ].filter(Boolean);
 
     trozos.forEach(function (trozo, i) {

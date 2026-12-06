@@ -37,6 +37,8 @@ document.write(`<div id="aplicacion" class="oculto">
              justo detrás del <h2>) y el buscador. js/tablon.js cuelga
              #tablon aquí dentro. -->
         <div id="inicio-tablon-hueco" class="inicio-tablon-hueco"></div>
+        <!-- Fila 843: el botón «Apuntar llamada» (js/llamadas-inicio.js), junto al tablón. -->
+        <div id="inicio-llamada-hueco" class="inicio-llamada-hueco"></div>
         <div class="acciones">
           <input id="buscar-abiertos" class="campo"
                  placeholder="Buscar en todos los asuntos abiertos: nombre, tipo o tercero">
@@ -211,6 +213,8 @@ document.write(`<div id="aplicacion" class="oculto">
              elementos nacen aquí, ya no los crea JavaScript. -->
         <!-- Fila 289: los encargos de los directivos, arriba (js/encargos-llegada.js). -->
         <div id="zona-encargos" class="oculto"></div>
+        <!-- Fila 843: las llamadas apuntadas desde Inicio sin asunto (js/llamadas-sin-asunto-pantalla.js). -->
+        <div id="zona-llamadas" class="oculto"></div>
 
         <div id="correos-sin-clasificar" class="oculto">
           <button type="button" id="btn-correos-sin-clasificar" class="boton" aria-expanded="false">
