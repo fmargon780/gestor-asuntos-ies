@@ -199,9 +199,15 @@ var Papelera = (function () {
      la carpeta entera va a la papelera, con su _ficha.json dentro, y se
      apunta de dónde venía (categoría, tercero, ruta) para poder
      devolverla a su sitio. `entrada` es la del índice del ARCHIVO. */
-  async function mandarArchivado(entrada) {
+  async function mandarArchivado(entrada, autorizacion) {
     var sitio = window.IndiceArchivo ? await IndiceArchivo.resolverHandle(entrada) : null;
     if (!sitio) throw new Error('No encuentro su carpeta en el ARCHIVO.');
+    /* Fila 845: la autorización de la Comisión de Valoración se apunta en su ficha (que viaja con la carpeta). */
+    if (autorizacion && window.FichaArchivo) {
+      var fichaCarpeta = (await FichaArchivo.leer(sitio.handle)) || {};
+      fichaCarpeta.eliminacionAutorizada = autorizacion;
+      await FichaArchivo.escribir(sitio.handle, fichaCarpeta);
+    }
     var pap = await carpetaPapelera();
     var nombreSub = marcaDeTiempo() + ' ' + entrada.nombre;
     var ficha = {
@@ -211,6 +217,7 @@ var Papelera = (function () {
       datos: { entrada: JSON.parse(JSON.stringify(entrada)) },
       quien: quienSoy(), cuando: U.ahora()
     };
+    if (autorizacion) ficha.eliminacionAutorizada = autorizacion;
     await cambiar(function (l) { l.unshift(ficha); return l; });
     try {
       await Carpetas.trasladar(sitio.padre, entrada.nombre, pap, nombreSub);

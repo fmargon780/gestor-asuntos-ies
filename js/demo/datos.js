@@ -112,6 +112,7 @@
     if (window.Demo.grande) Demo.grande.resumen = await Demo.grande.construirAsuntos({ tipos: tipos, crearAsunto: crearAsunto, archivar: I.archivarDeMentira, hace: hace });   /* fila 711 */
     var sinCarpeta = await crearFichaSinCarpeta(tipos);   /* fila 288: «Problemas» tiene algo que enseñar */
     if (window.Demo.problemas) await Demo.problemas.construir(tipos, sinCarpeta);   /* fila 291: y más (js/demo/datos-problemas.js) */
+    if (window.Demo.plazoConservacion) { try { await Demo.plazoConservacion.construir({ crearTipoConGuia: crearTipoConGuia, hace: hace }); } catch (e) { console.warn('demo plazo', e); } }   /* fila 845: cuatro asuntos cerrados con tipos con y sin tabla de valoración */
     await crearTablon();
     await crearPapelera();
     await crearSueltos();
@@ -133,6 +134,7 @@
     if (window.Demo.cambioCentro) await Demo.cambioCentro.alAcabar();   /* fila 809: el expediente de cambio de centro y sus asuntos */
     /* Fila 285: ya recargado, la pasada que coloca el PDF sellado (sale «1 listos para enviar»). */
     if (window.Gestor && Gestor.recargar) await Gestor.recargar();
+    if (window.Demo.plazoConservacion) { try { await Demo.plazoConservacion.alAcabar(); } catch (e) { /* sin esta demostración */ } }   /* fila 845: ?plazo=1 */
     if (window.Demo.libros) await Demo.libros.construir();   /* fila 501: ?libros=1 */
     if (window.Demo.copiaAlumnado) await Demo.copiaAlumnado.construir();   /* fila 324: ?copiaalumnado= (al final: «Problemas» envejece el RegAlum) */
     if (window.Demo.tutor) await Demo.tutor.alAcabar();   /* fila 299: «Informar al tutor/a» (antes que la pasada de abajo, para no coincidir con ella) */
