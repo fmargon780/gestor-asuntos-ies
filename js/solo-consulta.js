@@ -210,10 +210,10 @@ window.SoloConsulta = (function () {
      1. controles concretos; 2. todas las cajas y desplegables de pantallas donde solo se
      cambia (Nuevo asunto, Ajustes, Herramientas, tablón); 3. cualquier botón cuyo
      texto sea una acción que cambia algo. */
-  var CONCRETOS = ['.pestana[data-pantalla="nuevo"]', '#btn-nuevo-asunto', '#tablon-texto', '#tablon-para'].join(',');
-  var CAJAS = ['#pantalla-nuevo', '#pantalla-ajustes', '#pantalla-tipo-asunto', '#pantalla-herramientas', '#tablon']
+  var CONCRETOS = ['.pestana[data-pantalla="nuevo"]', '#btn-nuevo-asunto', '#tablon-texto', '#tablon-para', '#tablon-mas'].join(',');
+  var CAJAS = ['#pantalla-nuevo', '#pantalla-ajustes', '#pantalla-tipo-asunto', '#pantalla-herramientas', '#tablon', '#tablon-mas-panel', '#tablon-nota-fondo']
     .map(function (x) { return x + ' input, ' + x + ' select, ' + x + ' textarea'; }).join(',');
-  var ACCION = /^(\+ ?)?(Archivar|Pasar a Por liquidar|Liquidar|Guardar|Guardar aquí|Guardar en un asunto|Guardar PDF|Crear|Crear asunto con él|Crear el asunto|Borrar|Quitar|Cambiar el nombre|Reabrir|Enviar|Enviar estado|Añadir|Anotar|Marcar|Publicar|Restaurar|Traer|Importar|Subir|Vaciar|Duplicar|Renombrar|Probar|Arreglarlo|Actualizar|Nuevo asunto|Nuevo asunto para esta persona|Tomar el mando|Hecha$|A asunto$|Separar|Unir$|Sacar páginas|Ajustar tamaño|Repartir entre terceros|Repartir ficheros entre terceros|Cambiar$|Cambiar los datos|Dar de alta|Devolver|Nueva plantilla|Unir con otro tipo|Unir con él|Convertir en plantilla|Cambiar la guía|No son el mismo)/i;
+  var ACCION = /^(\+ ?)?(Archivar|Pasar a Por liquidar|Liquidar|Guardar|Guardar aquí|Guardar en un asunto|Guardar PDF|Crear|Crear asunto con él|Crear el asunto|Borrar|Quitar|Cambiar el nombre|Reabrir|Enviar|Enviar estado|Añadir|Anotar|Marcar|Publicar|Restaurar|Traer|Importar|Subir|Vaciar|Duplicar|Renombrar|Probar|Arreglarlo|Actualizar|Nuevo asunto|Nuevo asunto para esta persona|Tomar el mando|Hecha$|Pegar la nota$|A asunto$|Separar|Unir$|Sacar páginas|Ajustar tamaño|Repartir entre terceros|Repartir ficheros entre terceros|Cambiar$|Cambiar los datos|Dar de alta|Devolver|Nueva plantilla|Unir con otro tipo|Unir con él|Convertir en plantilla|Cambiar la guía|No son el mismo)/i;
   /* Lo que se queda encendido aunque caiga en algo de arriba. */
   var DEJAR = ['#ajustes-solo-consulta', '#franja-solo-consulta-quitar', '#cuadro-cancelar', '#cuadro-aceptar',
     '[data-solo-lectura]', '.ficha-menu-boton', '#ficha-volver', '.boton-volver',

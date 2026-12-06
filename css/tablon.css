@@ -18,14 +18,16 @@
 .tablon-titulo { font-weight: 600; font-size: 13.5px; }
 .tablon-cabecera .cuenta-lista { font-size: 12px; }
 
-/* ---------- escribir una nota: una línea cerrada, se abre con el
-   resto al pulsarla (js/tablon-compacto.js, `formulario`) ---------- */
+/* ---------- escribir una nota: una línea, con «Más» al final; lo demás
+   está en un cuadro flotante (fila 815, js/tablon-mas.js) ---------- */
 
+.tablon-linea { display: flex; align-items: flex-start; gap: 6px; }
 .tablon-nueva textarea {
-  width: 100%; resize: none; font-size: 13px;
-  padding: 5px 8px;
+  flex: 1 1 auto; min-width: 0; resize: none; font-size: 13px;
+  padding: 5px 8px; line-height: 1.35;
 }
-.tablon-nueva-abierta textarea { resize: vertical; }
+.tablon-mas { flex: 0 0 auto; padding: 4px 10px; font-size: 12.5px; }
+.tablon-mas.con-datos::after { content: ' •'; color: var(--azul); }
 .tablon-fila {
   display: flex; align-items: center; justify-content: space-between;
   gap: 8px; margin-top: 6px;
@@ -51,10 +53,10 @@
    «…», con el menú de siempre a la derecha ---------- */
 
 .tablon-fila-compacta {
-  display: flex; align-items: center; gap: 6px;
-  padding: 4px 2px; margin-top: 2px;
+  display: flex; align-items: flex-start; gap: 7px;
+  padding: 4px 4px 4px 6px; margin-top: 3px;
   border-left: 3px solid; border-radius: 3px;
-  padding-left: 6px; cursor: pointer;
+  cursor: pointer;
   font-size: 12.5px;
 }
 .tablon-fila-compacta.color-amarillo { border-color: #e3d074; }
@@ -62,17 +64,23 @@
 .tablon-fila-compacta.color-verde    { border-color: #a7d8b8; }
 .tablon-fila-compacta.color-rosa     { border-color: #f0b8c8; }
 .tablon-fila-compacta:hover { background: var(--fondo-hover, #f6f9fc); }
+.tablon-fila-compacta-casilla { flex: 0 0 auto; width: 15px; height: 15px; margin: 2px 0 0; cursor: pointer; }
+.tablon-fila-compacta-cuerpo { flex: 1 1 auto; min-width: 0; }
+.tablon-fila-compacta-cab { display: flex; align-items: center; gap: 6px; }
+/* Hasta tres renglones; lo que no cabe se corta con «…». */
 .tablon-fila-compacta-texto {
-  flex: 1 1 auto; min-width: 0;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+  overflow: hidden; overflow-wrap: anywhere; white-space: pre-line;
+  line-height: 1.35;
 }
+.tablon-fila-compacta-quien { margin-top: 1px; font-size: 11px; color: var(--tinta-suave); }
+.tablon-fila-hecha .tablon-fila-compacta-texto { text-decoration: line-through; opacity: .65; }
 .tablon-fila-compacta-fecha {
   flex: 0 0 auto; font-size: 11px; font-weight: 600; color: var(--tinta-suave);
 }
 .tablon-fila-compacta-fecha.papel-hoy { color: var(--azul); background: none; border-color: transparent; }
-.tablon-fila-compacta-fecha.papel-atrasada { color: var(--rojo-linea, #a4302a); }
+.tablon-fila-compacta-fecha.papel-atrasada { color: var(--rojo-linea, #a4302a); background: none; border-color: transparent; }
 .tablon-fila-compacta-privada { flex: 0 0 auto; font-size: 11px; }
-.tablon-fila-compacta .fila-menu-btn { background: none; border: 0; box-shadow: none; padding: 2px 4px; }
 
 /* ---------- la lista entera, por encima de la página ("y N más" /
    "Ver las hechas"; fila 212, apartado 3) ---------- */
@@ -208,3 +216,45 @@
 .tablon-aviso-era { color: var(--rojo-linea, #a4302a); font-weight: 600; }
 .tablon-aviso-mas { margin-top: 8px; font-size: 12.5px; color: var(--tinta-suave); }
 .tablon-aviso-botones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; justify-content: flex-end; }
+
+
+/* ---------- fila 815: el cuadro «Más» y la nota abierta entera ----------
+   Los dos cuelgan de <body> y flotan por encima de la página (z-index 45: por debajo de los cuadros
+   de pregunta, .capa, 50, y de la ventana del aviso, 9000). */
+
+.tablon-mas-panel {
+  position: fixed; z-index: 45; box-sizing: border-box;
+  width: 300px; max-width: calc(100vw - 16px);
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio);
+  box-shadow: 0 8px 24px rgba(20, 30, 45, .22);
+  padding: 12px 14px 14px;
+}
+.tablon-mas-campos { display: flex; flex-direction: column; gap: 9px; }
+.tablon-mas-campo {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 12.5px; color: var(--tinta-suave);
+}
+.tablon-mas-campos .tablon-fila-hora { margin-top: 0; flex-wrap: wrap; gap: 10px; }
+.tablon-mas-campos .tablon-solo-mia { margin-top: 0; }
+.tablon-mas-windows { font-size: 12px; color: var(--tinta-suave); opacity: .85; }
+.tablon-mas-windows[hidden] { display: none; }
+.tablon-mas-panel .tablon-pegar { margin-top: 12px; }
+
+.tablon-nota-fondo {
+  position: fixed; inset: 0; z-index: 45;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 90px 16px 16px; box-sizing: border-box;
+  background: rgba(20, 30, 45, .25);
+}
+.tablon-nota-caja {
+  position: relative; box-sizing: border-box;
+  width: 440px; max-width: 100%; max-height: calc(100vh - 120px); overflow-y: auto;
+  background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio);
+  box-shadow: 0 12px 36px rgba(20, 30, 45, .3);
+  padding: 30px 14px 14px;
+}
+.tablon-nota-cerrar { position: absolute; top: 6px; right: 8px; }
+.tablon-nota-caja .papel { margin-bottom: 0; }
+.tablon-nota-caja .papel > textarea.campo { width: 100%; box-sizing: border-box; margin-bottom: 8px; }
+.tablon-nota-caja .tablon-mas-campo { color: #6b6650; }

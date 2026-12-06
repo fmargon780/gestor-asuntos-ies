@@ -210,7 +210,7 @@ await pagina.waitForTimeout(100);
 await comprobar('lo escrito sigue ahí tras dos repintados seguidos',
   pagina.inputValue('#tablon-texto'), 'Llamar al director');
 
-await pagina.click('.tablon-pegar');
+await pagina.press('#tablon-texto', 'Enter');   /* fila 815: Intro pega la nota */
 await pagina.waitForTimeout(400);
 await comprobar('la nota queda pegada, en la fila compacta',
   pagina.locator('#tablon .tablon-fila-compacta-texto').first().textContent(), 'Llamar al director');

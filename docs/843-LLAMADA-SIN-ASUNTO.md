@@ -121,4 +121,4 @@ Lo demás de la fila 639 no cambia: los botones del teléfono de la cabecera del
 
 ## Revisión y respuestas durante el trabajo
 
-- (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (6-dic-2026) Revisor local: APROBADA a la primera, los 18 puntos y las 3 fijas BIEN. No visto: un perfil directivo real (solo con la clase `perfil-directivo`). Avisos suyos: «Llevar a un asunto» con una llamada de texto libre abre con la lista de asuntos vacía hasta escribir; en A26-0045 la llamada con tarea no sale bajo la fila de la tarea (pasa igual desde la cabecera, fila 639). Decisión de la sesión: «Quién ha llamado» muestra los tutores legales juntando sus dos entradas (RegAlum y datos guardados); sin la relación (madre/padre) dice «tutor/a legal de …».

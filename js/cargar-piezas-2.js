@@ -253,6 +253,9 @@
     'js/tablon-compacto-pintar.js',
     'js/tablon-compacto-lista.js',
     'js/tablon-compacto-formulario.js',
+    // Fila 815: el cuadro «Más» y la nota abierta entera (usan I.COLORES del estado y I.papel, de forma perezosa).
+    'js/tablon-mas.js',
+    'js/tablon-nota-abierta.js',
     'js/tablon-compacto.js',
     'js/tablon-hora.js',
     'js/tablon-avisos.js',
