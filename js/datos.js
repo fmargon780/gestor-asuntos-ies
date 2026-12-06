@@ -77,7 +77,7 @@ var Datos = (function () {
     ALUMNADO: { fichero: 'solicitantes.csv',
                 cabecera: ['Nombre', 'Documento de identidad', 'Nº Id. Escolar',
                            'Fecha de nacimiento', 'Teléfono de contacto', 'Correo de contacto',
-                           'Curso de alta'] },
+                           'Curso de alta', 'Plaza para el curso', 'Curso solicitado'] },
     PERSONAL: { fichero: 'personal.csv',
                 cabecera: ['Nombre', 'Documento', 'Puesto', 'Teléfono', 'Correo'] },
     /* El nombre comercial es el rótulo del negocio, que muchas veces no

@@ -61,7 +61,8 @@ await pagina.waitForTimeout(300);
 await pagina.click('#resultados-tercero button');
 await pagina.waitForSelector('#capa:not(.oculto)');
 await pagina.fill('#alta-apellidos', 'Pendiente De Numero, Nora');
-await pagina.fill('.alta-campo[data-campo="Fecha de nacimiento"]', '02/02/2013');
+await pagina.check('#alta-plaza-0');   // fila 868: de marzo a agosto no hay plaza marcada de entrada
+await pagina.fill('.alta-campo[data-campo="Fecha de nacimiento"]', '2013-02-02');
 await pagina.click('#cuadro-aceptar');
 await pagina.waitForTimeout(300);
 /* Fila 173, punto 3: dar de alta deja el tercero elegido, sin tener

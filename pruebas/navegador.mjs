@@ -396,7 +396,8 @@ await comprobar('el cuadro explica para qué es',
   pagina.locator('#cuadro-cuerpo').textContent()
     .then(t => t.indexOf('todavía no está matriculado') !== -1), true);
 await pagina.fill('#alta-apellidos', 'Nuevo Aspirante, Lucas');
-await pagina.fill('.alta-campo[data-campo="Fecha de nacimiento"]', '10/04/2012');
+await pagina.check('#alta-plaza-0');   // fila 868
+await pagina.fill('.alta-campo[data-campo="Fecha de nacimiento"]', '2012-04-10');
 await pagina.click('#cuadro-aceptar');
 await pagina.waitForTimeout(400);
 /* Fila 173, punto 3: dar de alta deja el tercero elegido, sin pulsar
