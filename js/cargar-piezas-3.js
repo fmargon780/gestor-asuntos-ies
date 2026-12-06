@@ -371,6 +371,11 @@
     'js/llamadas-personas.js',
     'js/llamadas-ventana.js',
     'js/llamadas-vista.js',
+    'js/llamadas-sin-asunto.js',   // fila 843: las llamadas apuntadas desde Inicio, sin asunto
+    'js/llamadas-sin-asunto-personas.js',
+    'js/llamadas-sin-asunto-ventana.js',
+    'js/llamadas-sin-asunto-pantalla.js',
+    'js/llamadas-inicio.js',
     'js/asunto-sin-hitos.js',   // fila 699: el asunto como lista de tareas y un panel (usa Hitos y HitoMesa; se carga antes de que se pinte nada)
     'js/asunto-sin-hitos-guia.js',   // fila 701: las tareas de la guía de un tipo «sin hitos» llegan al asunto
     'js/tarea-papel.js',   // fila 703: la tarea de papel (antes de js/asunto-sin-hitos-falta.js)

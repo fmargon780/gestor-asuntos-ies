@@ -66,3 +66,16 @@ summary.ll-cuenta { cursor: pointer; }
 .ficha-generar-enviar { gap: 4px; }
 .ficha-generar-enviar .boton { padding: 6px 8px; font-size: 13px; white-space: nowrap; }
 .ficha-linea1 .ficha-volver-fila { flex: 0 1 auto; min-width: 0; }
+
+/* Fila 843: llamadas sin asunto — el botón de Inicio, la casilla de asunto y la lista de «Por clasificar». */
+.inicio-llamada-hueco { flex: 0 0 auto; display: flex; align-items: center; }
+.ll-asunto-caja { display: flex; gap: 6px; align-items: center; }
+.ll-asunto-caja .campo { flex: 1 1 auto; }
+.ll-asunto-op { display: block; width: 100%; text-align: left; padding: 6px 8px; }
+#zona-llamadas { margin: 0 0 14px; }
+.ll-pc-titulo { margin: 0 0 8px; font-size: 1em; }
+.ll-pc-linea { border: 1px solid var(--linea); border-radius: 6px; padding: 8px 10px; margin: 0 0 6px; background: var(--fondo-tarjeta, #fff); }
+.ll-pc-acciones { margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ll-pc-acciones .registro-menu { margin-left: auto; position: relative; }
+.ll-cuadro.ll-ancha { width: min(900px, 94vw); max-width: none; }
+.ll-ancha .ll-cuerpo { max-height: 60vh; overflow: auto; }

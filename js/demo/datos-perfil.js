@@ -47,6 +47,8 @@
     if (window.Demo.encargos) await Demo.encargos.construir(o, { archivadoJefatura: archivadoJefatura });
     /* 5. Las notas de la Jefa de estudios en dos asuntos (fila 290). */
     if (window.Demo.notas) await Demo.notas.construir(o);
+    /* 6. Las llamadas apuntadas desde Inicio sin asunto (fila 843). */
+    if (window.Demo.llamadasSinAsunto) await Demo.llamadasSinAsunto.construir(o);
   }
 
   window.Demo = window.Demo || {};
