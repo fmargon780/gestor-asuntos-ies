@@ -75,7 +75,11 @@
     if (ficha.clase === 'suelto') return 'Documento suelto';
     if (ficha.clase === 'plantilla-word') return 'Word de una plantilla (antes de poner el membrete)';
     if (ficha.clase === 'asunto') return 'Asunto abierto';
-    if (ficha.clase === 'archivado') return 'Asunto del ARCHIVO (plazo de conservación cumplido)';
+    if (ficha.clase === 'archivado') {
+      var au = ficha.eliminacionAutorizada;   /* fila 845 */
+      return au ? 'Asunto del ARCHIVO · Eliminación autorizada el ' + String(au.dia || '').split('-').reverse().join('/') + ' · ' + (au.ref || '')
+        : 'Asunto del ARCHIVO (plazo de conservación cumplido)';
+    }
     if (ficha.clase === 'tipo') return 'Tipo de asunto';
     if (ficha.clase === 'estado') return 'Estado del asunto';
     if (ficha.clase === 'tipo-documento') return 'Tipo de documento';

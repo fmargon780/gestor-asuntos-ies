@@ -110,20 +110,22 @@ var ProblemasTextos = (function () {
     };
   }
 
-  /* e) Plazo de conservación cumplido: los textos de siempre. `elementos`: [{ nombre, dato, detalle }] */
+  /* e) Plazo de conservación cumplido. `elementos`: [{ nombre, dato, detalle }]. Fila 845: el plazo cuenta desde el fin
+     del trámite, solo avisan los tipos con tabla de valoración y para eliminar hace falta la autorización de la Comisión. */
   function conservacion(elementos) {
     var n = elementos.length;
     return {
-      titulo: n === 1 ? '1 asunto archivado ha cumplido su plazo de conservación'
-        : n + ' asuntos archivados han cumplido su plazo de conservación',
-      que: 'Estos asuntos del ARCHIVO ya han cumplido el plazo de su tipo. Nada se borra solo.',
-      porque: 'Cada tipo de asunto lleva su plazo de conservación, según las tablas de valoración de la Junta de Andalucía.',
+      titulo: n === 1 ? '1 asunto cerrado ha cumplido su plazo de conservación'
+        : n + ' asuntos cerrados han cumplido su plazo de conservación',
+      que: 'Estos asuntos del ARCHIVO ya han cumplido el plazo de su tipo, contado desde el fin del trámite. Nada se borra solo. ' +
+        'Para eliminarlos hace falta la autorización de la Comisión Andaluza de Valoración de Documentos.',
+      porque: 'Cada tipo de asunto lleva su plazo de conservación y su tabla de valoración, según las tablas de la Junta de Andalucía.',
       elegir: true,
       antes: 'Elige los que quieras:',
       elementos: elementos,
       acciones: [
-        { texto: 'Mandar a la papelera', id: 'btn-conservacion-papelera',
-          explica: 'Los elegidos pasan a la papelera, con su carpeta entera. Desde allí se pueden devolver a su sitio.' },
+        { texto: 'Eliminar con autorización…', id: 'btn-conservacion-eliminar',
+          explica: 'Pide el día y el número de la autorización de la Comisión. Los elegidos pasan a la papelera, con su carpeta entera, y se apunta la autorización.' },
         { texto: 'Conservar más tiempo…', id: 'btn-conservacion-mas',
           explica: 'Apunta que los elegidos se conservan más años, contando desde hoy. Nada se borra.' }
       ]

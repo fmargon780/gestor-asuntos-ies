@@ -8,8 +8,10 @@
       marcado como aproximado.
    5. «Conservar más tiempo…» apunta `conservarHasta` en su ficha y sale
       de la lista.
-   6. «Mandar a la papelera» lo deja en la papelera, no borrado, y se
-      puede devolver a su sitio del ARCHIVO. */
+   6. «Eliminar con autorización…» (fila 845) lo deja en la papelera, no borrado,
+      con la autorización apuntada, y se puede devolver a su sitio del ARCHIVO.
+   Fila 845: el plazo cuenta desde el fin del trámite y solo avisan los tipos con
+   años Y con tabla de valoración (más en `plazo-fin-tramite`). */
 import { chromium } from 'playwright';
 import fs from 'fs';
 
@@ -84,6 +86,19 @@ await comprobar('trae el enlace a las tablas de valoración',
   pagina.locator('#pantalla-tipo-asunto .tipo-conservar-fila a').getAttribute('href').then(h => h.indexOf('tablas-valoracion') !== -1), true);
 await pagina.fill('#pantalla-tipo-asunto .tipo-conservar-anios', '4');
 await pagina.dispatchEvent('#pantalla-tipo-asunto .tipo-conservar-anios', 'change');
+await comprobar('con años y sin tabla de valoración no avisa nunca', pagina.evaluate(async () => {
+  await new Promise(r => setTimeout(r, 300));
+  return (await Conservacion.leerCumplidos()).lista.length;
+}), 0);
+await comprobar('la fila dice «desde el fin del trámite» y trae «Tabla de valoración»',
+  pagina.locator('#pantalla-tipo-asunto .tipo-conservar-fila').textContent().then(t => t.indexOf('desde el fin del trámite') !== -1 && t.indexOf('Tabla de valoración') !== -1), true);
+await pagina.fill('#pantalla-tipo-asunto .tipo-conservar-tabla', 'TV 23');
+await pagina.dispatchEvent('#pantalla-tipo-asunto .tipo-conservar-tabla', 'change');
+await esperar(async () => {
+  const g = await window.__disco.abiertos.getDirectoryHandle('_GESTOR');
+  const t = JSON.parse(await (await (await g.getFileHandle('tipos.json')).getFile()).text()).filter(x => x.tipo === 'MATRICULA')[0];
+  return t && t.tablaValoracion === 'TV 23';
+});
 await esperar(async () => {
   const g = await window.__disco.abiertos.getDirectoryHandle('_GESTOR');
   const t = JSON.parse(await (await (await g.getFileHandle('tipos.json')).getFile()).text()).filter(x => x.tipo === 'MATRICULA')[0];
@@ -111,7 +126,7 @@ await pagina.evaluate(() => App.cambiarPestanaAjustes('problemas'));
 await pagina.evaluate(async () => { await App.pintarAjustesMantenimiento(); });
 await comprobar('la tarjeta se ve', pagina.locator('[data-problema="conservacion"]').isVisible(), true);
 await comprobar('su título dice cuántos', pagina.locator('[data-problema="conservacion"] .problema-titulo').textContent(),
-  '2 asuntos archivados han cumplido su plazo de conservación');
+  '2 asuntos cerrados han cumplido su plazo de conservación');
 await comprobar('dos filas; la de Eva, con la fecha aproximada',
   pagina.locator('[data-problema="conservacion"] .problema-elemento').allTextContents().then(l => l.map(t => t.indexOf('(aprox.)') !== -1)).then(l => l.sort()),
   [false, true]);
@@ -131,11 +146,19 @@ await comprobar('apunta conservarHasta en su _ficha.json', pagina.evaluate(async
 }), dentroDeTres);
 await comprobar('y ya no sale', cumplidos(), [EVA + ' (aprox.)']);
 
-console.log('--- 6. «Mandar a la papelera» ---');
+console.log('--- 6. «Eliminar con autorización…» ---');
+await comprobar('ya no hay «Mandar a la papelera»', pagina.locator('#btn-conservacion-papelera').count(), 0);
+await comprobar('la tarjeta lleva la frase de la autorización', pagina.locator('[data-problema="conservacion"]').textContent()
+  .then(t => t.indexOf('autorización de la Comisión Andaluza de Valoración de Documentos') !== -1), true);
 await pagina.check(`[data-problema="conservacion"] .problema-elegir[data-nombre="${EVA}"]`);
-await pagina.click('#btn-conservacion-papelera');
-await pagina.waitForSelector('#capa:not(.oculto)');
+await pagina.click('#btn-conservacion-eliminar');
+await pagina.waitForSelector('#eliminar-dia');
 await comprobar('la confirmación dice cuántos', pagina.locator('#cuadro-cuerpo').textContent().then(t => t.indexOf('1 asunto') !== -1), true);
+await comprobar('sin día ni referencia no deja aceptar', pagina.locator('#cuadro-aceptar').isDisabled(), true);
+await pagina.fill('#eliminar-dia', '2026-12-01');
+await comprobar('con solo el día, tampoco', pagina.locator('#cuadro-aceptar').isDisabled(), true);
+await pagina.fill('#eliminar-ref', 'CAVD 2026/123');
+await comprobar('con el día y la referencia, sí', pagina.locator('#cuadro-aceptar').isDisabled(), false);
 await pagina.evaluate(() => document.getElementById('cuadro-aceptar').click());
 await esperar(() => !document.querySelector('[data-problema="conservacion"]'));
 const enElArchivo = () => pagina.evaluate(async () => {
@@ -151,7 +174,15 @@ await comprobar('está en la papelera, con su carpeta', pagina.evaluate(async (n
   const car = await pap.getDirectoryHandle(f.carpeta);
   const dentro = []; for await (const [k] of car.entries()) dentro.push(k);
   return [f.clase, dentro];
-}, EVA), ['archivado', ['210901 SOLICITUD.pdf']]);
+}, EVA), ['archivado', ['210901 SOLICITUD.pdf', '_ficha.json']]);
+await comprobar('la papelera apunta la autorización', pagina.evaluate(async (n) => {
+  const f = (await Papelera.leer()).filter(x => x.nombre === n)[0];
+  return f && f.eliminacionAutorizada && [f.eliminacionAutorizada.dia, f.eliminacionAutorizada.ref];
+}, EVA), ['2026-12-01', 'CAVD 2026/123']);
+await comprobar('y la papelera dice «Eliminación autorizada el 01/12/2026 · CAVD 2026/123»', pagina.evaluate(async () => {
+  await App.pintarPapelera();
+  return document.body.textContent.indexOf('Eliminación autorizada el 01/12/2026 · CAVD 2026/123') !== -1;
+}), true);
 /* Fila 177: Eva es de 2015 (curso 15-16), no del curso actual, así
    que hace falta pedirlos todos para comprobar de verdad. */
 await comprobar('y fuera del índice', pagina.evaluate(async (n) => (await IndiceArchivo.leerDisco({ todos: true })).datos.asuntos.some(e => e.nombre === n), EVA), false);

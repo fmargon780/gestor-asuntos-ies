@@ -121,4 +121,7 @@ asunto cuente desde el fin real del trámite y no desde el día en que se cierra
 
 ## Revisión y respuestas durante el trabajo
 
-- (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (6-dic-2026) Segundo revisor en local (`?demo=1&auto=1&plazo=1`, datos de `js/demo/datos-plazo-conservacion.js`): APROBADA a la primera, 11 puntos y 3 fijas, 0 MAL. Visto: fin del trámite con envío/registro, sin documentos, lápiz y «(corregido)» que sobrevive a reabrir y cerrar, recálculo en el no corregido, pasada de fondo en los cuatro de prueba, ajustes del tipo, tarjeta de Problemas (solo tipos con tabla, sin «Mandar a la papelera»), «Eliminar con autorización…» (día y referencia obligatorios; la papelera lo dice), «Conservar más tiempo…» y poner tabla a un tipo.
+- Decisión de la sesión: «Cerrado el … · Fin del trámite: …» va en una línea bajo la cabecera de la ficha del asunto cerrado (la fila «Datos» está plegada y no había «Cerrado el» en ninguna parte).
+- Aviso del revisor, no reproducido: una vez la tarjeta de Problemas no salió tras muchos cierres y reaperturas (parece recarga de la copia).
+- Pruebas: `plazo-fin-tramite` nueva; `plazo-de-conservacion` puesta al día; tanda de lo tocado en verde (`ficha-carpeta-vigilar` pasó al segundo intento). Demo solo con `&plazo=1` (si no, rompe `problemas`).
