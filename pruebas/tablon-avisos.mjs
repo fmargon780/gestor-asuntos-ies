@@ -53,6 +53,7 @@ await pagina.waitForTimeout(500);
 console.log('--- 1) escribir una nota con día, hora y antelación ---');
 if (await pagina.locator('#tablon-plegado').count()) await pagina.click('#tablon-plegado');
 await pagina.click('#tablon-texto');
+await pagina.click('#tablon-mas');   /* fila 815: día, hora y aviso están en el cuadro «Más» */
 await comprobar('sin día, la hora no se puede poner', pagina.locator('#tablon-hora').isDisabled(), true);
 await comprobar('y «Avisar» no se ve', pagina.locator('#tablon-antes').isVisible(), false);
 const cita = await pagina.evaluate(() => {
@@ -170,6 +171,7 @@ const proxima = await pagina.evaluate(() => {
 });
 await pagina.click('#tablon-texto');
 await pagina.fill('#tablon-texto', 'Llamar al inspector');
+await pagina.click('#tablon-mas');
 await pagina.fill('#tablon-para', proxima.dia);
 await pagina.fill('#tablon-hora', proxima.hora);
 await pagina.click('.tablon-pegar');

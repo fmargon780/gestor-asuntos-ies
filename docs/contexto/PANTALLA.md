@@ -473,15 +473,32 @@ pisan.
 esta última la consulta `js/tablon.js` antes de releer en cada vuelta de
 `window.Gestor.alRefrescar`, para no repintar mientras se escribe o se edita).
 
-**Compacto**: el campo de la nota nueva nace de una línea ("Escribir una nota…", mismo
-`<textarea id="tablon-texto">` de siempre); al pulsarlo (o si ya hay algo escrito o una fecha
-puesta) se abre con el resto de opciones (colores, fecha, "Solo para mí", "Pegar la nota").
-Las notas pendientes se ven en fila, cortadas con «…», como mucho tres (`TOPE_COMPACTO`); sus
-botones (Hecha, Cambiar, A asunto, Borrar) viven detrás del menú de siempre (`U.menuDeAcciones`),
-no a la vista. Con más de tres, o con alguna hecha, "y N más"/"Ver las hechas" abren
-`.tablon-overlay`: la lista entera (con el "papel" de siempre, editable), por encima de la
+**Compacto** (fila 815, `docs/815-TABLON-MAS-COMODO.md`): la nota nueva es siempre una línea
+(`<textarea id="tablon-texto">`, "Escribir una nota…") con un botón «Más» (`#tablon-mas`) al final;
+escribir no despliega nada, así que la lista de asuntos no se mueve. Intro la pega, Mayús+Intro
+hace un salto de línea (el campo crece hasta cinco renglones) y Esc la deja a medias en el
+borrador. «Más» abre `#tablon-mas-panel` (`js/tablon-mas.js`), un cuadro `position: fixed` que
+cuelga de `<body>` (no lo destruyen los repintados): «Día», «Hora», «Avisar», «Solo para mí»,
+«Color» y «Pegar la nota»; lo elegido va a `I.S.borrador*`, `I.S.soloParaMi` y
+`I.S.colorElegido`, y se cierra al pegar, con Esc, al pulsar fuera o al encogerse la cabecera
+fija. Si el navegador ha dicho que no a los avisos de Windows, el cuadro lo dice en gris.
+`camposMas()` dibuja esas mismas casillas para «Cambiar». Cada nota pendiente es una fila
+(`filaCompacta`): una casilla («Hecha» con un clic), hasta tres renglones de texto
+(`-webkit-line-clamp: 3`) y, debajo, quién y cuándo («Diego · hoy 9:12», `cuandoTexto`); como
+mucho tres (`TOPE_COMPACTO`). Pulsar una nota la abre entera en `#tablon-nota-fondo`
+(`js/tablon-nota-abierta.js`, también colgado de `<body>`) con el «papel» de siempre y sus botones
+a la vista (Hecha, Cambiar, A asunto, Borrar; Devolver y Borrar si está hecha); «Cambiar» edita
+en ese mismo cuadro, que no se rehace mientras se escribe. Ya no hay menú ⋮. Con más de tres, o
+con alguna hecha, "y N más"/"Ver las hechas" abren `.tablon-overlay`: la lista entera, en las
+mismas filas (las hechas, con la casilla marcada: desmarcarla las devuelve), por encima de la
 página (`position: absolute`, sin empujar nada), que se cierra con su ✕, con Escape o pulsando
 fuera.
+
+**Aviso de Windows** (fila 815, `js/tablon-avisos.js`): a la vez que la ventana «Aviso del
+tablón» sale una `Notification` del navegador con el texto de la nota (`tag` = id de la nota +
+momento, para que dos pestañas no la repitan; `onclick` lleva a la pestaña; «Entendido» y
+«Recordar» la cierran). `TablonAvisos.pedirPermiso()` pide el permiso una sola vez, en el gesto de
+pegar o guardar una nota con hora, y solo si `Notification.permission === 'default'`.
 
 **No se borra mientras se escribe** (fila 33, 17-sep-2026, `docs/TABLON-NO-SE-BORRA.md`): lo que
 se lleva escrito en la nota nueva vive también en variables del módulo (`borrador`,
