@@ -21,14 +21,14 @@ Al terminar cualquier instrucción de la cola (`docs/COLA.md`):
 - Repositorio: `fmargon780/gestor-asuntos-ies`, rama `main`, público.
 - **Cada dirección es un sitio distinto para el navegador**: al cambiarla hay que volver a
   señalar las carpetas y entrar. Los ajustes del centro viven en `_GESTOR`.
-- Dirección de prueba con datos inventados (filas 222, 710 y 713): **https://fmargon780.github.io/gestor-asuntos-ies/** (GitHub Pages; la publica a mano `pruebas-pages.yml`). Solo en demostración, sola, sin señalar carpetas; nada se guarda. `?demo=1&auto=1` sigue valiendo en cualquier dirección.
+- Dirección de prueba con datos inventados (filas 222, 710 y 713): **https://fmargon780.github.io/gestor-asuntos-ies/** (GitHub Pages; la publica a mano `pruebas-pages.yml`). Solo en demostración; nada se guarda. `?demo=1&auto=1` sigue valiendo en cualquier dirección.
 
 ## 2. Francisco y los textos de la app
 
 Francisco no es programador: diseña la app con Claude en el chat. Claude Code no habla con él:
 lo que tenga que contarle va en la nota de la fila (`docs/METODO-COMUN.md` 3.A y 6.8).
 
-Auxiliar administrativo del IES Fuente Lucena (Alhaurín el Grande, Málaga).
+Auxiliar administrativo del IES Fuente Lucena (Alhaurín el Grande).
 
 - Textos de pantalla en lenguaje llano, sin jerga informática.
 - Nada de tareas manuales suyas: si se puede hacer desde la app, se hace desde la app.
@@ -74,6 +74,7 @@ existir ya.** Lo principal, en una línea cada cosa:
 - Nuevo asunto por persona o por tipo, con tipos de una o varias clases de tercero (fila 493). La lista pegada para un grupo guarda sus columnas con cabecera, un valor por persona, como `{campo:Columna}` (fila 722).
 - Documentos: plantillas, Word dentro de la app, PDF, registro y verificación, copia desde la ruta (fila 478) y reconocimiento de PDF firmados con su marca «Firmado» (fila 515); cada tarea de generar o registrar del hito lleva su documento colgado (fila 522) y la tarea «Firmar un documento» se marca sola al llegar el firmado (fila 523). Desde la bandeja (suelto o adjunto de correo) el documento entra al pulsar «Guardar» en el cuadro del nombre, con su hito y su tarea; el PDF del correo y el del hilo van al Registro, sin tarea (fila 661). En la tarea de añadir documento, «Coger de Por clasificar» elige un suelto y lo guarda con esa tarea (fila 646, `js/tarea-coger-de-bandeja.js`).
 - Correo (Gmail por script, se queda en recibidos, fila 480; «Sus profesores» por alumno o grupo desde el Centro de datos, fila 572), Séneca, Centro de datos y control del registro. Asunto general y extracto de Séneca configurables, con «Extracto» por documento y uno propio por tipo de documento (fila 627). La plantilla de correo se edita a toda la pantalla, con «Así le llega» (fila 771), y su texto y el cuerpo del cuadro de Correo llevan negrita, listas y tablas (fila 772, `js/correo-formato*.js`; el script de Gmail nuevo manda el formato, con el anterior sale texto).
+- Plazo de conservación (fila 845): cuenta desde el «Fin del trámite» del asunto cerrado y solo avisan los tipos con años y tabla de valoración.
 - Archivo con índice por curso, papelera, solo consulta, comprobación al entrar y copia de pruebas con demo (`?demo=1&auto=1&grande=1`: juego grande inventado de 700 alumnos y cientos de asuntos, con los casos raros de `docs/CASOS-DE-PRUEBA.md`, `js/demo/datos-grande-*.js`; las filas nuevas añaden sus casos).
 - Plantillas de Word: «⋮ › Descargar el Word» baja el fichero para cambiarle el formato y se devuelve con «Sustituir el fichero…» (fila 748, `js/plantillas-descargar.js`). En «Retocar» y «Convertir en plantilla», un clic sin señalar nada pone un campo ahí, también en línea vacía (fila 839, `js/plantilla-insertar.js`); ya no hay «Esto se pregunta cada vez».
 - Ficha de entrega de libros de un alumno o un grupo, con su duplicado por extravío (fila 501).
@@ -81,9 +82,9 @@ existir ya.** Lo principal, en una línea cada cosa:
 - Plan de las guías (fila 551): Herramientas → «Aplicar el plan» pasa las guías a las listas. BAJA MATRICULA (fila 592): el tipo de baja se renombra y recibe guía, datos y plantillas (`js/baja-matricula*.js`), la baja a petición (fila 807, `js/baja-a-peticion.js`) y la baja por fallecimiento (fila 844, `js/baja-fallecimiento.js`); anulación y traslado de matrícula (fila 808, `js/anulacion-traslado.js`); cambio de centro (fila 809, `js/cambio-centro.js`); EXPULSIÓN AULA CONVICENCIA (fila 723, `js/aula-convivencia*.js`). Molde nuevo (fila 787): ~51 tipos «Sin hitos». Lista: fila 824.
 - Guía propuesta por Claude (fila 858, `js/guia-propuesta*.js`): se deja en `datos-biblioteca/guias-propuestas.json` (forma: `docs/contexto/PAQUETES-DE-TIPO.md`); sale en la tarjeta del tipo y en el editor de su guía, y se pone o se descarta.
 - Tarea «Copiar a otra carpeta» (fila 552): al llegar el registrado a su hito copia el documento a una carpeta de fuera del asunto (recordada por ordenador), con nombre de campos, sin pisar nunca (« (2)») y con «Dar permiso» si falta el permiso (`js/tarea-copiar*.js`).
-- «Importante» (fila 867, `js/notas-fijadas*.js`): notas del diario fijadas en una franja bajo la cabecera y, sin botones, en la ventana de correo y de Séneca.
-- Factura repetida (fila 810, `js/facturas-repetidas.js`): aviso rojo si el NIF, número y año ya existen.
-- Propuesta de asunto igual en correos y «Por clasificar» (fila 811, `js/propuesta-de-asunto.js`).
+- «Importante» (fila 867, `js/notas-fijadas*.js`): notas del diario fijadas bajo la cabecera.
+- Alta de solicitante (fila 868, `js/alta-solicitante-*.js`): plaza, curso solicitado (lista), curso por edad, letra del DNI y repetidos.
+- Factura repetida (fila 810) y propuesta de asunto igual (fila 811, `js/facturas-repetidas.js`, `js/propuesta-de-asunto.js`).
 - Comunicación de la Ventanilla (fila 826, `js/ventanilla-comunicacion.js`): dos PDF con el mismo registro de salida se colocan solos.
 - Medidas, «Qué hay de nuevo» y el botón «Soporte» común. Tarea «Llamar por teléfono» (fila 639: botón-icono en la tarea y en la cabecera, llamadas bajo la tarea y en el Registro, corregir con constancia; `js/llamadas*.js`). En la cabecera del asunto, «Generar documento ▾» (con «Otra plantilla…» y «+ Nueva plantilla…» siempre, fila 697) y «Enviar ▾» siempre a la vista, sin tarea ni hito (fila 695, `js/generar-enviar-cabecera.js`). El hito abierto lleva Tareas, Campos, Documentos y Registro en recuadros; «Subir»/«Bajar» tareas con su orden en el asunto y en la guía, y «+ Añadir hito» al final de la tira con «Va detrás de» (fila 553, `js/hitos-guion-orden.js`).
 - Material de oficina (fila 750, tema 583, `docs/583-COMPRAS-DE-MATERIAL.md`): «Material» en el menú, con «Lo que falta», «Pedidos» (fila 752: «Pedir lo marcado» compara proveedores y crea un asunto COMPRA con su PDF de pedido por proveedor; fila 754: su bloque «Pedido y factura» compara lo recibido y la factura; fila 755: con «Devuelto» sale la factura rectificativa del abono), «Catálogo» y «Proveedores» (`js/material-*.js`, `_GESTOR/material-*.json`); las demás partes, con `Material.registrarPestana`.
@@ -131,7 +132,6 @@ existir ya.** Lo principal, en una línea cada cosa:
 
 ## 7. Descartado, no proponer otra vez
 
-- Conector de Vercel sobre un proyecto existente (da 403), o crear otro "por si acaso".
 - Abrir la carpeta del asunto en el explorador de archivos, o una hoja de Google Sheets como interfaz.
 - Enlazar un correo con `#all/<id de hilo>` (es `#search/rfc822msgid:<id>`), o meter Gmail en un marco (Google no lo permite).
 - (Fila 372) Las notas del tablón pueden llevar hora y antelación: a su hora sale la ventana «Aviso del tablón» con sonido (`js/tablon-avisos.js`); «Entendido» es de cada persona y va en la propia nota.
@@ -145,11 +145,11 @@ existir ya.** Lo principal, en una línea cada cosa:
 
 - El compañero: entrar en `https://gestor-asuntos-ies.github.io`, señalar sus carpetas de nuevo y coordinar tipos de asunto.
 - Envío: pegar el script nuevo (filas 117, 130, 178 y 210), «Nueva versión» y «Probar».
-- Ver si la bandeja acierta con el tipo, y si Séneca acepta el largo del asunto.
+- Ver si la bandeja acierta con el tipo y si Séneca acepta el largo del asunto.
 - Comprobar "Ajustar tamaño" real; asuntos vivos al cambiar curso; cuenta del centro; Ajustes: cargos y Provincia. Importar usuarios IdEA del alumnado, al reactivar a Francisco el perfil de Gestor de PASEN.
-- Mantenimiento: "Poner en orden las fichas del ARCHIVO", «Cargar plantillas» (50 nuevas), «Traer tareas». Ajustes › Hitos: festivos.
+- Mantenimiento: «Poner en orden las fichas del ARCHIVO», «Cargar plantillas», «Traer tareas». Ajustes › Hitos: festivos.
 - Si se cierra la cuenta del centro de Francisco (dejar la Junta): antes, pasar a la cuenta común la propiedad de sus ficheros de las carpetas del Gestor (tema 668, `docs/notas-diseno/668.md`).
-- Antes de junio 2027: "Guardar el contacto de los asuntos abiertos" (Mantenimiento). Antes de publicar algo importante, repasar `docs/COMPROBAR-A-MANO.md`.
+- Antes de junio 2027: "Guardar el contacto de los asuntos abiertos" (Mantenimiento). Antes de publicar algo importante: `docs/COMPROBAR-A-MANO.md`.
 
 ## 9. Cuándo leer `CONTEXTO.md` (y sus hijos) entero
 

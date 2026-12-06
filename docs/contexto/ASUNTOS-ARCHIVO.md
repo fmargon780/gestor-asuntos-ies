@@ -419,22 +419,21 @@ cuándo, y «Página i de n». Helvetica solo escribe WinAnsi: lo demás sale co
   no se asocia a hitos (`js/hitos-documentos.js`, `js/hitos-documento-menu.js`), no entra en los
   `documentos` del índice del ARCHIVO ni en la lectura de sellos (`js/registro-sellado.js`).
 
-### El plazo de conservación (25-sep-2026, fila 136, `docs/PLAZO-DE-CONSERVACION.md`)
+### El plazo de conservación (25-sep-2026, fila 136, `docs/PLAZO-DE-CONSERVACION.md`; fila 845)
 
-Cada tipo puede llevar `conservarAnios` (entero; vacío = sin plazo, nunca avisa), puesto en «Datos
-del tipo» con el enlace a las tablas de valoración de la Junta. `js/conservacion.js`
-(`Conservacion`) recorre el índice del ARCHIVO: un archivado ha cumplido si `archivadoEl +
-conservarAnios` (o su `conservarHasta`, que manda) es anterior a hoy. Sin `archivadoEl` (de antes),
-se usa la fecha del nombre y se marca «(aprox.)». **Nunca borra nada sola.**
+Cada tipo puede llevar `conservarAnios` (entero) y `tablaValoracion` (texto): solo avisan los tipos con las dos cosas, puestas
+en «Datos del tipo» («Conservar ___ años desde el fin del trámite», «Tabla de valoración: ___»). `js/conservacion.js`
+(`Conservacion`) recorre el índice del ARCHIVO: un cerrado ha cumplido si `finTramite + conservarAnios` (o su
+`conservarHasta`, que manda) es anterior a hoy. `finTramite` (`js/conservacion-fin-tramite.js`, `FinTramite`) es el día más
+reciente de lo enviado, registrado o fechado en sus documentos, sin pasar del cierre; sin documentos con fecha, el cierre;
+sin cierre, la fecha del nombre (aprox.). Se apunta al cerrar (`asuntos-archivar.js`), se corrige con el lápiz de la ficha del
+asunto cerrado (`finTramiteAMano`) y a los de antes se lo pone `FinTramitePasada` una sola vez. **Nunca borra nada sola.**
 
-- Al entrar, una vez al día como mucho (`localStorage` `gestor-conservacion-revisado`), un aviso
-  ámbar si hay alguno.
-- Ajustes › Mantenimiento › «Plazo de conservación cumplido» (`#bloque-conservacion`), solo si hay:
-  arriba, plegado, con el resumen «N asuntos han cumplido su plazo de conservación». Lista con
-  casillas y dos botones: **«Mandar a la papelera»** (`Papelera.mandarArchivado`: la carpeta entera,
-  con su `_ficha.json`, clase `archivado`, y fuera del índice; «Devolver» la lleva a su sitio del
-  ARCHIVO y a su índice) y **«Conservar más tiempo…»** (años desde hoy → `conservarHasta` en su
-  `_ficha.json` y en su entrada del índice).
+- Al entrar, una vez al día como mucho (`localStorage` `gestor-conservacion-revisado`), un aviso ámbar si hay alguno.
+- Ajustes › Problemas, tarjeta «N asuntos cerrados han cumplido su plazo de conservación», con lista de casillas y dos
+  botones: **«Eliminar con autorización…»** (`ConservacionEliminar`: día y referencia obligatorios; `Papelera.mandarArchivado
+  (entrada, autorizacion)`: la carpeta entera, con su `_ficha.json` que lleva `eliminacionAutorizada`, clase `archivado`, y
+  fuera del índice; «Devolver» la lleva a su sitio) y **«Conservar más tiempo…»** (años desde hoy → `conservarHasta`).
 
 ### La ficha de un asunto archivado, en su propia carpeta
 

@@ -209,10 +209,11 @@ App.cerrarAsunto = async function (a) {
       if (yaArchivada) {
         var handleYaArchivada = await carpetaTerceroYa.getDirectoryHandle(nombreEnArchivo);
         var totalFicherosYa = await Carpetas.contarFicheros(handleYaArchivada);
-        await App.anotar(a.nombre, {
+        var cerradoYa = a.ficha.cerradoEl || U.ahora();
+        await App.anotar(a.nombre, Object.assign({
           estado: 'cerrado', categoria: categoria, tercero: tercero,
-          cerradoEl: a.ficha.cerradoEl || U.ahora(), ficheros: totalFicherosYa, archivandose: undefined
-        });
+          cerradoEl: cerradoYa, ficheros: totalFicherosYa, archivandose: undefined
+        }, window.FinTramite ? FinTramite.alCerrar(a.ficha, cerradoYa) : {}));   /* fila 845: el «Fin del trámite» */
         await actualizarIndiceAlArchivar(nombreEnArchivo, categoria, tercero, handleYaArchivada, a.nombre);
         App.E.recienArchivados[a.nombre] = true;
         U.aviso('Este asunto ya estaba cerrado. He puesto la lista al día.', 'bueno');
@@ -253,10 +254,11 @@ App.cerrarAsunto = async function (a) {
   try {
     var handleArchivado = await destino.getDirectoryHandle(nombreEnArchivo);
     var totalFicheros = await Carpetas.contarFicheros(handleArchivado);
-    await App.anotar(a.nombre, {
+    var cerradoAhora = U.ahora();
+    await App.anotar(a.nombre, Object.assign({
       estado: 'cerrado', categoria: categoria, tercero: tercero,
-      cerradoEl: U.ahora(), cerradoPor: App.E.usuario, ficheros: totalFicheros, archivandose: undefined
-    });
+      cerradoEl: cerradoAhora, cerradoPor: App.E.usuario, ficheros: totalFicheros, archivandose: undefined
+    }, window.FinTramite ? FinTramite.alCerrar(a.ficha, cerradoAhora) : {}));   /* fila 845: el «Fin del trámite» */
     /* Fila 648: quien busca la carpeta con la clave de siempre (hitos, ficha, notas de los relacionados) la encuentra
        con `ArchivoNombreCorto.deArchivo`. */
     if (window.ArchivoNombreCorto) ArchivoNombreCorto.apuntar(a.nombre, nombreEnArchivo);

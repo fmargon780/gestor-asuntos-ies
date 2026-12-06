@@ -228,6 +228,9 @@
     'js/reservados.js',
     // Plazo de conservación (fila 136): después de js/puente.js (se apunta a window.Gestor.alRefrescar).
     'js/conservacion.js',
+    'js/conservacion-fin-tramite.js',   // fila 845: el «Fin del trámite» (cálculo, fila de la ficha, cuadro de corregir)
+    'js/conservacion-fin-tramite-pasada.js',   // fila 845: lo pone a los asuntos que ya estaban cerrados
+    'js/conservacion-eliminar.js',   // fila 845: «Eliminar con autorización…»
     // Índice del expediente (fila 137): usa js/pdf-herramientas.js (pdf-lib) al pulsar o al archivar.
     'js/indice-expediente.js',
     // «Lo que hay que reunir» pasa al guion, una sola vez (fila 138). Después de js/puente.js.

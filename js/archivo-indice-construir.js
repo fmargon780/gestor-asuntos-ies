@@ -143,7 +143,10 @@
          se usa la fecha del nombre, como aproximada) y, si se ha pedido
          «Conservar más tiempo», hasta cuándo. */
       archivadoEl: ficha.cerradoEl ? String(ficha.cerradoEl).slice(0, 10) : undefined,
-      conservarHasta: ficha.conservarHasta || undefined
+      conservarHasta: ficha.conservarHasta || undefined,
+      /* Fila 845 (js/conservacion-fin-tramite.js): el plazo de conservación cuenta desde aquí. */
+      finTramite: ficha.finTramite || undefined,
+      finTramiteAMano: ficha.finTramiteAMano || undefined
     };
   }
 
