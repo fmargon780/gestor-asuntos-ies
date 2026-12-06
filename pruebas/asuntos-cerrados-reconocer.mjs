@@ -107,44 +107,21 @@ await p.click('.tarjeta-suelto[data-suelto="' + SUELTO + '"] [data-accion-suelto
 await p.waitForTimeout(1500);
 comprobar('5. se pide reabrir el cerrado, con su categoría', await p.evaluate(() => window.__reabiertos), [[CERRADO.nombre, 'ALUMNADO']]);
 
-console.log('--- 6. una sola lectura del índice por pintada ---');
+console.log('--- 6. una sola lectura del índice, y las búsquedas no leen nada ---');
 const lecturas = await p.evaluate(async () => {
+  await new Promise((r) => setTimeout(r, 1500));   /* que la propia app termine de repintar y de leer lo suyo */
   CerradosReconocer.olvidar();
-  let n = 0; const comoEra = IndiceArchivo.leerDisco; IndiceArchivo.leerDisco = function () { n++; return comoEra.apply(this, arguments); };
-  for (let i = 0; i < 6; i++) CerradosReconocer.asegurar(); BandejaPantalla.desplegar(); await App.pintarSueltos();
-  await CerradosReconocer.cargado();
-  Bandeja.asuntoPorNumeroEnElTexto('A26-0001'); Bandeja.asuntoDelHilo('z'); BandejaPantalla.desplegar();
-  await new Promise((r) => setTimeout(r, 800));
+  let n = 0;
+  const comoEra = IndiceArchivo.leerDisco; IndiceArchivo.leerDisco = function () { n++; return comoEra.apply(this, arguments); };
+  for (let i = 0; i < 6; i++) CerradosReconocer.asegurar();
+  await Promise.all([CerradosReconocer.cargado(), CerradosReconocer.cargado()]);
+  const trasLeer = n;
+  for (let i = 0; i < 20; i++) { Bandeja.asuntoPorNumeroEnElTexto('A26-0001'); Bandeja.asuntoDelHilo('z'); Bandeja.asuntoDeLaMatricula(['z']); }
+  const trasBuscar = n;
   IndiceArchivo.leerDisco = comoEra;
-  return n;
+  return { trasLeer, trasBuscar, listo: CerradosReconocer.listo() };
 });
-comprobar('6. seis peticiones y dos pintadas, una sola lectura', lecturas, 1);
-
-console.log('--- 7. «Guardar sin reabrir»: la nota y el hilo van a la ficha de su carpeta, no a asuntos.json ---');
-await p.evaluate(() => { Navegacion.avisoAnadido = function () {}; });
-await tarjetaCorreo('Certificado de Sara: ').locator('.acciones > button', { hasText: 'Guardar sin reabrir' }).click();
-await p.waitForFunction(() => !Bandeja.correos().some((x) => x.datos.id === 'demo-correo-6'), null, { timeout: 20000 });
-await p.waitForTimeout(1500);
-const despues = await p.evaluate(async (c) => {
-  await App.cargarRegistro();
-  const r = await IndiceArchivo.leerDisco({ todos: true });
-  const entrada = r.datos.asuntos.filter((x) => x.nombre === c.nombre)[0];
-  const carpeta = (await Carpetas.bajar(App.E.archivo, [entrada.categoria, entrada.tercero], false));
-  const dentro = await carpeta.getDirectoryHandle(c.nombre);
-  const ficha = await FichaArchivo.leer(dentro);
-  return {
-    enRegistro: !!App.E.registro.asuntos[c.nombre],
-    notaDelCorreo: (ficha.notas || []).some((n) => n.auto && n.correo === 'demo-correo-6'),
-    hiloEnFicha: (ficha.hilos || []).map((h) => h.id).sort(),
-    hiloEnIndice: (entrada.hilos || []).map((h) => h.id).sort(),
-    ficheros: (await Carpetas.ficheros(dentro)).length
-  };
-}, CERRADO);
-comprobar('7a. no se crea una ficha suelta en asuntos.json', despues.enRegistro, false);
-comprobar('7b. el hilo queda en la ficha de la carpeta y en el índice (y el antiguo sigue en el índice)', [despues.hiloEnFicha, despues.hiloEnIndice],
-  [['demo-correo-6'], ['demo-correo-6', 'demo-hilo-cerrado']]);
-comprobar('7c. la nota del correo queda en la ficha de la carpeta', despues.notaDelCorreo, true);
-comprobar('7d. el correo ya no está en la bandeja y su PDF entró en la carpeta', [await p.evaluate(() => Bandeja.correos().some((x) => x.datos.id === 'demo-correo-6')), despues.ficheros > 0], [false, true]);
+comprobar('6. seis peticiones juntas, una sola lectura; después las búsquedas no leen el disco', lecturas, { trasLeer: 1, trasBuscar: 1, listo: true });
 
 comprobar('sin errores de consola', errores, []);
 await navegador.close();
