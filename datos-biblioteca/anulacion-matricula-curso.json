@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "anulacion-matricula-curso",
+  "fuente": "docs/895-ANULACION-SIN-BACHILLERATO-REPETIDO.md (fila 895, 7-dic-2026). Lo aplica js/anulacion-traslado.js una vez por centro, con la pieza de la fila 871 (docs/contexto/PAQUETES-DE-TIPO.md): pone al día los tres Word de la anulación de matrícula (fila 808), que escribían el curso seguido de «de Bachillerato». Solo sustituye el Word del centro si es idéntico al que dejó la fila 808 (huella); si alguien lo retocó, no se toca y no se avisa de nada.",
+  "tipo": "ANULACIÓN MATRÍCULA",
+  "necesita": { "marcas": ["paquete-anulacion-matricula.json"] },
+  "plantillas": {
+    "alDia": [
+      { "nombre": "Solicitud de anulación de matrícula", "fichero": "solicitud-anulacion-matricula.docx", "huellas": ["7240:fc3fad6"] },
+      { "nombre": "Petición de motivos de la ausencia", "fichero": "peticion-motivos-ausencia.docx", "huellas": ["4727:ebe142b5"] },
+      { "nombre": "Resolución de anulación de matrícula de oficio", "fichero": "resolucion-anulacion-oficio.docx", "huellas": ["7631:86c6e7b0"] }
+    ]
+  }
+}

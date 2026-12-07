@@ -21,7 +21,7 @@ vistoBueno:
 
 ## ANTECEDENTES DE HECHO
 
-**Primero.** El alumno/a formalizó matrícula para el curso académico {{CURSO}} en {campo:Curso} de Bachillerato en este instituto, y no se ha incorporado a clase o no asiste a ella.
+**Primero.** El alumno/a formalizó matrícula para el curso académico {{CURSO}} en {campo:Curso} en este instituto, y no se ha incorporado a clase o no asiste a ella.
 
 **Segundo.** La Dirección le pidió los motivos de la ausencia el ____ de ______________ de ______, con un plazo de diez días hábiles para comunicarlos.
 
@@ -43,7 +43,7 @@ Por todo lo anterior, esta Dirección
 
 ## RESUELVE
 
-**Primero.** Dejar sin efecto la matrícula de {{NOMBRE NATURAL}} en {campo:Curso} de Bachillerato del curso académico {{CURSO}}.
+**Primero.** Dejar sin efecto la matrícula de {{NOMBRE NATURAL}} en {campo:Curso} del curso académico {{CURSO}}.
 
 **Segundo.** Grabarlo en el sistema de información Séneca y anotarlo en el expediente académico del alumno/a, conservando en el centro la documentación que lo justifica.
 

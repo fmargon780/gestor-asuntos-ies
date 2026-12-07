@@ -19,7 +19,7 @@ A la atención de: {{NOMBRE NATURAL}} y, si es menor de edad, de sus representan
 **N.º de identificación escolar:** {{REFERENCIA}}
 **Curso y grupo:** {campo:Curso}, grupo {{GRUPO}} · Curso académico {{CURSO}}
 
-{{NOMBRE NATURAL}} está matriculado/a en {campo:Curso} de Bachillerato en este instituto en el curso académico {{CURSO}} y no se ha incorporado a clase, o no asiste a ella, desde el ____ de ______________ de ______.
+{{NOMBRE NATURAL}} está matriculado/a en {campo:Curso} en este instituto en el curso académico {{CURSO}} y no se ha incorporado a clase, o no asiste a ella, desde el ____ de ______________ de ______.
 
 De acuerdo con la disposición adicional cuarta, apartado 2, de la Orden de 20 de febrero de 2020, le pedimos que nos comunique los motivos de esta ausencia en el plazo de **diez días hábiles** desde el día siguiente a la recepción de este escrito, junto con los documentos que la justifiquen, en la Secretaría del centro. Este escrito le da el trámite de audiencia del artículo 82 de la Ley 39/2015, de 1 de octubre.
 
