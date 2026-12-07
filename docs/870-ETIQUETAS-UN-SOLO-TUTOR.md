@@ -52,3 +52,5 @@ Reflexión del 3-dic-2026: «Etiquetas para un solo tutor. Para qué: poder saca
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- Revisor (servidor local, copia de demostración): APROBADA a la primera. Coinciden los 7 puntos y las 3 fijas (consola, pantallas, crear y cerrar un asunto). No lo he podido ver: el Consejo Escolar real (solo Francisco, en la app real).
+- Detalle: la etiqueta dice siempre «Tutor de …» (como pide el texto), también si el tutor es una mujer; la sugerencia y la lista sí dicen «tutora de …» según el sexo.
