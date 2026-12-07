@@ -426,3 +426,5 @@ Después de los pasos de `docs/TE-TOCA.md` (fila 411):
 - (Fila 809, 5-dic-2026) Simulado con datos inventados el mismo día: acuerdo y resolución caben en una hoja con el recibí y la fecha se lee como fecha (convertidos con LibreOffice). Sin ver en Word real ni con un expediente real.
 
 - (Fila 899, 7-dic-2026) Al poner la próxima guía real de Claude, mirar que el correo cuyo adjunto cambia (`adjuntar`) adjunta de verdad el tipo nuevo al enviarlo desde un asunto: el revisor no lo vio en pantalla (el editor de la plantilla no enseña el tipo que adjunta); lo cubre `pruebas/guia-propuesta-pasos.mjs`.
+
+- (fila 903, 7-dic-2026) Robot de Séneca: probado solo con una copia local de Séneca. Falta verlo en el Séneca real: nombres de los campos del Libro de entrada y de salida, el icono de «Nuevo asiento», el clip y su ventana, y la descarga del PDF sellado. [SOLO FRANCISCO, con la extensión instalada: fila 905]

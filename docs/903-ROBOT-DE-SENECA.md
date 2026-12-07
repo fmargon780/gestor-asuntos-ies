@@ -55,3 +55,7 @@ Fila 880 (5-dic-2026): «Robot de Séneca: extensión de Chrome propia (sin IA, 
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- 7-dic-2026, revisor (1.ª vuelta): **APROBADA**, puntos 1 a 8 coinciden, con la extensión simulada (`pruebas/apoyo/chrome-falso.js`) y la copia local de Séneca (`pruebas/apoyo/seneca-falso/`).
+- **No lo he podido ver (Séneca real):** los nombres exactos de las etiquetas de los campos (sobre todo los del Libro de entrada, que solo constan de la visita del 5-dic), el icono de «Nuevo asiento», la ventana del clip en sus marcos reales y cómo se descarga el PDF sellado (el robot trae el primer enlace de descarga que ve; si no puede, lo dice y se sigue a mano). Va a `docs/COMPROBAR-A-MANO.md`; el primer registro de verdad lo hace Francisco (fila 905).
+- Decisiones: la app y la extensión hablan por un mensaje de la página y `chrome.storage.local` (sin proceso de fondo ni identificador de extensión); `puente.js` va solo en el marco principal. «Registrar» de un documento (ficha y mesa del hito) abre el cuadro de registro de siempre: apunta un registro ya hecho a mano, así que no lo toca el robot (la instrucción pide el robot en la tarea del papel).
+- Palabras: «asiento» es la de Francisco en esta instrucción; `docs/VOCABULARIO.md` prefiere «apunte» para una línea del registro de Séneca: decisión de Claude con Francisco.

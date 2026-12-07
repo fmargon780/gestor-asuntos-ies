@@ -48,12 +48,18 @@ var RecorridoTipoVentana = (function () {
         '<label class="rt-opcion"><input type="checkbox" id="rt-registro"' + (r.registro ? ' checked' : '') + '> Se registra de salida</label>' +
         envio(r);
     }
+    /* Fila 903: la clase del asiento en Séneca, solo si el papel se registra (la usa el robot de Séneca). */
+    var claseSeneca = (r.registro || r.registroSalida)
+      ? '<label class="etiqueta" for="rt-clase-seneca">Clase en Séneca</label>' +
+        '<select id="rt-clase-seneca" class="campo"><option value="">Sin elegir</option>' +
+        RecorridoTipo.CLASES_SENECA.map(function (c) { return '<option' + (c === r.claseSeneca ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>'
+      : '';
     return '<p class="explica">Se escribe una vez y vale para todos los documentos de este tipo, en todos los trámites.</p>' +
       '<label class="etiqueta">Este papel</label>' +
       '<label class="rt-opcion"><input type="radio" name="rt-entra" value="no"' + (r.entra ? '' : ' checked') + '> Lo hacemos nosotros</label> ' +
       '<label class="rt-opcion"><input type="radio" name="rt-entra" value="si"' + (r.entra && !r.devuelve ? ' checked' : '') + '> Nos llega</label> ' +
       '<label class="rt-opcion"><input type="radio" name="rt-entra" value="devuelve"' + (r.entra && r.devuelve ? ' checked' : '') + '> Nos llega y lo devolvemos resuelto</label>' +
-      campos +
+      campos + claseSeneca +
       '<div class="nota rt-vista" id="rt-vista"><b>Así saldrá en la tarea</b><br>' +
         '<span id="rt-pasos">' + RecorridoTipo.pasosDe(r).map(function (p) { return esc(p.t); }).join(' › ') + '</span><br>' +
         '<span id="rt-resumen">' + esc(RecorridoTipo.resumenDe(r)) + '.</span></div>';
@@ -79,6 +85,7 @@ var RecorridoTipoVentana = (function () {
       function cambia(id, fn) { var x = document.getElementById(id); if (x) x.onchange = function () { fn(x); pintar(); }; }
       cambia('rt-registro', function (x) { r.registro = x.checked; });
       cambia('rt-registro-salida', function (x) { r.registroSalida = x.checked; });
+      cambia('rt-clase-seneca', function (x) { if (x.value) r.claseSeneca = x.value; else delete r.claseSeneca; });
       cambia('rt-firma', function (x) { r.firma = x.value; });
       cambia('rt-envia', function (x) { r.envia = x.checked; r.aquien = r.aquien || RecorridoTipo.AQUIEN[0]; r.via = r.via || vias[0]; });
       cambia('rt-aquien', function (x) { r.aquien = x.value; });

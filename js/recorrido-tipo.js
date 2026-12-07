@@ -23,6 +23,8 @@ var RecorridoTipo = (function () {
   /* Las vías de envío de `Sitios` (js/sitios.js): por si no está cargado, y para saber cuáles lo son. */
   var IDS_VIAS = ['st-correo', 'st-ipasen', 'st-postal', 'st-en-mano', 'st-tablon'];
   var VIAS_POR_DEFECTO = ['Correo electrónico', 'iPasen', 'Correo postal', 'En mano', 'Tablón'];
+  /* Fila 903: las clases de documento del registro de Séneca del centro (el texto, no el número de Séneca, que puede cambiar). */
+  var CLASES_SENECA = ['Actas', 'Certificado entrega libros de texto', 'Certificados', 'Comunicación', 'Informes', 'Notificaciones', 'Oficios', 'Orden de transferencia', 'Parte de Trabajo', 'Parte disciplinario', 'Propuesta - Nombramientos', 'Resoluciones', 'Sanción disciplinaria', 'Solicitudes', 'Ventanilla electrónica'];
   var mapa = {};
 
   function gestor() { return window.App && App.E && App.E.gestor; }
@@ -40,8 +42,13 @@ var RecorridoTipo = (function () {
 
   function viaEsVentanilla(via) { return clave(via) === clave(VIA_VENTANILLA); }
 
-  /* Lo guardado, limpio y con lo que no encaja quitado. */
+  /* Lo guardado, limpio y con lo que no encaja quitado. Fila 903: `claseSeneca` (la clase del asiento en Séneca) solo va si es una de la lista. */
   function limpiar(r) {
+    var l = limpiarBase(r);
+    if (r && CLASES_SENECA.indexOf(r.claseSeneca) !== -1) l.claseSeneca = r.claseSeneca;
+    return l;
+  }
+  function limpiarBase(r) {
     r = r || {};
     var entra = r.entra !== false;
     /* Fila 802: «Nos llega y lo devolvemos resuelto» (`devuelve`): llega, y además se firma, se registra de salida y se envía. */
@@ -160,7 +167,7 @@ var RecorridoTipo = (function () {
   }
 
   return {
-    FICHERO: FICHERO, FIRMAS: FIRMAS, AQUIEN: AQUIEN, vias: vias, VIA_VENTANILLA: VIA_VENTANILLA, viaEsVentanilla: viaEsVentanilla,
+    FICHERO: FICHERO, FIRMAS: FIRMAS, CLASES_SENECA: CLASES_SENECA, AQUIEN: AQUIEN, vias: vias, VIA_VENTANILLA: VIA_VENTANILLA, viaEsVentanilla: viaEsVentanilla,
     cargar: cargar, tiene: tiene, de: de, pasos: pasos, resumen: resumen,
     pasosDe: pasosDe, resumenDe: resumenDe, limpiar: limpiar, poner: poner, mover: mover
   };

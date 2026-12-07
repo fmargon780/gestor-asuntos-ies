@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Libro</title>
+<style>body{font:14px sans-serif;margin:8px} label{display:inline-block;width:190px} .fila{margin:4px 0} #modal{display:none;border:2px solid #444;padding:8px;margin-top:8px;background:#eef} button[disabled]{opacity:.4}</style></head>
+<body>
+<h4 id="titulo"></h4>
+<div id="lista"><button type="button" id="icono-nuevo" title="Nuevo asiento">➕</button> <span>Sin asientos hoy.</span></div>
+<div id="asiento" style="display:none">
+  <div class="fila">
+    <button type="button" id="aceptar">Aceptar</button>
+    <button type="button" id="clip" title="Solo se puede adjuntar documentación una vez creado el asiento" disabled>📎</button>
+    <button type="button" id="volver">Volver</button>
+  </div>
+  <div class="fila"><label for="clase">Clase de documento</label>
+    <select id="clase"><option value=""></option><option>Actas</option><option>Certificados</option><option>Comunicación</option><option>Informes</option><option>Oficios</option><option>Solicitudes</option></select></div>
+  <div class="fila"><label for="otra" id="et-otra"></label>
+    <select id="otra"><option value=""></option><option>Alumnado</option><option>Proveedores</option><option>Tutores Legales</option><option>Profesorado</option></select></div>
+  <div class="fila"><label for="extracto">Extracto</label><textarea id="extracto" rows="3" cols="50"></textarea></div>
+  <div class="fila"><label for="modo" id="et-modo"></label>
+    <select id="modo"><option value=""></option><option>Correo certificado</option><option>Correo electrónico</option><option>Correo ordinario</option><option>Entrega en mano</option><option>Otros medios</option></select></div>
+  <div class="fila"><label for="tipo">Tipo</label>
+    <select id="tipo"><option value=""></option><option>Alumnado</option><option>Familia de alumnado</option><option>Persona física</option><option>Persona jurídica</option><option>Unidad administrativa</option></select></div>
+  <div class="fila"><label for="doc">DNI/Pasaporte/CIF</label><input id="doc"></div>
+  <div id="documentacion" style="display:none"><b>Documentación asociada</b> <ul id="adjuntos"></ul></div>
+</div>
+<div id="modal">
+  <b>Archivos adjuntos del asiento</b>
+  <div><i>Nuevo fichero adjunto</i> <input type="file" id="fichero"> <button type="button" id="adjuntar">Adjuntar</button></div>
+</div>
+<script>
+  var q = new URLSearchParams(location.search), libro = q.get('libro') === 'entrada' ? 'entrada' : 'salida';
+  document.getElementById('titulo').textContent = libro === 'entrada' ? 'Libro de entrada' : 'Libro de salida';
+  document.getElementById('et-otra').textContent = libro === 'entrada' ? 'Procedencia' : 'Destino';
+  document.getElementById('et-modo').textContent = libro === 'entrada' ? 'Modo de recepción' : 'Modo de envío';
+  var contar = { aceptar: 0 };
+  window.__senecaFalso = contar;
+  if (q.get('sin')) document.getElementById('icono-nuevo').style.display = 'none';
+  document.getElementById('icono-nuevo').onclick = function () { document.getElementById('lista').style.display = 'none'; document.getElementById('asiento').style.display = 'block'; };
+  document.getElementById('aceptar').onclick = function () {   /* guardar: ahora sí se puede adjuntar */
+    contar.aceptar++; parent.__aceptados = (parent.__aceptados || 0) + 1;
+    var c = document.getElementById('clip'); c.disabled = false; c.title = 'Archivos adjuntos'; document.getElementById('documentacion').style.display = 'block';
+  };
+  document.getElementById('clip').onclick = function () { document.getElementById('modal').style.display = 'block'; };
+  document.getElementById('adjuntar').onclick = function () {
+    var f = document.getElementById('fichero').files[0];
+    if (!f) return;
+    parent.__adjuntado = { nombre: f.name, tamano: f.size };
+    var sellado = localStorage.getItem('seneca-falso.sellado');   /* el PDF con el sello, que deja puesto la prueba */
+    var li = document.createElement('li');
+    li.innerHTML = '<a href="data:application/pdf;base64,' + sellado + '" download="' + f.name + '">' + f.name + '</a> <span>(descargar documentación)</span>';
+    document.getElementById('adjuntos').appendChild(li);
+  };
+</script></body></html>
