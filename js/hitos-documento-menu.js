@@ -75,6 +75,7 @@ window.HitosDocumentoMenu = (function () {
   }
 
   async function accionRegistrar(a, hito, nombre) {
+    if (window.HuecoSelloSolo) await HuecoSelloSolo.alRegistrar(a, nombre);   /* fila 902 */
     var antesNombres = await ficherosDeLaCarpeta(a);
     await Registro.abrirCuadro(a, nombre, function () {
       trasElCambio(a, hito, antesNombres);

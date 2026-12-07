@@ -104,6 +104,7 @@ var TareaPapelPintar = (function () {
       nombre = (pdf || suyos[0] || {}).nombre || '';
     } catch (e) { nombre = ''; }
     if (!nombre) { U.aviso('No encuentro el documento en la carpeta del asunto.', 'ambar'); return; }
+    if (window.HuecoSelloSolo) await HuecoSelloSolo.deTarea(a, g, TareaPapel.recorridoDe(g), true);   /* fila 902: el sitio del sello, antes de copiar la ruta */
     var copiar = RutaCarpetas.botonDocumento(a, RutaCarpetas.modoDe(a), { nombre: nombre });
     copiar.click();   /* la misma ruta que «Ruta» (pide la carpeta si falta) y la copia de seguridad del PDF */
     guardar(boton, 'apuntar que falta el sellado', function () { return TareaPapel.pedirSello(a, h, g); });

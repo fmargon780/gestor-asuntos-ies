@@ -223,6 +223,7 @@ var TareaPapel = (function () {
   /* «Poner a la firma»: la tarea queda esperando a quien firma, con el día propuesto. */
   async function ponerAFirma(a, h, g, elegido) {
     var nombre = elegido ? nombreDeFirma(elegido) : quienFirma(g), dia = diaPropuesto();
+    if (window.HuecoSelloSolo) await HuecoSelloSolo.deTarea(a, g, recorridoDe(g), false);   /* fila 902: el sitio del sello, antes de que vaya a la firma */
     await editar(a, h, function (hito) {
       if (elegido) papelDocDe(hito, g.id).firmaElegida = String(elegido);   /* fila 803: quién firma, elegido al ponerla a la firma */
       hito.guionHecho = hito.guionHecho || {};
@@ -346,7 +347,7 @@ var TareaPapel = (function () {
     } finally { enMarcha = false; }
   }
 
-  return { estado: estado, botonDe: botonDe, hayRegistro: hayRegistro, pideSelloDe: pideSelloDe, viaEsCorreo: viaEsCorreo, fichaDe: fichaDe, firmasDePlantilla: firmasDePlantilla, firmasNecesarias: firmasNecesarias, anadir: anadir, asignar: asignar,
+  return { estado: estado, botonDe: botonDe, hayRegistro: hayRegistro, pideSelloDe: pideSelloDe, viaEsCorreo: viaEsCorreo, fichaDe: fichaDe, firmasDePlantilla: firmasDePlantilla, recorridoDe: recorridoDe, firmasNecesarias: firmasNecesarias, anadir: anadir, asignar: asignar,
            quitarDocumento: quitarDocumento, ponerAFirma: ponerAFirma, pedirSello: pedirSello, diaPropuesto: diaPropuesto, quienFirma: quienFirma, nombreDeFirma: nombreDeFirma, opcionesDeFirma: opcionesDeFirma, firmasNecesarias: firmasNecesarias, marcarAMano: marcarAMano, sincronizar: sincronizar, documentosDeTipo: documentosDeTipo };
 })();
 window.TareaPapel = TareaPapel;

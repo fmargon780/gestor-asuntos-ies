@@ -106,6 +106,7 @@ var FichaDocumentosFila = (function () {
 
       var reg = entrada('Registrar', 'ficha-documento-registrar', 'Dar registro de entrada o salida a este documento', async function () {
         reg.disabled = true;
+        if (window.HuecoSelloSolo) await HuecoSelloSolo.alRegistrar(a, f.nombre);   /* fila 902 */
         await Registro.abrirCuadro(a, f.nombre, function () { I.pintar(a); });
         reg.disabled = false;
       });
