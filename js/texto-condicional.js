@@ -81,14 +81,19 @@ var TextoCondicional = (function () {
   function decidir(marca, valores) {
     valores = valores || {};
     var nombre = marca.campo, opciones = null;
+    var aMano = valores.aMano || {}, valor = '';
     if (valores.camposLista) {
       var k = buscarClave(valores.camposLista, marca.campo);
-      if (k === undefined) return faltaDe(nombre, null);
+      if (k === undefined) {
+        /* Fila 896: el campo aún no es del asunto (se elige ahora en «Faltan datos» y se guarda a la vez): lo elegido vale para este documento. */
+        var aManoAqui = buscarClave(aMano, marca.campo);
+        if (aManoAqui === undefined || !String(aMano[aManoAqui]).trim()) return faltaDe(nombre, null);
+        return { estado: igual(String(aMano[aManoAqui]).trim(), marca.valor) ? 'sale' : 'quita' };
+      }
       nombre = k;
       opciones = valores.camposLista[k] || [];
       if (!opciones.some(function (o) { return igual(o, marca.valor); })) return faltaDe(nombre, opciones);
     }
-    var aMano = valores.aMano || {}, valor = '';
     [nombre, marca.campo].forEach(function (c) {
       if (!valor && Object.prototype.hasOwnProperty.call(aMano, c) && String(aMano[c]).trim()) valor = String(aMano[c]).trim();
     });
