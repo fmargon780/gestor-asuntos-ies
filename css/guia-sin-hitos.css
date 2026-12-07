@@ -126,3 +126,4 @@ textarea.gsh-como { min-height: 40vh; resize: vertical; line-height: 1.45; displ
 .gp-hoja { max-height: 60vh; overflow: auto; background: #e9edf2; padding: 12px; border-radius: 4px; }
 .gp-llega { max-width: 720px; }
 .cuadro.cuadro-gp-plantilla { max-width: 900px; width: 100%; }
+.gp-demo-aviso { color: #7a4d00; font-weight: 600; }
