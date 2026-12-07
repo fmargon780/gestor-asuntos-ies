@@ -27,6 +27,38 @@
     });
   }
 
+  /* Fila 900: los tipos con propuesta que la demostración aún no tiene (los crea, sin guía) y, para cada papel de sus tareas, las plantillas
+     de Word (si se genera) y de correo (si se envía por correo) que no tenga, con textos cortos inventados. Es la misma pieza que calcula los pasos
+     (`GuiaPropuestaPasos`): lo que ella echaría en falta, se pone. Los tipos que se tocan así se apuntan en `inventadas` (la ventana lo avisa). */
+  var inventadas = {};
+
+  async function propuestasReales(o) {
+    var lista = [];
+    try { lista = GuiaPropuesta._normalizar(await App.leerFicheroDeLaApp('datos-biblioteca/guias-propuestas.json', 'json')); } catch (e) { lista = []; }   /* sin fichero, la demostración arranca igual */
+    for (var i = 0; i < lista.length; i++) {
+      var p = lista[i];
+      try {
+        if (!(App.E.tipos || []).some(function (t) { return t.tipo === p.tipo; })) { await o.crearTipoConGuia(p.tipo, p.clase || 'ALUMNADO', [], null); inventadas[p.tipo] = true; }
+        var tipo = App.E.tipos.filter(function (t) { return t.tipo === p.tipo; })[0], ctx = await GuiaPropuestaPasos.contexto(p), docs = [], correos = [], vistos = {};
+        GuiaPropuesta.tareasDe(p).forEach(function (g) {
+          if (!g.papel || vistos[g.papel]) return;
+          vistos[g.papel] = true;
+          var r = GuiaPropuestaPasos.recorridoDe(p, g.papel).r;
+          if (!r) return;
+          var tienePalabra = function (l, campo) { return l.some(function (x) { return U.normalizar(x[campo]) === U.normalizar(g.papel); }); };
+          if (!r.entra && !tienePalabra(ctx.documentos, 'tipoDocumento'))
+            docs.push({ id: Plantillas.idNuevoDocumento(), tipo: p.tipo, categoria: tipo.categoria, nombre: 'Plantilla de ' + g.papel, fichero: 'citacion-familia.docx', tipoDocumento: g.papel, texto: '', firmante: '', vistoBueno: '' });
+          if (r.envia && TareaPapel.viaEsCorreo(r.via) && !tienePalabra(ctx.correos, 'adjuntar'))
+            correos.push({ id: Plantillas.idNuevo(), tipo: p.tipo, categoria: tipo.categoria, nombre: 'Envío de ' + g.papel, adjuntar: g.papel, para: ['legales'], saludo: 'Buenas:', texto: 'Les enviamos adjunto el documento «' + g.papel + '».' });
+        });
+        if (docs.length || correos.length) {
+          await Plantillas.guardar(App.E.gestor, function (a) { a.documentos = (a.documentos || []).concat(docs); a.lista = (a.lista || []).concat(correos); return a; });
+          inventadas[p.tipo] = true;
+        }
+      } catch (e) { console.warn('demo guía propuesta real', p.tipo, e); }
+    }
+  }
+
   async function construir(o) {
     await o.crearTipoConGuia('CERTIFICADO DE CONVIVENCIA', 'ALUMNADO', [], null);
     await o.crearTipoConGuia('AUSENCIA JUSTIFICADA', 'ALUMNADO', [
@@ -36,8 +68,9 @@
     await o.crearTipoConGuia('CITACION POR FALTAS', 'ALUMNADO', [], null);   /* fila 899: Word con firmante y correo que ya están, correo que cambia y plantillas de la biblioteca */
     await o.crearTipoConGuia('AVISO A LA FAMILIA', 'ALUMNADO', [], null);   /* fila 899: un papel que se envía sin plantilla de Word ni de correo: «Falta» */
     await plantillas();
+    await propuestasReales(o);   /* fila 900 */
   }
 
   window.Demo = window.Demo || {};
-  window.Demo.guiaPropuesta = { construir: construir };
+  window.Demo.guiaPropuesta = { construir: construir, inventada: function (tipo) { return !!inventadas[tipo]; } };
 })();

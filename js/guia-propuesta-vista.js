@@ -69,6 +69,7 @@ var GuiaPropuestaVista = (function () {
     var esperar = U.preguntar('Guía propuesta por Claude para ' + p.tipo,
       '<div class="gsh-cab"><h3 class="gsh-cab-titulo">Guía propuesta por Claude para ' + esc(p.tipo) + '</h3>' +
         '<p class="nota gsh-cab-nota">' + (fecha ? 'Propuesta del ' + esc(fecha) + '. ' : '') + 'Es solo para leerla: no se puede cambiar aquí. Si la pones, la retocas en el editor; los asuntos que ya están abiertos no cambian.</p>' +
+        (window.Demo && Demo.guiaPropuesta && Demo.guiaPropuesta.inventada && Demo.guiaPropuesta.inventada(p.tipo) ? '<p class="nota gp-demo-aviso">En la demostración: plantillas y datos inventados para poder verla.</p>' : '') +
         '<div class="gsh-cab-herr"><button type="button" class="boton" id="gp-cerrar">Cerrar</button></div></div>' +
       '<div class="gsh-dos"><div class="gsh-izq"><div class="gsh-ver" id="gp-ver"></div><div id="gp-lista" class="gsh-lista"></div>' +
         '<div class="gp-cambios"><h4 class="gp-cambios-titulo">Todo lo que cambia</h4><ul class="gp-extras" id="gp-extras"></ul></div></div>' +
