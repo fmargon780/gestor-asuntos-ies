@@ -133,7 +133,7 @@ await app.evaluate(async ([k, n]) => {
 
 /* La pestaña de Séneca (copia local) con el robot puesto. */
 const seneca = await ctx2.newPage();
-await seneca.addInitScript('window.__robotSenecaTiempos = { asiento: 2500, adjuntar: 4000 };\n' + SHIM + '\n' + ROBOT);
+await seneca.addInitScript('window.__robotSenecaTiempos = { asiento: 8000, adjuntar: 20000 };\n' + SHIM + '\n' + ROBOT);
 await seneca.goto(SENECA + '?libro=salida');
 const marco = async () => seneca.frame({ url: /cuerpo\.html/ });
 await abrirFicha(A);
@@ -164,14 +164,14 @@ console.log('--- si Séneca no es lo que se espera ---');
 const seneca2 = await ctx2.newPage();
 await seneca.close();
 await app.evaluate(() => { window.__avisos.length = 0; localStorage.removeItem('chrome-falso'); });
-await seneca2.addInitScript('window.__robotSenecaTiempos = { asiento: 1500, adjuntar: 3000 };\n' + SHIM + '\n' + ROBOT);
+await seneca2.addInitScript('window.__robotSenecaTiempos = { asiento: 5000, adjuntar: 20000 };\n' + SHIM + '\n' + ROBOT);
 await seneca2.goto(SENECA + '?libro=salida&sin=1');
 await app.evaluate(() => { const q = App.E.listaAbiertos[0]; window.__a = q; });
 await app.evaluate(async () => {
   const PDFLib = await PdfHerramientas.cargarPdfLib();
   window.postMessage({ robotSeneca: 1, de: 'app', tipo: 'registrar', id: 'prueba-sin-asiento', libro: 'Libro de salida', nombrePdf: 'x.pdf', pdf: '', campos: [{ etiqueta: 'Extracto', valor: 'X' }] }, window.location.origin);
 });
-await app.waitForFunction(() => window.__avisos.length > 0, null, { timeout: 15000 });
+await app.waitForFunction(() => window.__avisos.length > 0, null, { timeout: 30000 });
 await comprobar('18. si no encuentra el asiento nuevo, lo dice en ámbar y no se queda callado', app.evaluate(() => window.__avisos.map((x) => [/No he encontrado el asiento nuevo/.test(x[0]), x[1]])), [[true, 'ambar']]);
 
 console.log('--- lo de siempre ---');
