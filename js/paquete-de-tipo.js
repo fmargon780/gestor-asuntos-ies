@@ -102,6 +102,15 @@ var PaqueteDeTipo = (function () {
       });
       if (cambio) { r.hecho.push.apply(r.hecho, cambio.hecho); r.saltado.push.apply(r.saltado, cambio.saltado); }
     }
+    if ((p.adjuntar || []).length) {   /* fila 899: a qué tipo de documento adjunta un correo del tipo */
+      var cambioCorreo = null;
+      await Plantillas.guardar(App.E.gestor, function (a) {
+        cambioCorreo = C.adjuntarDeCorreos(a.lista || [], tipo.tipo, p.adjuntar);
+        cambioCorreo.mover.forEach(function (m) { m.plantilla.adjuntar = m.a; });
+        return a;
+      });
+      if (cambioCorreo) { r.hecho.push.apply(r.hecho, cambioCorreo.hecho); r.saltado.push.apply(r.saltado, cambioCorreo.saltado); }
+    }
     if ((p.alDia || []).length) await ponerAlDiaPlantillas(p.alDia, tipo, r);   /* fila 809 */
     if ((p.pasan || []).length) {
       var movidas = 0;

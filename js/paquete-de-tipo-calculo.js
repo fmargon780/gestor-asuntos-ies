@@ -103,6 +103,21 @@ var PaqueteDeTipoCalculo = (function () {
     return r;
   }
 
+  /* Fila 899: cambiar a qué tipo de documento adjunta una plantilla de correo del tipo (el campo `adjuntar`).
+     `correos`: las del centro (`{ nombre, tipo, adjuntar }`); `cambios`: [{ nombre, de, a }]. Solo las del tipo de asunto dado y solo si lo
+     que adjunta hoy es `de` (si ya es `a`, nada; si es otra cosa, lo cambió alguien y no se toca). Devuelve { mover: [{ plantilla, a }], hecho, saltado }. */
+  function adjuntarDeCorreos(correos, tipoAsunto, cambios) {
+    var r = { mover: [], hecho: [], saltado: [] };
+    (cambios || []).forEach(function (c) {
+      var p = (correos || []).filter(function (x) { return x.nombre === c.nombre && n(x.tipo) === n(tipoAsunto); })[0];
+      if (!p) { r.saltado.push('Correo «' + c.nombre + '»: no está'); return; }
+      if (n(p.adjuntar) === n(c.a)) { r.saltado.push('Correo «' + c.nombre + '»: ya adjunta «' + c.a + '»'); return; }
+      if (n(p.adjuntar) !== n(c.de)) { r.saltado.push('Correo «' + c.nombre + '»: lo que adjunta lo ha cambiado alguien, no se toca'); return; }
+      r.mover.push({ plantilla: p, a: c.a }); r.hecho.push('Correo «' + c.nombre + '» pasa a adjuntar «' + c.a + '»');
+    });
+    return r;
+  }
+
   /* Fila 809: la huella de unos bytes (largo y suma FNV-1a), la misma que usa la pasada del aula de convivencia (fila 836). */
   function huella(buffer) {
     var v = new Uint8Array(buffer), h = 0x811c9dc5;
@@ -168,6 +183,6 @@ var PaqueteDeTipoCalculo = (function () {
     return r;
   }
 
-  return { huella: huella, alDiaDePlantilla: alDiaDePlantilla, guia: guia, listaNueva: listaNueva, tipoDocumentoDePlantillas: tipoDocumentoDePlantillas, campos: campos, tiposDeDocumento: tiposDeDocumento, marcas: marcas, listaDe: listaDe };
+  return { huella: huella, alDiaDePlantilla: alDiaDePlantilla, guia: guia, listaNueva: listaNueva, tipoDocumentoDePlantillas: tipoDocumentoDePlantillas, adjuntarDeCorreos: adjuntarDeCorreos, campos: campos, tiposDeDocumento: tiposDeDocumento, marcas: marcas, listaDe: listaDe };
 })();
 window.PaqueteDeTipoCalculo = PaqueteDeTipoCalculo;
