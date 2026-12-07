@@ -128,24 +128,32 @@ const montar = (base, manual) => pagina.evaluate(async ([a, base, manual]) => {
 const hito = () => pagina.evaluate((a) => Hitos.ultimosLeidos ? null : null, A);
 const fechaG = () => pagina.evaluate(async (a) => (await Hitos.hitosDe(a))[1].fecha, A);
 const hacerH = () => pagina.evaluate(async (a) => { const hs = await Hitos.hitosDe(a); await Hitos.marcar(a, hs[0].id, 'hecho'); }, A);
-const sumar = (iso, n) => pagina.evaluate(([i, n]) => Plazos.sumarPlazo(i, n, 'naturales', [], []), [iso, n]);
-const hoy = await pagina.evaluate(() => U.hoyIso());
-await pagina.evaluate(async (a) => { await DocumentosDatos.anotar(a, 'D26-90003', { tipo: 'INFORME', fecha: '2026-10-30', registros: [{ ano: '26', sentido: 'E', modo: 'M', numero: '0903', codigo: '26EM0903' }] }); }, A);
+/* Lo esperado se calcula como la app: con los festivos y los no lectivos de Ajustes › Hitos (si no, la víspera de un festivo falla). */
+const sumar = (iso, n) => pagina.evaluate(async ([i, n]) => { const aj = (await Hitos.leer()).ajustes || {}; return Plazos.sumarPlazo(i, n, 'naturales', aj.festivos, aj.noLectivos); }, [iso, n]);
 
-await montar('registro', false);
-await hacerH();
-await comprobar('6. «desde su registro» sin fecha de registro: cuenta desde hoy', fechaG(), await sumar(hoy, 3));
-await pagina.evaluate(async (a) => { await DocumentosDatos.anotar(a, 'D26-90003', { registros: [{ ano: '26', sentido: 'E', modo: 'M', numero: '0903', codigo: '26EM0903', fecha: '2026-11-03', fuente: 'listado' }] }); await FechaDeRegistroPlazos.recalcular([a]); }, A);
-await comprobar('6. al llegar la fecha de registro (listado), se recalcula solo', fechaG(), await sumar('2026-11-03', 3));
-await montar('registro', false);
-await hacerH();
-await comprobar('6. con la fecha de registro ya puesta, al hacer el hito cuenta desde el registro, no desde hoy', fechaG(), await sumar('2026-11-03', 3));
-await montar('registro', true);
-await pagina.evaluate(async (a) => { await FechaDeRegistroPlazos.recalcular([a]); }, A);
-await comprobar('6. con la fecha del hito puesta a mano, no se toca', fechaG(), '2000-01-01');
-await montar('', false);
-await hacerH();
-await comprobar('6. sin elegir (guías de antes), «desde que se hace»: cuenta desde hoy', fechaG(), await sumar(hoy, 3));
+const paso6 = async (cuando) => {
+  /* sin fecha de registro, como al empezar */
+  await pagina.evaluate(async (a) => { await DocumentosDatos.anotar(a, 'D26-90003', { tipo: 'INFORME', fecha: '2026-10-30', registros: [{ ano: '26', sentido: 'E', modo: 'M', numero: '0903', codigo: '26EM0903' }] }); }, A);
+  const hoy = await pagina.evaluate(() => U.hoyIso());
+  await montar('registro', false);
+  await hacerH();
+  await comprobar('6. (' + cuando + ') «desde su registro» sin fecha de registro: cuenta desde hoy', fechaG(), await sumar(hoy, 3));
+  await pagina.evaluate(async (a) => { await DocumentosDatos.anotar(a, 'D26-90003', { registros: [{ ano: '26', sentido: 'E', modo: 'M', numero: '0903', codigo: '26EM0903', fecha: '2026-11-03', fuente: 'listado' }] }); await FechaDeRegistroPlazos.recalcular([a]); }, A);
+  await comprobar('6. (' + cuando + ') al llegar la fecha de registro (listado), se recalcula solo', fechaG(), await sumar('2026-11-03', 3));
+  await montar('registro', false);
+  await hacerH();
+  await comprobar('6. (' + cuando + ') con la fecha de registro ya puesta, al hacer el hito cuenta desde el registro, no desde hoy', fechaG(), await sumar('2026-11-03', 3));
+  await montar('registro', true);
+  await pagina.evaluate(async (a) => { await FechaDeRegistroPlazos.recalcular([a]); }, A);
+  await comprobar('6. (' + cuando + ') con la fecha del hito puesta a mano, no se toca', fechaG(), '2000-01-01');
+  await montar('', false);
+  await hacerH();
+  await comprobar('6. (' + cuando + ') sin elegir (guías de antes), «desde que se hace»: cuenta desde hoy', fechaG(), await sumar(hoy, 3));
+};
+await paso6('hoy');
+/* El 5-dic-2026 «hoy + 3» cae en el festivo del 8 de diciembre: el resultado tiene que ser el mismo criterio que el de la app. */
+await pagina.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
+await paso6('5-dic-2026');
 
 console.log('--- 4. la mesa del hito ---');
 await comprobar('4. la columna de registro enseña código y fecha', pagina.evaluate(() => {
