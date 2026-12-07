@@ -48,6 +48,9 @@ documentos. Índice: `docs/REGLAS-NEGOCIO.md`. Lo sustituido: `HISTORIA.md`.
 - Cada documento registrado guarda **su fecha de registro**, aparte de la suya: del sello al registrar o, sin sello, del listado de Séneca; si no coinciden, manda el listado. **Nunca se escribe a mano** (9-nov-2026, tema 517).
 - La fecha de registro va en las plantillas (marca «fecha de registro») y los plazos de la guía eligen «desde que se hace» o «desde su registro»; las guías de antes siguen «desde que se hace» (9-nov-2026, tema 517).
 
+- **El sitio del sello lo deja la app sola:** la primera vez que el PDF de un papel va a una firma o a un registro (lo que ocurra antes), si algo ocupa el sitio del sello (arriba a la derecha en entrada, a la izquierda en salida) la app hace el hueco, avisa y guarda el original en versiones previas. Solo arriba: la bandeja de firmas de Séneca ya deja sitio abajo para la firma. Un PDF con firma electrónica no se toca (7-dic-2026, tema 890, fila 902).
+- **El robot de Séneca rellena el asiento, pero «Guardar» lo pulsa siempre una persona;** el PDF se adjunta después, porque Séneca no deja adjuntar antes de guardar. La clase de Séneca se elige en el recorrido de cada tipo de documento; destino, destinatario y modo de envío salen del tercero y de la vía; lo dudoso se deja vacío. Sin la extensión, «Registrar» copia la ruta como siempre (7-dic-2026, tema 890, fila 903).
+
 ## Borrar
 
 - **Al borrar a mano un documento que está en una tarea, se avisa antes y la tarea se queda sin documento** (o con su gemelo, Word o PDF, si queda); la tarea no cambia de hecha a no hecha y recuperarlo de la papelera no lo vuelve a vincular (4-dic-2026, fila 832).
