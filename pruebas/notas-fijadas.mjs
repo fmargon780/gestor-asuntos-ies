@@ -66,7 +66,9 @@ await comprobar('1. debajo de la cabecera, con el título «Importante», y sus 
   anadir: true });
 await comprobar('1. está justo después de la cabecera de la ficha', pagina.evaluate(() => {
   const f = document.querySelector('#ficha-importante');
-  return [f.previousElementSibling.tagName + '.' + f.previousElementSibling.className, !!f.querySelector('.importante-franja')];
+  /* sin contar los huecos vacíos que hay entre medias (p. ej. #ficha-fin-tramite, que solo tiene algo en un asunto cerrado) */
+  let e = f.previousElementSibling; while (e && e.tagName !== 'HEADER' && !e.textContent.trim()) e = e.previousElementSibling;
+  return [e.tagName + '.' + e.className, !!f.querySelector('.importante-franja')];
 }), ['HEADER.ficha-cabecera', true]);
 await comprobar('1. en el diario, la fijada dice «Quitar de arriba» y la otra «Fijar arriba»', diario().then((l) => l.filter((x) => !x.auto).map((x) => x.boton)), ['Fijar arriba', 'Quitar de arriba', 'Quitar de arriba']);
 await comprobar('1. el menú «⋯» no ofrece «Escribir algo importante…» mientras hay franja', pagina.evaluate(() => document.querySelector('.ficha-nombre [data-clave="escribir-importante"]').hidden), true);
@@ -139,7 +141,7 @@ await pagina.waitForSelector('#capa:not(.oculto) #importante-texto');
 await pagina.fill('#importante-texto', 'Lo pide por otro correo');
 await pagina.click('#cuadro-aceptar');
 await pagina.waitForSelector('#ficha-importante .importante-franja', { timeout: 8000 });
-await comprobar('6. en una lista de tareas la franja sale debajo de la cabecera', pagina.evaluate(() => [!!document.querySelector('#ficha-guia .ash'), document.querySelector('#ficha-importante').previousElementSibling.tagName, document.querySelectorAll('#ficha-importante .importante-nota').length]), [true, 'HEADER', 1]);
+await comprobar('6. en una lista de tareas la franja sale debajo de la cabecera', pagina.evaluate(() => [!!document.querySelector('#ficha-guia .ash'), (() => { let e = document.querySelector('#ficha-importante').previousElementSibling; while (e && e.tagName !== 'HEADER' && !e.textContent.trim()) e = e.previousElementSibling; return e.tagName; })(), document.querySelectorAll('#ficha-importante .importante-nota').length]), [true, 'HEADER', 1]);
 
 console.log('--- 7. la ventana de enviar ---');
 await abrir(ESTEBAN);
