@@ -69,7 +69,7 @@ var EtiquetasPantalla = (function () {
   }
 
   function empezarDeCero() {
-    vaciar(E.anadidas); vaciar(E.quitadas); vaciar(E.gastadas); vaciar(E.vistas); E.entrada.length = 0;
+    vaciar(E.anadidas); vaciar(E.tutoresSolos); vaciar(E.quitadas); vaciar(E.gastadas); vaciar(E.vistas); E.entrada.length = 0;
     E.pegado = null; E.copias = 1;
     if (E.clase === 'alumnado') {
       E.base = null;
@@ -88,6 +88,7 @@ var EtiquetasPantalla = (function () {
       var P = E.pest[c];
       t[c] = { anadidas: claves(P.anadidas), quitadas: claves(P.quitadas), entrada: P.entrada.slice(), gastadas: claves(P.gastadas), pegado: P.pegado ? P.pegado.texto : null };
     });
+    t.tutoresSolos = claves(E.tutoresSolos);   /* fila 870 */
     t.alumnado.conds = E.filtro ? E.filtro.conds : [];
     t.alumnado.antiguos = !!(E.filtro && E.filtro.antiguos);
     t.alumnado.base = E.base ? E.base.map(clave) : null;
@@ -109,6 +110,7 @@ var EtiquetasPantalla = (function () {
       (Array.isArray(s.gastadas) ? s.gastadas : []).forEach(function (k) { P.gastadas[k] = true; });
       if (typeof s.pegado === 'string') P.pegado = hacerPegado(s.pegado, lista);
     });
+    (Array.isArray(t.tutoresSolos) ? t.tutoresSolos : []).forEach(function (k) { if (E.tutoresIdx[k]) E.tutoresSolos[k] = E.tutoresIdx[k]; });
     var a = t.alumnado || {};
     if (E.filtro && Array.isArray(a.conds)) {
       E.filtro.conds = a.conds.filter(function (c) { return c && typeof c.tipo === 'string' && typeof c.valor === 'string'; });
@@ -171,6 +173,7 @@ var EtiquetasPantalla = (function () {
     var fuenteAl = await Datos.cargar(App.E.datos, 'ALUMNADO');
     E.matriculados = (fuenteAl.lista || []).filter(function (p) { return p.matriculado; });
     E.indice = PersonasFamilias.indice(E.matriculados);
+    E.tutoresIdx = EtiquetasTutores.indice(E.matriculados);   /* fila 870 */
     E.filtro = null;
     try { E.filtro = await RepartirFiltro.crear({ lista: E.matriculados }, [], { sinLista: true }); } catch (e) { E.filtro = null; }
     if (E.filtro) { E.filtro.clave = clave; E.filtro.desmarcadas = E.quitadas; }   /* fila 350: lo desmarcado en la lista vale también para exportar */
@@ -193,7 +196,7 @@ var EtiquetasPantalla = (function () {
     if (!vista) return;
     E.abierta = true; E.volverA = op.asunto ? { asunto: op.asunto, modo: op.modo || 'abierto' } : null;
     E.listo = false; E.editor = null; E.tutores = false; E.copias = 1; E.tarjeta = ''; E.personal = { clase: '', depto: '', todo: false, lista: [] };
-    nuevoTrabajo(); cargarPestana('alumnado');
+    E.tutoresSolos = {}; nuevoTrabajo(); cargarPestana('alumnado');
     var ult = EtiquetasGuardado.ultimo();
     E.modeloId = ult.modelo || null; E.disenoId = ult.diseno || null;
     E.orden = EtiquetasTarjetas.ORDENES.some(function (o) { return o.id === ult.orden; }) ? ult.orden : 'grupo';
