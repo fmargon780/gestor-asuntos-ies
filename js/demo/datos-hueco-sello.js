@@ -31,6 +31,7 @@
   async function construir(asuntoNombre, hace) {
     if (!pedido()) return;
     var carpeta = await App.E.abiertos.getDirectoryHandle(asuntoNombre);
+    ['SOLICITUD', 'INFORME', 'OFICIO'].forEach(function (t) { if (App.E.tiposDocumento.indexOf(t) === -1) App.E.tiposDocumento.push(t); });   /* para que «Registrar» reconozca el tipo */
     await RecorridoTipo.poner('SOLICITUD', { entra: true, registro: true });
     await RecorridoTipo.poner('INFORME', { entra: true, registro: true });
     await RecorridoTipo.poner('OFICIO', { entra: false, firma: 'Dirección', registro: true, envia: false });
