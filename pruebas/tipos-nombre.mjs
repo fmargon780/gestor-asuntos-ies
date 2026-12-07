@@ -179,6 +179,31 @@ await comprobar('3b. la de antes (en TRASLADO) es la que pasa a anulación', Pro
 await comprobar('3b. pulsar otra vez no añade nada', Promise.resolve(r3b.segunda), DOS);
 await comprobar('3b. cargadas por tipo, quedan las dos', Promise.resolve(r3b.porTipo), DOS);
 
+/* Fila 893: la de antes la hace suya el primero de los tipos que el centro tenga (aquí, sin BAJA MATRICULA, la anulación; con él, la baja)
+   y no se pierde con sus retoques. */
+const r3c = await pagina.evaluate(async () => {
+  const sembrar = () => Plantillas.guardar(App.E.gestor, function (a) {
+    a.documentos = a.documentos.filter(x => x.fichero !== 'devolucion-libros.docx');
+    a.documentos.push({ id: 'pd-libros-vieja', tipo: 'TRASLADO', categoria: 'ALUMNADO', nombre: 'Devolución de libros de gratuidad por traslado',
+      fichero: 'devolucion-libros.docx', tipoDocumento: 'CERTIFICADO', texto: 'retoque del centro' });
+    return a;
+  });
+  const estado = async () => (await Plantillas.cargar(App.E.gestor)).documentos.filter(x => x.fichero === 'devolucion-libros.docx')
+    .map(x => (x.id === 'pd-libros-vieja' ? 'la de antes' : 'nueva') + '|' + x.tipo + '|' + x.texto).sort();
+  const tipos = App.E.tipos.slice();
+  await sembrar(); await PlantillasCentro.cargar();
+  const sin = await estado();
+  App.E.tipos = tipos.concat([{ tipo: 'BAJA MATRICULA', categoria: 'ALUMNADO' }]);
+  await sembrar(); await PlantillasCentro.cargar();
+  const con = await estado();
+  App.E.tipos = tipos;
+  return { sin, con };
+});
+await comprobar('3b. sin BAJA MATRICULA, la de antes pasa a anulación con su texto y las otras son nuevas', Promise.resolve(r3c.sin),
+  ['la de antes|ANULACIÓN MATRÍCULA|retoque del centro', 'nueva|TRAS. MATR. VIVA|libros']);
+await comprobar('3b. con BAJA MATRICULA, la de antes pasa a la baja y hay una en cada uno de los tres', Promise.resolve(r3c.con),
+  ['la de antes|BAJA MATRICULA|retoque del centro', 'nueva|ANULACIÓN MATRÍCULA|libros', 'nueva|TRAS. MATR. VIVA|libros']);
+
 /* ---------- 4. «Buscar otra plantilla…» ---------- */
 console.log('--- 4. buscar otra plantilla ---');
 await pagina.evaluate(() => { window.Docx.rellenar = async () => ({ blob: new Blob(['doc']), faltan: [] }); });
