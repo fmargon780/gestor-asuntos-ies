@@ -99,10 +99,10 @@ await pagina.waitForSelector('#bloque-perfiles', { timeout: 10000 });
 await pagina.evaluate(() => { document.getElementById('bloque-perfiles').open = true; });
 await pagina.evaluate(() => PerfilAjustes.pintar());
 await pagina.waitForTimeout(800);
-await comprobar('2. la sección existe, con su resumen', pagina.locator('#perfiles-pie').textContent(), '1 de Administración · 3 directivos');
+await comprobar('2. la sección existe, con su resumen', pagina.locator('#perfiles-pie').textContent(), '3 de Administración · 3 directivos');
 await comprobar('2. una fila por nombre, con su perfil y su correo',
   pagina.$$eval('.perfil-fila', (e) => e.map((f) => [f.dataset.nombre, f.querySelector('.perfil-elegir').value, f.querySelector('.perfil-correo').value])),
-  [['Revisor', 'ADMIN', ''], ['Directora de prueba', 'DIRECCION', 'directora@correo-demo.es'], ['Secretario de prueba', 'SECRETARIA', 'secretario@correo-demo.es'], ['Jefa de estudios de prueba', 'JEFATURA', 'jefatura@correo-demo.es']]);
+  [['Revisor', 'ADMIN', ''], ['Directora de prueba', 'DIRECCION', 'directora@correo-demo.es'], ['Secretario de prueba', 'SECRETARIA', 'secretario@correo-demo.es'], ['Jefa de estudios de prueba', 'JEFATURA', 'jefatura@correo-demo.es'], ['Marta Ruiz', 'ADMIN', ''], ['Marta R.', 'ADMIN', '']]);   /* fila 814: dos más de la copia de pruebas; «marta ruiz» y «Secretario prueba» están unidos y no salen */
 await pagina.locator('.perfil-fila[data-nombre="Directora de prueba"] .perfil-elegir').selectOption('SECRETARIA');
 await pagina.waitForTimeout(1500);
 await pagina.evaluate(() => PerfilAjustes.pintar());

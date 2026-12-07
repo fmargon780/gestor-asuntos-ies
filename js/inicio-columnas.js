@@ -29,11 +29,16 @@ window.InicioColumnas = (function () {
 
   function usuario() { return (window.Gestor && Gestor.usuario && Gestor.usuario()) || ''; }
 
-  function hueso() {
-    var h = (window.U && U.hueso) ? U.hueso(usuario()) : String(usuario()).toLowerCase().replace(/[^a-z0-9]/g, '');
+  function hueso(nombre) {
+    var n = nombre === undefined ? usuario() : nombre;
+    var h = (window.U && U.hueso) ? U.hueso(n) : String(n).toLowerCase().replace(/[^a-z0-9]/g, '');
     return h || 'sin-nombre';
   }
-  function nombreDeFichero() { return hueso() + '.json'; }
+  function nombreDeFichero(nombre) { return hueso(nombre) + '.json'; }
+
+  /* Fila 814: los nombres unidos al de esta persona (Ajustes › El centro › «Quién usa la aplicación»). Sus columnas
+     guardadas con el nombre repetido valen mientras no haya unas guardadas con el bueno. */
+  function repetidos() { return window.Usuarios ? Usuarios.repetidosDe(usuario()) : []; }
 
   function soloPorMarca() { return !!(window.SoloConsulta && SoloConsulta.soloPorMarca && SoloConsulta.soloPorMarca()); }
 
@@ -69,20 +74,30 @@ window.InicioColumnas = (function () {
 
   /* ---------- leer ---------- */
 
-  function leerLocal() {
-    try { return JSON.parse(window.localStorage.getItem(CLAVE_LOCAL + hueso())); } catch (e) { return null; }
+  function leerLocal(nombre) {
+    try { return JSON.parse(window.localStorage.getItem(CLAVE_LOCAL + hueso(nombre))); } catch (e) { return null; }
   }
 
   /* Al entrar (js/nucleo.js), antes del primer pintado. Nunca falla: sin nada guardado, el orden de siempre. */
   async function cargar() {
     orden = null;
     try {
-      if (soloPorMarca()) { orden = limpiar(leerLocal()); return; }
+      if (soloPorMarca()) {
+        orden = limpiar(leerLocal());
+        var r = repetidos();
+        for (var j = 0; j < r.length && !orden && !leerLocal(); j++) orden = limpiar(leerLocal(r[j]));
+        return;
+      }
       var g = window.Gestor && Gestor.carpetaGestor();
       if (!g) return;
       var carpeta = await Carpetas.crear(g, CARPETA);
       var leido = await Carpetas.leerJson(carpeta, nombreDeFichero());
       orden = limpiar(leido && leido.columnasInicio);
+      var rep = repetidos();
+      for (var i = 0; i < rep.length && !leido; i++) {
+        try { leido = await Carpetas.leerJson(carpeta, nombreDeFichero(rep[i])); } catch (e) { leido = null; }
+        orden = limpiar(leido && leido.columnasInicio);
+      }
     } catch (e) { /* sin lo guardado, el orden de siempre */ }
     finally { pintarEnlace(); }
   }

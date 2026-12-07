@@ -67,7 +67,7 @@
             /* Una nota se hace privada para su autor. Si la escribió el
                compañero y la escondes tú, dejarías de verla sin poder
                volver atrás, así que pasa a ser tuya. */
-            if (privadaAhora && U.normalizar(x.autor) !== U.normalizar(Tablon.quienSoy())) {
+            if (privadaAhora && !Tablon.mismaPersona(x.autor, Tablon.quienSoy())) {
               x.autor = Tablon.quienSoy();
             }
           });
