@@ -1,1 +1,1 @@
-SEGUIR · filas 891, 892, 893, 894, 895 y 896
+SEGUIR
