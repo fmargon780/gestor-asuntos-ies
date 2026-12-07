@@ -53,3 +53,4 @@
 - Lo mira Claude en la demostración. Francisco, solo al poner la próxima guía real: que cada tarea enseña sus pasos con la plantilla y el correo que él conoce.
 
 ## Revisión y respuestas durante el trabajo
+- (7-dic-2026) Revisor local, APROBADA a la primera: los 8 puntos y las tres fijas BIEN. No visto: que el correo «Recordatorio de la reunión» adjunte «NOTA AULA CONVIVENCIA» tras ponerla (la pantalla no lo enseña; lo cubre la prueba); no probó las propuestas de AUSENCIA JUSTIFICADA ni CERTIFICADO DE CONVIVENCIA más allá de abrirlas. De más: «Ver el texto» enseña la plantilla en bruto (con {{MEMBRETE}} y campos); la línea «Copia oculta» no sale si está vacía.

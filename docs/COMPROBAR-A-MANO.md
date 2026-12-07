@@ -424,3 +424,5 @@ Después de los pasos de `docs/TE-TOCA.md` (fila 411):
 - (fila 807, 5-dic-2026) Con una baja real a petición: generar «Solicitud de baja de matrícula» y mirar en Word que la solicitud y la resolución de Dirección caben en una hoja y se leen bien; comprobar que el correo «Comunicación baja matrícula» existe en el centro (la tarea 5 lo nombra).
 
 - (Fila 809, 5-dic-2026) Simulado con datos inventados el mismo día: acuerdo y resolución caben en una hoja con el recibí y la fecha se lee como fecha (convertidos con LibreOffice). Sin ver en Word real ni con un expediente real.
+
+- (Fila 899, 7-dic-2026) Al poner la próxima guía real de Claude, mirar que el correo cuyo adjunto cambia (`adjuntar`) adjunta de verdad el tipo nuevo al enviarlo desde un asunto: el revisor no lo vio en pantalla (el editor de la plantilla no enseña el tipo que adjunta); lo cubre `pruebas/guia-propuesta-pasos.mjs`.
