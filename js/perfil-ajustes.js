@@ -7,6 +7,11 @@
    (opcional). Se guarda al cambiar, sin botón «Guardar». «+ Añadir persona»
    escribe un nombre nuevo en `usuarios.json`. Solo la ve Administración (un
    directivo no tiene Ajustes). Como js/hitos-ajustes.js: se cuelga solo.
+
+   Fila 814 (docs/814-NOMBRE-FIJO-DE-CADA-USUARIO.md): cada nombre lleva un «⋮»
+   con «Es la misma persona que…» (une el nombre a otro de la lista; el repetido
+   deja de salir aquí y al entrar) y, si ya tiene nombres unidos, «Separar <nombre>».
+   Debajo del nombre, en gris, «También: …».
    ============================================================ */
 var PerfilAjustes = (function () {
 
@@ -45,7 +50,8 @@ var PerfilAjustes = (function () {
     var g = window.Gestor && Gestor.carpetaGestor();
     if (!g) return;
     await Perfil.cargar();
-    var nombres = await Usuarios.cargar(g);
+    await Usuarios.cargar(g);
+    var nombres = Usuarios.nombresParaEntrar();
     var caja = $('tabla-perfiles');
     if (!caja) return;
     $('perfiles-pie').textContent = Perfil.resumen(nombres);
@@ -55,7 +61,12 @@ var PerfilAjustes = (function () {
       var f = document.createElement('div');
       f.className = 'fila-tipo perfil-fila';
       f.dataset.nombre = n;
-      f.innerHTML = '<span class="nombre-tipo">' + U.escapar(n) + '</span>' +
+      var tambien = Usuarios.repetidosDe(n);
+      f.innerHTML = '<span class="nombre-tipo perfil-nombre" style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">' +
+          '<span>' + U.escapar(n) +
+            (tambien.length ? '<span class="suave perfil-tambien" style="display:block;font-size:12px;font-weight:400">También: ' + U.escapar(tambien.join(', ')) + '</span>' : '') + '</span>' +
+          '<button type="button" class="boton perfil-mas" title="Más opciones de ' + U.escapar(n) + '" aria-label="Más opciones de ' + U.escapar(n) + '">⋮</button>' +
+        '</span>' +
         '<select class="campo perfil-elegir" data-ayuda-clave="perfil">' + Perfil.PERFILES.map(function (p) {
           return '<option value="' + p.valor + '"' + (Perfil.perfilDe(n) === p.valor ? ' selected' : '') + '>' + U.escapar(p.texto) + '</option>';
         }).join('') + '</select>' +
@@ -64,7 +75,44 @@ var PerfilAjustes = (function () {
       sel.onchange = function () { cambiar(n, { perfil: sel.value }); };
       cor.onchange = function () { cambiar(n, { correo: cor.value }); };
       caja.appendChild(f);
+      if (window.FichaMenus) {
+        var opciones = [{ texto: 'Es la misma persona que…', alPulsar: function () { unir(n, nombres); } }];
+        tambien.forEach(function (r) { opciones.push({ texto: 'Separar ' + r, alPulsar: function () { separar(r); } }); });
+        FichaMenus.montar(f.querySelector('.perfil-mas'), opciones);
+      }
     });
+  }
+
+  /* «Es la misma persona que…»: pregunta cuál es el bueno, entre los demás nombres de la lista. */
+  async function unir(repetido, nombres) {
+    var g = window.Gestor && Gestor.carpetaGestor();
+    var otros = nombres.filter(function (x) { return x !== repetido; });
+    if (!g) return;
+    if (!otros.length) { U.aviso('No hay otro nombre en la lista con el que unir «' + repetido + '».', 'ambar'); return; }
+    var ok = await U.preguntar('Es la misma persona que…',
+      '<p>«' + U.escapar(repetido) + '» es la misma persona que… (escribe para buscar y elige el nombre bueno). ' +
+      '«' + U.escapar(repetido) + '» dejará de salir al entrar y en esta lista; lo que hizo con ese nombre seguirá siendo suyo.</p>' +
+      '<input id="unir-persona-bueno" class="campo" list="unir-persona-lista" placeholder="Nombre bueno" autocomplete="off">' +
+      '<datalist id="unir-persona-lista">' + otros.map(function (x) { return '<option value="' + U.escapar(x) + '">'; }).join('') + '</datalist>',
+      'Unir');
+    if (!ok) return;
+    var escrito = U.normalizar(($('unir-persona-bueno').value || '').trim());
+    var bueno = otros.filter(function (x) { return U.normalizar(x) === escrito; })[0];
+    if (!bueno) { U.aviso('Ese nombre no está en la lista. Elige uno de los que salen al escribir.', 'ambar'); return; }
+    try {
+      var hecho = await Usuarios.unir(g, repetido, bueno);
+      if (hecho) U.aviso('«' + repetido + '» queda unido a «' + hecho + '».', 'bueno');
+      else U.aviso('No se ha podido unir: «' + repetido + '» y «' + bueno + '» ya no están en la lista como antes. Mira la lista y vuelve a probar.', 'ambar');
+    } catch (e) { U.fallo('No he podido unirlos', e); }
+    pintar();
+  }
+
+  async function separar(repetido) {
+    var g = window.Gestor && Gestor.carpetaGestor();
+    if (!g) return;
+    try { await Usuarios.separar(g, repetido); U.aviso('«' + repetido + '» vuelve a salir en la lista.', 'bueno'); }
+    catch (e) { U.fallo('No he podido separarlo', e); }
+    pintar();
   }
 
   async function cambiar(nombre, cambios) {

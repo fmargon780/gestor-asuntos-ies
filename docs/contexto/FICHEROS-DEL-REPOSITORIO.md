@@ -106,9 +106,10 @@ de `App` va después del fichero que lo define.
 | `pruebas/actividades.mjs` | La prueba de las actividades extraescolares (fila 306) |
 | `js/demo/datos-encargos.js` | Los encargos de la copia de pruebas (fila 289) |
 | `js/demo/datos-llamadas-sin-asunto.js` | Las llamadas sin asunto de la copia de pruebas (fila 843): tres por clasificar (una corregida) y dos sueltas |
+| `js/demo/datos-nombres-unidos.js` | Los nombres repetidos de la copia de pruebas (fila 814): «Marta Ruiz» con uno unido y otro sin unir, una nota privada del tablón y un encargo hechos con el repetido |
 | `js/demo/datos-problemas.js` | Lo que enseña «Problemas» en la copia de pruebas (fila 291): carpeta sin asunto, hitos de un asunto que no existe, lo guardado a la vez, alumnado viejo, script anticuado |
 | `js/notas-directivos.js`, `js/demo/datos-notas.js` | Las notas de los directivos en un asunto (fila 290): la caja del directivo, «Vista» y «Guardar en el asunto», el aviso de Inicio y la pregunta al archivar; documentos en `_GESTOR/notas-directivos/<carpeta>/` (carpeta de espera que se borra al guardar el último) |
-| `js/usuarios.js` | La lista de nombres de quien entra (`_GESTOR/usuarios.json`), para el desplegable de la pantalla de entrada (fila 72) |
+| `js/usuarios.js` | La lista de nombres de quien entra (`_GESTOR/usuarios.json`: `nombres` y `uniones`), el desplegable de la pantalla de entrada (fila 72) y los nombres unidos: `principalDe`, `esLaMisma`, `unir`, `separar` (fila 814) |
 | `js/borrados-fusion.js` | `_GESTOR/borrados-listas.json`: los borrados de tipos, estados, tipos de documento, recurrentes y asuntos (las lápidas de la fila 176), marcados en vez de quitados del todo, para que no reaparezcan solos al fusionar con el otro ordenador (fila 77). El bloque de Ajustes → Mantenimiento que dice cuántos hay y deja quitarlos pasados 90 días vive en el mismo fichero |
 | `js/conflictos.js` | Las copias en conflicto que deja Dropbox: fusión sola (asuntos, hitos, tablón, con las lápidas de la fila 176) o aviso para elegir; y `presencia/`, borrada sin preguntar |
 | `js/conflictos-datos.js` | Sacado de `js/conflictos.js` en la fila 176: los CSV de terceros, `administraciones.json` y "los terceros se releen solos" |

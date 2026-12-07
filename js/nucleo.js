@@ -87,62 +87,49 @@ App.arrancar = async function () {
   App.pintarListaUsuarios();
 };
 
-/* ---------- la lista de nombres de quien entra (19-sep-2026, fila 72,
-   docs/DETALLES-DE-MANTENIMIENTO.md, punto 2) ----------
+/* ---------- la lista de nombres de quien entra (19-sep-2026, fila 72; fila 814, docs/814-NOMBRE-FIJO-DE-CADA-USUARIO.md) ----------
 
-   Un desplegable con los nombres ya usados, más "Otro…" para escribir
-   uno nuevo. Si la lista está vacía (primera vez, o sin permiso
-   todavía sobre la carpeta), no se pinta nada y el campo de texto se
-   comporta exactamente como hasta ahora. El campo de texto sigue
-   siendo la fuente de verdad que lee btn-entrar: el desplegable solo
-   le escribe el valor elegido y se aparta. */
+   Con nombres en `_GESTOR/usuarios.json`, el nombre se ELIGE del desplegable: no hay «Otro…» ni casilla para escribir, y
+   los nombres unidos a otro (Ajustes › El centro › «Quién usa la aplicación») no salen. Sin ningún nombre (la primera
+   vez de todas) o sin poder leer la lista, se escribe en la casilla, como siempre. `#campo-usuario` sigue siendo la
+   fuente de verdad que lee btn-entrar: el desplegable solo le escribe el valor elegido. */
 App.pintarListaUsuarios = async function () {
   var lista = $('campo-usuario-lista');
   var campo = $('campo-usuario');
   if (!lista || !campo || !App.E.abiertos) return;
+  var sinLista = function () { lista.classList.add('oculto'); campo.classList.remove('oculto'); };
   var tienePermiso = await Carpetas.permiso(App.E.abiertos, false);
-  if (!tienePermiso) return;
+  if (!tienePermiso) return sinLista();
 
   /* Fila 459: sin crear `_GESTOR`. Si las carpetas se pasaron a Drive desde otro ordenador, aquí (Dropbox) ya no
      debe aparecer nada; en una carpeta recién señalada, sin `_GESTOR` no hay usuarios que enseñar. */
   var gestor;
   try { gestor = await App.E.abiertos.getDirectoryHandle(App.CARPETA_GESTOR); }
-  catch (e) { return; }
-  var nombres = await Usuarios.cargar(gestor);
-  if (!nombres.length) return;
+  catch (e) { return sinLista(); }
+  await Usuarios.cargar(gestor);
+  var nombres = Usuarios.nombresParaEntrar();
+  if (!nombres.length) return sinLista();
 
   lista.innerHTML = '';
+  var elige = document.createElement('option');
+  elige.value = '';
+  elige.textContent = 'Elige tu nombre';
+  lista.appendChild(elige);
   nombres.forEach(function (n) {
     var op = document.createElement('option');
     op.value = n;
     op.textContent = n;
     lista.appendChild(op);
   });
-  var otro = document.createElement('option');
-  otro.value = '';
-  otro.textContent = 'Otro…';
-  lista.appendChild(otro);
 
-  var actual = campo.value.trim();
-  if (actual && nombres.indexOf(actual) !== -1) {
-    lista.value = actual;
-    campo.classList.add('oculto');
-  } else {
-    lista.value = '';
-    campo.classList.remove('oculto');
-  }
+  /* El nombre que recordaba este ordenador, si se ha unido a otro, sale ya como el bueno. */
+  var recordado = Usuarios.principalDe(campo.value.trim());
+  var vale = nombres.indexOf(recordado) !== -1;
+  lista.value = vale ? recordado : '';
+  campo.value = vale ? recordado : '';
+  campo.classList.add('oculto');
   lista.classList.remove('oculto');
-
-  lista.onchange = function () {
-    if (lista.value) {
-      campo.value = lista.value;
-      campo.classList.add('oculto');
-    } else {
-      campo.value = '';
-      campo.classList.remove('oculto');
-      campo.focus();
-    }
-  };
+  lista.onchange = function () { campo.value = lista.value; };
 };
 
 /* El texto de la versión, con «· copia sin internet» añadido cuando
@@ -231,6 +218,12 @@ App.cargarDatosDelCentro = async function () {
 };
 
 $('btn-entrar').onclick = async function () {
+  /* Fila 814: con la lista de nombres a la vista, no se entra sin elegir uno. */
+  var listaNombres = $('campo-usuario-lista');
+  if (listaNombres && !listaNombres.classList.contains('oculto') && !$('campo-usuario').value.trim()) {
+    U.aviso('Elige tu nombre en la lista para entrar.', 'malo');
+    return;
+  }
   var M = window.Medidas ? Medidas.tiempo : function () { return function () {}; };   /* fila 332: cuánto tarda entrar */
   var paso = function (t) { if (window.EntrarPasos) EntrarPasos.paso(t); };   /* fila 740: dice en qué se ha quedado */
   if (window.EntrarPasos) EntrarPasos.empezar();
@@ -305,7 +298,22 @@ $('btn-entrar').onclick = async function () {
        usuarios.json a medio escribir y darlo por roto (pasó de
        verdad, fila 72). Se espera, para no dejarlo escribiendo de
        fondo mientras ya se está leyendo el resto de ficheros. */
-    if (window.Usuarios && !(window.SoloConsulta && SoloConsulta.activo())) await Usuarios.anadirSiHaceFalta(App.E.gestor, App.E.usuario);   /* fila 260: en solo consulta no se apunta el nombre */
+    /* Fila 814: entrar ya no apunta nombres nuevos. Solo con la lista vacía (la primera vez de todas) queda apuntado el
+       primero; con nombres en la lista, el de quien entra tiene que ser uno de ellos (no el de un repetido). */
+    if (window.Usuarios) {
+      var enLista = await Usuarios.cargar(App.E.gestor);
+      if (!enLista.length) {
+        if (!(window.SoloConsulta && SoloConsulta.activo())) await Usuarios.anadirSiHaceFalta(App.E.gestor, App.E.usuario);   /* fila 260: en solo consulta no se apunta el nombre */
+      } else if (Usuarios.nombresParaEntrar().indexOf(App.E.usuario) === -1) {
+        App.E.usuario = '';
+        await Almacen.guardar('usuario', '');
+        $('campo-usuario').value = '';
+        App.pintarListaUsuarios();
+        U.aviso('Elige tu nombre en la lista para entrar.', 'malo');
+        if (window.EntrarPasos) EntrarPasos.fallo('Tu nombre no está en la lista de quien usa la aplicación. Elige uno de la lista; si no sales, que Administración te dé de alta en Ajustes.');
+        return;
+      }
+    }
 
     var finCargar = M('entrar.cargar');
     paso('Leyendo los datos del centro…');

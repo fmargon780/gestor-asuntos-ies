@@ -33,6 +33,14 @@
 
   var entrando = false;
 
+  /* Fila 814: entrar ya no apunta nombres nuevos (los da de alta Administración en Ajustes). En la copia de pruebas, el
+     nombre con el que se entra otra vez se da de alta antes, como lo haría Administración. */
+  async function darDeAlta(nombre) {
+    if (!window.Usuarios || !App.E.gestor) return;
+    var crudo = window.SoloConsulta && SoloConsulta.crudo ? SoloConsulta.crudo : function (x) { return x; };
+    await Usuarios.anadirSiHaceFalta(crudo(App.E.gestor), nombre);
+  }
+
   async function entrar(boton) {
     if (entrando) return;
     entrando = true;
@@ -72,6 +80,7 @@
         document.body.classList.add('demo-montando');
         await new Promise(function (ok) { setTimeout(ok, 4500); });
         Perfil._reiniciar();
+        await darDeAlta(usuarioDemo);
         $('campo-usuario').value = usuarioDemo;
         Demo.reiniciarEscrituras();
         await $('btn-entrar').onclick();
@@ -124,6 +133,7 @@
       el.removeAttribute('data-apagado-por-solo-consulta');
       el.removeAttribute('title');
     });
+    await darDeAlta(nombre || 'Revisor');
     $('campo-usuario').value = nombre || 'Revisor';
     Demo.reiniciarEscrituras();
     await $('btn-entrar').onclick();

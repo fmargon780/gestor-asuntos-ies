@@ -66,8 +66,8 @@
   function claveAviso(n) { return n.hora ? n.para + ' ' + n.hora + ' ' + n.antes : ''; }
 
   function atendidaPorMi(n) {
-    var yo = U.normalizar(quienSoy()), k = claveAviso(n);
-    return !!yo && n.atendido.some(function (a) { return a.m === k && U.normalizar(a.q) === yo; });
+    var yo = quienSoy(), k = claveAviso(n);
+    return !!U.normalizar(yo) && n.atendido.some(function (a) { return a.m === k && mismaPersona(a.q, yo); });
   }
 
   function normalizar(leido) {
@@ -139,9 +139,15 @@
     return (window.Gestor && window.Gestor.usuario && window.Gestor.usuario()) || '';
   }
 
+  /* Fila 814: dos nombres son la misma persona si están unidos en Ajustes (js/usuarios.js) o solo se distinguen por
+     mayúsculas y tildes, como siempre. */
+  function mismaPersona(a, b) {
+    return U.normalizar(a) === U.normalizar(b) || !!(window.Usuarios && Usuarios.esLaMisma(a, b));
+  }
+
   function laVeo(n) {
     if (!n.privada) return true;
-    return U.normalizar(n.autor) === U.normalizar(quienSoy());
+    return mismaPersona(n.autor, quienSoy());
   }
 
   /* ---------- arranque ---------- */
@@ -197,7 +203,7 @@
     notas: function () { return notas; },
     fallo: function () { return fallo; },
     laVeo: laVeo,
-    quienSoy: quienSoy,
+    quienSoy: quienSoy, mismaPersona: mismaPersona,
     cambiar: cambiar,
     leerFresco: leerFresco,
     ANTELACIONES: ANTELACIONES,

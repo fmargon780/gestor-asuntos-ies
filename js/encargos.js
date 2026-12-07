@@ -101,7 +101,7 @@ var Encargos = (function () {
   function sinAtender() { return datos.encargos.filter(function (e) { return e.estado === 'sin-atender'; }); }
   /* Los de un directivo, sin los retirados, del más nuevo al más viejo. */
   function deDirectivo(nombre) {
-    return datos.encargos.filter(function (e) { return e.de === nombre && e.estado !== 'retirado'; })
+    return datos.encargos.filter(function (e) { return (window.Usuarios ? Usuarios.esLaMisma(e.de, nombre) : e.de === nombre) && e.estado !== 'retirado'; })   /* fila 814: también los hechos con un nombre unido al suyo */
       .sort(function (x, y) { return String(y.cuando).localeCompare(String(x.cuando)); });
   }
 
