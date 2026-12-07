@@ -390,6 +390,9 @@
     'js/cambios-asuntos-pasar.js',   // fila 824: «Pasar a la guía» y «Dejarlo en su asunto»
     'js/cambios-asuntos-repaso.js',   // fila 824: el repaso, dentro del editor de la guía
     'js/guia-propuesta.js',   // fila 858: la guía propuesta por Claude (leer, ponerla o descartarla, y sus dos marcas). Después de js/paquete-de-tipo.js
+    'js/guia-propuesta-pasos.js',   // fila 899: los pasos de cada tarea con papel (plantillas, firma, registro, envío) y sus marcas. Antes de la vista
+    'js/guia-propuesta-cambios.js',   // fila 899: «Todo lo que cambia»
+    'js/guia-propuesta-plantilla.js',   // fila 899: «Ver el texto» y «Así le llega», solo para leer
     'js/guia-propuesta-vista.js',   // fila 858: su vista de solo lectura, con «Ponerla» y «Descartarla»
     'js/guia-sin-hitos.js',   // fila 701: el editor de la guía como lista de tareas (usa Guias, GuiasCuando y GuiasGuion)
     'js/generar-enviar-cabecera.js',   // fila 695: «Generar documento ▾» y «Enviar ▾» de la cabecera del asunto (después de js/ficha-menus.js)

@@ -48,7 +48,7 @@ await comprobar('2. no se puede escribir ni arrastrar nada', pagina.evaluate(() 
 await comprobar('2. la tarea elegida, en grande: frase, papel y recorrido, «Cuándo se hace», «Cómo se hace» y «Después se espera a»', (async () => {
   await pagina.locator('#gp-lista .gsh-fila').nth(2).click();
   const t = await pagina.locator('#gp-der').innerText();
-  return ['Tarea 2', 'Guardar la solicitud firmada', 'SOLICITUD DEL CERTIFICADO', 'Así saldrá en la tarea', 'Cuándo se hace', 'Siempre', 'Después se espera a', 'Cómo se hace'].map((x) => t.indexOf(x) !== -1);
+  return ['Tarea 2', 'Guardar la solicitud firmada', 'SOLICITUD DEL CERTIFICADO', 'Lo que hará la app con este papel', 'Cuándo se hace', 'Siempre', 'Después se espera a', 'Cómo se hace'].map((x) => t.indexOf(x) !== -1);
 })(), [true, true, true, true, true, true, true, true]);
 await comprobar('2. una tarea con «Solo si» y espera lo enseña', (async () => {
   await pagina.locator('#gp-lista .gsh-fila').nth(5).click();
@@ -56,7 +56,8 @@ await comprobar('2. una tarea con «Solo si» y espera lo enseña', (async () =>
   return [t.indexOf('Solo si Cómo se entrega: Por correo') !== -1, t.indexOf('Familia') !== -1];
 })(), [true, true]);
 await comprobar('3. debajo de la lista: dato nuevo, tipo de documento nuevo y recorrido nuevo; no «sustituye» (no tenía guía)', pagina.locator('#gp-extras li').evaluateAll((l) => l.map((x) => x.textContent)), [
-  'Dato nuevo: Cómo se entrega (En mano, Por correo)', 'Tipo de documento nuevo: SOLICITUD DEL CERTIFICADO', 'Recorrido nuevo: SOLICITUD DEL CERTIFICADO', 'Recorrido nuevo: JUSTIFICANTE DE ENTREGA', 'Los asuntos nuevos de este tipo serán una lista de tareas']);
+  'Dato nuevo: Cómo se entrega (En mano, Por correo)', 'Tipo de documento nuevo: SOLICITUD DEL CERTIFICADO', 'Recorrido nuevo de SOLICITUD DEL CERTIFICADO: Nos llega · se registra de entrada',
+  'Recorrido nuevo de JUSTIFICANTE DE ENTREGA: Sin firma · no se registra · no se envía', 'La guía nueva: 4 tareas', 'Los asuntos nuevos de este tipo serán una lista de tareas']);
 await comprobar('3. «Ver la guía para»: elegir «En mano» tacha la de correo y no la de mano', (async () => {
   await pagina.selectOption('#gp-ver select', 'En mano');
   return pagina.locator('#gp-lista .gsh-fila').evaluateAll((l) => l.map((f) => f.classList.contains('no-sale')));
@@ -75,7 +76,7 @@ await comprobar('5. «Verla» abre la propuesta y dice que sustituye a la guía 
   await pagina.click('.gp-franja-ver');
   await pagina.waitForSelector('#capa:not(.oculto) #gp-lista .gsh-fila');
   return pagina.locator('#gp-extras li').evaluateAll((l) => l.map((x) => x.textContent));
-})(), ['Sustituye a la guía que tiene ahora (2 hitos)', 'Los asuntos nuevos de este tipo serán una lista de tareas']);
+})(), ['La guía nueva: 3 tareas', 'Sustituye a la guía que tiene ahora (2 hitos)', 'Los asuntos nuevos de este tipo serán una lista de tareas']);
 await pagina.click('#gp-cerrar'); await capaCerrada();
 await comprobar('5. un tipo sin propuesta no enseña la franja', (async () => {
   pagina.evaluate(() => GuiasDelCentro.escribir('IPASEN ALUMNADO', {}));

@@ -100,3 +100,29 @@ textarea.gsh-como { min-height: 40vh; resize: vertical; line-height: 1.45; displ
 .gp-pie { flex: 0 0 auto; margin-top: 10px; padding-top: 10px; border-top: 1px solid #d5dde6; }
 .gp-botones { display: flex; gap: 8px; }
 .gp-pregunta { margin: 0 0 8px; }
+/* Fila 899: los pasos de cada tarea con papel, «Todo lo que cambia» y las plantillas de solo lectura (js/guia-propuesta-pasos.js, -cambios.js y -plantilla.js). */
+.gp-cambios { margin: 12px 0 4px; }
+.gp-cambios-titulo { margin: 0 0 4px; font-size: 14px; }
+.gp-cambios .gp-extras { margin: 0; padding-left: 0; list-style: none; }
+.gp-cambio { padding: 3px 6px; border-radius: 4px; }
+.gp-cambio-pulsable { cursor: pointer; color: #1f4e79; }
+.gp-cambio-pulsable:hover, .gp-cambio.elegida { background: #e8f0f8; }
+.gp-cambio.elegida { font-weight: 600; }
+.gsh-fila.gp-usa { box-shadow: inset 4px 0 0 #1f4e79; background: #eef4fa; }
+.gp-pasos { margin-top: 10px; }
+.gp-paso { margin: 6px 0; padding: 8px 10px; border: 1px solid #d5dde6; border-radius: 6px; background: #fbfcfe; }
+.gp-paso-cab { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.gp-paso-n { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #1f4e79; color: #fff; font-size: 12px; font-weight: 700; }
+.gp-paso-texto { margin: 3px 0 0 30px; overflow-wrap: anywhere; }
+.gp-item { margin: 6px 0 2px 30px; padding: 6px 8px; border-left: 3px solid #b8c6d4; background: #f3f6fa; }
+.gp-item .gp-paso-texto { margin-left: 0; }
+.gp-item-cab { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.gp-ver-texto { margin-top: 6px; }
+.gp-m { display: inline-block; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 600; border: 1px solid transparent; }
+.gp-m-ya { background: #e7f3e7; color: #25602a; border-color: #b7d9b9; }
+.gp-m-pone { background: #e8f0f8; color: #1f4e79; border-color: #b6cbe0; }
+.gp-m-cambia { background: #fff3da; color: #7a4d00; border-color: #e6cf9a; }
+.gp-falta-paso { margin-left: 30px; }
+.gp-hoja { max-height: 60vh; overflow: auto; background: #e9edf2; padding: 12px; border-radius: 4px; }
+.gp-llega { max-width: 720px; }
+.cuadro.cuadro-gp-plantilla { max-width: 900px; width: 100%; }
