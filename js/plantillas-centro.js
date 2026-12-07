@@ -64,7 +64,10 @@
           return U.normalizar(p.nombre) === U.normalizar(e.nombre) && p.fichero === e.fichero;
         })[0];
         /* Fila 779: la que ya había con el nombre de antes pasa a ser esta, una sola vez. */
-        var vieja = compartida && e.antes ? (actual.documentos || []).filter(function (p) {
+        /* Y la hace suya el primero de sus tipos que el centro tenga: si pasara a un tipo que no existe, la repetida
+           (la de ese tipo que no está) se iría a la papelera con los retoques del centro. */
+        var tipoExiste = !!opciones.soloTipo || !window.TiposNombre || !!TiposNombre.tipoPorNombre(e.tipo);
+        var vieja = compartida && e.antes && tipoExiste ? (actual.documentos || []).filter(function (p) {
           return !reclamadas[p.id] && U.normalizar(p.nombre) === U.normalizar(e.antes) && p.fichero === e.fichero;
         })[0] : null;
         if (vieja) {
