@@ -137,7 +137,7 @@ var PaqueteDeTipo = (function () {
       if (que === 'poner') { await Carpetas.escribirBytes(carpeta, doc.fichero, nuevo); r.hecho.push('Plantilla «' + e.nombre + '» puesta al día'); continue; }
       var lado = e.alLado || {};
       if (!lado.nombre || !lado.fichero || (a.documentos || []).some(function (p) { return p.fichero === lado.fichero || n(p.nombre) === n(lado.nombre); })) {
-        r.saltado.push('Plantilla «' + e.nombre + '»: la has cambiado tú, no se toca (la nueva ya está al lado)'); continue;
+        r.saltado.push('Plantilla «' + e.nombre + '»: la has cambiado tú, no se toca' + (lado.nombre ? ' (la nueva ya está al lado)' : '')); continue;   /* sin `alLado` (fila 895): ni se añade nada ni se avisa */
       }
       await Carpetas.escribirBytes(carpeta, lado.fichero, nuevo);
       await Plantillas.guardar(App.E.gestor, function (x) {

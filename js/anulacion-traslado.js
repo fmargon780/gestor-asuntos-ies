@@ -15,13 +15,16 @@
       fuera «Certificado de devolución de libros».
    2. `traslado-autorizacion` (tipo TRAS. MATR. VIVA; espera al botón de la fila 787, `molde-nuevo.json`): la tarea «Recibir la
       autorización del traslado», solo si la enseñanza del alumno es Bachillerato, delante de «Confirmar el traslado en Séneca…».
+   3. `anulacion-matricula-curso` (fila 895; tipo ANULACIÓN MATRÍCULA; espera a la pasada 1): pone al día, solo si nadie los retocó, los tres Word
+      que escribían el curso seguido de «de Bachillerato» (el dato Curso ya lo lleva). Sin aviso en pantalla.
    La puede lanzar a mano quien la necesite: `AnulacionTraslado.pasada({ forzar: true })`.
    ============================================================ */
 var AnulacionTraslado = (function () {
 
   var PAQUETES = [
     { id: 'anulacion-matricula', tipo: 'ANULACIÓN MATRÍCULA' },
-    { id: 'traslado-autorizacion', tipo: 'TRAS. MATR. VIVA' }
+    { id: 'traslado-autorizacion', tipo: 'TRAS. MATR. VIVA' },
+    { id: 'anulacion-matricula-curso', tipo: 'ANULACIÓN MATRÍCULA' }   /* fila 895: quita el «de Bachillerato» repetido de los tres Word; sin aviso */
   ];
 
   /* Devuelve { <id del paquete>: lo que devuelve `PaqueteDeTipo.aplicar` } (o null si no se puede en este momento). */

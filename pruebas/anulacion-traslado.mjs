@@ -92,6 +92,21 @@ if (solicitud && motivos && oficio) {
   await comprobar('3. ningún Word lleva «{{» ni «{si:» sueltos de campos que la app no conoce', [solicitud, motivos].map((t) => /\{\{(?!\s*(MEMBRETE|NOMBRE|REFERENCIA|GRUPO|CURSO|LOCALIDAD|NOMBRE NATURAL|PROVINCIA|LUGAR Y FECHA|TRATAMIENTO FIRMANTE|FIRMANTE|CENTRO|TUTOR1|TUTOR2)\s*\}\})/.test(t)), [false, false]);
 } else console.log('aviso  3. no se pudo leer algún Word nuevo desde la prueba (se mira en la prueba de plantillas del centro)');
 
+/* Fila 895: el dato Curso ya dice «1º de Bachillerato»; los tres Word no lo repiten. */
+const rellenados = await pagina.evaluate(async ([tipo, nombres, curso]) => {
+  const a = await Plantillas.cargar(App.E.gestor);
+  const salida = {};
+  for (const n of nombres) {
+    const p = (a.documentos || []).filter((x) => x.tipo === tipo && x.nombre === n)[0];
+    const bytes = await App.leerFicheroDeLaApp('plantillas/' + p.fichero, 'binario');
+    const res = await Docx.rellenar(bytes, { centro: 'IES de Prueba', aMano: { Curso: curso } });
+    const xml = await Docx.leerEntradaDeTexto(new Uint8Array(await res.blob.arrayBuffer()), 'word/document.xml');
+    salida[n] = xml.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  }
+  return salida;
+}, [A, ['Solicitud de anulación de matrícula', 'Petición de motivos de la ausencia', 'Resolución de anulación de matrícula de oficio'], '1º de Bachillerato']);
+await comprobar('3. con un alumno de 1º de Bachillerato, el curso sale una sola vez en los tres Word', Promise.resolve(Object.values(rellenados).map((t) => [/Bachillerato de Bachillerato/.test(t), /1º de Bachillerato/.test(t), (t.match(/1º de Bachillerato/g) || []).length > 0])), [[false, true, true], [false, true, true], [false, true, true]]);
+
 /* ================= 4. LAS GUÍAS ================= */
 console.log('--- 4. las guías ---');
 const guia = (tipo) => pagina.evaluate((t) => GuiasDelCentro.todas()[t].filter((p) => p.listaDeTareas)[0].guion.map((g) => [g.texto, g.papel || '', g.soloSi ? g.soloSi.campo + '=' + g.soloSi.valores.join('|') : '', !!g.comoSeHace]), tipo);
@@ -139,6 +154,37 @@ await comprobar('5. una pasada forzada no duplica tareas, plantillas, valores ni
     dato('Cómo empieza la anulación').length, dato('Cómo empieza la anulación')[0].valores.length, dato('Respuesta a la petición de motivos').length,
     App.E.tiposDocumento.filter((x) => x === 'RESOLUCIÓN ANULACIÓN').length];
 }, [A, T]), ['hecho', 1, 6, 1, 6, 1, 1, 1, 2, 1, 1]);
+await comprobar('5. el paquete de la fila 895 trae los tres Word y ninguna huella es la del Word de ahora', pagina.evaluate(async () => {
+  const paquete = await App.leerFicheroDeLaApp('datos-biblioteca/anulacion-matricula-curso.json', 'json');
+  const salida = [];
+  for (const e of paquete.plantillas.alDia) {
+    const ahora = PaqueteDeTipoCalculo.huella(await App.leerFicheroDeLaApp('plantillas/' + e.fichero, 'binario'));
+    salida.push([e.nombre, e.huellas.length, e.huellas.indexOf(ahora) === -1, !e.alLado]);
+  }
+  return [paquete.tipo, salida];
+}), [A, [['Solicitud de anulación de matrícula', 1, true, true], ['Petición de motivos de la ausencia', 1, true, true], ['Resolución de anulación de matrícula de oficio', 1, true, true]]]);
+await comprobar('5. fila 895: el Word de antes se sustituye; el retocado no se toca, no se añade nada al lado y no hay aviso', pagina.evaluate(async (tipo) => {
+  const carpeta = await Carpetas.crear(App.E.gestor, 'PLANTILLAS');
+  const fichero = 'solicitud-anulacion-matricula.docx', nombre = 'Solicitud de anulación de matrícula';
+  const ahora = new Uint8Array(await App.leerFicheroDeLaApp('plantillas/' + fichero, 'binario'));
+  const con = (extra) => { const b = new Uint8Array(ahora.length + extra.length); b.set(ahora); b.set(extra, ahora.length); return b; };
+  const leer = async () => new Uint8Array(await (await (await carpeta.getFileHandle(fichero)).getFile()).arrayBuffer());
+  const numero = async () => ((await Plantillas.cargar(App.E.gestor)).documentos || []).length;
+  const avisos = []; const aviso = U.aviso; U.aviso = function () { avisos.push([].slice.call(arguments)); };
+  try {
+    const viejo = con([0]);
+    await Carpetas.escribirBytes(carpeta, fichero, viejo);
+    const paquete = (id) => ({ id, tipo, plantillas: { alDia: [{ nombre, fichero, huellas: [PaqueteDeTipoCalculo.huella(viejo)] }] } });
+    const n0 = await numero();
+    const r1 = await PaqueteDeTipo.aplicar(paquete('anulacion-curso-prueba-1'), { forzar: true });
+    const tras1 = (await leer()).length === ahora.length;
+    const retocado = con([1, 2, 3]);
+    await Carpetas.escribirBytes(carpeta, fichero, retocado);
+    const r2 = await PaqueteDeTipo.aplicar(paquete('anulacion-curso-prueba-2'), { forzar: true });
+    const tras2 = (await leer()).length === retocado.length;
+    return [r1.estado, tras1, r2.estado, tras2, (await numero()) - n0, avisos.length];
+  } finally { U.aviso = aviso; await Carpetas.escribirBytes(carpeta, fichero, ahora); }
+}, A), ['hecho', true, 'hecho', true, 0, 0]);
 await comprobar('5. si falta una marca de antes, espera y no escribe nada', pagina.evaluate(async (t) => {
   const r = await PaqueteDeTipo.aplicar({ id: 'anulacion-espera', tipo: 'TRAS. MATR. VIVA', necesita: { marcas: ['no-existe.json'] }, guia: [{ accion: 'quitar', texto: 'Avisar a Jefatura' }] });
   const marca = await Carpetas.leerJson(Gestor.carpetaGestor(), 'paquete-anulacion-espera.json').catch(() => null);
