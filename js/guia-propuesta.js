@@ -82,20 +82,10 @@ var GuiaPropuesta = (function () {
     return lista(c.propios).some(function (x) { return n(x.nombre) === n(nombre); });
   }
 
-  /* Lo que la propuesta añade además de las tareas, una frase cada cosa. */
-  function aniade(p) {
-    var r = [];
-    lista(p.campos).forEach(function (c) {
-      if (c && c.nombre && !datoExiste(c.nombre)) r.push('Dato nuevo: ' + c.nombre + (lista(c.valores).length ? ' (' + c.valores.join(', ') + ')' : ''));
-    });
-    var docs = (App.E && App.E.tiposDocumento) || [];
-    tiposDocumentoDe(p).forEach(function (d) {
-      if (!docs.some(function (x) { return n(x) === n(d.nombre); })) r.push('Tipo de documento nuevo: ' + d.nombre);
-    });
-    tiposDocumentoDe(p).forEach(function (d) {
-      if (d.recorrido && window.RecorridoTipo && !RecorridoTipo.tiene(d.nombre)) r.push('Recorrido nuevo: ' + d.nombre);
-    });
-    return r;
+  /* Todo lo que hará «Ponerla» además de escribir las tareas, una frase cada cosa (fila 899: la lista completa está en
+     js/guia-propuesta-cambios.js; `ctx` es el de `GuiaPropuestaPasos.contexto`, sin él no salen las plantillas). */
+  function aniade(p, ctx) {
+    return GuiaPropuestaCambios.de(p, ctx || null).map(function (l) { return l.texto; });
   }
 
   /* La guía que el tipo tiene ahora, en dos palabras: «2 tareas» (una lista de tareas) o «3 hitos» (una guía con hitos); '' si no tiene. */
@@ -143,8 +133,10 @@ var GuiaPropuesta = (function () {
   /* La propuesta como paquete de la fila 871. El `id` del paquete da el nombre de su marca en `_GESTOR`: solo letras, cifras y guiones. */
   function aPaquete(p) {
     var id = 'guia-' + n(p.id).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-    return { version: 1, id: id, tipo: p.tipo, marcas: { sinHitos: true }, campos: lista(p.campos), valores: lista(p.valores),
+    var paquete = { version: 1, id: id, tipo: p.tipo, marcas: { sinHitos: true }, campos: lista(p.campos), valores: lista(p.valores),
       tiposDocumento: tiposDocumentoDe(p), lista: tareasDe(p), sustituirLista: true };
+    if (p.plantillas && typeof p.plantillas === 'object') paquete.plantillas = p.plantillas;   /* fila 899: `indice`, `tipoDocumento` y `adjuntar` */
+    return paquete;
   }
 
   /* «Ponerla». Devuelve { ok: true, resumen } o { ok: false, texto } (el texto, en llano, para un aviso rojo). */
@@ -152,6 +144,7 @@ var GuiaPropuesta = (function () {
     if (window.SoloConsulta && SoloConsulta.activo()) return { ok: false, texto: SoloConsulta.textoError ? SoloConsulta.textoError() : 'Solo consulta: no se ha guardado nada.' };
     if (!tipoDelCentro(p.tipo)) return { ok: false, texto: 'El centro no tiene el tipo «' + p.tipo + '». Díselo a Claude.' };
     if (datosQueFaltan(p).length) return { ok: false, texto: 'Esta propuesta tiene un fallo: díselo a Claude.' };
+    if (GuiaPropuestaPasos.faltasDe(p, await GuiaPropuestaPasos.contexto(p)).length) return { ok: false, texto: 'Esta propuesta tiene un fallo: díselo a Claude.' };   /* fila 899: «Falta» en algún paso */
     if (window.ColaGuardado && ColaGuardado.hayGuardado()) return { ok: false, texto: 'Hay un guardado en marcha: espera un momento y vuelve a intentarlo.' };
     try {
       var antes = (window.GuiasDelCentro && GuiasDelCentro.pasosDe(p.tipo)) || [];
