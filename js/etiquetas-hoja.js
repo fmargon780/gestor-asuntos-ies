@@ -50,12 +50,24 @@ var EtiquetasHoja = (function () {
     var ordenadas = personas.slice().sort(comparador(clase, op.orden, op.rango));
     var grupos;
     var paraTutores = diseno.para === 'tutores';   /* fila 721: una etiqueta por familia, con los tutores */
-    if ((diseno.unaPorFamilia || paraTutores) && clase === 'alumnado' && op.indice) grupos = EtiquetasDatos.familias(ordenadas, op.indice);
-    else grupos = ordenadas.map(function (p) { return [p]; });
+    /* Fila 870: un tutor elegido solo llega como una persona de mentira (`_tutor`) y sale con su propia etiqueta, en el sitio de su primer hijo. */
+    var reales = ordenadas.filter(function (p) { return !p._tutor; });
+    if ((diseno.unaPorFamilia || paraTutores) && clase === 'alumnado' && op.indice) grupos = EtiquetasDatos.familias(reales, op.indice);
+    else grupos = reales.map(function (p) { return [p]; });
+    var puesto = new Map();
+    ordenadas.forEach(function (p, i) { puesto.set(p, i); });
+    var entradas = grupos.map(function (g) { return { g: g, pos: puesto.get(g[0]) }; });
+    ordenadas.forEach(function (p) { if (p._tutor && paraTutores) entradas.push({ tutor: p._tutor, pos: puesto.get(p) }); });
+    entradas.sort(function (x, y) { return x.pos - y.pos; });
+    function sinDir(v, d) { return !!v._sinDireccion && d.renglones.some(function (x) { return /domicilio|direccion|cpLocalidad/.test(x.dato); }); }
     var items = [];
-    grupos.forEach(function (g) {
-      var v = paraTutores ? EtiquetasTutores.valores(g, op.ctx) : (g.length > 1 ? EtiquetasDatos.valoresDeFamilia(g, clase, op.ctx) : EtiquetasDatos.valores(g[0], clase, op.ctx));
-      var it = { sinTutores: paraTutores && !!v._sinTutores, valores: v, sinDireccion: !!v._sinDireccion && diseno.renglones.some(function (x) { return /domicilio|direccion|cpLocalidad/.test(x.dato); }), personas: g };
+    entradas.forEach(function (en) {
+      var it;
+      if (en.tutor) { var vt = EtiquetasTutores.valoresDeTutor(en.tutor, op.ctx); it = { sinTutores: false, valores: vt, sinDireccion: sinDir(vt, diseno), personas: en.tutor.hijos }; }
+      else {
+        var g = en.g, v = paraTutores ? EtiquetasTutores.valores(g, op.ctx) : (g.length > 1 ? EtiquetasDatos.valoresDeFamilia(g, clase, op.ctx) : EtiquetasDatos.valores(g[0], clase, op.ctx));
+        it = { sinTutores: paraTutores && !!v._sinTutores, valores: v, sinDireccion: sinDir(v, diseno), personas: g };
+      }
       for (var k = 0; k < copias; k++) items.push(it);
     });
     return items;

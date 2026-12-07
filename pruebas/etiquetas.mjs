@@ -12,7 +12,9 @@
    8. «Guardar PDF»: A4 con las hojas que dice el pie, y la letra a tamaño real.
    9. (Fila 584: pasó a etiquetas-desde-el-grupo.mjs, apartada con la idea 593.)
    10. Pestaña Personal con el diseño «Profesor».
-   11. (Fila 721) Pestaña «Tutores legales»: misma selección, diseño «Tutores», una etiqueta por familia, «Sin tutores». */
+   11. (Fila 721) Pestaña «Tutores legales»: misma selección, diseño «Tutores», una etiqueta por familia, «Sin tutores».
+   12. (Fila 870) Un tutor elegido solo: se busca por su nombre, sale su etiqueta con su nombre solo, no sale en «Alumnado»,
+       se recuerda y «Empezar de cero» lo quita. */
 import { chromium } from 'playwright';
 import { tarjetasSolas } from './apoyo/etiquetas-tarjetas.mjs';
 import fs from 'node:fs';
@@ -257,6 +259,68 @@ const infoTut = await pagina.evaluate(async (b64) => {
   return (await L.PDFDocument.load(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)))).getPageCount();
 }, fs.readFileSync(await descargaTut.path()).toString('base64'));
 await comprobar('11. el PDF tiene las hojas que dice el pie (' + cuentaTut + ')', infoTut, parseInt(cuentaTut, 10));
+
+console.log('--- 12. un solo tutor (fila 870) ---');
+await abrirEtiquetas();
+await pagina.click('[data-clase="tutores"]');
+await pagina.click('#et-empezar');
+await pagina.asegurar('#et-diseno');
+await pagina.selectOption('#et-diseno', 'tutores');   /* sección 11 dejó recordado su diseño propio */
+await pagina.waitForTimeout(300);
+const buscarTutor = async (texto) => {
+  await pagina.fill('#et-buscar-persona', texto);
+  await pagina.waitForSelector('.et-buscar-persona .csg-lista li[data-i]');
+};
+const sugerencias = () => pagina.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.et-buscar-persona .csg-lista li[data-i]'), (l) => l.textContent.replace(/\s+/g, ' ').trim()));
+await buscarTutor('Ponce Duarte');
+await comprobar('12. el buscador encuentra a la tutora por su nombre y dice de quién es', await sugerencias(), ['Rocío Ponce Duarte tutor de Marina y Pablo Aguilar Ponce']);
+await pagina.press('#et-buscar-persona', 'Enter');
+await pagina.waitForTimeout(300);
+await comprobar('12. sale su etiqueta con su nombre solo, «Tutor de …» y la dirección de casa', (await textos()).filter((x) => x.length),
+  [['Rocío Ponce Duarte', 'Tutor de Marina y Pablo Aguilar Ponce', 'Calle Mayor 4', '14900 Lucena', 'Córdoba']]);
+await comprobar('12. en la lista con casillas es una línea más', pagina.evaluate(() => Array.prototype.map.call(document.querySelectorAll('#et-lista .cc-lista li'), (l) => l.textContent.replace(/\s+/g, ' ').trim())),
+  ['Rocío Ponce Duarte · tutor de Marina y Pablo Aguilar Ponce añadida ✕']);
+await comprobar('12. la cuenta', [await pagina.locator('#et-resumen').textContent(), await pie()], ['1 persona · 1 etiqueta', '1 hoja · 1 etiqueta']);
+await buscarTutor('Ponce Duarte');
+await pagina.press('#et-buscar-persona', 'Enter');
+await comprobar('12. elegirlo otra vez dice que ya está', pagina.locator('#et-buscar-aviso').textContent(), 'Ya está en la lista.');
+await buscarTutor('Aguilar Ponce, Marina');
+await comprobar('12. al buscar a la hija sale ella, con su unidad', (await sugerencias()).filter((x) => /^Aguilar Ponce, Marina/.test(x)).length, 1);
+await pagina.press('#et-buscar-persona', 'Enter');
+await pagina.waitForTimeout(300);
+await comprobar('12. con la hija y su tutora salen dos etiquetas: la de la familia y la de ella sola', (await textos()).filter((x) => x.length).map((x) => x[0] + ' | ' + x[1]),
+  ['Rocío Ponce Duarte y Joaquín Aguilar Reyes | Tutores de Marina Aguilar Ponce', 'Rocío Ponce Duarte | Tutor de Marina y Pablo Aguilar Ponce']);
+await pagina.click('[data-clase="alumnado"]');
+await pagina.waitForTimeout(300);
+await comprobar('12. en «Alumnado» no está ni en la lista ni en la hoja', pagina.evaluate(() => [
+  /Rocío/.test(document.getElementById('et-lista').textContent), /Rocío/.test(document.querySelector('.et-vista').textContent), document.getElementById('et-resumen').textContent]),
+  [false, false, '1 persona · 1 etiqueta']);
+await pagina.click('[data-clase="tutores"]');
+await pagina.waitForTimeout(300);
+await abrirEtiquetas();
+await comprobar('12. al dejar la pantalla y volver, el tutor sigue elegido', [await pagina.locator('.et-pestana.et-activa').textContent(), (await textos()).filter((x) => x.length).length], ['Tutores legales', 2]);
+await pagina.evaluate(() => { document.querySelector('#et-lista [data-cc-clave^="t:"]').click(); });
+await pagina.waitForTimeout(300);
+await comprobar('12. al desmarcarlo en la lista, su etiqueta desaparece', (await textos()).filter((x) => x.length).length, 1);
+await pagina.evaluate(() => { document.querySelector('#et-lista [data-cc-clave^="t:"]').click(); });
+await pagina.waitForTimeout(300);
+await comprobar('12. al volver a marcarlo, vuelve', (await textos()).filter((x) => x.length).length, 2);
+await pagina.click('#et-empezar');
+await pagina.waitForTimeout(300);
+await comprobar('12. «Empezar de cero» lo quita', [await pagina.locator('#et-resumen').textContent(), (await textos()).filter((x) => x.length).length], ['0 personas · 0 etiquetas', 0]);
+await abrirEtiquetas();
+await comprobar('12. y no vuelve al dejar la pantalla y regresar', (await textos()).filter((x) => x.length).length, 0);
+await buscarTutor('Ponce Duarte');
+await pagina.press('#et-buscar-persona', 'Enter');
+await pagina.waitForTimeout(300);
+await pagina.click('#et-lista [data-cc-quitar]');
+await pagina.waitForTimeout(300);
+await comprobar('12. con su ✕ de la lista se quita del todo', (await textos()).filter((x) => x.length).length, 0);
+await pagina.click('[data-clase="alumnado"]');
+await pagina.click('#et-empezar');
+await pagina.fill('#et-buscar-persona', 'Ponce Duarte');
+await pagina.waitForSelector('.et-buscar-persona .csg-lista li');
+await comprobar('12. en «Alumnado» el buscador no ofrece tutores', pagina.evaluate(() => Array.prototype.map.call(document.querySelectorAll('.et-buscar-persona .csg-lista li'), (l) => l.textContent.trim())), ['Nada coincide.']);
 
 await comprobar('sin errores en la consola', errores, []);
 await navegador.close();

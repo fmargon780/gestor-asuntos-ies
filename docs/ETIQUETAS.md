@@ -77,6 +77,11 @@ sin pasar por Word ni por una hoja de cálculo.
   ningún tutor, la etiqueta sale igual con el aviso ámbar «Sin tutores» y el pie lo cuenta. Un diseño propio
   puede marcarse «Tutores legales» en «Vale para» (siempre una por familia); solo sale en esa pestaña, y
   los de «Alumnado» y «Personal» no salen en ella. Código: `js/etiquetas-tutores.js`.
+- **Un solo tutor** (fila 870): en «Tutores legales» el buscador «Buscar a una persona…» encuentra también a los tutores por su
+  nombre (3 letras; «Rocío Ponce Duarte · tutora de Marina y Pablo Aguilar Ponce», «tutor de …» si es hombre o no se sabe) y,
+  al elegirlo, sale su etiqueta con el diseño «Tutores»: solo su nombre, «Tutor de …» y la dirección de casa del alumno. En la
+  lista con casillas es una línea más, se desmarca y se quita con ✕. Si se elige también a su hijo salen las dos etiquetas (la
+  de la familia y la suya). Solo valen en esa pestaña; «Empezar de cero» los quita y el trabajo recordado los devuelve.
 
 ### 5. Familias con hermanos (solo en «Sobre», «Tutores» y diseños marcados «Una por familia»)
 
