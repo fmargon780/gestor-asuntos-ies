@@ -55,3 +55,6 @@ Fila 879 (5-dic-2026, al diseñar la guía de COMPRA): «Avisar, al abrir un PDF
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- 7-dic-2026, revisor (1.ª vuelta): **APROBADA**. Puntos 1 a 6 y 8, 9 y 3 fijas: coincide. Punto 7: coincide en la ficha; la mesa del hito no la pudo ver (sin tarea «Registrar» en el asunto de prueba): lo cubre `pruebas/hueco-sello-solo.mjs`, punto 24. Punto 10 (solo consulta): no lo he podido ver por la pantalla (no hay modo de activarlo); lo cubre la prueba, punto 18. Con OFICIO sin estar en la lista de tipos de la demo salía un aviso rojo ajeno y el cuadro no abría: arreglado en los datos de demo.
+- Hecho: «Registrar» desde la ventana de Documentos (`js/documentos.js`) no se toca (la instrucción nombra solo ficha y mesa del hito, y las tareas de papel).
+- Aparte (no es de esta fila): en la columna «Le toca a» de Inicio sale «Interesado», palabra de «No usar» en `docs/VOCABULARIO.md`.
