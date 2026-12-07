@@ -105,6 +105,16 @@ var TareaPapelPintar = (function () {
     } catch (e) { nombre = ''; }
     if (!nombre) { U.aviso('No encuentro el documento en la carpeta del asunto.', 'ambar'); return; }
     if (window.HuecoSelloSolo) await HuecoSelloSolo.deTarea(a, g, TareaPapel.recorridoDe(g), true);   /* fila 902: el sitio del sello, antes de copiar la ruta */
+    /* Fila 903: con la extensión «Robot de Séneca» y Séneca abierto, el asiento se rellena allí; sin ella, lo de siempre. */
+    if (window.RobotSeneca && !(window.SoloConsulta && SoloConsulta.activo()) && await RobotSeneca.hayExtension()) {
+      var est = TareaPapel.estado(a, g), paso = est.toca === -1 ? '' : est.pasos[est.toca].k;
+      if (window.RutaCopia) await RutaCopia.alCopiarRuta(a, RutaCarpetas.modoDe(a), { nombre: nombre, subcarpeta: '' });   /* la copia de seguridad que necesita el sellado al llegar */
+      var alLlegar = function () { TareaPapel.sincronizar(a, h).then(function () { if (window.HitosPanel) HitosPanel.programarRepintado(); }); };
+      if (await RobotSeneca.registrar(a, nombre, TareaPapel.recorridoDe(g), paso, alLlegar)) {
+        guardar(boton, 'apuntar que falta el sellado', function () { return TareaPapel.pedirSello(a, h, g); });
+        return;
+      }
+    }
     var copiar = RutaCarpetas.botonDocumento(a, RutaCarpetas.modoDe(a), { nombre: nombre });
     copiar.click();   /* la misma ruta que «Ruta» (pide la carpeta si falta) y la copia de seguridad del PDF */
     guardar(boton, 'apuntar que falta el sellado', function () { return TareaPapel.pedirSello(a, h, g); });
