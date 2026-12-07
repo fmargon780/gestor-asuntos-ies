@@ -420,8 +420,12 @@
     'js/centro-de-datos-ver.js',
     'js/centro-de-datos-cada-cinco-minutos.js',   // fila 189 del Centro de datos: lo mira cada 5 minutos mientras está abierto
     'js/lector.js',
+    // Fila 869: los asuntos cerrados (copia del índice del ARCHIVO) para reconocer un correo o un documento; antes de js/bandeja-huella.js, que la usa.
+    'js/asuntos-cerrados-reconocer.js',
     'js/bandeja-correos.js',
     'js/bandeja-huella.js',
+    // Fila 869: guardar un correo en un asunto cerrado sin reabrirlo: la nota y el hilo van a la ficha de su carpeta, no a asuntos.json.
+    'js/bandeja-guardar-archivado.js',
     'js/bandeja-propuesta.js',
     'js/bandeja-guardar.js',
     'js/bandeja-ajustes.js',

@@ -85,6 +85,13 @@
       .filter(Boolean).join(' ');
   }
 
+  /* Fila 869: solo `id` y `matriculas` de cada hilo de la ficha, para reconocer una respuesta a un asunto ya cerrado. */
+  function hilosDeFicha(ficha) {
+    return ((ficha && ficha.hilos) || []).filter(function (h) { return h && h.id; }).map(function (h) {
+      return { id: h.id, matriculas: (Array.isArray(h.matriculas) ? h.matriculas : []).filter(Boolean) };
+    });
+  }
+
   function relacionadosDeFicha(ficha) {
     return ((ficha && ficha.relacionados) || []).filter(function (r) { return r && r.nombre; });
   }
@@ -124,6 +131,7 @@
       loPideRelacion: (ficha.loPide && ficha.loPide.relacion) || '',
       abiertoEl: ficha.abiertoEl || '', cerradoEl: ficha.cerradoEl || '',
       relacionados: relacionadosDeFicha(ficha), camposTexto: camposDeFicha(ficha),
+      hilos: hilosDeFicha(ficha).length ? hilosDeFicha(ficha) : undefined,   /* fila 869: sin hilos, sin el dato */
       /* Fila 73, docs/BUSCAR-EN-LAS-NOTAS.md: el texto de las notas,
          recortado (Notas.textoParaBuscar ya lo recorta a 2.000
          caracteres), para poder buscar dentro de ellas sin tener que

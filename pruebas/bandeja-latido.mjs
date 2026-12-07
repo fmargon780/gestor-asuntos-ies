@@ -85,7 +85,7 @@ console.log('--- 2 y 5. señal vieja ---');
   });
   comprobar('5. el aviso desaparece sin recargar', await aviso(pagina), null);
   const correos = await pagina.evaluate(async () => { await Bandeja.mirarDeNuevo(true); return Bandeja.correos().map((c) => c.fichero).sort(); });
-  comprobar('6. latido.json no cuenta como correo', correos, ['demo-correo-1.json', 'demo-correo-2.json', 'demo-correo-3.json', 'demo-correo-4.json', 'demo-correo-5.json']);   /* fila 811: la demostración trae dos más */
+  comprobar('6. latido.json no cuenta como correo', correos, ['demo-correo-1.json', 'demo-correo-2.json', 'demo-correo-3.json', 'demo-correo-4.json', 'demo-correo-5.json', 'demo-correo-6.json', 'demo-correo-7.json']);   /* fila 811: la demostración trae dos más; fila 869: otros dos (los de un asunto cerrado) */
   comprobar('2. sin errores', errores, []);
   await contexto.close();
 }

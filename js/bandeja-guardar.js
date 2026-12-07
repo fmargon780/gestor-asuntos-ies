@@ -57,6 +57,15 @@
     return dentro.getDirectoryHandle(nombre);
   }
 
+  /* Fila 869: un cerrado que sigue cerrado y ya no está en asuntos.json no se anota ahí (dejaría una ficha suelta): se anota en su carpeta. */
+  function alArchivo(elAsunto, reabierto) {
+    return !reabierto && !!window.BandejaArchivado && BandejaArchivado.esDelArchivo(elAsunto);
+  }
+
+  function apuntarLaHuella(elAsunto, destino, d, reabierto) {
+    return alArchivo(elAsunto, reabierto) ? BandejaArchivado.apuntarHuella(destino, elAsunto, d) : N.apuntarHuella(elAsunto.nombre, d);
+  }
+
   async function guardarEnAsunto(item, elAsunto, reabierto) {
     var d = item.datos;
     var destino;
@@ -76,7 +85,7 @@
     if (yaEstaba) {
       /* La huella sí se refresca: puede que el hilo traiga mensajes
          nuevos aunque el correo ya estuviera apuntado. */
-      await N.apuntarHuella(elAsunto.nombre, d);
+      await apuntarLaHuella(elAsunto, destino, d);
       enGmail('metidoEnUnAsunto', d);
       /* Fila 661: si le quedan adjuntos por guardar, solo se piden esos, y no hay otra línea en el Registro. */
       var faltan = await BandejaAAsunto.faltan(d);
@@ -90,10 +99,11 @@
     var resultado = await meterLosFicheros(d, destino, elAsunto.nombre);
     try {
       var apunte = notaDelCorreo(d, resultado, reabierto ? '\nCon este correo se ha reabierto el asunto.' : '');
-      await window.Notas.anadirAuto({ nombre: elAsunto.nombre, ficha: {} },
+      if (alArchivo(elAsunto, reabierto)) await BandejaArchivado.anotarCorreo(destino, apunte);   /* fila 869: su ficha vive en su carpeta */
+      else await window.Notas.anadirAuto({ nombre: elAsunto.nombre, ficha: {} },
         apunte.texto, apunte.extra);
     } catch (e) { /* la nota es lo menos importante */ }
-    await N.apuntarHuella(elAsunto.nombre, d);
+    await apuntarLaHuella(elAsunto, destino, d, reabierto);
     enGmail('metidoEnUnAsunto', d);
     /* Fila 661: con adjuntos por guardar, el correo sigue en la bandeja hasta que se guarden (js/bandeja-a-asunto.js). */
     var sinQuitar = (d.adjuntos || []).length ? [] : await borrarDeLaBandeja(item);

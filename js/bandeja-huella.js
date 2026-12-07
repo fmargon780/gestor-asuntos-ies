@@ -24,8 +24,8 @@
      carpeta para la misma gestión, con la fecha de hoy, y nadie se
      daría cuenta.
 
-     Se mira contra asuntos.json, que tiene todos: los abiertos y los ya
-     archivados.
+     Se mira contra asuntos.json (los abiertos) y, si ninguno encaja, contra
+     los cerrados del ARCHIVO (fila 869, js/asuntos-cerrados-reconocer.js).
      ========================================================== */
 
   function sinElRe(texto) {
@@ -38,22 +38,32 @@
   /* Fila 627 (docs/627-ASUNTO-Y-EXTRACTO.md): el asunto del correo lleva siempre el número del asunto (A26-0137), también
      cuando quien contesta cambia el principio. Se busca el asunto que tiene ese número; el número tiene que estar entero
      (A26-013 no es A26-0137) y suelto (sin letras o cifras pegadas). */
-  function asuntoPorNumeroEnElTexto(texto) {
-    var registro = (App.E.registro && App.E.registro.asuntos) || {};
-    var t = String(texto || '').toUpperCase();
-    if (t.indexOf('A') === -1) return null;
+  /* El primero de `candidatos` ({ nombre, numero, ficha }) cuyo número sale entero y suelto en el texto, o null. */
+  function buscarNumero(t, candidatos) {
     var hallado = null;
-    Object.keys(registro).forEach(function (nombre) {
-      var numero = String((registro[nombre] || {}).numero || (window.Numeros && Numeros.delNombreDeAsunto ? Numeros.delNombreDeAsunto(nombre) : '') || '').trim().toUpperCase();
+    candidatos.forEach(function (c) {
+      var numero = String(c.numero || '').trim().toUpperCase();
       if (!numero || hallado) return;
       var desde = 0, i;
       while ((i = t.indexOf(numero, desde)) !== -1) {
         var antes = i === 0 ? '' : t.charAt(i - 1), despues = t.charAt(i + numero.length);
-        if (!/[A-Z0-9]/.test(antes) && !/[A-Z0-9]/.test(despues)) { hallado = { nombre: nombre, ficha: registro[nombre] || {} }; return; }
+        if (!/[A-Z0-9]/.test(antes) && !/[A-Z0-9]/.test(despues)) { hallado = { nombre: c.nombre, ficha: c.ficha }; return; }
         desde = i + 1;
       }
     });
     return hallado;
+  }
+
+  /* Fila 869: sin ningún abierto que encaje, los asuntos cerrados (la copia del índice del ARCHIVO, `CerradosReconocer`); gana el abierto. */
+  function asuntoPorNumeroEnElTexto(texto) {
+    var registro = (App.E.registro && App.E.registro.asuntos) || {};
+    var t = String(texto || '').toUpperCase();
+    if (t.indexOf('A') === -1) return null;
+    var abiertos = Object.keys(registro).map(function (nombre) {
+      var numero = (registro[nombre] || {}).numero || (window.Numeros && Numeros.delNombreDeAsunto ? Numeros.delNombreDeAsunto(nombre) : '');
+      return { nombre: nombre, numero: numero, ficha: registro[nombre] || {} };
+    });
+    return buscarNumero(t, abiertos) || (window.CerradosReconocer ? buscarNumero(t, CerradosReconocer.porNumero()) : null);
   }
 
   function asuntoQueYaExiste(datos) {
@@ -65,16 +75,20 @@
     if (delCuerpo) { delCuerpo.por = 'por el número'; return delCuerpo; }
     var titulo = U.normalizar(sinElRe(datos.asunto));
     if (titulo.length < 12) return null;
-    var mejor = null;
-    Object.keys(registro).forEach(function (nombre) {
-      var n = U.normalizar(nombre);
-      if (n.length < 12) return;
-      if (titulo.indexOf(n) === -1) return;
-      if (!mejor || n.length > U.normalizar(mejor.nombre).length) {
-        mejor = { nombre: nombre, ficha: registro[nombre] || {}, por: 'responde a nuestro correo' };
-      }
-    });
-    return mejor;
+    function elMasLargo(candidatos) {
+      var mejor = null;
+      candidatos.forEach(function (c) {
+        var n = U.normalizar(c.nombre);
+        if (n.length < 12) return;
+        if (titulo.indexOf(n) === -1) return;
+        if (!mejor || n.length > U.normalizar(mejor.nombre).length) {
+          mejor = { nombre: c.nombre, ficha: c.ficha || {}, por: 'responde a nuestro correo' };
+        }
+      });
+      return mejor;
+    }
+    var abiertos = Object.keys(registro).map(function (nombre) { return { nombre: nombre, ficha: registro[nombre] || {} }; });
+    return elMasLargo(abiertos) || (window.CerradosReconocer ? elMasLargo(CerradosReconocer.porNombre()) : null);   /* fila 869: gana el abierto */
   }
 
   function estaArchivado(ficha) {
@@ -128,7 +142,7 @@
         }
       }
     }
-    return null;
+    return (window.CerradosReconocer && CerradosReconocer.delHilo(id)) || null;   /* fila 869: sin abierto, el cerrado que lo guardó */
   }
 
   /* Igual que asuntoDelHilo, pero buscando por matrícula: para cada
@@ -149,7 +163,7 @@
         }
       }
     }
-    return null;
+    return (window.CerradosReconocer && CerradosReconocer.deLaMatricula(matriculas)) || null;   /* fila 869 */
   }
 
   /* La huella por hilo (propio o del que se contesta), la huella por
@@ -162,6 +176,18 @@
 
   function asuntoLimpioDelCorreo(d) {
     return sinElRe((d && d.asunto) || '').trim().toLowerCase();
+  }
+
+  /* La huella del hilo de un correo (fila 869: también la usa js/bandeja-guardar-archivado.js). */
+  function huellaDelCorreo(d) {
+    return {
+      id: d.id,
+      asunto: asuntoLimpioDelCorreo(d),
+      visto: parseInt(d.mensajes, 10) || 1,
+      matriculas: Array.isArray(d.matriculas) ? d.matriculas.filter(Boolean) : [],
+      metidoPor: App.E.usuario,
+      metidoEl: U.ahora()
+    };
   }
 
   /* Apunta la huella en el asunto de destino y la quita de cualquier
@@ -189,15 +215,7 @@
         }
       }
 
-      var huella = {
-        id: d.id,
-        asunto: asuntoLimpioDelCorreo(d),
-        visto: parseInt(d.mensajes, 10) || 1,
-        matriculas: Array.isArray(d.matriculas) ? d.matriculas.filter(Boolean) : [],
-        metidoPor: App.E.usuario,
-        metidoEl: U.ahora()
-      };
-      await App.anotarLista(nombreAsunto, 'hilos', { anadir: [huella] });
+      await App.anotarLista(nombreAsunto, 'hilos', { anadir: [huellaDelCorreo(d)] });
     } catch (e) {
       U.aviso('El correo está guardado, pero no he podido apuntar el hilo: ' + U.mensajeDeError(e), 'ambar');
     }
@@ -273,7 +291,8 @@
     asuntoDeLaMatricula: asuntoDeLaMatricula,
     asuntoDeEsteCorreo: asuntoDeEsteCorreo,
     asuntoPorNumeroEnElTexto: asuntoPorNumeroEnElTexto,
-    enlaceAGmail: enlaceAGmail
+    enlaceAGmail: enlaceAGmail,
+    huellaDelCorreo: huellaDelCorreo
   });
   Object.assign(N, {
     sinElRe: sinElRe,

@@ -256,6 +256,7 @@
     var propuesta = null;
     if (s) {
       try {
+        if (window.CerradosReconocer) await CerradosReconocer.cargado();   /* fila 869: el número de un asunto cerrado también vale */
         var fichero = await s.handle.getFile();
         var texto = await RegistroLector.textoDe(fichero, 5);
         /* Fila 760: con el número de un asunto en el texto, manda el número (sin sugerencias por tercero). */
