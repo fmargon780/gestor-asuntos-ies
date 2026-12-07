@@ -12,7 +12,7 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
   function entrar() { return I.entrar.apply(this, arguments); }
 
   var E = { abierta: false, listo: false, turno: 0, clase: 'alumnado', tutores: false, copias: 1, gastadas: {}, quitadas: {}, anadidas: {}, entrada: [], vistas: {}, pegado: null,
-            personal: { clase: '', depto: '', todo: false }, pest: null, orden: 'grupo', tarjeta: '',
+            personal: { clase: '', depto: '', todo: false }, pest: null, tutoresSolos: {}, tutoresIdx: {}, orden: 'grupo', tarjeta: '',
             guardado: { modelos: [], disenos: [] }, editor: null, base: null, volverA: null, listaAbierta: false, medir: null };
   var CLASES = ['alumnado', 'personal'];
 
@@ -134,8 +134,19 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
     return { b: 0, n: n || null };
   }
 
+  /* Fila 870: los tutores elegidos solos (solo de la pestaña «Tutores legales»), marcados, como personas de mentira para ordenar. */
+  function tutoresMarcados() {
+    return !E.tutores ? [] : Object.keys(E.tutoresSolos).filter(function (k) { return !E.quitadas[k]; }).map(function (k) { return EtiquetasTutores.comoPersona(E.tutoresSolos[k]); });
+  }
+  function itemsTutores() {
+    return !E.tutores ? [] : Object.keys(E.tutoresSolos).map(function (k) {
+      var t = E.tutoresSolos[k];
+      return { clave: k, texto: t.nombre + ' · ' + EtiquetasTutores.deQuien(t), anadida: true };
+    });
+  }
+
   function calcular() {
-    var personas = personasElegidas(), diseno = disenoActual(), modelo = modeloActual();
+    var personas = personasElegidas().concat(tutoresMarcados()), diseno = disenoActual(), modelo = modeloActual();
     E.personasN = personas.length;
     E.items = EtiquetasHoja.construir(personas, E.clase, diseno, { copias: E.copias, indice: E.indice, ctx: ctx(), orden: E.orden, rango: rango });
     E.pag = EtiquetasHoja.paginar(E.items, modelo, E.gastadas);
@@ -164,6 +175,9 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
     var alumnado = E.clase === 'alumnado';
     var pool = alumnado ? (E.matriculados || []) : (E.personal.lista || []);
     var salida = [];
+    if (E.tutores) EtiquetasTutores.buscar(E.tutoresIdx, palabras).forEach(function (t) {
+      salida.push({ valor: t.clave, texto: t.nombre, detalle: EtiquetasTutores.deQuien(t), tutor: t });
+    });
     pool.forEach(function (p) {
       var v = alumnado ? null : EtiquetasDatos.valores(p, 'personal', {});
       var documento = v ? String(v.dni || '') : '';
@@ -179,15 +193,15 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
   function elegirPersona(o) {
     var aviso = $('et-buscar-aviso'), k = o.valor;
     function decir(t) { if (aviso) aviso.textContent = t; }
-    var yaEsta = candidatas().some(function (p) { return clave(p) === k; });
+    var yaEsta = o.tutor ? !!E.tutoresSolos[k] : candidatas().some(function (p) { return clave(p) === k; });
     if (E.anadidas[k] || yaEsta) {
       if (E.quitadas[k]) { delete E.quitadas[k]; entrar(k); decir('Estaba desmarcada en la lista: la he vuelto a marcar.'); pintarVista(); }
       else decir('Ya está en la lista.');
       return;
     }
-    E.anadidas[k] = o.persona;
+    if (o.tutor) E.tutoresSolos[k] = o.tutor; else E.anadidas[k] = o.persona;
     entrar(k);
-    decir('Añadida: ' + o.texto + '.');
+    decir((o.tutor ? 'Añadido: ' : 'Añadida: ') + o.texto + '.');
     pintarVista();
   }
 
@@ -240,6 +254,7 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
   I.nor = nor;
   I.porPegado = porPegado;
   I.candidatas = candidatas;
+  I.itemsTutores = itemsTutores;
   I.listaDePersonal = listaDePersonal;
   I.exportarPersonal = exportarPersonal;
   I.calcular = calcular;

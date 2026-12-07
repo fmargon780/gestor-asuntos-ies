@@ -14,6 +14,7 @@ tres cursos (el Archivo suma además los cursos de siempre de la demostración).
 | Caso | Cómo verlo |
 |---|---|
 | Homónimos | «Nuevo asunto» → buscar «Homónimo»: «Homónimo Primero, Antonio» sale dos veces, en unidades distintas |
+| Un tutor elegido solo (fila 870) | Etiquetas › «Tutores legales», buscar «Ponce Duarte»: «Rocío Ponce Duarte · tutor de Marina y Pablo Aguilar Ponce»; al elegirla sale su etiqueta sola (y, si también eliges a Marina, las dos) |
 | Hermanos | uno de cada veinticinco alumnos tiene un hermano en otra unidad con los mismos apellidos y tutor; buscar un apellido repetido |
 | Apellidos compuestos | «de la Cruz del Río, Mª Carmen» y «del Valle y de la Peña, Íñigo» |
 | ñ y tildes | «Muñoz Peña, Ñusta Núñez» |

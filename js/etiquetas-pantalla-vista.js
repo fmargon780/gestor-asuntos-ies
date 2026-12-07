@@ -20,6 +20,7 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
   function nor() { return I.nor.apply(this, arguments); }
   function porPegado() { return I.porPegado.apply(this, arguments); }
   function candidatas() { return I.candidatas.apply(this, arguments); }
+  function itemsTutores() { return I.itemsTutores.apply(this, arguments); }
   function listaDePersonal() { return I.listaDePersonal.apply(this, arguments); }
   function exportarPersonal() { return I.exportarPersonal.apply(this, arguments); }
   function calcular() { return I.calcular.apply(this, arguments); }
@@ -90,7 +91,7 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
   function itemsLista() {
     return candidatas().map(function (p) {
       return { clave: clave(p), texto: p.nombre + (p.unidad ? ' · ' + p.unidad : ''), anadida: !!E.anadidas[clave(p)] };
-    });
+    }).concat(itemsTutores());   /* fila 870: los tutores elegidos solos, una línea más */
   }
 
   function htmlLista() {
@@ -103,7 +104,7 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
     if (!cont) return;
     ListaConCasillas.enganchar(cont, itemsLista(), E.quitadas, {
       alCambiar: function () { notarMarcadas(); if (E.filtro) E.filtro.cacheMarcadas = null; pintarVista(); },
-      alQuitar: function (k) { delete E.anadidas[k]; delete E.quitadas[k]; delete E.vistas[k]; salir(k); pintarVista(); }
+      alQuitar: function (k) { delete E.anadidas[k]; delete E.tutoresSolos[k]; delete E.quitadas[k]; delete E.vistas[k]; salir(k); pintarVista(); }
     });
   }
 
