@@ -127,3 +127,11 @@ textarea.gsh-como { min-height: 40vh; resize: vertical; line-height: 1.45; displ
 .gp-llega { max-width: 720px; }
 .cuadro.cuadro-gp-plantilla { max-width: 900px; width: 100%; }
 .gp-demo-aviso { color: #7a4d00; font-weight: 600; }
+
+/* Fila 901: «Preparado por Claude» en Ajustes y las líneas en rojo de un encargo que ya no casa */
+.gp-cambio-falta { color: #a12c2c; font-weight: 600; }
+.preparado-claude { border: 1px solid #d5dde6; border-left: 4px solid #1f4e79; border-radius: 6px; padding: 8px 12px; margin: 0 0 12px; background: #f6f9fc; }
+.preparado-titulo { margin: 0 0 4px; }
+.preparado-lista { list-style: none; margin: 6px 0 0; padding: 0; }
+.preparado-linea { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
+.preparado-texto { flex: 1 1 auto; }

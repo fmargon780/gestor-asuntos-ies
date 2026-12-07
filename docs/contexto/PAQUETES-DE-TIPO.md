@@ -88,3 +88,30 @@ en el resultado. Si algo falla a medias no hay marca y la próxima pasada sigue 
 - `plantillas.adjuntar`: `[{ nombre, de, a }]`, cambia a qué tipo de documento adjunta una plantilla de **correo** del tipo (el campo `adjuntar`), solo si hoy adjunta `de` (si ya adjunta `a`, nada; si es otro, lo cambió alguien y no se toca, y se dice en `saltado`). `PaqueteDeTipoCalculo.adjuntarDeCorreos`, escrito por `PaqueteDeTipo` junto a `plantillas.tipoDocumento`.
 - Una propuesta de guía (`datos-biblioteca/guias-propuestas.json`) puede traer `"plantillas": { "indice": "<tipo del índice de plantillas/indice.json>", "tipoDocumento": [{ nombre, de, a }], "adjuntar": [{ nombre, de, a }] }`: `GuiaPropuesta.aPaquete` lo pasa tal cual al paquete.
 - La ventana de la propuesta enseña, para cada tarea con papel, sus pasos (`js/guia-propuesta-pasos.js`: generar, poner a la firma, registrar, enviar, con sus plantillas y la marca «Ya está en el centro» / «Lo pone esta propuesta» / «Cambia» / «Falta») y «Todo lo que cambia» (`js/guia-propuesta-cambios.js`, una línea por cosa; la fila 901 la usa para sus encargos). «Ver el texto» y «Así le llega» (`js/guia-propuesta-plantilla.js`) son solo de lectura. Con algún «Falta» (un papel que se genera sin plantilla de Word del tipo, o que se envía por correo sin plantilla de correo que adjunte ese tipo de documento), «Ponerla» no deja.
+
+## Fila 901: encargos de Claude (`datos-biblioteca/encargos.json`)
+
+Cambios de ajustes ya decididos con Francisco que Claude deja preparados y la app enseña en Ajustes › «Preparado por Claude» (con las guías propuestas
+pendientes), con «Hacerlo» y «Descartarlo». Código: `js/encargos-claude.js` (datos y lo que hace cada clase) y `js/encargos-claude-vista.js` (ventana y bloque).
+La ventana usa la misma pieza que la guía propuesta, «Todo lo que cambia» (`GuiaPropuestaCambios`). Lo decidido, en `_GESTOR/encargos-decididos.json`.
+
+```json
+{ "version": 1, "encargos": [
+  { "id": "unir-pedido-en-compra-2026-12-07", "fecha": "2026-12-07T10:00:00.000Z", "titulo": "Unir PEDIDO en COMPRA", "porque": "Son el mismo trabajo.",
+    "que": "unirTipos", "desaparece": "PEDIDO", "queda": "COMPRA" }
+] }
+```
+
+Una clase por encargo (`que`), con estos campos (una clase nueva es trabajo de programación: fila aparte):
+
+| `que` | Campos | Hace |
+|---|---|---|
+| `unirTipos` | `desaparece`, `queda` (nombres de tipo) | `TiposUnir.unir` (el trabajo de «Unir con otro tipo», sin su ventana) |
+| `adjuntarCorreo` | `tipo`, `plantilla` (nombre de la plantilla de correo), `de`, `a` (tipos de documento) | la plantilla pasa de adjuntar `de` a adjuntar `a` |
+| `desactivarTipo` | `tipo` | `TiposDesactivar.desactivarVarios`, sin preguntar |
+| `datoEnAsunto` | `asunto` (nombre, parte del nombre o número A26-…), `dato` (nombre del dato), `de`, `a` | escribe el valor en la ficha (`CampoDesdeElAsuntoEscribir.escribirEnAsunto`) |
+
+- Antes de hacerlo y al enseñarlo se comprueba lo que hay: tipo que no existe, plantilla que no está, valor de antes que ya no es el que era → línea roja
+  «Falta» o «Ha cambiado» y «Hacerlo» no deja («Este encargo ya no casa con lo que hay: díselo a Claude.»). Nada se hace a medias.
+- Si hay varios encargos con el mismo `id`, vale uno; lo decidido no vuelve a salir (un encargo nuevo lleva `id` nuevo).
+- Demostración: `datos-biblioteca/encargos-demo.json` (cinco encargos inventados, uno que no casa; sus tipos, en `js/demo/datos-encargos-claude.js`) y también el real.

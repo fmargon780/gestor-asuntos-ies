@@ -103,6 +103,7 @@
     if (window.Demo.material) { try { await Demo.material.construir({ crearAsunto: crearAsunto, hace: hace }); } catch (e) { /* sin material de demostración */ } }   /* fila 750: «Material» */
     if (window.Demo.guiaSinHitos) await Demo.guiaSinHitos.construir({ crearTipoConGuia: crearTipoConGuia });   /* fila 737: «IPASEN ALUMNADO», sin hitos, para el editor de la guía a toda la pantalla */
     if (window.Demo.guiaPropuesta) await Demo.guiaPropuesta.construir({ crearTipoConGuia: crearTipoConGuia });   /* fila 858: dos tipos con una «Guía propuesta por Claude» */
+    if (window.Demo.encargosClaude) await Demo.encargosClaude.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 901: tres tipos y cinco encargos de Claude */
     if (window.Demo.nosLlega) await Demo.nosLlega.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 802: «Nos llega y lo devolvemos resuelto» */
     if (window.Demo.anulacionTraslado) await Demo.anulacionTraslado.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 808: ?anulaciontraslado=1 (después de la 802: completa su guía) */
     if (window.Demo.ventanillaComunicacion) { try { await Demo.ventanillaComunicacion.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace }); } catch (e) { console.warn('demo ventanilla', e); } }   /* fila 826: la comunicación de la Ventanilla */

@@ -1,0 +1,57 @@
+{
+ "version": 1,
+ "para": "demostración",
+ "fuente": "Encargos de prueba de la copia de pruebas (js/demo/datos-encargos-claude.js), en la misma forma que datos-biblioteca/encargos.json. Todo inventado.",
+ "encargos": [
+  {
+   "id": "demo-unir-pedido-en-compra",
+   "fecha": "2026-12-07T10:00:00.000Z",
+   "titulo": "Unir PEDIDO DE MATERIAL en COMPRA DE MATERIAL",
+   "porque": "Son el mismo trabajo y los dos tipos se confunden al crear el asunto.",
+   "que": "unirTipos",
+   "desaparece": "PEDIDO DE MATERIAL",
+   "queda": "COMPRA DE MATERIAL"
+  },
+  {
+   "id": "demo-adjuntar-citacion",
+   "fecha": "2026-12-07T10:01:00.000Z",
+   "titulo": "Que el correo «Envío de la citación» adjunte una comunicación",
+   "porque": "El correo de la citación debe llevar la comunicación y no la citación vieja.",
+   "que": "adjuntarCorreo",
+   "tipo": "CITACION POR FALTAS",
+   "plantilla": "Envío de la citación",
+   "de": "CITACION",
+   "a": "COMUNICACION"
+  },
+  {
+   "id": "demo-desactivar-aviso-antiguo",
+   "fecha": "2026-12-07T10:02:00.000Z",
+   "titulo": "Desactivar AVISO ANTIGUO",
+   "porque": "Ya no se usa: lo sustituye AVISO A LA FAMILIA.",
+   "que": "desactivarTipo",
+   "tipo": "AVISO ANTIGUO"
+  },
+  {
+   "id": "demo-proveedor-de-la-compra",
+   "fecha": "2026-12-07T10:03:00.000Z",
+   "titulo": "Cambiar el proveedor de la compra de Alba Prieto",
+   "porque": "El proveedor se apuntó mal al crear el asunto.",
+   "que": "datoEnAsunto",
+   "asunto": "Prieto Lara, Alba",
+   "dato": "Proveedor",
+   "de": "Papelería Sur",
+   "a": "Papelería Norte"
+  },
+  {
+   "id": "demo-no-casa",
+   "fecha": "2026-12-07T10:04:00.000Z",
+   "titulo": "Poner «Papelería Norte» de proveedor (el de antes era otro)",
+   "porque": "Este encargo se hizo con el proveedor «Librería Este», que ya no es el que está puesto.",
+   "que": "datoEnAsunto",
+   "asunto": "Prieto Lara, Alba",
+   "dato": "Proveedor",
+   "de": "Librería Este",
+   "a": "Papelería Norte"
+  }
+ ]
+}
