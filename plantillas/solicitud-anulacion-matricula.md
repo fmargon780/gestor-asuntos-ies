@@ -38,7 +38,7 @@ En {{LOCALIDAD}}, a ____ de ______________ de ______
 
 ## RESOLUCIÓN DE LA DIRECCIÓN
 
-Vista la solicitud anterior, presentada antes de que finalice el mes de abril, y de acuerdo con la disposición adicional cuarta, apartado 1, de la Orden de 20 de febrero de 2020, por la que se desarrolla el procedimiento de admisión del alumnado, esta Dirección **ACEPTA** dejar sin efecto la matrícula de {{NOMBRE NATURAL}} en {campo:Curso} de Bachillerato del curso académico {{CURSO}}, porque las causas alegadas le impiden asistir a clase. Esta matrícula no se tendrá en cuenta a efectos del número máximo de años de permanencia en el Bachillerato.
+Vista la solicitud anterior, presentada antes de que finalice el mes de abril, y de acuerdo con la disposición adicional cuarta, apartado 1, de la Orden de 20 de febrero de 2020, por la que se desarrolla el procedimiento de admisión del alumnado, esta Dirección **ACEPTA** dejar sin efecto la matrícula de {{NOMBRE NATURAL}} en {campo:Curso} del curso académico {{CURSO}}, porque las causas alegadas le impiden asistir a clase. Esta matrícula no se tendrá en cuenta a efectos del número máximo de años de permanencia en el Bachillerato.
 
 Contra esta resolución, que no pone fin a la vía administrativa, cabe recurso de alzada ante la persona titular de la Delegación Territorial de la Consejería competente en materia de educación en {{PROVINCIA}}, en el plazo de un mes desde el día siguiente a su notificación (artículos 121 y 122 de la Ley 39/2015, de 1 de octubre).
 
