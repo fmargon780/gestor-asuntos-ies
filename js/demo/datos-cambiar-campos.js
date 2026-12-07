@@ -66,7 +66,7 @@
         asunto: 'Kilómetros reconocidos: {campo:' + KMS + '}',
         texto: 'Se le reconocen {campo:' + KMS + '} kilómetros ({campo:' + AITE + '} según el AITE).\n\n{si:' + AYUDA + '=Beca} Al ser una beca, hace falta el justificante.' });
       a.documentos.push({ id: Plantillas.idNuevoDocumento(), tipo: 'FACTURA', categoria: 'EMPRESAS', nombre: 'Informe de kilómetros', fichero: 'Informe de kilómetros.docx',
-        tipoDocumento: 'INFORME', texto: '', firmante: '', vistoBueno: '', conLogoCentro: false });
+        tipoDocumento: 'CERTIFICADO', texto: '', firmante: '', vistoBueno: '', conLogoCentro: false });
       return a;
     });
   }
