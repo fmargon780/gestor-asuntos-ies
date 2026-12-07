@@ -5,7 +5,8 @@
 
    - `de(p, ctx, extra)`: [{ texto, papeles: [tipos de documento], campos: [datos] }]. `ctx` es el de `GuiaPropuestaPasos.contexto`
      (las plantillas del tipo como quedarían); `extra`: { antes: «2 tareas», tipo: el objeto del tipo }.
-     `papeles` y `campos` dicen qué tareas de la lista usan esa línea (al pulsarla se marcan).
+     `falta: true` (fila 901): la línea sale en rojo.
+   `papeles` y `campos` dicen qué tareas de la lista usan esa línea (al pulsarla se marcan).
    - `pintar(lineas, caja, alElegir)`: pinta las líneas en `caja` (un `ul`); pulsar una avisa con `alElegir(linea | null)`.
    ============================================================ */
 var GuiaPropuestaCambios = (function () {
@@ -63,7 +64,7 @@ var GuiaPropuestaCambios = (function () {
     function repintar() {
       caja.innerHTML = lineas.map(function (l, i) {
         var con = lista(l.papeles).length || lista(l.campos).length;
-        return '<li class="gp-cambio' + (con ? ' gp-cambio-pulsable' : '') + (i === elegida ? ' elegida' : '') + '" data-i="' + i + '"' + (con ? ' tabindex="0" title="Marca en la lista las tareas que lo usan"' : '') + '>' + esc(l.texto) + '</li>';
+        return '<li class="gp-cambio' + (l.falta ? ' gp-cambio-falta' : '') + (con ? ' gp-cambio-pulsable' : '') + (i === elegida ? ' elegida' : '') + '" data-i="' + i + '"' + (con ? ' tabindex="0" title="Marca en la lista las tareas que lo usan"' : '') + '>' + esc(l.texto) + '</li>';
       }).join('');
       Array.prototype.forEach.call(caja.querySelectorAll('.gp-cambio-pulsable'), function (li) {
         var pulsar = function () { var i = Number(li.dataset.i); elegida = elegida === i ? -1 : i; repintar(); alElegir(elegida === -1 ? null : lineas[elegida]); };

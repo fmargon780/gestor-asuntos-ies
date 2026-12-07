@@ -508,6 +508,8 @@ App.pintarAjustes = async function () {
   App.pintarTiposAjustes();
   /* «Quién encarga cada tipo» (fila 134, js/tipos-organo.js). */
   if (window.TiposOrgano) TiposOrgano.pintarAjustes();
+  /* «Preparado por Claude» (fila 901, js/encargos-claude-vista.js): las guías propuestas y los encargos por decidir. */
+  if (window.EncargosDeClaudeVista) EncargosDeClaudeVista.pintarAjustes();
   if (typeof App.pintarAjustesCentro === 'function') await App.pintarAjustesCentro();
   if (typeof App.pintarAjustesMantenimiento === 'function') await App.pintarAjustesMantenimiento();
   if (window.AlumnadoBD) AlumnadoBD.pintarAjustes();

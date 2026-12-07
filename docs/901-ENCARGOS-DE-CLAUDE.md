@@ -39,3 +39,4 @@
 - Lo mira Claude en la demostración. Francisco, la primera vez que Claude le deje un encargo real.
 
 ## Revisión y respuestas durante el trabajo
+- (7-dic-2026) Segundo revisor: APROBADA a la primera. Los cinco puntos y las tres fijas, BIEN (Ajustes enseña 6 guías propuestas y 5 encargos; Inicio nada; unir, adjuntar, el que ya no casa en rojo con «Hacerlo» sin dejar, y «Descartarlo» con su confirmación). No he visto a fondo el dato «Proveedor» tras descartar; lo cubre `pruebas/encargos.mjs`.

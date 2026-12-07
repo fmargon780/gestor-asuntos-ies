@@ -64,6 +64,14 @@ var GuiaPropuesta = (function () {
     return ya ? null : todas[0];
   }
 
+  /* Todas las propuestas por decidir, una por tipo (la más reciente): las que enseña «Preparado por Claude» en Ajustes (fila 901). */
+  async function pendientes() {
+    var vistos = {}, r = [];
+    (await propuestas()).forEach(function (p) { vistos[p.tipo] = true; });
+    for (var t in vistos) { var p = await pendiente(t); if (p) r.push(p); }
+    return r;
+  }
+
   /* ---------- lo que la vista y «Ponerla» necesitan saber ---------- */
 
   function tareasDe(p) { return lista(p.guia).filter(function (t) { return t && (t.texto || t.rotulo); }); }
@@ -220,7 +228,7 @@ var GuiaPropuesta = (function () {
 
   function olvidar() { leidas = null; }   /* las pruebas, y quien sepa que Claude acaba de dejar otra */
 
-  return { olvidar: olvidar, pendiente: pendiente, tareasDe: tareasDe, tiposDocumentoDe: tiposDocumentoDe, aniade: aniade, guiaDeAhora: guiaDeAhora, datosQueFaltan: datosQueFaltan,
+  return { olvidar: olvidar, pendiente: pendiente, pendientes: pendientes, tareasDe: tareasDe, tiposDocumentoDe: tiposDocumentoDe, aniade: aniade, guiaDeAhora: guiaDeAhora, datosQueFaltan: datosQueFaltan,
     poner: poner, descartar: descartar, marcaDeTarjeta: marcaDeTarjeta, franja: franja, abrir: abrir, fechaDe: fechaDe, aPaquete: aPaquete, _normalizar: normalizarPropuestas };
 })();
 window.GuiaPropuesta = GuiaPropuesta;

@@ -164,6 +164,7 @@ document.write(`    <section id="pantalla-herramientas" class="pantalla oculto">
          La lista de partida es una propuesta; cámbiala a vuestro gusto.
          Los días de plazo de cada tipo sirven para poner sola la fecha límite de los asuntos nuevos.
          Pulsa una tarjeta para entrar en todo lo suyo: campos, hitos, plantillas, plazo y recurrencia.</p>
+      <div id="preparado-por-claude" class="preparado-claude oculto"></div>
       <div class="tipos-cabecera">
         <div id="pestanas-tipos" class="pestanas-categoria" role="tablist"></div>
         <input id="buscar-tipos" class="campo buscar-tipos"

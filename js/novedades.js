@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '901', fecha: '2026-12-07', texto: 'En Ajustes, sobre la lista de tipos, sale «Preparado por Claude»: las guías y los cambios de ajustes que Claude te deja listos (unir dos tipos, cambiar lo que adjunta un correo, desactivar un tipo, corregir un dato de un asunto). Los abres, ves todo lo que cambia y pulsas «Hacerlo» o «Descartarlo».' },
   { id: '899', fecha: '2026-12-07', texto: 'La guía que te prepara Claude se puede revisar paso a paso antes de ponerla: cada tarea con papel enseña lo que hará la app (con qué plantilla de Word se genera y quién la firma, si se registra, a quién se envía y con qué correo), con «Ver el texto» y «Así le llega» para leer las plantillas, y debajo de la lista sale «Todo lo que cambia». Lo que falte sale en rojo y no deja ponerla.' },
   { id: '896', fecha: '2026-12-07', texto: 'En «Faltan datos», lo que eliges en una lista (por ejemplo «Tipo de ayuda») ya entra en el documento que estás generando: sale el párrafo que corresponde y no el aviso amarillo «[falta: …]». Sigue guardándose en el asunto.' },
   { id: '895', fecha: '2026-12-07', texto: 'Los documentos de anulación de matrícula (la solicitud, la petición de motivos de la ausencia y la resolución de oficio) ya no repiten «de Bachillerato» detrás del curso: dicen «en 1º de Bachillerato», una sola vez. Las copias que el centro tenga sin retocar se ponen al día solas; una copia retocada se queda como está.' },
