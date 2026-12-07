@@ -56,13 +56,15 @@ var PrepararDocumento = (function () {
      Un píxel cuenta como "hay algo" si su luminosidad está por debajo
      de 200 (sobre 255); una banda está ocupada si más del 0,3% de sus
      píxeles cuentan. */
-  function bandaOcupada(datos, ancho, alto, y0, y1) {
+  function bandaOcupada(datos, ancho, alto, y0, y1, x0, x1) {
     y0 = Math.max(0, Math.round(y0));
     y1 = Math.min(alto, Math.round(y1));
-    if (y1 <= y0) return false;
+    x0 = Math.max(0, Math.round(x0 || 0));
+    x1 = Math.min(ancho, x1 == null ? ancho : Math.round(x1));   /* fila 902: solo una mitad de la hoja */
+    if (y1 <= y0 || x1 <= x0) return false;
     var total = 0, oscuros = 0;
     for (var y = y0; y < y1; y++) {
-      for (var x = 0; x < ancho; x++) {
+      for (var x = x0; x < x1; x++) {
         var i = (y * ancho + x) * 4;
         var lum = 0.299 * datos[i] + 0.587 * datos[i + 1] + 0.114 * datos[i + 2];
         total++;
@@ -75,7 +77,7 @@ var PrepararDocumento = (function () {
   /* true si las dos bandas están libres en TODAS las páginas, con los
      huecos que se piden. Se pinta en un lienzo aparte, sin engancharlo
      a la pantalla: solo hace falta para contar píxeles. */
-  async function todoLibre(pdfDoc, huecoArribaCm, huecoAbajoCm) {
+  async function todoLibre(pdfDoc, huecoArribaCm, huecoAbajoCm, mitades) {
     var lienzo = document.createElement('canvas');
     for (var n = 1; n <= pdfDoc.numPages; n++) {
       var pagina = await pdfDoc.getPage(n);
@@ -83,7 +85,13 @@ var PrepararDocumento = (function () {
       var datos = lienzo.getContext('2d').getImageData(0, 0, lienzo.width, lienzo.height).data;
       var pxArriba = huecoArribaCm * PdfMargenes.CM_EN_PT * escala;
       var pxAbajo = huecoAbajoCm * PdfMargenes.CM_EN_PT * escala;
-      if (bandaOcupada(datos, lienzo.width, lienzo.height, 0, pxArriba)) return false;
+      /* Fila 902: con `mitades` (['D'], ['I'] o las dos) solo se mira la esquina de arriba que pide el sello de registro. */
+      if (mitades) {
+        var mitad = lienzo.width / 2;
+        if (mitades.indexOf('D') !== -1 && bandaOcupada(datos, lienzo.width, lienzo.height, 0, pxArriba, mitad, lienzo.width)) return false;
+        if (mitades.indexOf('I') !== -1 && bandaOcupada(datos, lienzo.width, lienzo.height, 0, pxArriba, 0, mitad)) return false;
+      }
+      else if (bandaOcupada(datos, lienzo.width, lienzo.height, 0, pxArriba)) return false;
       if (bandaOcupada(datos, lienzo.width, lienzo.height, lienzo.height - pxAbajo, lienzo.height)) return false;
     }
     return true;
@@ -276,6 +284,6 @@ var PrepararDocumento = (function () {
     }
   }
 
-  return { abrir: abrir };
+  return { abrir: abrir, todoLibre: todoLibre, abrirConPdfJs: abrirConPdfJs };
 })();
 window.PrepararDocumento = PrepararDocumento;

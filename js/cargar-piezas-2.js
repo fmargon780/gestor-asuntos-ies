@@ -107,6 +107,7 @@
     'js/pdf-margenes.js',
     'js/pdf-comprimir.js',
     'js/preparar-documento.js',
+    'js/hueco-sello-solo.js',   // fila 902: el hueco del sello sin pulsar nada (después de js/preparar-documento.js y js/recorrido-tipo.js se llama, no al cargar)
     'js/pdf-separar-unir.js',
     // Repartir un PDF entre terceros (fila 141): las cuentas, la pantalla y lo que escribe.
     'js/repartir-nucleo.js',
