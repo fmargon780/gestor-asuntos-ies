@@ -78,6 +78,9 @@ var Perfil = (function () {
   function correo() { return correoDe(usuario); }
   function textoDeEntrada() { return 'Entras como ' + textoDe(organo()) + '. Ves los asuntos de tu órgano.'; }
 
+  /* Fila 814: un nombre unido a otro es la misma persona (js/usuarios.js). */
+  function mismaPersona(a, b) { return window.Usuarios ? Usuarios.esLaMisma(a, b) : a === b; }
+
   /* ¿Lo ve quien entra? Administración, todo; un directivo, los de su órgano y los que nacieron de un encargo suyo.
      Los tipos de «Varios» o sin asignar no entran, salvo por un encargo. */
   function veAsunto(a) {
@@ -85,7 +88,7 @@ var Perfil = (function () {
     var o = window.TiposOrgano && window.App && App.tipoDeAsunto ? TiposOrgano.deNombre(App.tipoDeAsunto(a)) : '';
     if (o && o === organo()) return true;
     var enc = a && a.ficha && a.ficha.encargos;
-    return Array.isArray(enc) && enc.some(function (e) { return e && e.de === usuario; });
+    return Array.isArray(enc) && enc.some(function (e) { return e && mismaPersona(e.de, usuario); });
   }
 
   /* ---------- guardar (solo Administración, desde Ajustes) ---------- */

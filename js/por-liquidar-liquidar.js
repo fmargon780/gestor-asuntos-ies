@@ -246,7 +246,7 @@ window.PorLiquidarLiquidar = (function () {
 
   async function nombresDeEntrada() {
     var nombres = [];
-    try { if (window.Usuarios && App.E.gestor) nombres = await Usuarios.cargar(App.E.gestor); } catch (e) { nombres = []; }
+    try { if (window.Usuarios && App.E.gestor) { await Usuarios.cargar(App.E.gestor); nombres = Usuarios.nombresParaEntrar(); } }   /* fila 814: sin los nombres unidos a otro */ catch (e) { nombres = []; }
     if (App.E.usuario && nombres.indexOf(App.E.usuario) === -1) nombres.unshift(App.E.usuario);
     return nombres;
   }

@@ -444,6 +444,10 @@
         if (await Perfil.fusionarConflicto(g, nombre)) U.aviso('Se han unido los cambios de los dos ordenadores en ' + real + '.', '');
         continue;
       }
+      if (real === 'usuarios.json' && window.Usuarios) {   /* fila 814: los nombres se juntan, las uniones por clave */
+        if (await Usuarios.fusionarConflicto(g, nombre)) U.aviso('Se han unido los cambios de los dos ordenadores en ' + real + '.', '');
+        continue;
+      }
       if (real === 'encargos.json' && window.Encargos) {   /* fila 289: por id */
         if (await Encargos.fusionarConflicto(g, nombre)) U.aviso('Se han unido los cambios de los dos ordenadores en ' + real + '.', '');
         continue;
