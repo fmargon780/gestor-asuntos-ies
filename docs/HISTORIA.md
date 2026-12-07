@@ -5,6 +5,10 @@ nuevas arriba, de lo más nuevo a lo más viejo.
 
 ---
 
+## 7-dic-2026 — Fila 869: se desbloquea y se publica
+
+La fila estaba BLOQUEADA desde el 5-dic-2026 porque el sistema negó fusionar la petición 467. Con el permiso de Francisco de escribir en sus repositorios, el 7-dic-2026 se llevó la rama al día con `main`, se puso la hora de la versión con `scripts/poner-version.mjs`, se sacó la petición del borrador (`ccr/ready_for_review`) y se fusionó (28d60bf). En Actions fallaron 8 pruebas ajenas: 6 pasan en la sesión; `convertir-en-plantilla-pantalla` falla igual en `main` y `campos-ventana-elegir` es inestable también en `main` (3 de 8 vueltas; pasos C, D y F). Ninguna es de esta fila.
+
 ## 5-dic-2026 — Fila 839: poner un campo en el Word con un clic
 
 En «Retocar» y «Convertir en plantilla», pulsar sin señalar nada saca «Poner un campo aquí…» y el campo entra en ese punto del párrafo (también en una línea vacía); con texto señalado, la primera opción pasa a «Poner un campo en su lugar…». Las dos usan la ventana de la fila 838. «Esto se pregunta cada vez» sale del menú y de Ajustes › Tipo desaparece la lista de campos para copiar. Cambio nuevo `{ tipo: 'insertar', indice, antes, poner }`, aplicado por `DocxSustituir.aplicar` (`op.inserciones`) con `DocxParrafo.insertar`; el punto se halla contando solo letras porque la vista junta espacios y tabuladores del XML. Decisión: las inserciones se aplican tras los cambios de texto y la marca condicional, así `antes` es siempre lo que se ve. Pruebas: `plantilla-insertar` y `poner-campo-con-un-clic`.
