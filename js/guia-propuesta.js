@@ -5,7 +5,8 @@
    la app: `{ version: 1, propuestas: [ { id, tipo, fecha, guia: [tareas], campos, valores, tiposDocumento } ] }`. La forma de una
    propuesta es la de un paquete de tipo (docs/contexto/PAQUETES-DE-TIPO.md): `guia` son sus tareas (como `lista` del paquete),
    `campos`, `valores` y `tiposDocumento` como allí. También vale la forma de `molde-nuevo.json` (`tiposDocumentoNuevos` + `recorridos`).
-   Si hay varias del mismo tipo, vale la de fecha más reciente. En la copia de pruebas se lee `guias-propuestas-demo.json`.
+   Si hay varias del mismo tipo, vale la de fecha más reciente. En la copia de pruebas se lee `guias-propuestas-demo.json` y también `guias-propuestas.json`
+   (fila 900: las reales, para que Claude y el revisor las vean en pantalla antes de avisar a Francisco; un `clase` opcional dice la clase de tercero del tipo si la demostración lo crea).
 
    Lo decidido (puesta o descartada, quién y cuándo) va a `_GESTOR/guias-propuestas-decididas.json`, por `ColaGuardado`; una propuesta
    decidida no vuelve a salir, y una nueva del mismo tipo (fecha posterior) sale otra vez.
@@ -38,9 +39,12 @@ var GuiaPropuesta = (function () {
   function propuestas(aLaFuerza) {
     if (!aLaFuerza && leidas && Date.now() - leidasEn < 60000) return leidas;
     leidasEn = Date.now();
-    var ruta = enDemo() ? RUTA_DEMO : RUTA;
-    if (location.protocol !== 'file:') ruta += '?v=' + Math.floor(Date.now() / 60000);   /* una copia de hace unos minutos como mucho */
-    leidas = App.leerFicheroDeLaApp(ruta, 'json').then(normalizarPropuestas, function () { return []; });   /* sin fichero, ninguna propuesta */
+    var leerUna = function (ruta) {
+      if (location.protocol !== 'file:') ruta += '?v=' + Math.floor(Date.now() / 60000);   /* una copia de hace unos minutos como mucho */
+      return App.leerFicheroDeLaApp(ruta, 'json').then(normalizarPropuestas, function () { return []; });   /* sin fichero, ninguna propuesta */
+    };
+    /* Fila 900: en la demostración salen las inventadas y también las reales por decidir (con sus tipos y plantillas inventados, js/demo/datos-guia-propuesta.js). */
+    leidas = enDemo() ? Promise.all([leerUna(RUTA_DEMO), leerUna(RUTA)]).then(function (x) { return x[0].concat(x[1]); }) : leerUna(RUTA);
     return leidas;
   }
 
