@@ -116,10 +116,11 @@ await comprobar('se abre «Por clasificar» enseñando solo las llamadas (nada d
   document.getElementById('zona-clasificar').classList.contains('solo-llamadas'), getComputedStyle(document.getElementById('lista-sueltos')).display,
   getComputedStyle(document.getElementById('zona-llamadas')).display !== 'none', document.getElementById('sueltos-ver-tambien').textContent]),
   [true, 'none', true, 'Ver también los correos y los documentos']);
+/* Fila 897: la llamada de la prueba no es siempre la primera (las de la demostración llevan «hoy 08:40»: antes de esa hora quedaba segunda), así que se busca entre todas; el orden lo comprueba el caso de después. */
 await comprobar('el bloque dice «Llamadas por clasificar (4)» y cada línea trae día y hora, persona, Hablado o No contesta, comentario y quién la apuntó', pagina.evaluate(() => {
   const l = [...document.querySelectorAll('#zona-llamadas .ll-pc-linea')];
   const t = l.map((x) => x.querySelector('.ll-pc-texto').textContent);
-  return [document.getElementById('ll-pc-plegar').textContent, l.length, /Llamada recibida de .*Ponce Duarte, Rocío.*Hablado.*justificante/.test(t[0]), /Llamada a Copistería Central.*No contesta/.test(t.join('|')),
+  return [document.getElementById('ll-pc-plegar').textContent, l.length, t.some((x) => /Llamada recibida de .*Ponce Duarte, Rocío.*Hablado.*justificante/.test(x)), /Llamada a Copistería Central.*No contesta/.test(t.join('|')),
     l.every((x) => [...x.querySelectorAll('.ll-pc-llevar, .ll-pc-suelta, .registro-mas')].length === 3)];
 }), ['Llamadas por clasificar (4)', 4, true, true, true]);
 await comprobar('la más reciente arriba', pagina.evaluate(() => {
