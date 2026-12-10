@@ -115,12 +115,12 @@ var RobotSeneca = (function () {
   }
 
   /* «Registrar» con la extensión. Devuelve true si se ha mandado al robot (si no, quien llama hace lo de siempre). */
-  async function registrar(a, nombre, rec, paso, alTerminar) {
+  async function registrar(a, nombre, rec, paso, alTerminar, sentidoFijo) {   /* fila 910: `sentidoFijo` ('E' o 'S') si quien llama ya lo ha decidido */
     if (!window.RecorridoTipo || !(await hayExtension())) return false;
     try {
       var h = await a.handle.getFileHandle(nombre);
       var bytes = new Uint8Array(await (await h.getFile()).arrayBuffer());
-      var sentido = sentidoDe(rec, paso);
+      var sentido = sentidoFijo === 'E' || sentidoFijo === 'S' ? sentidoFijo : sentidoDe(rec, paso);
       var valores = await Plantillas.valoresDeAsunto(a);
       var categoria = (a.ficha && a.ficha.categoria) || (a.leido && a.leido.categoria) || '';
       var extracto = '';
