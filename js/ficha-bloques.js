@@ -53,8 +53,13 @@
       /* Fila 859: un valor de una lista que ya no es una de sus opciones (al cambiar la clase de un campo) sale igual en ámbar. */
       var deLista = (clase === 'lista' && cfg.origen === 'propio' && g && g.valor && window.CamposCambiarPlan) ? Campos.propioDe(cfg.id, App.E.campos) : null;
       if (deLista && CamposCambiarPlan.noEncaja('lista', g.valor, deLista.valores)) { ambar = true; ayuda = 'No es una de las opciones: corrígelo'; }
+      /* Fila 840: un dato vacío que se escribe en el asunto sale en amarillo con su casilla; uno que usan las plantillas del tipo ya no se marca «solo aquí». */
+      var AD = window.AsuntoDatosFilas;
+      var rell = AD && !visto ? AD.paraRellenar(cfg, clase) : null;
       if (cfg.soloAqui) {
-        salida.push({ titulo: Campos.nombreDeCampo(cfg, App.E.campos), valor: visto, soloAqui: true, clave: clave, ambar: ambar, ayuda: ayuda, hito: cfg.hito,
+        var delTipoPorPlantilla = !!(AD && AD.esDePlantilla(a, Campos.nombreDeCampo(cfg, App.E.campos)));
+        salida.push({ titulo: Campos.nombreDeCampo(cfg, App.E.campos), valor: visto, soloAqui: !delTipoPorPlantilla, clave: clave, ambar: ambar, ayuda: ayuda, hito: cfg.hito,
+          nombre: Campos.nombreDeCampo(cfg, App.E.campos), falta: !!rell, clase: rell && rell.clase, valores: rell && rell.valores,
           personaCambiar: clase === 'personaAsunto' && !!visto,   /* fila 747: la persona elegida lleva «Cambiar» */
           cambiarDato: window.CambiarDato && visto ? CambiarDato.marcaDeFila(cfg, clase, g.valor) : null });   /* fila 837 */
       } else if (g && g.valor) {
@@ -64,13 +69,16 @@
         salida.push(conValor || { titulo: Campos.nombreDeCampo(cfg, App.E.campos), valor: visto, ambar: ambar, ayuda: ayuda, hito: cfg.hito,
           cambiarDato: window.CambiarDato ? CambiarDato.marcaDeFila(cfg, clase, g.valor) : null });   /* fila 837 */
       }
-      else if (window.FichaCamposListaVacia) {   /* fila 592: un dato de lista vacío sale con su desplegable */
-        var vacia = FichaCamposListaVacia.fila(cfg, a);
-        if (vacia) salida.push(vacia);
+      else if (window.FichaCamposListaVacia && FichaCamposListaVacia.fila(cfg, a)) {   /* fila 592: un dato de lista vacío sale con su desplegable */
+        salida.push(FichaCamposListaVacia.fila(cfg, a));
+      } else if (rell) {   /* fila 840: el vacío que se escribe aquí mismo */
+        salida.push({ titulo: Campos.nombreDeCampo(cfg, App.E.campos), nombre: Campos.nombreDeCampo(cfg, App.E.campos), falta: true, clase: rell.clase, valores: rell.valores, clave: clave });
       }
       /* Fila 773: debajo de la persona elegida, «En calidad de» con su «Cambiar». */
       if (clase === 'personaAsunto' && g && g.valor && window.PersonaCalidad) salida.push(PersonaCalidad.fila(a, Campos.nombreDeCampo(cfg, App.E.campos), g, cfg.hito));
     });
+    /* Fila 840: los datos de las plantillas del tipo que el asunto aún no tiene salen solos, con su valor o vacíos para escribirlos. */
+    if (window.AsuntoDatosFilas) salida = salida.concat(AsuntoDatosFilas.filasDePlantillas(a, salida.map(function (f) { return f.titulo; })));
     if (window.PersonaCalidad) salida = PersonaCalidad.sinDato(salida);
     Object.keys(guardados).forEach(function (clave) {
       if (vistos[clave]) return;
@@ -116,13 +124,14 @@
     /* Fila 637: «Quién lo pide» y «Por qué vía» salen aquí, con los demás campos, si están rellenos o si el tipo los pide al
        crear; en un asunto abierto, con «Cambiar» (la ventana de siempre). «El encargo» ya no es un botón de la cabecera. */
     var pide = (window.Campos && Campos.datosAlCrearDe) ? (Campos.datosAlCrearDe(App.E.campos, N.tipoDe(a)) || []) : [];
+    var anadidos = ((App.E.campos && App.E.campos.datosAnadidos) || {})[N.tipoDe(a)] || [];   /* fila 840: añadidos a mano en el tipo, aunque no se pidan al crear */
     var puedeCambiar = N.modoActual === 'abierto' && !!window.LoPide;
     var buenas = conRotulosDeHito(a, filasDeCampos(a)).concat([
-      { titulo: 'Quién lo pide', valor: window.LoPide ? LoPide.texto(f) : '', encargo: puedeCambiar, pide: pide.indexOf('lopide') !== -1 },
-      { titulo: 'Por qué vía', valor: App.textoVia(f), encargo: puedeCambiar, pide: pide.indexOf('via') !== -1 },
+      { titulo: 'Quién lo pide', valor: window.LoPide ? LoPide.texto(f) : '', encargo: puedeCambiar, pide: pide.indexOf('lopide') !== -1 || anadidos.indexOf('lopide') !== -1 },
+      { titulo: 'Por qué vía', valor: App.textoVia(f), encargo: puedeCambiar, pide: pide.indexOf('via') !== -1 || anadidos.indexOf('via') !== -1 },
       { titulo: 'Departamento', valor: (f.departamento && f.departamento.nombre) || '' },   /* fila 167 */
       { titulo: 'Cerrado', valor: a.ruta || '' }
-    ]).filter(function (x) { return x && (x.valor || x.soloAqui || x.rotulo || x.elegir || x.pide); });
+    ]).filter(function (x) { return x && (x.valor || x.soloAqui || x.rotulo || x.elegir || x.pide || x.falta); });
     /* "Impresos" (20-sep-2026, fila 82, docs/FORMULARIOS-OFICIALES.md):
        se rellena aparte, después de pintar (js/formularios.js, que
        envuelve App.abrirFicha), porque hace falta leer los hitos del

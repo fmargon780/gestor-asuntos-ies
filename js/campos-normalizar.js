@@ -12,7 +12,7 @@ var CamposNucleo = CamposNucleo || {};
   /* Fila 838: los grupos en los que se guarda un campo («De este tipo» no es uno: se calcula) y las materias de partida de «Del trámite». */
   var GRUPOS_GUARDABLES = ['Persona', 'Tutores', 'Asunto', 'Documento', 'Fechas', 'Centro', 'Firmantes', 'Del trámite'];
   var MATERIAS_DE_PARTIDA = ['Actividades extraescolares', 'Certificados', 'Compras y facturas', 'Convivencia', 'Matrícula'];
-  var CLAVES_CONOCIDAS = ['propios', 'calculados', 'porTipo', 'datosAlCrear', 'porTipoDocumento', 'textoPorTipoDocumento', 'materias'];
+  var CLAVES_CONOCIDAS = ['propios', 'calculados', 'porTipo', 'datosAlCrear', 'datosAnadidos', 'porTipoDocumento', 'textoPorTipoDocumento', 'materias'];
 
   /* Las claves que esta versión no conoce se dejan tal cual: al guardar no se pierden (fila 838). */
   function conservarDesconocidas(origen, salida) {
@@ -96,6 +96,9 @@ var CamposNucleo = CamposNucleo || {};
     if (sinPedir) salida.sinPedirAlCrear = true;
     salida.obligatorio = !!(c && c.obligatorio) && !hito && !sinPedir;   /* un campo de un hito, o sin pedirlo al crear, no se pide al crear */
     salida.enNombre = !!(c && c.enNombre);
+    /* Fila 840: `aMano` (añadido a mano en «Datos del asunto») y `dePlantilla` (marcado «Pedir al crear» desde un dato que usan las plantillas). */
+    if (c && c.aMano) salida.aMano = true;
+    if (c && c.dePlantilla) salida.dePlantilla = true;
     return salida;
   }
 
@@ -170,6 +173,9 @@ var CamposNucleo = CamposNucleo || {};
     /* Solo si hay alguno, para no cambiar la forma del fichero de nadie que no lo use. */
     var datosAlCrear = normalizarDatosAlCrear(c.datosAlCrear);
     if (Object.keys(datosAlCrear).length) salida.datosAlCrear = datosAlCrear;
+    /* Fila 840: los de siempre que un tipo tiene añadidos a mano pero no pide al crear (misma forma que `datosAlCrear`). */
+    var datosAnadidos = normalizarDatosAlCrear(c.datosAnadidos);
+    if (Object.keys(datosAnadidos).length) salida.datosAnadidos = datosAnadidos;
 
     /* Fila 96: solo si hay alguno, para no cambiar la forma del
        fichero de nadie que no lo use. */

@@ -104,7 +104,8 @@ await comprobar('1. en Ajustes de un tipo, el motivo es «ya está en este tipo�
 
 console.log('--- 2 a 7. desde la ficha del asunto ---');
 await abrirFichaDe('Sola Uno');
-await comprobar('2. la tarjeta «Campos del asunto» no enseña «Importe de prueba» (está vacío)', (await datosDeLaFicha()).indexOf('Importe de prueba') === -1, true);
+/* Fila 840: lo vacío sale ahora en amarillo, con su casilla («Falta: escríbelo aquí»). */
+await comprobar('2. la tarjeta «Campos del asunto» enseña «Importe de prueba» en amarillo, vacío (fila 840)', (await datosDeLaFicha()).indexOf('Importe de prueba') !== -1, true);
 await abrirPanel();
 await comprobar('3. arriba, «Ya están en este asunto, sin rellenar» con «Importe de prueba» y «Rellenar»', pagina.evaluate(() => {
   const g = document.getElementById('campos-catalogo-yaestan');

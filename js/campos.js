@@ -104,6 +104,7 @@ var Campos = (function () {
   function guardarCalculados() { return I.guardarCalculados.apply(this, arguments); }
   function guardarConfigDeTipo() { return I.guardarConfigDeTipo.apply(this, arguments); }
   function guardarDatosAlCrear() { return I.guardarDatosAlCrear.apply(this, arguments); }
+  function guardarDatosDelTipo() { return I.guardarDatosDelTipo.apply(this, arguments); }
   function datosAlCrearDe() { return I.datosAlCrearDe.apply(this, arguments); }
   function moverDatosAlCrear() { return I.moverDatosAlCrear.apply(this, arguments); }
   function guardarCamposDeDocumento() { return I.guardarCamposDeDocumento.apply(this, arguments); }
@@ -193,7 +194,7 @@ var Campos = (function () {
     normalizar: normalizar, leer: leer,
     guardarPropios: guardarPropios, guardarCalculados: guardarCalculados,
     guardarConfigDeTipo: guardarConfigDeTipo,
-    guardarDatosAlCrear: guardarDatosAlCrear, datosAlCrearDe: datosAlCrearDe, moverDatosAlCrear: moverDatosAlCrear,
+    guardarDatosDelTipo: guardarDatosDelTipo, guardarDatosAlCrear: guardarDatosAlCrear, datosAlCrearDe: datosAlCrearDe, moverDatosAlCrear: moverDatosAlCrear,
     DATOS_AL_CREAR: I.DATOS_AL_CREAR,
     guardarCamposDeDocumento: guardarCamposDeDocumento, camposDeDocumento: camposDeDocumento,
     guardarTextoPorDefectoDeDocumento: guardarTextoPorDefectoDeDocumento,

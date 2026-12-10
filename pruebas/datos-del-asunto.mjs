@@ -61,13 +61,13 @@ await comprobar('5. un importe que no se entiende no se guarda', p.evaluate(asyn
   return [r.ok, !!r.aviso];
 }), [false, true]);
 
-await comprobar('6. la lista dibuja filas con «Pedirlo antes» en lo que falta', p.evaluate(async () => {
+await comprobar('6. la lista dibuja filas con su caja en lo que falta, y ya sin «Pedirlo antes» (fila 840)', p.evaluate(async () => {
   const a = App.E.listaAbiertos[0];
   const d = [{ nombre: 'Falta uno', valor: '', falta: true, info: { clase: 'texto' } }, { nombre: 'Está', valor: 'x', falta: false, info: { clase: 'texto' } }];
   const caja = document.createElement('div');
   caja.innerHTML = DatosDelAsuntoVista.html(a, d, { titulo: 'Plantilla «P»' });
   return [caja.querySelector('.dap-resumen').textContent, caja.querySelectorAll('.dap-antes-boton').length, caja.querySelectorAll('.dap-control').length];
-}), ['Plantilla «P». Falta 1 de 2 datos; el resto ya está.', 1, 1]);
+}), ['Plantilla «P». Falta 1 de 2 datos; el resto ya está.', 0, 1]);
 
 await comprobar('7. Tutor con custodia: cae solo con un tutor; con dos, no', p.evaluate(() => {
   const uno = DatosDelAsunto.completar({ tutor1: 'Ana', tutor2: '', campos: {} }).campos['Tutor con custodia'];

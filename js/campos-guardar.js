@@ -123,6 +123,24 @@ var CamposNucleo = CamposNucleo || {};
     return actual;
   }
 
+  /* Fila 840: los datos de UN tipo de una sola escritura (`campos.json`): su lista de `porTipo`, lo que pide al crear de los cinco de siempre
+     (`datosAlCrear`) y los que tiene añadidos sin pedirlos (`datosAnadidos`). Relee antes de escribir y solo toca el trozo de ese tipo. Como
+     `guardarConfigDeTipo`, quien lo llame se pone en la cola de `campos.json`. `datos`: { lista, pide, anadidos } (los dos últimos, listas de claves). */
+  async function guardarDatosDelTipo(gestor, claveTipo, datos) {
+    var actual = await leer(gestor);
+    actual.porTipo = actual.porTipo || {};
+    if (datos.lista && datos.lista.length) actual.porTipo[claveTipo] = datos.lista.map(normalizarCampoDeTipo);
+    else delete actual.porTipo[claveTipo];
+    ['datosAlCrear', 'datosAnadidos'].forEach(function (k) {
+      var mapa = Object.assign({}, actual[k] || {});
+      mapa[claveTipo] = (k === 'datosAlCrear' ? datos.pide : datos.anadidos) || [];
+      mapa = I.normalizarDatosAlCrear(mapa);
+      if (Object.keys(mapa).length) actual[k] = mapa; else delete actual[k];
+    });
+    await Copias.guardar(gestor, FICHERO, actual);
+    return actual;
+  }
+
   /* Los campos de UN tipo de documento (fila 96). Relee antes de
      escribir y solo toca su trozo, como guardarConfigDeTipo. */
   async function guardarCamposDeDocumento(gestor, tipoDoc, listaCampos) {
@@ -207,6 +225,7 @@ var CamposNucleo = CamposNucleo || {};
   I.guardarCalculados = guardarCalculados;
   I.guardarConfigDeTipo = guardarConfigDeTipo;
   I.guardarDatosAlCrear = guardarDatosAlCrear;
+  I.guardarDatosDelTipo = guardarDatosDelTipo;
   I.datosAlCrearDe = datosAlCrearDe;
   I.moverDatosAlCrear = moverDatosAlCrear;
   I.guardarCamposDeDocumento = guardarCamposDeDocumento;

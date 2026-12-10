@@ -168,6 +168,7 @@
       if (f.rotulo) return '<div class="ficha-dato ficha-dato-hito"><span class="ficha-rotulo-hito">' + U.escapar(f.rotulo) + '</span><span></span></div>';
       if (f.calidad && window.PersonaCalidad) return PersonaCalidad.filaHtml(f);   /* fila 773: «En calidad de» de la persona elegida */
       if (f.elegir && window.FichaCamposListaVacia) return FichaCamposListaVacia.filaHtml(f);   /* fila 592 */
+      if ((f.falta || f.delPlantilla) && window.AsuntoDatosFilas) return AsuntoDatosFilas.filaHtml(f);   /* fila 840: el vacío que se escribe aquí y lo que viene solo */
       if (f.soloAqui) {
         return '<div class="ficha-dato ficha-dato-aqui"><span>' + U.escapar(f.titulo) +
           ' <span class="marca-solo-aqui">solo aquí</span></span><span>' +

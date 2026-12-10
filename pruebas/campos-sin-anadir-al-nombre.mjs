@@ -57,8 +57,8 @@ await comprobar('valoresCamposActuales nunca marca enNombre',
   }), [false]);
 
 console.log('--- el texto de Ajustes ---');
-await comprobar('la sección Campos dice que no entran en ningún nombre',
-  pagina.evaluate(async () => (await (await fetch('js/ajustes-tipo.js')).text()).indexOf('no entran en ningún nombre') !== -1), true);
+await comprobar('el bloque «Datos del asunto» (fila 840) no ofrece «Añadir al nombre»',
+  pagina.evaluate(async () => (await (await fetch('js/ajustes-tipo-datos.js')).text()).indexOf('Añadir al nombre') === -1), true);
 
 if (errores.length) { fallos++; console.log('ERRORES EN LA CONSOLA:\n' + errores.join('\n')); }
 await navegador.close();
