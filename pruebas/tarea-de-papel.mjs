@@ -148,7 +148,7 @@ await comprobar('25. con 1 firma de la plantilla, un documento con 1 firma da «
 }, A), [true, true, false, false]);
 
 console.log('--- la Ventanilla Electrónica (fila 782) ---');
-await comprobar('25b. el recorrido ofrece «Otro centro u organismo» y «Ventanilla Electrónica»', pagina.evaluate(() => [RecorridoTipo.AQUIEN.slice(-1)[0], RecorridoTipo.vias().slice(-1)[0]]), ['Otro centro u organismo', 'Ventanilla Electrónica']);
+await comprobar('25b. el recorrido ofrece «Otro centro u organismo» (y «Proveedor», fila 881) y «Ventanilla Electrónica»', pagina.evaluate(() => [RecorridoTipo.AQUIEN.slice(-2)[0], RecorridoTipo.vias().slice(-1)[0]]), ['Otro centro u organismo', 'Ventanilla Electrónica']);
 await comprobar('25b. «Enviado» por la Ventanilla se da solo al llegar el registro de salida, y antes no', pagina.evaluate(async (k) => {
   await RecorridoTipo.poner('OFICIO VENT', { entra: false, firma: 'Dirección', registro: true, envia: true, aquien: 'Otro centro u organismo', via: 'Ventanilla Electrónica' });
   const h = (await Hitos.hitosDe(k))[0];

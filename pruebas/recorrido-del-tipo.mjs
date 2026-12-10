@@ -84,8 +84,8 @@ await comprobar('la firma ofrece las seis opciones', pagina.locator('#rt-firma o
 await pagina.selectOption('#rt-firma', 'Dirección');
 await pagina.locator('#rt-registro').check();
 await pagina.locator('#rt-envia').check();
-await comprobar('«A quién» ofrece las seis (la última, «Otro centro u organismo», fila 782)', pagina.locator('#rt-aquien option').allTextContents(),
-  ['Familia', 'Interesado', 'Quien lo pide', 'Tutor/a del grupo', 'Personas relacionadas', 'Otro centro u organismo']);
+await comprobar('«A quién» ofrece las siete (la última, «Proveedor», fila 881; antes «Otro centro u organismo», fila 782)', pagina.locator('#rt-aquien option').allTextContents(),
+  ['Familia', 'Interesado', 'Quien lo pide', 'Tutor/a del grupo', 'Personas relacionadas', 'Otro centro u organismo', 'Proveedor']);
 await comprobar('«Por dónde» ofrece las vías de envío y la Ventanilla Electrónica (fila 782)',
   pagina.locator('#rt-via option').allTextContents(), ['iPasen', 'Correo electrónico', 'Correo postal', 'En mano', 'Tablón', 'Ventanilla Electrónica']);
 await pagina.selectOption('#rt-aquien', 'Tutor/a del grupo');
@@ -93,6 +93,10 @@ await pagina.selectOption('#rt-via', 'iPasen');
 await comprobar('los pasos cambian al momento', pagina.locator('#rt-pasos').textContent(), 'Generado › Firmado › Registrado › Enviado');
 await comprobar('el resumen en una frase', pagina.locator('#rt-resumen').textContent(),
   'Firma: Dirección · se registra de salida · a Tutor/a del grupo por iPasen.');
+await pagina.selectOption('#rt-aquien', 'Proveedor');
+await comprobar('«Proveedor» (fila 881): el resumen dice «a Proveedor»', pagina.locator('#rt-resumen').textContent(),
+  'Firma: Dirección · se registra de salida · a Proveedor por iPasen.');
+await pagina.selectOption('#rt-aquien', 'Tutor/a del grupo');
 
 console.log('--- 5. guardar ---');
 await pagina.click('#cuadro-aceptar');
