@@ -169,7 +169,7 @@ var HitoMesaRecetas = (function () {
   async function registrarPaso(a, h, g) {
     var doc = await documentoColgado(a, h, g);
     if (!doc) { U.aviso('Esta tarea aún no tiene documento.', 'ambar'); return; }
-    if (window.HitosDocumentoMenu) await HitosDocumentoMenu.registrar(a, h, doc);
+    if (window.HitosDocumentoMenu) await HitosDocumentoMenu.registrar(a, h, doc, window.RegistrarConRobot ? RegistrarConRobot.sentidoDeReceta(g) : '');   /* fila 910: el sentido de la tarea, para el robot de Séneca */
   }
 
   /* Firmar: lo que se hace es llevar el documento a firmar, que empieza con «Ruta» (js/documentos-firmados.js reconoce el firmado). */

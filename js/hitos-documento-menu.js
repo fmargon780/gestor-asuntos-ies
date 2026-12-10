@@ -74,8 +74,14 @@ window.HitosDocumentoMenu = (function () {
     if (window.FichaDocumentos) { try { FichaDocumentos.pintar(a); } catch (e) { /* no crítico */ } }
   }
 
-  async function accionRegistrar(a, hito, nombre) {
-    if (window.HuecoSelloSolo) await HuecoSelloSolo.alRegistrar(a, nombre);   /* fila 902 */
+  async function accionRegistrar(a, hito, nombre, sentido) {
+    var hueco = function () { return window.HuecoSelloSolo ? HuecoSelloSolo.alRegistrar(a, nombre) : null; };   /* fila 902 */
+    /* Fila 910: con el robot de Séneca en este Chrome, el asiento va allí y el sellado llega solo (RegistroSellado.asociar marca la tarea). `sentido`: el de la tarea de la guía. */
+    if (window.RegistrarConRobot) {
+      var r = await RegistrarConRobot.intentar(a, nombre, { sentido: sentido || '', antes: hueco });
+      if (r.robot || r.cancelado) return;
+    }
+    await hueco();
     var antesNombres = await ficherosDeLaCarpeta(a);
     await Registro.abrirCuadro(a, nombre, function () {
       trasElCambio(a, hito, antesNombres);

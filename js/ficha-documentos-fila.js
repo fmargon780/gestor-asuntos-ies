@@ -106,8 +106,12 @@ var FichaDocumentosFila = (function () {
 
       var reg = entrada('Registrar', 'ficha-documento-registrar', 'Dar registro de entrada o salida a este documento', async function () {
         reg.disabled = true;
-        if (window.HuecoSelloSolo) await HuecoSelloSolo.alRegistrar(a, f.nombre);   /* fila 902 */
-        await Registro.abrirCuadro(a, f.nombre, function () { I.pintar(a); });
+        var hueco = function () { return window.HuecoSelloSolo ? HuecoSelloSolo.alRegistrar(a, f.nombre) : null; };   /* fila 902 */
+        var viaRobot = window.RegistrarConRobot ? await RegistrarConRobot.intentar(a, f.nombre, { antes: hueco }) : { robot: false, cancelado: false };   /* fila 910: el robot de Séneca, si está en este Chrome */
+        if (!viaRobot.robot && !viaRobot.cancelado) {
+          await hueco();
+          await Registro.abrirCuadro(a, f.nombre, function () { I.pintar(a); });
+        }
         reg.disabled = false;
       });
       enMenu.push(reg);
