@@ -192,10 +192,10 @@ await pagina.locator('#tabla-tipos .tarjeta-tipo').filter({ hasText: 'MATRICULA'
 await pagina.waitForSelector('#pantalla-tipo-asunto:not(.oculto)');
 await pagina.waitForTimeout(600);
 await comprobar('la sección «Guía» dice "Cambiar la guía" (ya hay 2 pasos)',
-  pagina.locator('.tipo-asunto-seccion').filter({ hasText: 'Guía' })
+  pagina.locator('.tipo-asunto-seccion[data-seccion="pasos"]')
     .getByRole('button', { name: 'Cambiar la guía' }).count(), 1);
 await comprobar('y enseña los títulos de los dos pasos',
-  pagina.locator('.tipo-asunto-seccion').filter({ hasText: 'Guía' }).textContent()
+  pagina.locator('.tipo-asunto-seccion[data-seccion="pasos"]').textContent()
     .then(t => t.indexOf('Pedir el sobre de matrícula') !== -1 &&
                t.indexOf('Comprobar el pago de la Seguridad Escolar') !== -1), true);
 
