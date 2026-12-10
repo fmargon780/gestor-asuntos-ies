@@ -1,1 +1,1 @@
-Última pasada completa: 7-dic-2026 08:15 (Madrid) · 41 min · con fallos (llamada-sin-asunto, notas-fijadas, molde-nuevo y tipos-nombre; las dos primeras, filas 897 y 898; las otras, 874 y 878) · commit 22a7fe6
+Última pasada completa: 10-dic-2026 21:07 (Madrid 22:07) · 56 min · con fallos (perfil, hacer-este-hito y convertir-en-plantilla-pantalla, que fallan igual en main sin la fila 840: filas 911 a 913; guias, de la fila 840, ya arreglada) · commit 461f173
