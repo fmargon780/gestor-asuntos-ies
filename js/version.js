@@ -32,4 +32,4 @@
    Una prueba (pruebas/hora-de-la-version.mjs) falla si la hora escrita
    va más de 15 minutos por delante de la real.
    ============================================================ */
-App.VERSION = '10-dic-2026 · 23:00';
+App.VERSION = '10-dic-2026 · 23:10';

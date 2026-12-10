@@ -17,7 +17,7 @@ var RecorridoTipo = (function () {
 
   var FICHERO = 'recorridos-tipos.json';
   var FIRMAS = ['Nadie', 'Administración', 'Secretaría', 'Secretaría, con visto bueno de Dirección', 'Dirección', 'Jefatura de Estudios'];
-  var AQUIEN = ['Familia', 'Interesado', 'Quien lo pide', 'Tutor/a del grupo', 'Personas relacionadas', 'Otro centro u organismo'];   /* fila 782: el último */
+  var AQUIEN = ['Familia', 'Interesado', 'Quien lo pide', 'Tutor/a del grupo', 'Personas relacionadas', 'Otro centro u organismo', 'Proveedor'];   /* fila 782: «Otro centro u organismo»; fila 881: «Proveedor», el último */
   /* Fila 782: la Ventanilla Electrónica es una vía más de «Por dónde» (no es un sitio de la lista del centro). */
   var VIA_VENTANILLA = 'Ventanilla Electrónica';
   /* Las vías de envío de `Sitios` (js/sitios.js): por si no está cargado, y para saber cuáles lo son. */
