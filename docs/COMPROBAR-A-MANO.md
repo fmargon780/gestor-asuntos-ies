@@ -428,3 +428,5 @@ Después de los pasos de `docs/TE-TOCA.md` (fila 411):
 - (Fila 899, 7-dic-2026) Al poner la próxima guía real de Claude, mirar que el correo cuyo adjunto cambia (`adjuntar`) adjunta de verdad el tipo nuevo al enviarlo desde un asunto: el revisor no lo vio en pantalla (el editor de la plantilla no enseña el tipo que adjunta); lo cubre `pruebas/guia-propuesta-pasos.mjs`.
 
 - (fila 903, 7-dic-2026) Robot de Séneca: probado solo con una copia local de Séneca. Falta verlo en el Séneca real: nombres de los campos del Libro de entrada y de salida, el icono de «Nuevo asiento», el clip y su ventana, y la descarga del PDF sellado. [SOLO FRANCISCO, con la extensión instalada: fila 905]
+
+- (fila 910, 10-dic-2026) Robot de Séneca desde todos los «Registrar»: probado solo con la extensión simulada y la copia local de Séneca. Falta el primer registro de verdad en el instituto (Chrome «Centro educativo» con el robot): «Registrar» de un papel real, repasar el asiento, pulsar «Aceptar» y ver que el sellado llega solo al asunto.
