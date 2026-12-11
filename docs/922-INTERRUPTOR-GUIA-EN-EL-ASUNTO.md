@@ -62,3 +62,5 @@ Eligió «1» a que la guía se escriba en el propio asunto, «1» a que ese asu
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- 11-dic-2026, revisor APROBADA: coincide el interruptor y su línea de apagado y de encendido, la lista con la guía entera y lo de otros casos en gris sin casilla (con su motivo «Otro caso: …»), cambiar la frase, ↑, ↓, ✕ y «+ Añadir tarea» (va a la guía, al final), que el otro asunto no cambia y el nuevo nace con la guía nueva, «solo aquí», lo hecho conserva su frase, tipo sin guía abre encendido y se apaga al salir, asuntos con hitos como antes. No lo he podido ver (revisor): «solo consultar» (en la prueba `pruebas/guia-encendida-en-el-asunto.mjs` sí).
+- Añadido que el texto no pide pero sale en la pantalla de prueba: el motivo en gris («Otro caso: Solo si …» o «No está en este asunto») y el pie de la guía apagada. Las tareas de papel llevan su frase en una línea aparte, bajo su recorrido.
