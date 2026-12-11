@@ -180,11 +180,13 @@ window.ListaNuevoListas = (function () {
     }).then(function (config) { App.E.campos = config; });
   }
 
-  async function nuevoCampoDeLista(sel) {
-    var tipo = window.GuiasCuando ? GuiasCuando.tipoActual() : '';
-    if (!tipo) return;
+  /* Fila 924: el cuadro de «Nuevo campo de lista» sin desplegable (lo usa también el buscador de «Cuándo se hace» del asunto,
+     js/asunto-guia-cuando.js, con el nombre ya escrito). Devuelve { nombre, usado } o null si se cancela. */
+  async function pedirCampoDeLista(tipo, nombreInicial) {
+    if (!tipo) return null;
     var r = await LN.pedir({
       titulo: 'Nuevo campo de lista', etiqueta: 'Nombre del campo', conOpciones: true, errorVacio: 'Escribe el nombre del campo.',
+      nombreInicial: nombreInicial || '',
       nota: 'Se añade a la lista de campos y al tipo ' + tipo + '.',
       existentes: listaDeCampos(tipo), propios: nombresDelTipo(tipo),
       textoYaEsta: function (n) { return 'Ya hay un campo «' + n + '» en este tipo.'; },
@@ -198,10 +200,16 @@ window.ListaNuevoListas = (function () {
         return { nombre: nombre };
       }
     });
+    if (!r) return null;
+    if (r.usado) { await escribirCampo(tipo, { nuevo: false, id: r.usado.valor, nombre: r.usado.nombre }); return { nombre: r.usado.nombre, usado: true }; }
+    return { nombre: r.creado.nombre, usado: false };
+  }
+
+  async function nuevoCampoDeLista(sel) {
+    var tipo = window.GuiasCuando ? GuiasCuando.tipoActual() : '';
+    var r = await pedirCampoDeLista(tipo, '');
     if (!r) return;
-    var nombre;
-    if (r.usado) { await escribirCampo(tipo, { nuevo: false, id: r.usado.valor, nombre: r.usado.nombre }); nombre = r.usado.nombre; }
-    else nombre = r.creado.nombre;
+    var nombre = r.nombre;
     /* Sale ya en los demás «Cuándo se hace» de la guía, y en este queda elegido. */
     Array.prototype.forEach.call(document.querySelectorAll('select.cuando-campo'), function (s) {
       LN.ponerOpcion(s, nombre, 'Solo si el campo «' + nombre + '» vale…');
@@ -217,5 +225,5 @@ window.ListaNuevoListas = (function () {
   LN.registrar('select.cuando-campo', nuevoCampoDeLista);
 
   return { responsablesDeLaGuia: responsablesDeLaGuia, itemDeMenuResponsable: itemDeMenuResponsable,
-           listaDeCampos: listaDeCampos, nombresDelTipo: nombresDelTipo };
+           listaDeCampos: listaDeCampos, nombresDelTipo: nombresDelTipo, escribirCampo: escribirCampo, pedirCampoDeLista: pedirCampoDeLista };
 })();

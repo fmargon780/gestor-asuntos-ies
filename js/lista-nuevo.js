@@ -92,6 +92,7 @@ window.ListaNuevo = (function () {
         '<button type="button" class="boton boton-principal" id="ln-crear">Crear</button></div></div>';
       document.body.appendChild(capa);
       function $(id) { return capa.querySelector('#' + id); }
+      if (o.nombreInicial) $('ln-nombre').value = o.nombreInicial;   /* fila 924: el nombre ya escrito en el buscador */
       var avisado = false, ocupado = false, cerrado = false;
 
       function cerrar(valor) {

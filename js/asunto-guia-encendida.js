@@ -85,7 +85,7 @@ var AsuntoGuiaEncendida = (function () {
       var pos = tareas.indexOf(l);
       var g = porGuia[l.id];
       var cond = window.SoloSi ? SoloSi.normalizar(l.soloSi) : null;
-      var gf = { id: l.id, primero: pos === 0, ultimo: pos === tareas.length - 1 };
+      var gf = { id: l.id, primero: pos === 0, ultimo: pos === tareas.length - 1, cond: cond };
       if (g) { usadas[g.id] = true; g.grupo = grupo; g.guiaFila = gf; g.guiaTexto = l.texto; salida.push(g); return; }
       var quita = cond && v && SoloSi.detalle(cond, v).estado === 'quita';
       gf.gris = true;
@@ -112,6 +112,7 @@ var AsuntoGuiaEncendida = (function () {
   function mandosHTML(gf) {
     return '<span class="agi-mandos"><button type="button" class="agi-subir" title="Subir en la guía" aria-label="Subir"' + (gf.primero ? ' disabled' : '') + '>↑</button>' +
       '<button type="button" class="agi-bajar" title="Bajar en la guía" aria-label="Bajar"' + (gf.ultimo ? ' disabled' : '') + '>↓</button>' +
+      '<button type="button" class="agi-debajo" title="Escribir una tarea debajo de esta" aria-label="Añadir una tarea debajo">＋</button>' +   /* fila 924 */
       '<button type="button" class="agi-quitar" title="Quitar de la guía" aria-label="Quitar de la guía">✕</button></span>';
   }
   function motivoHTML(gf) { return gf.motivo ? '<span class="ash-etq agi-motivo">' + esc(gf.motivo) + '</span>' : ''; }
@@ -133,6 +134,7 @@ var AsuntoGuiaEncendida = (function () {
       /* Fila 923: la ayuda de la guía llega a la copia que no está hecha. */
       if (g.ayuda) { x.ayuda = JSON.parse(JSON.stringify(g.ayuda)); if (g.ayuda.tipo === 'llamar' || g.ayuda.tipo === 'copiar') { x.accion = g.ayuda.tipo; if (g.ayuda.tipo === 'copiar') x.receta = x.receta || {}; } }
       else if (x.ayuda) { delete x.ayuda; if (x.accion === 'llamar' || x.accion === 'copiar') delete x.accion; }
+      if (g.soloSi) x.soloSi = JSON.parse(JSON.stringify(g.soloSi)); else delete x.soloSi;   /* fila 924: «Cuándo se hace» */
     });
     var faltan = tareas.filter(function (g) { return !propio.some(function (x) { return x.origenGuia === g.id; }); });
     hh.guionPropio = propio;
@@ -232,7 +234,8 @@ var AsuntoGuiaEncendida = (function () {
     }
   }
 
-  return { cambiarGuia: cambiarGuia, disponible: disponible, encendida: encendida, conInterruptor: conInterruptor, notaHTML: notaHTML, pieHTML: pieHTML, filas: filas, centroHTML: centroHTML,
-           fraseAparteHTML: fraseAparteHTML, mandosHTML: mandosHTML, motivoHTML: motivoHTML, enganchar: enganchar, ponerAlDia: ponerAlDia };
+  return { disponible: disponible, encendida: encendida, conInterruptor: conInterruptor, notaHTML: notaHTML, pieHTML: pieHTML, filas: filas, centroHTML: centroHTML,
+           fraseAparteHTML: fraseAparteHTML, mandosHTML: mandosHTML, motivoHTML: motivoHTML, enganchar: enganchar, ponerAlDia: ponerAlDia,
+           cambiarGuia: cambiarGuia, indiceDe: indiceDe, lineas: lineas, tipoDe: tipoDe };
 })();
 window.AsuntoGuiaEncendida = AsuntoGuiaEncendida;

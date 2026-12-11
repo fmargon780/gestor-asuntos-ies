@@ -246,6 +246,8 @@ const tras = await pagina.evaluate(async () => (await Plantillas.cargar(App.E.ge
 await comprobar('9. «Sustituirla»: una sola plantilla, con el mismo id y el nombre nuevo', [tras.length, tras[0] && tras[0][0] === guardada.id, tras[0] && tras[0][1]], [1, true, 'Certificado nuevo']);
 
 console.log('--- 10. un PDF con su Word, y lo que no vale ---');
+/* Fila 913: cuántas plantillas hay al empezar; las filas que añaden plantillas a la copia de pruebas ya no obligan a tocar un número fijo. */
+const plantillasAntes = await pagina.evaluate(async () => (await Plantillas.cargar(App.E.gestor)).documentos.length);
 await abrirFicha('Otero');
 const entradaPdfMarta = await menuDe('COMUNICACION');
 await comprobar('10. el PDF de Marta tiene la entrada encendida (su Word está en _Previas)', entradaPdfMarta.isDisabled(), false);
@@ -256,7 +258,7 @@ await comprobar('10. dice que usa el Word del PDF', pagina.locator('.cep-aviso-g
 await comprobar('10. propone cambiar el nombre de Marta', (await lineas()).some((l) => /Marta Otero Campos/.test(l)), true);
 await pagina.click('.cep-pie-botones >> text=Cancelar');
 await pagina.waitForSelector('#convertir-plantilla', { state: 'detached' });
-await comprobar('10. cancelar sin haber cambiado nada: sale sin preguntar y no hay plantillas nuevas', [await pagina.locator('#capa:not(.oculto)').count(), await pagina.evaluate(async () => (await Plantillas.cargar(App.E.gestor)).documentos.length)], [0, 11]);   /* fila 859: y el informe de kilómetros de «Cambiar un campo». Fila 819: y dos cartas más (con y sin sitio para el membrete). Fila 311: y la del certificado de actividades. Fila 322: y una más, «Aviso de revisión». Fila 320: la copia de pruebas lleva tres más de Word para la pantalla «Plantillas». Antes: la plantilla de la copia de pruebas de la fila 285 y la de la fila 280 */
+await comprobar('10. cancelar sin haber cambiado nada: sale sin preguntar y no hay plantillas nuevas', [await pagina.locator('#capa:not(.oculto)').count(), await pagina.evaluate(async () => (await Plantillas.cargar(App.E.gestor)).documentos.length)], [0, plantillasAntes]);   /* fila 859: y el informe de kilómetros de «Cambiar un campo». Fila 819: y dos cartas más (con y sin sitio para el membrete). Fila 311: y la del certificado de actividades. Fila 322: y una más, «Aviso de revisión». Fila 320: la copia de pruebas lleva tres más de Word para la pantalla «Plantillas». Antes: la plantilla de la copia de pruebas de la fila 285 y la de la fila 280 */
 const entradaDoc = await menuDe('notas antiguas.doc');
 await comprobar('10. un .doc viejo: apagada, con su motivo', [await entradaDoc.isDisabled(), await entradaDoc.getAttribute('data-ayuda')], [true, 'Solo con Word moderno (.docx) o PDF. Ábrelo en Word y guárdalo como .docx.']);
 await pagina.keyboard.press('Escape');

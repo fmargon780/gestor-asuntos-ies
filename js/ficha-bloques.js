@@ -233,6 +233,7 @@
           via: via.via, viaDato: via.dato, viaEl: U.ahora(), viaPor: App.E.usuario
         });
       });
+      if (window.HitosPanel) HitosPanel.programarRepintado();   /* fila 924: una tarea con «Solo si Por qué vía» sale o no según la vía */
     } catch (e) {
       U.fallo('No he podido guardar el encargo', e);
     }
