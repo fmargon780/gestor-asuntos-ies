@@ -39,7 +39,7 @@ await comprobar('1. Inicio no enseña nada de esto', pagina.locator('#preparado-
 await irAAjustes();
 const todas = await lineas();
 await comprobar('1. Ajustes enseña los cinco encargos', todas.filter((t) => /Unir PEDIDO|Envío de la citación|Desactivar AVISO|proveedor de la compra|el de antes era otro/.test(t)).length, 5);
-await comprobar('1. y las guías propuestas pendientes (reales e inventadas)', todas.filter((t) => t.indexOf('Guía propuesta para') === 0).length >= 4, true);
+await comprobar('1. y ninguna guía propuesta (fila 926: ya no se anuncian)', todas.filter((t) => t.indexOf('Guía propuesta para') === 0).length, 0);
 
 console.log('--- unir dos tipos ---');
 await abrir('Unir PEDIDO DE MATERIAL');

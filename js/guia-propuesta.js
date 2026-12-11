@@ -12,7 +12,7 @@
    decidida no vuelve a salir, y una nueva del mismo tipo (fecha posterior) sale otra vez.
 
    «Ponerla» la aplica la pieza común de la fila 871 (`PaqueteDeTipo`, con `sustituirLista`), tras guardar una copia de la guía de antes.
-   La vista de solo lectura, con sus dos botones, está en js/guia-propuesta-vista.js. Aquí: leer, decidir y las dos marcas (tarjeta y editor).
+   La ventana de la propuesta y sus marcas (tarjeta y editor) se quitaron en la fila 926: lo que queda se comparte con los encargos de Claude (fila 901).
    ============================================================ */
 var GuiaPropuesta = (function () {
 
@@ -181,54 +181,9 @@ var GuiaPropuesta = (function () {
     catch (e) { return { ok: false, texto: 'No he podido descartarla: ' + U.mensajeDeError(e) }; }
   }
 
-  /* ---------- las dos marcas ---------- */
-
-  function fechaDe(p) {
-    var d = new Date(p.fecha);
-    return isNaN(d.getTime()) ? '' : dos(d.getDate()) + '/' + dos(d.getMonth() + 1) + '/' + d.getFullYear();
-  }
-
-  /* La tarjeta del tipo en Ajustes: «Guía propuesta por Claude» (un botón que la abre), solo si hay una por decidir. */
-  async function marcaDeTarjeta(tipo, alCambiar) {
-    var p = await pendiente(tipo.tipo);
-    if (!p) return null;
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'tarjeta-tipo-propuesta';
-    b.textContent = 'Guía propuesta por Claude';
-    b.onclick = function (e) { e.stopPropagation(); abrir(p, alCambiar); };
-    return b;
-  }
-
-  /* La franja de arriba del editor de la guía de ese tipo (el abierto ahora). */
-  async function franja(nombreTipo, alCambiar) {
-    var cuadro = document.querySelector('#capa .cuadro');
-    var p = await pendiente(nombreTipo);
-    var cuerpo = document.getElementById('cuadro-cuerpo');
-    if (!p || !cuadro || !cuerpo || document.querySelector('#capa .cuadro') !== cuadro || cuerpo.querySelector('.gp-franja')) return;
-    var f = document.createElement('div');
-    f.className = 'gp-franja';
-    f.innerHTML = '<span>Guía propuesta por Claude · ' + U.escapar(fechaDe(p)) + '</span>' +
-      '<button type="button" class="gp-franja-ver" title="Cierra este editor sin guardar lo que llevas escrito">Verla</button>';
-    cuerpo.insertBefore(f, cuerpo.firstChild);
-    f.querySelector('button').onclick = function () { abrir(p, alCambiar); };
-  }
-
-  /* Abre la propuesta; si se pone, abre el editor con la guía nueva. `alCambiar`: para repintar quien la pidió. */
-  async function abrir(p, alCambiar) {
-    var r = await GuiaPropuestaVista.abrir(p);
-    if (!r) return;
-    leidas = null;
-    if (alCambiar) alCambiar(r);
-    if (r === 'puesta' && window.GuiasDelCentro) {
-      var ok = await GuiasDelCentro.escribir(p.tipo);
-      if (ok && alCambiar) alCambiar('retocada');
-    }
-  }
-
   function olvidar() { leidas = null; }   /* las pruebas, y quien sepa que Claude acaba de dejar otra */
 
   return { olvidar: olvidar, pendiente: pendiente, pendientes: pendientes, tareasDe: tareasDe, tiposDocumentoDe: tiposDocumentoDe, aniade: aniade, guiaDeAhora: guiaDeAhora, datosQueFaltan: datosQueFaltan,
-    poner: poner, descartar: descartar, marcaDeTarjeta: marcaDeTarjeta, franja: franja, abrir: abrir, fechaDe: fechaDe, aPaquete: aPaquete, _normalizar: normalizarPropuestas };
+    poner: poner, descartar: descartar, aPaquete: aPaquete, _normalizar: normalizarPropuestas };
 })();
 window.GuiaPropuesta = GuiaPropuesta;

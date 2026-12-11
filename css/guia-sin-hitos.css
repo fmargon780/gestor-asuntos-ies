@@ -87,9 +87,6 @@ textarea.gsh-como { min-height: 40vh; resize: vertical; line-height: 1.45; displ
 .gsh-cambio-botones { display: flex; gap: 8px; flex-wrap: wrap; }
 .tarjeta-tipo-cambios { color: #9a5b00; font-weight: 600; }
 /* Fila 858: la guía propuesta por Claude (js/guia-propuesta.js y js/guia-propuesta-vista.js). */
-.tarjeta-tipo-propuesta { margin-left: 6px; border: 1px solid #1f4e79; background: #e8f0f8; color: #1f4e79; font: inherit; font-size: 12px; font-weight: 600; border-radius: 10px; padding: 1px 9px; cursor: pointer; }
-.gp-franja { display: flex; align-items: center; gap: 12px; flex: 0 0 auto; margin: 0 0 8px; padding: 6px 10px; border: 1px solid #1f4e79; border-radius: 6px; background: #e8f0f8; font-weight: 600; }
-.gp-franja-ver { border: 0; background: none; color: #1f4e79; font: inherit; text-decoration: underline; cursor: pointer; }
 .gp-texto { padding: 3px 5px; overflow-wrap: anywhere; }
 .gsh-fila.gsh-rotulo .gp-texto { font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: #34475c; }
 .gp-extras { margin: 12px 0 4px; padding-left: 20px; color: #44515e; }

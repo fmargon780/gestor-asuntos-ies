@@ -30,7 +30,6 @@
     /* Fila 701: un tipo «sin hitos» se escribe como una lista de tareas (js/guia-sin-hitos.js). */
     if (window.GuiaSinHitos && window.AsuntoSinHitos && AsuntoSinHitos.tipoSinHitos(nombreTipo)) {
       var abierto = GuiaSinHitos.editar(nombreTipo, lista, opciones);
-      if (window.GuiaPropuesta) GuiaPropuesta.franja(nombreTipo);   /* fila 858: «Guía propuesta por Claude · fecha · Verla» */
       return abierto;
     }
     var oculta = (lista || []).filter(function (p) { return p && p.listaDeTareas; }); lista = (lista || []).filter(function (p) { return !(p && p.listaDeTareas); });   /* fila 701 */
@@ -102,7 +101,6 @@
         '</div>' +
       '</div>',
       'Guardar');
-    if (window.GuiaPropuesta) GuiaPropuesta.franja(nombreTipo);   /* fila 858: «Guía propuesta por Claude · fecha · Verla», también en un tipo con hitos */
 
     /* La barra de formato es un solo nodo: vive junto a la explicación del
        hito elegido (colocarBarra) y se va al recuadro donde se escribe. */
