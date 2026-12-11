@@ -1,1 +1,1 @@
-SEGUIR
+SEGUIR · filas 922, 923, 924, 925 y 926
