@@ -142,11 +142,13 @@ var AsuntoSinHitos = (function () {
   function tareaHTML(g, a, abierto, ahora) {
     var como = comoDe(a, g);
     var comoAbierto = !!(como && e(g.id).comoAbierto);
-    var puede = abierto && !soloLectura();
+    var gf = g.guiaFila || null;   /* fila 922: con «Guía» encendida, la fila lleva lo de la guía (js/asunto-guia-encendida.js) */
+    var puede = abierto && !soloLectura() && !(gf && gf.gris);
     var notas = notasDe(a, g);
     var quien = g.hecho && (g.quien || g.cuando) ? [g.quien || '', fechaCorta(g.cuando)].filter(Boolean).join(' · ') : '';
-    return '<div class="ash-tarea' + (g.falta ? ' falta' : '') + (g.hecho ? ' hecha' : '') + (g.noaplica ? ' noaplica' : '') + (ahora ? ' ahora' : '') + (g.grupo ? ' bajo-rotulo' : '') + '" data-id="' + esc(g.id) + '">' +
+    return '<div class="ash-tarea' + (g.falta ? ' falta' : '') + (g.hecho ? ' hecha' : '') + (g.noaplica ? ' noaplica' : '') + (gf && gf.gris ? ' agi-gris' : '') + (ahora ? ' ahora' : '') + (g.grupo ? ' bajo-rotulo' : '') + '" data-id="' + esc(g.id) + '">' +
       '<div class="ash-fila">' + ((g.papel && window.TareaPapelPintar) ? TareaPapelPintar.centroHTML(g, a) :   /* fila 703: la tarea de papel no lleva casilla */
+        (gf && gf.id) ? AsuntoGuiaEncendida.centroHTML(g, puede) :   /* fila 922: la frase se escribe en la propia fila */
         '<label class="ash-linea"><input type="checkbox" class="ash-casilla"' + (g.hecho ? ' checked' : '') + (puede ? '' : ' disabled') + '>' +
         '<span class="ash-texto-tarea">' + esc(g.texto) + '</span></label>') +
         (g.propio && !g.deGuia ? '<span class="ash-etq">solo aquí</span>' : '') +   /* fila 701: las que vienen de la guía no llevan marca */
@@ -156,14 +158,15 @@ var AsuntoSinHitos = (function () {
         (como ? '<button type="button" class="ash-como-boton" aria-expanded="' + comoAbierto + '" aria-label="Cómo se hace" title="Cómo se hace">ⓘ</button>' : '') +
         (notas.length ? '<button type="button" class="ash-notas-boton">💬' + (notas.length > 1 ? ' ' + notas.length : '') + '</button>' : '') +
         (puede ? '<button type="button" class="ash-menu-boton" aria-label="Más de esta tarea">⋮</button>' : '') +
-      '</div>' + (comoAbierto ? '<div class="ash-como">' + esc(como) + '</div>' : '') + debajoHTML(g, a) +
+        (gf && gf.id ? AsuntoGuiaEncendida.motivoHTML(gf) + AsuntoGuiaEncendida.mandosHTML(gf) : '') +   /* fila 922 */
+      '</div>' + (gf && gf.id && g.papel ? AsuntoGuiaEncendida.fraseAparteHTML(g) : '') + (comoAbierto ? '<div class="ash-como">' + esc(como) + '</div>' : '') + debajoHTML(g, a) +
       (window.TareaEspera ? TareaEspera.debajoHTML(g, puede) : '') + '</div>';   /* fila 702: la espera de la tarea */
   }
 
-  function anadirHTML(abierto) {
+  function anadirHTML(abierto, aLaGuia) {
     if (!abierto || soloLectura()) return '';
     return '<div class="ash-anadir"><input class="campo ash-anadir-texto" data-clave="ash-anadir" placeholder="+ Añadir tarea: escribe qué hay que hacer" aria-label="Tarea nueva">' +
-      (window.TareaPapelPintar ? TareaPapelPintar.selectorHTML('ash-anadir-papel', '') : '') +   /* fila 703 */
+      (window.TareaPapelPintar && !aLaGuia ? TareaPapelPintar.selectorHTML('ash-anadir-papel', '') : '') +   /* fila 703 */
       '<button type="button" class="boton boton-chico ash-anadir-boton">Añadir</button></div>';
   }
 
@@ -192,10 +195,13 @@ var AsuntoSinHitos = (function () {
       var lista = tareasDe(a, h);
       var siguiente = lista.filter(function (g) { return !g.hecho && !g.noaplica; })[0];
       var previoGrupo = { v: '' };
-      caja.innerHTML = '<div class="ash">' + panelHTML(lista, abierto, a) +
-        '<div class="ash-lista">' + lista.map(function (g) { return rotuloHTML(g, previoGrupo) + tareaHTML(g, a, abierto, g === siguiente); }).join('') + '</div>' +
-        anadirHTML(abierto) + '</div>';
-      enganchar(caja, a, h, lista, abierto);
+      var GE = window.AsuntoGuiaEncendida;   /* fila 922: el interruptor «Guía» */
+      var filas = (GE && GE.filas(a, lista, abierto)) || lista;
+      caja.innerHTML = '<div class="ash">' + (GE ? GE.conInterruptor(panelHTML(lista, abierto, a), a, abierto) + GE.notaHTML(a, abierto) : panelHTML(lista, abierto, a)) +
+        '<div class="ash-lista">' + filas.map(function (g) { return rotuloHTML(g, previoGrupo) + tareaHTML(g, a, abierto, g === siguiente); }).join('') + '</div>' +
+        anadirHTML(abierto, filas !== lista) + (GE ? GE.pieHTML(a, abierto) : '') + '</div>';
+      enganchar(caja, a, h, filas, abierto);
+      if (GE) GE.enganchar(caja, a, abierto);
       if (window.SoltarDocumento && abierto) Array.prototype.forEach.call(caja.querySelectorAll('.ash-tarea'), function (el) { SoltarDocumento.enganchar(el, a); });   /* fila 686 */
     });
     /* Fila 703: los papeles que han llegado por otro camino se unen solos y las tareas de papel completas quedan hechas. */
@@ -265,6 +271,7 @@ var AsuntoSinHitos = (function () {
         ];
         if (window.TareaEspera && !g.hecho && !g.espera) opciones.splice(2, 0, TareaEspera.opcionMenu(a, h, g, guardar, menu));   /* fila 702: «Esperando a…» */
         if (g.papel && window.TareaPapelPintar) TareaPapelPintar.opcionesMenu(a, h, g, guardar, menu).forEach(function (o, k) { opciones.splice(k, 0, o); });   /* fila 703 */
+        if (g.guiaFila && g.guiaFila.id) opciones = opciones.filter(function (o) { return !/ash-cambiar-opcion|ash-borrar-opcion/.test(o.clase); });   /* fila 922: con «Guía» encendida, se cambia escribiendo y se quita con ✕ */
         FichaMenus.montar(menu, opciones);
       }
       if (window.TareaEspera && g.espera) TareaEspera.enganchar(el, a, h, g, guardar);   /* fila 702 */
@@ -366,6 +373,6 @@ var AsuntoSinHitos = (function () {
   }
 
   return { es: es, hitoDe: hitoDe, tipoSinHitos: tipoSinHitos, crear: crear, pintar: pintar, avisoAlCerrar: avisoAlCerrar,
-           cambiarLaGuia: cambiarLaGuia, revelarMenu: revelarMenu, repintar: repintar };
+           cambiarLaGuia: cambiarLaGuia, revelarMenu: revelarMenu, repintar: repintar, guardar: guardar };
 })();
 window.AsuntoSinHitos = AsuntoSinHitos;

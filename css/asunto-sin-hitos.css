@@ -70,3 +70,21 @@
 .tpf-ayuda { margin: 0 0 8px; color: #4a5560; }
 .tpf-lista { display: flex; flex-direction: column; gap: 6px; }
 .tpf-opcion { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+
+/* Fila 922: el interruptor «Guía» del asunto (js/asunto-guia-encendida.js). */
+.agi-int { display: flex; align-items: center; gap: 8px; margin-left: auto; font-weight: 600; }
+.agi-sw { width: 42px; height: 22px; border-radius: 999px; background: #9aa3af; border: 0; position: relative; padding: 0; cursor: pointer; }
+.agi-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s; }
+.agi-sw.on { background: #1a7f4b; }
+.agi-sw.on::after { left: 22px; }
+.agi-nota, .agi-pie { margin: 0 0 10px; font-size: 13px; color: #4a5560; }
+.agi-pie { margin-top: 6px; }
+.agi-linea { cursor: default; }
+.agi-frase { flex: 1; min-width: 160px; font-weight: 600; border-color: transparent; background: transparent; }
+.agi-frase:focus { border-color: #a9c6e8; background: #fff; }
+.agi-aparte { margin: 6px 0 0 28px; }
+.agi-mandos { display: inline-flex; gap: 4px; margin-left: auto; }
+.agi-mandos button { border: 1px solid #d5d9e0; background: #fff; border-radius: 6px; padding: 1px 7px; cursor: pointer; font-size: 13px; }
+.agi-mandos button:disabled { opacity: .4; cursor: default; }
+.ash-tarea.agi-gris { opacity: .55; background: #f3f4f6; }
+.agi-motivo { font-weight: 400; }
