@@ -150,7 +150,10 @@ await comprobar('7. cada una con su línea', (await pagina.locator('#ficha-guia 
 await pagina.locator('#ficha-guia [data-ay-pon="firma"]').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-panel [data-ay-q="quien"]'));
 await comprobar('7. «Poner a la firma» pregunta quién, con todas las respuestas y «Se elige en cada asunto»', pagina.evaluate(() => [...document.querySelectorAll('#ficha-guia .ay-panel [data-ay-q="quien"]')].map((r) => r.value)), await pagina.evaluate(() => RecorridoTipo.FIRMAS.filter((f) => f !== 'Nadie').concat([AyudasTarea.CADA])));
-await comprobar('7. el documento viene adelantado con el de la tarea de encima', pagina.locator('#ficha-guia .ay-panel .ay-doc').inputValue(), 'CERTIFICADO');
+await comprobar('7. el documento nace sin contestar (la aplicación no lo adelanta) y la tarea dice «Falta: qué documento»', [await pagina.locator('#ficha-guia .ay-panel .ay-doc').inputValue(), await texto(fila(5).locator('.ay-falta')), await fila(5).locator('.ay-boton').count()], ['', 'Falta: qué documento', 0]);
+await pagina.locator('#ficha-guia .ay-panel .ay-doc').fill('CERTIFICADO');
+await pagina.locator('#ficha-guia .ay-panel .ay-doc').press('Tab');
+await esperar(() => document.querySelector('#ficha-guia .ay-panel [data-ay-q="quien"]') && document.querySelector('#ficha-guia .ay-panel .ay-doc').value === 'CERTIFICADO');
 await comprobar('7. cada respuesta lleva la línea de lo que provocará', pagina.locator('#ficha-guia .ay-panel .ay-op').first().innerText().then((t) => /Se espera y se reclama a Administración; basta una firma\./.test(t)), true);
 await pagina.locator('#ficha-guia .ay-panel [data-ay-q="quien"][value="Jefatura de Estudios"]').check();
 await pagina.waitForFunction((t) => GuiasDelCentro.pasosDe(t).filter((p) => p.listaDeTareas)[0].guion[5].ayuda.quien === 'Jefatura de Estudios', TIPO, { timeout: 15000 });
@@ -170,15 +173,75 @@ await comprobar('8. manda un aviso de mejora con la frase y el tipo', pagina.eva
 
 console.log('--- lo que ya estaba no marca la tarea ---');
 await comprobar('8. un documento que ya estaba al poner la ayuda no la marca; uno nuevo sí', pagina.evaluate(() => {
-  const a = { nombre: 'X' }, ay = { tipo: 'recibir', doc: 'CERTIFICADO', base: { asunto: 'X', n: 2 } };
+  const a = { nombre: 'X' }, ay = { tipo: 'recibir', doc: 'CERTIFICADO' }, g = { ayuda: ay, ayudaBase: { doc: 'CERTIFICADO', n: 2 } };
   const orig = TareaPapel.fichaDe;
   TareaPapel.fichaDe = () => ({ documentos: { 1: { tipo: 'CERTIFICADO' }, 2: { tipo: 'CERTIFICADO' } } });
-  const igual = AyudasTarea.yaEstaba(a, ay);
+  const igual = AyudasTarea.yaEstaba(a, g);
   TareaPapel.fichaDe = () => ({ documentos: { 1: { tipo: 'CERTIFICADO' }, 2: { tipo: 'CERTIFICADO' }, 3: { tipo: 'CERTIFICADO' } } });
-  const nuevo = AyudasTarea.yaEstaba(a, ay);
+  const nuevo = AyudasTarea.yaEstaba(a, g);
   TareaPapel.fichaDe = orig;
   return [igual, nuevo];
 }), [true, false]);
+
+console.log('--- una ayuda recién puesta no se marca sola ni adelanta nada ---');
+const registro = (k, frase) => pagina.evaluate(([c, f]) => RegistroAsunto.lineas(App.E.listaAbiertos.filter((x) => x.nombre === c)[0]).filter((l) => l.texto.indexOf(f) !== -1).map((l) => l.texto), [k, frase]);
+const casillaG6 = () => pagina.evaluate(async (k) => { const h = AsuntoSinHitos.hitoDe(await Hitos.hitosDe(k)); const g = Hitos.guionDe(null, h).filter((x) => x.origenGuia === 'g6')[0]; return !!(g && g.hecho); }, B);
+await abrirFicha(B);   /* B ya tiene dos CERTIFICADO */
+await pagina.locator('#ficha-guia .agi-sw').click();
+await esperar(() => document.querySelector('#ficha-guia .agi-sw.on'));
+const antes = (await registro(B, 'Una tarea sin ayuda')).length;
+for (const tipo of ['recibir', 'fuera', 'generar']) {
+  if (await pagina.locator('#ficha-guia .ay-panel [data-ay-quitar]').count()) { await pagina.locator('#ficha-guia .ay-panel [data-ay-quitar]').click(); await hasta(() => !document.querySelector('#ficha-guia .ay-panel') && !!document.querySelector('#ficha-guia .ay-mas')); }
+  await fila(5).locator('.ay-mas').click();
+  await esperar(() => document.querySelector('#ficha-guia .ay-panel [data-ay-pon]'));
+  await pagina.locator('#ficha-guia [data-ay-pon="' + tipo + '"]').click();
+  await esperar(() => document.querySelector('#ficha-guia .ay-panel .ay-doc'));
+  await pagina.waitForTimeout(500);
+  await comprobar('11. «' + tipo + '» sobre un asunto que ya tiene el documento: falta el documento, sin marcar y sin tocar el Registro', [await texto(fila(5).locator('.ay-falta')), await casillaG6(), (await registro(B, 'Una tarea sin ayuda')).length - antes], ['Falta: qué documento', false, 0]);
+}
+await pagina.locator('#ficha-guia [data-ay-quitar]').click();
+await esperar(() => document.querySelector('#ficha-guia .ay-mas'));
+await fila(5).locator('.ay-mas').click();
+await esperar(() => document.querySelector('#ficha-guia .ay-panel [data-ay-pon]'));
+await pagina.locator('#ficha-guia [data-ay-pon="recibir"]').click();
+await esperar(() => document.querySelector('#ficha-guia .ay-panel .ay-doc'));
+await pagina.locator('#ficha-guia .ay-panel .ay-doc').fill('CERTIFICADO');
+await pagina.locator('#ficha-guia .ay-panel .ay-doc').press('Tab');
+await hasta(async (k) => { const h = AsuntoSinHitos.hitoDe(await Hitos.hitosDe(k)); const g = Hitos.guionDe(null, h).filter((x) => x.origenGuia === 'g6')[0]; return !!(g && g.ayuda && g.ayuda.doc === 'CERTIFICADO' && g.ayudaBase); }, B);
+await pagina.waitForTimeout(500);
+await comprobar('11. contestado el documento, lo que ya estaba no la marca', [await casillaG6(), (await registro(B, 'Una tarea sin ayuda')).length - antes], [false, 0]);
+await anotarDoc(B, 'D26-93005', 'CERTIFICADO');
+await abrirFicha(B);
+await hasta(async (k) => { const h = AsuntoSinHitos.hitoDe(await Hitos.hitosDe(k)); const g = Hitos.guionDe(null, h).filter((x) => x.origenGuia === 'g6')[0]; return !!(g && g.hecho); }, B);
+await comprobar('11. llega un documento nuevo del tipo: ahora sí se marca', casillaG6(), true);
+
+console.log('--- desmarcar a mano se respeta ---');
+const lineasAntes = (await registro(B, 'Una tarea sin ayuda')).length;
+await fila(5).locator('.ash-casilla').uncheck();
+await hasta(async (k) => { const h = AsuntoSinHitos.hitoDe(await Hitos.hitosDe(k)); const g = Hitos.guionDe(null, h).filter((x) => x.origenGuia === 'g6')[0]; return !!(g && !g.hecho); }, B);
+await abrirFicha(B);
+await pagina.waitForTimeout(800);
+await comprobar('12. desmarcada a mano, sigue desmarcada tras repintar', casillaG6(), false);
+await comprobar('12. el Registro apunta una sola línea más: «Tarea sin hacer»', (await registro(B, 'Una tarea sin ayuda')).length - lineasAntes, 1);
+await anotarDoc(B, 'D26-93006', 'CERTIFICADO');
+await abrirFicha(B);
+await hasta(async (k) => { const h = AsuntoSinHitos.hitoDe(await Hitos.hitosDe(k)); const g = Hitos.guionDe(null, h).filter((x) => x.origenGuia === 'g6')[0]; return !!(g && g.hecho); }, B);
+await comprobar('12. llega otro documento: cambia lo que hay y se vuelve a marcar sola', casillaG6(), true);
+
+console.log('--- «Llamar» con «¿Después se espera respuesta?» ---');
+await pagina.evaluate(async ([k, tipo]) => {
+  await GuiasDelCentro.cambiarPasos(tipo, (pasos) => { const p = pasos.filter((x) => x.listaDeTareas)[0]; p.guion.push({ id: 'g9', texto: 'Llamar y esperar', explicacion: '', ayuda: { tipo: 'llamar', aquien: 'Quien lo pide', espera: 'Sí' } }, { id: 'g10', texto: 'Llamar y seguir', explicacion: '', ayuda: { tipo: 'llamar', aquien: 'Quien lo pide', espera: 'No' } }); });
+}, [A, TIPO]);
+await abrirFicha(A);
+const llamar = (origen) => pagina.evaluate(async ([k, o]) => {
+  const a = App.E.listaAbiertos.filter((x) => x.nombre === k)[0], h = AsuntoSinHitos.hitoDe(await Hitos.hitosDe(k));
+  const g = Hitos.guionDe(a, h).filter((x) => x.origenGuia === o)[0];
+  await Llamadas.marcarSiHablado(a, { h, g }, 'si');
+  const h2 = AsuntoSinHitos.hitoDe(await Hitos.hitosDe(k)), g2 = Hitos.guionDe(a, h2).filter((x) => x.origenGuia === o)[0];
+  return [!!g2.hecho, g2.espera ? g2.espera.quien : ''];
+}, [A, origen]);
+await comprobar('13. «Llamar» con «Sí»: apuntada la llamada, queda «Esperando a…» y no hecha', llamar('g9'), [false, 'tutor']);
+await comprobar('13. «Llamar» con «No»: queda hecha', llamar('g10'), [true, '']);
 console.log('--- lo de siempre ---');
 await abrirFicha(B);
 await comprobar('9. con «Guía» apagada, una tarea sin ayuda sigue como antes (casilla, sin «+ Ayuda»)', pagina.evaluate(() => { const f = document.querySelectorAll('#ficha-guia .ash-tarea')[5]; return [!!f.querySelector('.ash-casilla'), !!f.querySelector('.ay-mas')]; }), [true, false]);

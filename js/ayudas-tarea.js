@@ -80,7 +80,7 @@ var AyudasTarea = (function () {
     { id: 'generar', nombre: 'Generar un documento con una plantilla', linea: 'La tarea ofrece «Generar» con la plantilla y se marca al crearlo.', preguntas: ['doc', 'plantilla'], boton: 'Generar', paso: 'generado' },
     { id: 'fuera', nombre: 'Añadir documento', linea: 'Para lo que sale de Séneca o escribe otra persona. Se marca al añadirlo.', preguntas: ['doc'], boton: 'Añadir uno ya hecho', paso: 'generado' },
     { id: 'firma', nombre: 'Poner a la firma', linea: 'El asunto queda esperando y la tarea se marca cuando vuelve firmado.', preguntas: ['doc', 'quien'], boton: 'Poner a la firma', paso: 'firmado' },
-    { id: 'registrar', nombre: 'Registrar', linea: 'Manda el asiento al robot de Séneca y se marca al llegar el sellado.', preguntas: ['doc', 'sentido'], boton: 'Registrar', paso: 'registrado' },
+    { id: 'registrar', nombre: 'Registrar', linea: 'Manda el apunte al robot de Séneca y se marca al llegar el sellado.', preguntas: ['doc', 'sentido'], boton: 'Registrar', paso: 'registrado' },
     { id: 'enviar', nombre: 'Enviar', linea: 'Prepara el envío del documento y lo apunta en el Registro del asunto.', preguntas: ['doc', 'aquien', 'via', 'espera'], boton: 'Enviar', paso: 'enviado' },
     { id: 'llamar', nombre: 'Llamar', linea: 'Abre «Apuntar llamada» y se marca al apuntarla.', preguntas: ['aquien', 'espera'], boton: 'Apuntar la llamada', paso: '' },
     { id: 'copiar', nombre: 'Copiar a otra carpeta', linea: 'Copia el documento registrado a una carpeta de fuera del asunto.', preguntas: ['doc'], boton: 'Copiar', paso: '' }
@@ -90,16 +90,38 @@ var AyudasTarea = (function () {
   function pregunta(campo) { return PREGUNTAS[campo] || null; }
   function tituloDe(campo, tipo) { var p = PREGUNTAS[campo]; return typeof p.titulo === 'function' ? p.titulo(tipo) : p.titulo; }
 
-  /* Una ayuda recién elegida: sin respuestas, salvo «No» a esperar. */
-  /* Al poner la ayuda, cuántos documentos de ese tipo había ya: lo que ya estaba no marca la tarea (solo recibir y generar, que se marcan por el documento). */
-  function sellar(a, ay) {
-    var d = de(ay.tipo);
-    if (!d || (d.paso !== 'recibido' && d.paso !== 'generado') || !ay.doc || !a) { delete ay.base; return; }
-    ay.base = { asunto: a.nombre, n: documentosDe(a, ay.doc).length };
+  /* Lo que ya estaba: lo que se marca por el documento (recibir y generar) no se marca por los documentos que el asunto ya tenía cuando
+     la ayuda llegó a él. Se apunta en el asunto, no en la guía (la guía es de todos los asuntos del tipo): `guionHecho[<tarea>].ayudaBase = { doc, n }`. */
+  function seMarcaPorDocumento(ay) { var d = ay && de(ay.tipo); return !!(d && (d.paso === 'recibido' || d.paso === 'generado') && ay.doc); }
+
+  /* Dentro de un cambio de `Hitos.cambiar`: apunta en el hito `h` cuántos documentos del tipo había cuando la ayuda de cada tarea llegó
+     (o cuando cambió su documento). Devuelve true si ha cambiado algo. */
+  function anotarBase(a, h) {
+    var cambio = false;
+    if (!a || !h) return false;
+    h.guionHecho = h.guionHecho || {};
+    (h.guionPropio || []).forEach(function (x) {
+      var e = h.guionHecho[x.id];
+      if (e && (e.hecho || e.noaplica)) return;
+      if (!seMarcaPorDocumento(x.ayuda)) { if (e && e.ayudaBase) { delete e.ayudaBase; cambio = true; } return; }
+      if (e && e.ayudaBase && e.ayudaBase.doc === x.ayuda.doc) return;
+      e = h.guionHecho[x.id] = e || {};
+      e.ayudaBase = { doc: x.ayuda.doc, n: documentosDe(a, x.ayuda.doc).length };
+      cambio = true;
+    });
+    return cambio;
   }
-  function yaEstaba(a, ay) {
-    var d = de(ay.tipo);
-    return !!(d && (d.paso === 'recibido' || d.paso === 'generado') && ay.base && a && ay.base.asunto === a.nombre && ay.doc && documentosDe(a, ay.doc).length <= ay.base.n);
+  /* Función pura sobre la tarea del asunto (con `ayudaBase` de su `guionHecho`). */
+  function yaEstaba(a, g) {
+    var ay = g && g.ayuda, b = g && g.ayudaBase;
+    return !!(seMarcaPorDocumento(ay) && b && b.doc === ay.doc && documentosDe(a, ay.doc).length <= b.n);
+  }
+  function sinBase(g) { var ay = g && g.ayuda, b = g && g.ayudaBase; return seMarcaPorDocumento(ay) && !(b && b.doc === ay.doc); }
+
+  /* La huella de lo que hay en el asunto para una tarea con ayuda: los documentos del tipo y los pasos hechos. */
+  function huella(a, g) {
+    var est = window.TareaPapel ? TareaPapel.estado(a, g) : { pasos: [] };
+    return documentosDe(a, (g.ayuda && g.ayuda.doc) || '').sort().join(',') + '|' + (est.pasos || []).map(function (p) { return p.k + (p.hecho ? '+' : '-'); }).join(',');
   }
   function nueva(tipo) { var a = { tipo: tipo }; if (de(tipo) && de(tipo).preguntas.indexOf('espera') !== -1) a.espera = 'No'; return a; }
 
@@ -174,6 +196,8 @@ var AyudasTarea = (function () {
     var p = g.papelDoc || {};
     if (p.numero) return p;
     var n = documentoDe(a, g).numero;
+    /* Recibir, generar y añadir solo necesitan que haya uno: con varios del tipo no se pregunta cuál (cuenta el último). */
+    if (!n && seMarcaPorDocumento(g.ayuda)) { var l = documentosDe(a, g.ayuda.doc); n = l[l.length - 1] || ''; }
     return n ? Object.assign({}, p, { numero: n }) : p;
   }
 
@@ -193,7 +217,7 @@ var AyudasTarea = (function () {
   return {
     CADA: CADA, AYUDAS: AYUDAS, PREGUNTAS: PREGUNTAS, de: de, pregunta: pregunta, tituloDe: tituloDe, nueva: nueva, falta: falta, resumen: resumen,
     conDocumento: conDocumento, efectiva: efectiva, porElegir: porElegir, recorridoDe: recorridoDe, documentoDe: documentoDe, papelDocDe: papelDocDe,
-    documentosDe: documentosDe, sellar: sellar, yaEstaba: yaEstaba, docDeAgrupar: docDeAgrupar, plantillasDe: plantillasDe, tiposDeDocumento: tiposDeDocumento
+    documentosDe: documentosDe, anotarBase: anotarBase, yaEstaba: yaEstaba, sinBase: sinBase, huella: huella, docDeAgrupar: docDeAgrupar, plantillasDe: plantillasDe, tiposDeDocumento: tiposDeDocumento
   };
 })();
 window.AyudasTarea = AyudasTarea;

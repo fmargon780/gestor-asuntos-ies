@@ -238,9 +238,23 @@ var AyudasTareaAsunto = (function () {
       }
     }
     hito = await fresco(); l = lista(hito);
+    /* Una tarea que llegó sin apuntar cuántos documentos había: se apunta ahora y no se marca en esta pasada. */
+    var sinBase = l.filter(function (g) { return !g.hecho && AyudasTarea.sinBase(g); });
+    if (sinBase.length) {
+      await editar(a, h, function (x) { AyudasTarea.anotarBase(a, x); });
+      hito = await fresco(); l = lista(hito);
+      cambio = true;
+    }
     for (var j = 0; j < l.length; j++) {
       var g = l[j];
-      if (g.hecho || AyudasTarea.yaEstaba(a, g.ayuda) || !TareaPapel.estado(a, g).todos) continue;
+      if (g.hecho || AyudasTarea.sinBase(g) || AyudasTarea.yaEstaba(a, g)) continue;
+      /* Desmarcada a mano: no se vuelve a marcar sola mientras lo que hay en el asunto sea lo mismo. */
+      if (g.sinMarcaSola) {
+        if (g.sinMarcaSola === AyudasTarea.huella(a, g)) continue;
+        await editar(a, h, function (x) { var e = (x.guionHecho || {})[g.id]; if (e) delete e.sinMarcaSola; });
+        cambio = true;
+      }
+      if (!TareaPapel.estado(a, g).todos) continue;
       if (window.EsperaDespues) {
         if (EsperaDespues.estaEsperando(g)) continue;
         if (await EsperaDespues.alMarcar(a, hito, g)) { cambio = true; continue; }
@@ -250,6 +264,18 @@ var AyudasTareaAsunto = (function () {
       cambio = true;
     }
     return cambio;
+  }
+
+  /* La casilla de una tarea con ayuda, marcada o desmarcada a mano (js/asunto-sin-hitos.js): al desmarcar se apunta la huella de lo que hay,
+     para que no se vuelva a marcar sola; al marcar, se borra. */
+  async function alCambiarAMano(a, h, g, hecha) {
+    if (!g.ayuda) return;
+    var huella = hecha ? '' : AyudasTarea.huella(a, g);
+    await editar(a, h, function (x) {
+      x.guionHecho = x.guionHecho || {};
+      var e = x.guionHecho[g.id] = x.guionHecho[g.id] || {};
+      if (huella) e.sinMarcaSola = huella; else delete e.sinMarcaSola;
+    });
   }
 
   /* ---------- agrupar por documento ---------- */
@@ -275,6 +301,6 @@ var AyudasTareaAsunto = (function () {
     }
   }
 
-  return { filaHTML: filaHTML, debajoHTML: debajoHTML, enganchar: enganchar, sincronizar: sincronizar, agrupar: agrupar, faltaDe: faltaDe, ofertaDe: ofertaDe };
+  return { filaHTML: filaHTML, debajoHTML: debajoHTML, enganchar: enganchar, sincronizar: sincronizar, alCambiarAMano: alCambiarAMano, agrupar: agrupar, faltaDe: faltaDe, ofertaDe: ofertaDe };
 })();
 window.AyudasTareaAsunto = AyudasTareaAsunto;

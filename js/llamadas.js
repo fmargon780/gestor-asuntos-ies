@@ -95,6 +95,8 @@ var Llamadas = (function () {
   /* Con «He hablado» (o recibida), la tarea de llamar pendiente se marca sola. Devuelve true si la ha marcado. */
   async function marcarSiHablado(a, tarea, resultado) {
     if (!tarea || tarea.g.accion !== 'llamar' || tarea.g.hecho || resultado !== 'si') return false;
+    /* Fila 923: con «¿Después se espera respuesta? Sí» la tarea no queda hecha, queda «Esperando a…» (js/espera-despues.js). */
+    if (window.EsperaDespues && await EsperaDespues.alMarcar(a, tarea.h, tarea.g)) return 'espera';
     await Hitos.marcarGuion(a.nombre, tarea.h.id, tarea.g.id, { hecho: true });
     if (window.RegistroAsunto) await RegistroAsunto.auto(a, 'Tarea hecha: ' + tarea.g.texto, tarea.h);
     return true;
@@ -102,6 +104,7 @@ var Llamadas = (function () {
 
   /* El aviso de después de apuntar. */
   function avisoDe(tarea, marcada, esDelActual) {
+    if (marcada === 'espera') return 'Llamada apuntada. La tarea «' + tarea.g.texto + '» queda esperando respuesta.';
     if (marcada) return 'Llamada apuntada. La tarea «' + tarea.g.texto + '» queda hecha; si hay que seguir llamando, desmárcala.';
     if (tarea) return 'Llamada apuntada en la tarea «' + tarea.g.texto + '»' + (esDelActual ? '' : ' del hito «' + (tarea.h.titulo || '') + '»') + ' y en el Registro.';
     return 'Llamada apuntada en el Registro.';

@@ -27,6 +27,12 @@
     await App.guardarTipos();
     var asunto = await o.crearAsunto(tipo, 'ALUMNADO', Nombres.terceroAlumno({ nombre: 'Navarro Gil, Lucía', id: '2100091' }), o.hace(2), { abiertoEl: o.hace(2) + 'T09:00:00.000Z' });
     if (asunto) { await Hitos.cambiar(function (d) { delete d.porAsunto[asunto]; return d; }); await Hitos.crearDesdeGuia(asunto, TIPO); }   /* nace con la lista de tareas de la guía */
+    /* La ayuda llegó antes que el certificado: cuántos documentos del tipo había al llegar (ninguno), como lo apunta la aplicación. */
+    if (asunto) await Hitos.cambiar(function (d) {
+      var h = d.porAsunto[asunto] && AsuntoSinHitos.hitoDe(d.porAsunto[asunto].hitos);
+      if (h) { h.guionHecho = h.guionHecho || {}; (h.guionPropio || []).forEach(function (x) { if (x.ayuda && x.ayuda.doc) h.guionHecho[x.id] = Object.assign(h.guionHecho[x.id] || {}, { ayudaBase: { doc: x.ayuda.doc, n: 0 } }); }); }
+      return d;
+    });
     if (asunto && window.DocumentosDatos) await DocumentosDatos.anotar(asunto, 'D26-90001', { tipo: 'CERTIFICADO', fecha: U.hoyIso(), registros: [], campos: [], texto: '' });
   }
 

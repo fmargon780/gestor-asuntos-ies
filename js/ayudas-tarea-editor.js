@@ -80,16 +80,12 @@ var AyudasTareaEditor = (function () {
 
   function indiceDe(guion, id) { for (var k = 0; k < guion.length; k++) if (guion[k].id === id) return k; return -1; }
 
-  /* Pone la ayuda de ese tipo. El documento se adelanta con el de la ayuda de documento más cercana por encima. */
+  /* Pone la ayuda de ese tipo, sin contestar: la aplicación no adelanta ninguna respuesta (tampoco el documento). */
   function ponerAyuda(a, gid, tipo) {
     return AsuntoGuiaEncendida.cambiarGuia(a, function (guion) {
       var k = indiceDe(guion, gid);
       if (k === -1) return false;
-      var ay = AyudasTarea.nueva(tipo), d = AyudasTarea.de(tipo);
-      if (d.preguntas.indexOf('doc') !== -1) {
-        for (var j = k - 1; j >= 0; j--) { var otra = guion[j].ayuda; if (otra && otra.doc) { ay.doc = otra.doc; break; } }
-      }
-      AyudasTarea.sellar(a, ay);
+      var ay = AyudasTarea.nueva(tipo);
       guion[k].ayuda = ay;
       delete guion[k].papel;
     });
@@ -101,7 +97,6 @@ var AyudasTareaEditor = (function () {
       if (!ay || ay[campo] === valor) return false;
       ay[campo] = valor;
       if (campo === 'doc') delete ay.plantilla;   /* otra plantilla es de otro documento */
-      AyudasTarea.sellar(a, ay);
     });
   }
 
