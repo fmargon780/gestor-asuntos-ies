@@ -88,3 +88,4 @@ cambios uno detrás de otro, un fichero por asunto abierto) y la sección 7 de
 | 908 | Aviso de usuario: mejora en «Inicio» | IDEA (9-dic-2026) | Enviada por un usuario desde el botón de soporte · aviso completo: https://drive.google.com/file/d/1VYO8SpKwMI42SdMr4N2ZcWPPyiAzW1o8/view?usp=drivesdk |
 | 909 | Aviso de usuario: error en «Inicio» | IDEA (10-dic-2026) | Enviada por un usuario desde el botón de soporte · aviso completo: https://drive.google.com/file/d/12cQqPjMKnkZWS6OZR3zXyCZ87S13A4Nj/view?usp=drivesdk |
 | 914 | Aviso de usuario: mejora en «Ficha de un asunto» | IDEA (11-dic-2026) | Enviada por un usuario desde el botón de soporte · aviso completo: https://drive.google.com/file/d/15Cejpyoqptg_78MbO6qfPkrmVbARh8tL/view?usp=drivesdk |
+| 915 | Aviso de usuario: mejora en «Herramientas» | IDEA (11-dic-2026) | Enviada por un usuario desde el botón de soporte · aviso completo: https://drive.google.com/file/d/1Ack956J-A3pyyJAWkDA3RQeEHKEnPNOi/view?usp=drivesdk |
