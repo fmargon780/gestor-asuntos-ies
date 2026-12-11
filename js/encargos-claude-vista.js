@@ -76,12 +76,9 @@ var EncargosDeClaudeVista = (function () {
   async function pintarAjustes() {
     var caja = $('preparado-por-claude');
     if (!caja) return;
-    var guias = [], encargos = [];
-    try {
-      if (window.GuiaPropuesta) guias = await GuiaPropuesta.pendientes();
-      encargos = await E.pendientes();
-    } catch (x) { guias = []; encargos = []; }   /* sin esto, Ajustes sale como siempre */
-    if (!guias.length && !encargos.length) { caja.classList.add('oculto'); caja.innerHTML = ''; return; }
+    var encargos = [];
+    try { encargos = await E.pendientes(); } catch (x) { encargos = []; }   /* sin esto, Ajustes sale como siempre */
+    if (!encargos.length) { caja.classList.add('oculto'); caja.innerHTML = ''; return; }
     caja.classList.remove('oculto');
     caja.innerHTML = '<h4 class="preparado-titulo">Preparado por Claude</h4>' +
       '<p class="explica">Cambios que Claude ha dejado preparados. Ábrelos, mira todo lo que cambia y decide: no se hace nada sin que lo pulses.</p>' +
@@ -98,9 +95,6 @@ var EncargosDeClaudeVista = (function () {
       ul.appendChild(li);
     }
     function repintar() { if (App.pintarTiposAjustes) App.pintarTiposAjustes(); pintarAjustes(); }
-    guias.forEach(function (p) {
-      linea('Guía propuesta para ' + p.tipo, 'Verla', function () { GuiaPropuesta.abrir(p, repintar); });
-    });
     encargos.forEach(function (e) {
       linea(e.titulo, 'Verlo', async function () {
         var r = await abrir(e);

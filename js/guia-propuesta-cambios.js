@@ -1,7 +1,7 @@
 /* ============================================================
    guia-propuesta-cambios.js — «Todo lo que cambia»: la lista completa de lo que hará «Ponerla» una guía propuesta por Claude
    (fila 899, docs/899-REVISAR-LA-GUIA-PASO-A-PASO.md). Una línea por cada cosa, y nada más se hace: si no está en la lista, no se escribe.
-   La usan la ventana de la propuesta (js/guia-propuesta-vista.js) y, en la fila 901, la de los encargos (la misma pieza: `pintar`).
+   La usan, en la fila 901, la ventana de los encargos (la misma pieza: `pintar`).
 
    - `de(p, ctx, extra)`: [{ texto, papeles: [tipos de documento], campos: [datos] }]. `ctx` es el de `GuiaPropuestaPasos.contexto`
      (las plantillas del tipo como quedarían); `extra`: { antes: «2 tareas», tipo: el objeto del tipo }.

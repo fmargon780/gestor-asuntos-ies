@@ -403,8 +403,6 @@
     'js/guia-propuesta.js',   // fila 858: la guía propuesta por Claude (leer, ponerla o descartarla, y sus dos marcas). Después de js/paquete-de-tipo.js
     'js/guia-propuesta-pasos.js',   // fila 899: los pasos de cada tarea con papel (plantillas, firma, registro, envío) y sus marcas. Antes de la vista
     'js/guia-propuesta-cambios.js',   // fila 899: «Todo lo que cambia»
-    'js/guia-propuesta-plantilla.js',   // fila 899: «Ver el texto» y «Así le llega», solo para leer
-    'js/guia-propuesta-vista.js',   // fila 858: su vista de solo lectura, con «Ponerla» y «Descartarla»
     'js/encargos-claude.js',   // fila 901: los encargos de Claude (leer, lo que cambia, hacerlo o descartarlo). Después de js/tipos-unir.js, js/tipos-desactivar.js y js/guia-propuesta.js
     'js/encargos-claude-vista.js',   // fila 901: su ventana y el bloque «Preparado por Claude» de Ajustes
     'js/guia-sin-hitos.js',   // fila 701: el editor de la guía como lista de tareas (usa Guias, GuiasCuando y GuiasGuion)
