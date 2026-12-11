@@ -40,3 +40,4 @@
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- 12-dic-2026, la sesión (tarea pequeña, sin segundo revisor): coincide. Ajustes › Tipos de asunto: ninguna de las 56 tarjetas lleva «Guía propuesta por Claude»; «Preparado por Claude» sigue y lista solo los cinco encargos. No visto: la franja del editor de la guía (el código de la franja está quitado; el cuadro del editor no se pudo abrir en el guion de comprobación). La prueba `encargos.mjs` ahora comprueba que no sale ninguna «Guía propuesta para…». Los tipos y plantillas inventados de la demostración se quedan: los usan los encargos.
