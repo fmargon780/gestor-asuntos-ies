@@ -41,12 +41,18 @@ async function paginaNueva(consulta) {
   await pagina.waitForTimeout(consulta ? 5000 : 3000);
   /* Fila 649: la pasada de fondo que coloca el PDF sellado de Hugo tarda lo que tarda la máquina; se espera a su resultado en vez de a una pausa fija. */
   if (!consulta) {
-    await pagina.waitForFunction(async () => {
-      const a = Gestor.asuntos().filter((x) => x.nombre.indexOf('Moreno Sanz') !== -1)[0];
-      if (!a) return false;
-      const hs = await Hitos.hitosDe(a.nombre);
-      return !!(hs[0] && hs[0].cadena && hs[0].cadena.estado === 'listo-para-enviar');
-    }, null, { timeout: 40000, polling: 500 }).catch(() => {});
+    /* Fila 912: `waitForFunction` con una función `async` da por buena la promesa (es «verdadera») y no espera; se mira con un bucle. */
+    const limite = Date.now() + 40000;
+    while (Date.now() < limite) {
+      const listo = await pagina.evaluate(async () => {
+        const a = Gestor.asuntos().filter((x) => x.nombre.indexOf('Moreno Sanz') !== -1)[0];
+        if (!a) return false;
+        const hs = await Hitos.hitosDe(a.nombre);
+        return !!(hs[0] && hs[0].cadena && hs[0].cadena.estado === 'listo-para-enviar');
+      }).catch(() => false);
+      if (listo) break;
+      await pagina.waitForTimeout(500);
+    }
     await pagina.waitForTimeout(800);
   }
   return pagina;
