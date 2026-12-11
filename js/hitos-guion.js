@@ -127,6 +127,10 @@
                faltaAlgo: (!x.hecho && !x.noaplica && x.falta) || null,   /* fila 671: «Falta algo» de una tarea de Comprobar */
                grupo: g.grupo || '',   /* fila 706: el rótulo bajo el que va (copiado de la guía; js/asunto-sin-hitos.js lo pinta) */
                papel: x.papel || '',   /* fila 703: el tipo de documento de una tarea de papel (js/tarea-papel.js) */
+               ayuda: g.ayuda || null,   /* fila 923: la ayuda de la tarea (js/ayudas-tarea.js) y lo elegido en este asunto */
+               ayudaElegida: x.ayudaElegida || null,
+               ayudaBase: x.ayudaBase || null,   /* fila 923: cuántos documentos del tipo había al llegar la ayuda a este asunto */
+               sinMarcaSola: x.sinMarcaSola || '',   /* fila 923: la huella de cuando se desmarcó a mano (no se vuelve a marcar sola mientras sea la misma) */
                papelDoc: x.papelDoc || null,   /* fila 703: su documento y lo marcado a mano, de `guionHecho` */
                como: '' };   /* fila 671: «Cómo se hace» (lo pone Sitios.aplicarDatos) */
       if (g.comun && !propio) salida.comun = g.comun;   /* fila 531: viene de la lista común de tareas */

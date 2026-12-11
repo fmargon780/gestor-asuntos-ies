@@ -121,7 +121,7 @@ var AsuntoGuiaEncendida = (function () {
 
   /* Pone la guía en este asunto como al nacer, conservando lo hecho: cambia la frase y el rótulo de las sin hacer, quita las
      que ya no están en la guía, añade las que faltan y las ordena como la guía. Lo de «solo aquí» queda detrás. */
-  function ponerAlDia(hh, tareas) {
+  function ponerAlDia(hh, tareas, a) {
     var porId = {}, estado = hh.guionHecho || {};
     tareas.forEach(function (g) { porId[g.id] = g; });
     function hecha(x) { var s = estado[x.id]; return !!(s && (s.hecho || s.noaplica)); }
@@ -131,6 +131,9 @@ var AsuntoGuiaEncendida = (function () {
       if (!g || hecha(x)) return;
       x.texto = g.texto;
       if (g.grupo) x.grupo = g.grupo; else delete x.grupo;
+      /* Fila 923: la ayuda de la guía llega a la copia que no está hecha. */
+      if (g.ayuda) { x.ayuda = JSON.parse(JSON.stringify(g.ayuda)); if (g.ayuda.tipo === 'llamar' || g.ayuda.tipo === 'copiar') { x.accion = g.ayuda.tipo; if (g.ayuda.tipo === 'copiar') x.receta = x.receta || {}; } }
+      else if (x.ayuda) { delete x.ayuda; if (x.accion === 'llamar' || x.accion === 'copiar') delete x.accion; }
       if (g.soloSi) x.soloSi = JSON.parse(JSON.stringify(g.soloSi)); else delete x.soloSi;   /* fila 924: «Cuándo se hace» */
     });
     var faltan = tareas.filter(function (g) { return !propio.some(function (x) { return x.origenGuia === g.id; }); });
@@ -142,6 +145,7 @@ var AsuntoGuiaEncendida = (function () {
     var resto = hh.guionPropio.filter(function (x) { return deGuia.indexOf(x) === -1; });
     hh.guionPropio = deGuia.concat(resto);
     hh.guionOrden = hh.guionPropio.map(function (x) { return x.id; });
+    if (a && window.AyudasTarea) AyudasTarea.anotarBase(a, hh);   /* fila 923: cuántos documentos había al llegar la ayuda */
   }
 
   function claveDeOtros(tipo, propia) {
@@ -165,7 +169,7 @@ var AsuntoGuiaEncendida = (function () {
     var otros = nuevas.length ? claveDeOtros(tipo, a.nombre) : [];
     await Hitos.cambiar(function (d) {
       var e = d.porAsunto[a.nombre], hh = e && AsuntoSinHitos.hitoDe(e.hitos);
-      if (hh) ponerAlDia(hh, tareas);
+      if (hh) ponerAlDia(hh, tareas, a);
       otros.forEach(function (k) {
         var eo = d.porAsunto[k], ho = eo && AsuntoSinHitos.hitoDe(eo.hitos);
         if (ho) ho.tareasConocidas = (ho.tareasConocidas || []).concat(nuevas.filter(function (id) { return (ho.tareasConocidas || []).indexOf(id) === -1; }));

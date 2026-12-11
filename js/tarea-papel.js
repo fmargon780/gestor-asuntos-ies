@@ -54,6 +54,7 @@ var TareaPapel = (function () {
 
   /* El recorrido que vale para esta tarea: el del tipo, salvo que la plantilla diga que alguien firma y el tipo no. */
   function recorridoDe(g) {
+    if (g.ayuda && window.AyudasTarea) return AyudasTarea.recorridoDe(g);   /* fila 923: una ayuda de la guía tiene su recorrido de un paso */
     var rec = RecorridoTipo.de(g.papel), est = g.papelDoc || {};
     if (!rec.entra && rec.firma === 'Nadie' && Number(est.firmas) > 0) rec = Object.assign({}, rec, { firma: 'Dirección' });
     return rec;
@@ -79,7 +80,7 @@ var TareaPapel = (function () {
 
   /* El estado de la tarea de papel: { pasos: [{ k, t, hecho, aMano, quien, cuando }], toca: índice del que toca o -1, todos }. */
   function estado(a, g) {
-    var rec = recorridoDe(g), est = g.papelDoc || {}, manual = est.manual || {}, doc = docDe(a, est.numero);
+    var rec = recorridoDe(g), est = (g.ayuda && window.AyudasTarea) ? AyudasTarea.papelDocDe(a, g) : (g.papelDoc || {}), manual = est.manual || {}, doc = docDe(a, est.numero);   /* fila 923: la ayuda usa el documento de su tipo que haya en el asunto */
     var enFirma = !!(g.espera && g.espera.paso === 'firmado');   /* fila 704: puesto a la firma, a la espera del PDF firmado */
     var pasos = RecorridoTipo.pasosDe(rec).map(function (p) {
       var prueba = false;
@@ -331,8 +332,9 @@ var TareaPapel = (function () {
     enMarcha = true;
     try {
       var cambio = false;
+      if (window.AyudasTareaAsunto && await AyudasTareaAsunto.sincronizar(a, h)) cambio = true;   /* fila 923: las tareas con ayuda de un documento */
       var fresco = Hitos.buscar(await Hitos.hitosDe(a.nombre), h.id) || h;
-      if (!Hitos.guionDe(a, fresco).some(function (g) { return g.papel; })) return false;
+      if (!Hitos.guionDe(a, fresco).some(function (g) { return g.papel; })) return cambio;
       if (await unirSueltos(a, fresco, preferida)) cambio = true;
       var de = Hitos.buscar(await Hitos.hitosDe(a.nombre), h.id) || fresco;
       if (await acabarEsperasDeFirma(a, de)) { cambio = true; de = Hitos.buscar(await Hitos.hitosDe(a.nombre), h.id) || de; }

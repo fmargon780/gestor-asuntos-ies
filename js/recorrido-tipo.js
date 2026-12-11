@@ -99,7 +99,12 @@ var RecorridoTipo = (function () {
   function de(tipo) { return limpiar(guardado(tipo) || { entra: true }); }
 
   /* Los pasos que tendrá el papel, como en la pantalla de prueba: [{ k, t }]. */
+  /* Fila 923: un recorrido con `soloPaso` (el de una ayuda de la guía, js/ayudas-tarea.js) tiene un solo paso. */
   function pasosDe(r) {
+    var p = pasosCompletos(r);
+    return r.soloPaso ? p.filter(function (x) { return x.k === r.soloPaso; }) : p;
+  }
+  function pasosCompletos(r) {
     var p = [];
     if (r.entra && r.devuelve) {   /* fila 802 */
       p.push({ k: 'recibido', t: 'Recibido' });

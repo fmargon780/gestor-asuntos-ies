@@ -224,6 +224,14 @@ var GuiasGuion = (function () {
              clave: String(n.clave || '').trim().replace(/\s+/g, '-'), url: String(n.url || '').trim() };
   }
 
+  /* Fila 923: la ayuda de una tarea, solo con lo que conoce (null si no es una ayuda de las que hay). */
+  function limpiarAyuda(ay) {
+    if (!ay || !window.AyudasTarea || !AyudasTarea.de(String(ay.tipo || ''))) return null;
+    var r = { tipo: String(ay.tipo) };
+    ['doc', 'plantilla', 'quien', 'sentido', 'aquien', 'via', 'espera'].forEach(function (k) { var v = String(ay[k] == null ? '' : ay[k]).trim(); if (v) r[k] = v; });
+    return r;
+  }
+
   /* Una tarea sin texto no sobrevive (como un requisito). `dentro`:
      las líneas de una opción, que nunca son pregunta. */
   function normalizar(lista, dentro) {
@@ -254,6 +262,9 @@ var GuiasGuion = (function () {
       /* Fila 707: «Cómo se hace» de una tarea de la guía de un tipo «sin hitos» (js/guia-sin-hitos.js): texto libre de varias líneas. */
       var comoSeHace = String((g && g.comoSeHace) || '').replace(/\r\n?/g, '\n').trim();
       if (comoSeHace) base.comoSeHace = comoSeHace;
+      /* Fila 923: la ayuda de la tarea (js/ayudas-tarea.js): solo los campos que conoce, como texto. */
+      var ayuda = window.AyudasTarea ? limpiarAyuda(g && g.ayuda) : null;
+      if (ayuda) base.ayuda = ayuda;
       /* Fila 703: el papel de la tarea (un tipo de documento), solo en la lista de tareas de un tipo «sin hitos». */
       var papel = String((g && g.papel) || '').trim();
       if (papel) base.papel = papel;
