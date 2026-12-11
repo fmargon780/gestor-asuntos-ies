@@ -221,6 +221,7 @@ App.editarVia = async function (a) {
     });
     App.pintarAbiertos();
     App.pintarArchivo();
+    if (window.HitosPanel) HitosPanel.programarRepintado();   /* fila 924 */
     U.aviso('Vía de comunicación guardada.', 'bueno');
   } catch (e) {
     U.aviso('No he podido guardarla: ' + U.mensajeDeError(e), 'malo');

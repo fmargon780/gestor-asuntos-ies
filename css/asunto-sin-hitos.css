@@ -88,3 +88,21 @@
 .agi-mandos button:disabled { opacity: .4; cursor: default; }
 .ash-tarea.agi-gris { opacity: .55; background: #f3f4f6; }
 .agi-motivo { font-weight: 400; }
+
+/* Fila 924: «Cuándo se hace» de cada tarea desde el asunto (js/asunto-guia-cuando.js). */
+.agc { margin: 4px 0 0 28px; }
+.agc-boton { border: 1px solid #c9d3df; background: #f3f6fa; color: #455; border-radius: 999px; padding: 1px 10px; font-size: 12px; cursor: pointer; }
+.agc-boton.con { background: #e3eefb; border-color: #a9c6e8; color: #1f5fa8; font-weight: 600; }
+.agc-apagada { margin: 2px 0 0 28px; font-size: 12px; }
+.agc-panel, .agc-insertar { margin: 6px 0 0 28px; padding: 8px 10px; border: 1px solid #d5d9e0; border-radius: 8px; background: #fafbfc; }
+.agc-panel h4 { margin: 0 0 6px; font-size: 14px; }
+.agc-op { display: block; margin: 3px 0; cursor: pointer; }
+.agc-solo { margin: 6px 0 0 22px; }
+.agc-buscar { width: min(100%, 420px); }
+.agc-grupo { margin-top: 6px; font-size: 12px; }
+.agc-dato { margin: 2px 4px 0 0; }
+.agc-crear { margin-top: 8px; }
+.agc-valores { margin-top: 6px; }
+.agc-valor { margin-right: 12px; white-space: nowrap; }
+.agc-nota { margin: 6px 0 0; font-size: 12px; }
+.agc-insertar .agc-ins-texto { width: min(100%, 360px); margin-right: 6px; }
