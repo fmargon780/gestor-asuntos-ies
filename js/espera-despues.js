@@ -23,6 +23,7 @@ var EsperaDespues = (function () {
     var t = (tareasGuia || []).filter(function (x) { return x.id === g.origenGuia; })[0];
     if (!t) return '';
     if (t.esperaA) return t.esperaA;
+    if (t.ayuda && t.ayuda.espera === 'Sí') return categoria === 'ALUMNADO' ? 'tutor' : 'tercero';   /* fila 923: «¿Después se espera respuesta? Sí» */
     return t.esperaAlEnviar ? (categoria === 'ALUMNADO' ? 'tutor' : 'tercero') : '';
   }
 

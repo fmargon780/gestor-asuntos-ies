@@ -52,6 +52,7 @@
     await ponerDato(con, 'Primer día', '2026-11-23');
     await ponerDato(con, 'Días lectivos', '3');
     if (window.Demo.cambios) await Demo.cambios.sembrar(tipo.tipo, [con, hugo]);   /* fila 824: cambios por repasar en la guía */
+    if (window.Demo.ayudas) { try { await Demo.ayudas.construir(o); } catch (e) { /* la demostración sale igual, sin el tipo de las ayudas */ } }   /* fila 923: CERT. MATRICULA con sus ayudas */
     U.aviso('El tipo «' + r.tipo + '» ya lleva su guía de tareas, con la nota a la familia.', 'bueno');
   }
 

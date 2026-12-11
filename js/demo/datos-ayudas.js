@@ -1,0 +1,35 @@
+/* ============================================================
+   demo/datos-ayudas.js — la tarea con su ayuda (fila 923, docs/923-LA-TAREA-CON-SU-AYUDA.md) en la copia de pruebas con `?aula=1`:
+   el tipo «CERT. MATRICULA LISTA» (alumnado, lista de tareas) con las cinco tareas de la fila, cada una con su ayuda
+   (Solicitud: llamar · Emisión: añadir uno hecho fuera · Firma: Dirección · Registro de salida · Envío: «Se elige en cada asunto»),
+   una tarea sin ayuda y otra con una respuesta sin contestar; y un asunto con su certificado ya añadido.
+   Todo inventado. `Demo.ayudas.construir(o)` lo llama js/demo/datos-aula.js.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var TIPO = 'CERT. MATRICULA LISTA';   /* «CERT. MATRICULA» ya existe en la demostración, con hitos */
+
+  async function construir(o) {
+    var CADA = window.AyudasTarea ? AyudasTarea.CADA : 'Se elige en cada asunto';
+    if (App.E.tiposDocumento.indexOf('CERTIFICADO') === -1) { App.E.tiposDocumento.push('CERTIFICADO'); await App.guardarTiposDocumento(); }
+    var guion = [
+      { id: 'ay-d1', texto: 'Solicitud', ayuda: { tipo: 'llamar', aquien: 'Quien lo pide', espera: 'No' } },
+      { id: 'ay-d2', texto: 'Emisión del certificado en Séneca', ayuda: { tipo: 'fuera', doc: 'CERTIFICADO' } },
+      { id: 'ay-d3', texto: 'Firma de Dirección en Séneca', ayuda: { tipo: 'firma', doc: 'CERTIFICADO', quien: 'Dirección' } },
+      { id: 'ay-d4', texto: 'Registro de salida', ayuda: { tipo: 'registrar', doc: 'CERTIFICADO', sentido: 'Salida' } },
+      { id: 'ay-d5', texto: 'Envío del documento', ayuda: { tipo: 'enviar', doc: 'CERTIFICADO', aquien: 'Quien lo pide', via: CADA, espera: 'No' } },
+      { id: 'ay-d6', texto: 'Archivar la solicitud en papel' },
+      { id: 'ay-d7', texto: 'Avisar a Jefatura', ayuda: { tipo: 'firma', doc: 'CERTIFICADO' } }
+    ];
+    var tipo = await o.crearTipoConGuia(TIPO, 'ALUMNADO', [{ id: 'ay-d0', titulo: 'Tareas', cuerpo: '', opciones: [], listaDeTareas: true, guion: guion }], null);
+    tipo.sinHitos = true;
+    await App.guardarTipos();
+    var asunto = await o.crearAsunto(tipo, 'ALUMNADO', Nombres.terceroAlumno({ nombre: 'Navarro Gil, Lucía', id: '2100091' }), o.hace(2), { abiertoEl: o.hace(2) + 'T09:00:00.000Z' });
+    if (asunto) { await Hitos.cambiar(function (d) { delete d.porAsunto[asunto]; return d; }); await Hitos.crearDesdeGuia(asunto, TIPO); }   /* nace con la lista de tareas de la guía */
+    if (asunto && window.DocumentosDatos) await DocumentosDatos.anotar(asunto, 'D26-90001', { tipo: 'CERTIFICADO', fecha: U.hoyIso(), registros: [], campos: [], texto: '' });
+  }
+
+  window.Demo = window.Demo || {};
+  window.Demo.ayudas = { construir: construir };
+})();

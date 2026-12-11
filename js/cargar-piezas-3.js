@@ -392,7 +392,7 @@
     'js/papel-enviado.js',   // fila 705: «Enviar correo» y «Marcar enviado» (usa TareaPapel y DocumentosDatos)
     'js/tarea-espera.js',   // fila 702: la espera es de la tarea, con su día para volver a mirar (antes de js/asunto-sin-hitos-falta.js)
     'js/asunto-sin-hitos-falta.js',   // fila 701: «Falta: <dato>» en una tarea, que se rellena ahí mismo
-    'js/asunto-guia-encendida.js',   // fila 922: el interruptor «Guía» del asunto de lista de tareas (usa GuiasDelCentro y AsuntoSinHitosGuia; después de js/ficha-asunto.js)
+    'js/asunto-guia-encendida.js', 'js/ayudas-tarea.js', 'js/ayudas-tarea-editor.js', 'js/ayudas-tarea-asunto.js',   // fila 922: el interruptor «Guía» del asunto de lista de tareas (usa GuiasDelCentro y AsuntoSinHitosGuia; después de js/ficha-asunto.js)
     'js/guia-sin-hitos-mapa.js',   // fila 737: el recorrido del papel y «Ver la guía para»
     'js/guia-espera-a.js',   // fila 785: «Después se espera a» en el editor de la guía
     'js/cambios-asuntos.js',   // fila 824: lo que se cambia en un asunto de lista de tareas se apunta

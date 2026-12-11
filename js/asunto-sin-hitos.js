@@ -155,11 +155,13 @@ var AsuntoSinHitos = (function () {
         (window.AsuntoSinHitosFalta ? AsuntoSinHitosFalta.etiquetaHTML(g) : '') +
         (quien ? '<span class="ash-quien">' + esc(quien) + '</span>' : '') +
         ((g.papel && window.TareaPapelPintar) ? TareaPapelPintar.botonHTML(g, a, puede) : '') +
+        (g.ayuda && window.AyudasTareaAsunto ? AyudasTareaAsunto.filaHTML(g, a, puede) : '') +   /* fila 923: el botón de la ayuda o «Falta: …» */
         (como ? '<button type="button" class="ash-como-boton" aria-expanded="' + comoAbierto + '" aria-label="Cómo se hace" title="Cómo se hace">ⓘ</button>' : '') +
         (notas.length ? '<button type="button" class="ash-notas-boton">💬' + (notas.length > 1 ? ' ' + notas.length : '') + '</button>' : '') +
         (puede ? '<button type="button" class="ash-menu-boton" aria-label="Más de esta tarea">⋮</button>' : '') +
         (gf && gf.id ? AsuntoGuiaEncendida.motivoHTML(gf) + AsuntoGuiaEncendida.mandosHTML(gf) : '') +   /* fila 922 */
-      '</div>' + (gf && gf.id && g.papel ? AsuntoGuiaEncendida.fraseAparteHTML(g) : '') + (comoAbierto ? '<div class="ash-como">' + esc(como) + '</div>' : '') + debajoHTML(g, a) +
+      '</div>' + (gf && gf.id && g.papel ? AsuntoGuiaEncendida.fraseAparteHTML(g) : '') + (comoAbierto ? '<div class="ash-como">' + esc(como) + '</div>' : '') + debajoHTML(g, a) + (window.AyudasTareaAsunto ? AyudasTareaAsunto.debajoHTML(g, a, abierto) : '') +   /* fila 923 */
+
       (window.TareaEspera ? TareaEspera.debajoHTML(g, puede) : '') + '</div>';   /* fila 702: la espera de la tarea */
   }
 
@@ -202,10 +204,11 @@ var AsuntoSinHitos = (function () {
         anadirHTML(abierto, filas !== lista) + (GE ? GE.pieHTML(a, abierto) : '') + '</div>';
       enganchar(caja, a, h, filas, abierto);
       if (GE) GE.enganchar(caja, a, abierto);
+      if (window.AyudasTareaAsunto) AyudasTareaAsunto.agrupar(caja, filas);   /* fila 923 */
       if (window.SoltarDocumento && abierto) Array.prototype.forEach.call(caja.querySelectorAll('.ash-tarea'), function (el) { SoltarDocumento.enganchar(el, a); });   /* fila 686 */
     });
     /* Fila 703: los papeles que han llegado por otro camino se unen solos y las tareas de papel completas quedan hechas. */
-    if (window.TareaPapel && abierto && tareasDe(a, h).some(function (g) { return g.papel; })) {
+    if (window.TareaPapel && abierto && tareasDe(a, h).some(function (g) { return g.papel || g.ayuda; })) {
       TareaPapel.sincronizar(a, h).then(function (cambio) { if (cambio && window.HitosPanel) HitosPanel.programarRepintado(); });
     }
     return true;
@@ -276,6 +279,7 @@ var AsuntoSinHitos = (function () {
       }
       if (window.TareaEspera && g.espera) TareaEspera.enganchar(el, a, h, g, guardar);   /* fila 702 */
       if (g.papel && window.TareaPapelPintar) TareaPapelPintar.enganchar(el, a, h, g, guardar);   /* fila 703: el botón del paso que toca */
+      if (window.AyudasTareaAsunto) AyudasTareaAsunto.enganchar(el, a, h, g, guardar);   /* fila 923: la ayuda de la tarea */
 
       var editar = el.querySelector('.ash-editar-texto');
       if (editar) {

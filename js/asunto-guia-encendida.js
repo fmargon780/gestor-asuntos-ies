@@ -130,6 +130,9 @@ var AsuntoGuiaEncendida = (function () {
       if (!g || hecha(x)) return;
       x.texto = g.texto;
       if (g.grupo) x.grupo = g.grupo; else delete x.grupo;
+      /* Fila 923: la ayuda de la guía llega a la copia que no está hecha. */
+      if (g.ayuda) { x.ayuda = JSON.parse(JSON.stringify(g.ayuda)); if (g.ayuda.tipo === 'llamar' || g.ayuda.tipo === 'copiar') { x.accion = g.ayuda.tipo; if (g.ayuda.tipo === 'copiar') x.receta = x.receta || {}; } }
+      else if (x.ayuda) { delete x.ayuda; if (x.accion === 'llamar' || x.accion === 'copiar') delete x.accion; }
     });
     var faltan = tareas.filter(function (g) { return !propio.some(function (x) { return x.origenGuia === g.id; }); });
     hh.guionPropio = propio;
@@ -229,7 +232,7 @@ var AsuntoGuiaEncendida = (function () {
     }
   }
 
-  return { disponible: disponible, encendida: encendida, conInterruptor: conInterruptor, notaHTML: notaHTML, pieHTML: pieHTML, filas: filas, centroHTML: centroHTML,
+  return { cambiarGuia: cambiarGuia, disponible: disponible, encendida: encendida, conInterruptor: conInterruptor, notaHTML: notaHTML, pieHTML: pieHTML, filas: filas, centroHTML: centroHTML,
            fraseAparteHTML: fraseAparteHTML, mandosHTML: mandosHTML, motivoHTML: motivoHTML, enganchar: enganchar, ponerAlDia: ponerAlDia };
 })();
 window.AsuntoGuiaEncendida = AsuntoGuiaEncendida;

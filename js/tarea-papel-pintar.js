@@ -154,6 +154,6 @@ var TareaPapelPintar = (function () {
     return lista;
   }
 
-  return { selectorHTML: selectorHTML, centroHTML: centroHTML, botonHTML: botonHTML, siguienteTexto: siguienteTexto, enganchar: enganchar, opcionesMenu: opcionesMenu };
+  return { registrar: registrar, selectorHTML: selectorHTML, centroHTML: centroHTML, botonHTML: botonHTML, siguienteTexto: siguienteTexto, enganchar: enganchar, opcionesMenu: opcionesMenu };
 })();
 window.TareaPapelPintar = TareaPapelPintar;
