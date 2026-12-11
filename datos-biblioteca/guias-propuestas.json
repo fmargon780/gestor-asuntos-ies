@@ -173,6 +173,66 @@
      "comoSeHace": "Jefatura se lo da al alumno o alumna. La copia que devuelve firmada la familia se queda en Jefatura de Estudios: no vuelve a Administración."
     }
    ]
+  },
+  {
+   "id": "cert-matricula-2026-12-11-1450",
+   "tipo": "CERT. MATRICULA",
+   "fecha": "2026-12-11T13:50:00.000Z",
+   "campos": [],
+   "tiposDocumento": [
+    {
+     "nombre": "CERTIFICADO MATRÍCULA",
+     "recorrido": {
+      "entra": false,
+      "firma": "Dirección",
+      "registro": true,
+      "envia": true,
+      "aquien": "Familia",
+      "via": "iPasen"
+     }
+    }
+   ],
+   "plantillas": {
+    "tipoDocumento": [
+     {
+      "nombre": "Matrícula con asistencia regular",
+      "de": "CERTIFICADO",
+      "a": "CERTIFICADO MATRÍCULA"
+     },
+     {
+      "nombre": "Matrícula con horario",
+      "de": "CERTIFICADO",
+      "a": "CERTIFICADO MATRÍCULA"
+     },
+     {
+      "nombre": "Matrícula con seguro escolar abonado",
+      "de": "CERTIFICADO",
+      "a": "CERTIFICADO MATRÍCULA"
+     },
+     {
+      "nombre": "Matrícula en cursos anteriores",
+      "de": "CERTIFICADO",
+      "a": "CERTIFICADO MATRÍCULA"
+     },
+     {
+      "nombre": "Matrícula sin servicio de comedor",
+      "de": "CERTIFICADO",
+      "a": "CERTIFICADO MATRÍCULA"
+     }
+    ]
+   },
+   "guia": [
+    {
+     "texto": "Registrar la solicitud de la familia",
+     "papel": "SOLICITUD",
+     "comoSeHace": "La pide la familia, o el alumno o alumna si es mayor de edad, con la solicitud firmada. Comprueba que la firma quien corresponde y que trae lo necesario. Añádela al asunto y regístrala de entrada."
+    },
+    {
+     "texto": "Hacer el certificado, ponerlo a la firma, registrarlo y enviarlo",
+     "papel": "CERTIFICADO MATRÍCULA",
+     "comoSeHace": "El certificado normal se saca de Séneca (Documentos que se pueden pedir › Certificados) y se añade con «Generar documento ▾» › «Añadir uno ya hecho…». Si piden algo más (asistencia regular, horario, seguro escolar abonado, cursos anteriores o sin servicio de comedor), genéralo con su plantilla en «Generar documento ▾».\nAl pulsar «Poner a la firma», el de Séneca lo firma la Dirección en Séneca (sale ya marcado «Dirección»); los de plantilla, Secretaría con visto bueno de Dirección (sale ya marcado). Cuando vuelva firmado, añade el PDF firmado: el paso «Firmado» se marca solo.\nRegístralo de salida. Después, mándalo a la familia por iPasen con «Enviar ▾» de la cabecera (plantilla «Envío de un certificado de matrícula») y pulsa «Marcar enviado»."
+    }
+   ]
   }
  ]
 }
