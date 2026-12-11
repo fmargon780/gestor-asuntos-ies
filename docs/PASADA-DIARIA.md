@@ -1,1 +1,1 @@
-Última pasada completa: 10-dic-2026 21:07 (Madrid 22:07) · 56 min · con fallos (perfil, hacer-este-hito y convertir-en-plantilla-pantalla, que fallan igual en main sin la fila 840: filas 911 a 913; guias, de la fila 840, ya arreglada) · commit 461f173
+Última pasada completa: 11-dic-2026 16:35 UTC (Madrid 17:35) · 45 min · con fallos (`al-terminar-el-asunto`, nueva, fila 940; `convertir-en-plantilla-pantalla`, fila 913; `campos-ventana-elegir`, a ratos, pasa a solas) · commit cb6f5477
