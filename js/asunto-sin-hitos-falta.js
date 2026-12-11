@@ -20,7 +20,10 @@ var AsuntoSinHitosFalta = (function () {
     return '<button type="button" class="solo-si-etiqueta ash-falta" data-campo="' + esc(g.falta) + '"' + (rellenable ? '' : ' disabled') + '>Falta: ' + esc(g.falta) + '</button>';
   }
 
+  function esVia(campo) { return !!(window.SoloSi && campo === SoloSi.CAMPO_VIA); }   /* fila 924: «Por qué vía» es de «Lo pide», no un dato del tipo */
+
   function opcionesDe(a, campo) {
+    if (esVia(campo)) return window.Nombres ? Nombres.VIAS.map(function (v) { return v.texto; }) : [];
     var tipo = SoloSi.tipoDe(a);
     var listas = window.TextoCondicional ? TextoCondicional.listasPorNombre(tipo, a.ficha) : {};
     var k = Object.keys(listas).filter(function (n) { return U.normalizar(n) === U.normalizar(campo); })[0];
@@ -37,6 +40,13 @@ var AsuntoSinHitosFalta = (function () {
 
   /* Escribe el valor en la ficha del asunto, por el camino de «Rellenar». */
   async function guardar(a, campo, valor) {
+    if (esVia(campo)) {   /* fila 924: la vía se apunta como en «Lo pide» (App.editarVia) */
+      var v = Nombres.VIAS.filter(function (x) { return x.texto === valor; })[0];
+      if (!v) throw new Error('No conozco la vía «' + valor + '».');
+      await App.anotar(a.nombre, { via: v.clave, viaDato: '', viaEl: U.ahora(), viaPor: App.E.usuario });
+      if (App.pintarAbiertos) App.pintarAbiertos();
+      return;
+    }
     var tipo = SoloSi.tipoDe(a);
     var config = (App.E.campos && App.E.campos.porTipo && App.E.campos.porTipo[tipo]) || [];
     var ficha = (App.E.registro && App.E.registro.asuntos && App.E.registro.asuntos[a.nombre]) || a.ficha;

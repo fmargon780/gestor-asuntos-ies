@@ -23,6 +23,11 @@ var SoloSi = (function () {
      el «campo» se llama así y sus valores son las clases de tercero del tipo (con el nombre de la lista de Ajustes). */
   var CAMPO_TERCERO = 'Clase del tercero';
 
+  /* Fila 924: «Solo si por qué vía llegó»: mira la vía apuntada en «Lo pide» de la ficha del asunto (`ficha.via`, js/ficha-bloques.js);
+     sus valores son las vías que ofrece «Lo pide» (Nombres.VIAS), con su texto. */
+  var CAMPO_VIA = 'Por qué vía';
+  function viasDeLoPide() { return window.Nombres && Nombres.VIAS ? Nombres.VIAS.map(function (v) { return v.texto; }) : []; }
+
   /* Fila 781: «Solo si el alumno es de E.S.O.»: la enseñanza sale sola de la unidad del alumno (la de la ficha del asunto
      o la del Centro de datos). La Diversificación (PMAR) cuenta como E.S.O. */
   var CAMPO_ENSENANZA = 'Enseñanza del alumno';
@@ -157,6 +162,9 @@ var SoloSi = (function () {
     listas[CAMPO_TERCERO] = clasesDelTipo(tipo);   /* fila 701 */
     var clase = claseDelAsunto(a, tipo);
     if (clase) campos[CAMPO_TERCERO] = clase;
+    listas[CAMPO_VIA] = viasDeLoPide();   /* fila 924 */
+    var via = a.ficha && a.ficha.via && window.Nombres && Nombres.via ? Nombres.via(a.ficha.via) : null;
+    if (via) campos[CAMPO_VIA] = via.texto;
     listas[CAMPO_ENSENANZA] = ENSENANZAS.slice();   /* fila 781 */
     var unidadFicha = a.ficha && typeof a.ficha.grupo === 'string' ? a.ficha.grupo : '';
     var ensenanza = ensenanzaDeUnidad(unidadFicha) || ensenanzas[a.nombre] || '';
@@ -270,7 +278,7 @@ var SoloSi = (function () {
   function fuera(x) { return !!x && x.cond === 'quita' && x.estado !== 'hecho'; }
 
   return {
-    CAMPO_TERCERO: CAMPO_TERCERO, clasesDelTipo: clasesDelTipo, CAMPO_ENSENANZA: CAMPO_ENSENANZA, ENSENANZAS: ENSENANZAS, ensenanzaDeUnidad: ensenanzaDeUnidad, cargarEnsenanzas: cargarEnsenanzas,
+    CAMPO_TERCERO: CAMPO_TERCERO, CAMPO_VIA: CAMPO_VIA, viasDeLoPide: viasDeLoPide, clasesDelTipo: clasesDelTipo, CAMPO_ENSENANZA: CAMPO_ENSENANZA, ENSENANZAS: ENSENANZAS, ensenanzaDeUnidad: ensenanzaDeUnidad, cargarEnsenanzas: cargarEnsenanzas,
     normalizar: normalizar, sumar: sumar, estado: estado, detalle: detalle, etiqueta: etiqueta, igual: igual, faltaHTML: faltaHTML,
     tipoDe: tipoDe, valoresDe: valoresDe, asuntoDeClave: asuntoDeClave, marcarLista: marcarLista, marcarTodo: marcarTodo, fuera: fuera, ajustarEnCurso: ajustarEnCurso, recorrer: recorrer
   };
