@@ -1,22 +1,26 @@
 # Reglas de negocio · Guías
 
 Cubre: el editor de la guía, «Solo si», la lista común de tareas e hitos, las fases y pasar los
-tipos al molde nuevo. Índice: `docs/REGLAS-NEGOCIO.md`. Lo sustituido: `HISTORIA.md`.
+tipos al molde nuevo. La tarea con su ayuda: `tareas-del-asunto.md`. Índice: `docs/REGLAS-NEGOCIO.md`. Lo sustituido: `HISTORIA.md`.
 
 ## Una guía por tipo
 
 - **Una guía por tipo de asunto, y nada más.** Las variantes van con «Solo si» en las tareas que cambian; si cambian más de la mitad, son dos tipos. Lo que hoy cuelga de los hitos no se muda: se escribe de nuevo, corto, cuando toque ese trámite (17-nov-2026, tema 692).
-- **Trabajar y diseñar, separados:** en un asunto sin hitos no hay casilla de llevar los cambios a la guía; «Cambiar la guía…» va en el menú «⋯» de la cabecera (17-nov-2026, tema 692).
+- **La guía se escribe en el propio asunto, con el interruptor «Guía»:** apagado, lo que se añade es de ese asunto («solo aquí») y nada cambia la guía; encendido, se ve la guía entera (las tareas de otros casos, en gris) y todo lo que se escribe es guía. Un tipo sin guía abre sus asuntos con el interruptor encendido; se apaga solo al salir. No hay casilla de llevar los cambios a la guía (11-dic-2026, tema 921).
+- **Lo escrito con «Guía» encendido vale para ese asunto y para los que nazcan después:** el asunto se pone al día en sus tareas sin hacer; los demás asuntos abiertos del tipo no cambian, tampoco con las tareas añadidas. Desde la pantalla grande de la guía sigue la regla de siempre («añadir no es cambiar») (11-dic-2026, tema 921).
+- **Las guías las monta quien usa la aplicación, a trozos, desde los casos reales;** Claude no las prepara. No hay «probar la guía» con casos inventados (11-dic-2026, tema 921).
+- **Todo lo configurable de una ayuda se contesta en la guía:** en el programa no queda fijo nada del centro (cargos, plantillas, tipos de documento, vías, datos, textos). Las preguntas de una ayuda son pocas y de respuesta cerrada; si una necesitara fórmulas o condiciones dentro, Claude tiene que decir que no (11-dic-2026, tema 921).
+- **Lo que varía igual en todos los trámites va dentro de una ayuda; lo que varía solo en ese trámite, en la guía con «Solo si»** (11-dic-2026, tema 921).
 - Un tipo sin guía nace sin ningún hito: «así obligamos a crear los correctos» (14-nov-2026, fila 660).
 - Mientras el molde nuevo no esté construido del todo, no se añade nada a hitos, fases ni hitos comunes. Lo nuevo se añade, no sustituye: Diego tiene que poder seguir trabajando igual (`docs/PLAN-2026-11.md`) (17-nov-2026).
 
 ## El editor
 
-- Hay **un solo editor de la guía** en toda la app: «Abrir en la guía» desde un asunto lleva a él, con la tarea abierta (25-oct-2026, tema 448).
+- **La guía se cambia en dos sitios:** en el asunto, con el interruptor «Guía», y en la pantalla grande del tipo (Ajustes y «⋯» › «Cambiar la guía…»), que sigue como está. «Abrir en la guía» desde un asunto con hitos lleva a su editor, con la tarea abierta (25-oct-2026, tema 448; 11-dic-2026, tema 921).
 - Hay **un solo editor de plantillas**: desde la guía se abre ese mismo («Ver y cambiar el texto») (25-oct-2026, tema 448).
 - **La guía se edita a toda la pantalla:** a la izquierda la lista entera, una línea por tarea, que se escribe con Intro y se ordena arrastrando; a la derecha la tarea elegida en grande. Sin botón de quitar en cada línea: se quita desde la derecha (24-nov-2026, fila 737).
 - Se quedan **las dos maneras de mandar un correo** desde una guía con hitos: la tarea «Comunicar» (a quien se elija, durante el hito) y el aviso «Al terminar este hito, avisar a quien lo pide» (a quien encargó el asunto, al marcar el hito hecho). No se juntan (25-oct-2026, tema 448).
-- En el editor, **«Ver la guía para»** tacha en gris las tareas que no saldrían en el caso elegido, y bajo el papel sale **su recorrido** (24-nov-2026, fila 737).
+- **El mapa de la guía se dibuja solo** y cambia al escribir: con «Guía» encendido sale a la derecha de la lista del asunto, con el camino de ese asunto resaltado, y también en la pantalla grande, donde sustituye a «Ver la guía para». Una columna para las tareas de «Siempre» y una por cada valor donde hay «Solo si»; con dos datos, columnas por el primero y la segunda condición dentro de la caja. Bajo el papel de una tarea sigue saliendo su recorrido (24-nov-2026, fila 737; 11-dic-2026, tema 921).
 - **«Cómo se hace» va dentro de la tarea:** texto libre y opcional, escrito en la guía bajo la frase; la ruta de Séneca y la norma van dentro. En el asunto sale plegado tras una marca junto a la frase. Una tarea añadida en el asunto no lo lleva: para eso está «Anotar» (17-nov-2026, fila 707).
 - **La guía dice a quién se espera después de una tarea** («Después se espera a»): al hacerla, la app la deja esperando sola con el día que propone; no se pone a mano en cada asunto. Una tarea sin papel o de un papel que enviamos queda esperando al hacerse y se da por hecha con «Ya ha llegado»; la de un papel que tiene que llegar espera al terminar la tarea de encima y acaba sola al llegar el documento (27-nov-2026, tema 694, fila 785).
 - Un plazo que era de un hito va **escrito en la frase de la tarea** («en 2 días hábiles»): el plazo sigue siendo del asunto (27-nov-2026, tema 694).
@@ -27,7 +31,9 @@ tipos al molde nuevo. Índice: `docs/REGLAS-NEGOCIO.md`. Lo sustituido: `HISTORI
 - Con el campo vacío salen todos en amarillo con «Falta: <campo>», como los textos condicionales; lo ya hecho no desaparece al cambiar el campo (10-nov-2026, idea 576).
 - Las guías con preguntas las pasa la app sola: cada pregunta a campo de lista y sus hitos con «Solo si»; en los asuntos abiertos el campo queda con la respuesta elegida (10-nov-2026, idea 576).
 - Los hitos y tareas que aún dividen el trámite según una respuesta se siguen llamando **«pregunta»** (25-oct-2026, tema 448).
-- **En el molde nuevo, «Solo si»** se escribe solo en la guía, nunca desde el asunto. Mira un dato de lista del asunto o la clase del tercero (la clase de tercero no da otra guía). Con el dato vacío salen en amarillo las tareas que dependen de él y el dato se rellena pulsando «Falta: …» ahí mismo. Las tareas que no salen no cuentan. Una tarea suelta que sobra en un asunto se borra en ese asunto (17-nov-2026, fila 701).
+- **En la lista de tareas, «Cuándo se hace»** se pone en cada tarea, con «Guía» encendido o en la pantalla grande. Mira un dato de lista del asunto, la clase del tercero, la enseñanza del alumno o **por qué vía llegó** (la clase de tercero no da otra guía). Con el dato vacío salen en amarillo las tareas que dependen de él y el dato se rellena pulsando «Falta: …» ahí mismo. Las tareas que no salen no cuentan. Una tarea suelta que sobra en un asunto se borra en ese asunto (17-nov-2026, fila 701; 11-dic-2026, tema 921).
+- **El dato de «Solo si» se busca escribiendo, nunca en un desplegable con todos:** sin escribir se ofrecen solo los datos del tipo y los tres de siempre; los demás del centro salen al escribir, y solo los que son lista cerrada de valores. Lo que no existe se crea ahí mismo, avisando de los parecidos (11-dic-2026, tema 921).
+- **La condición va en cada tarea, no en el rótulo:** la tarea escrita entre dos con la misma condición la hereda; la añadida al final nace en «Siempre» (11-dic-2026, tema 921).
 - **«Solo si» puede mirar la enseñanza del alumno** (E.S.O., Bachillerato, Formación Profesional), sacada de su unidad; la Diversificación cuenta como E.S.O. (27-nov-2026, tema 694, fila 781).
 
 ## La lista común de tareas e hitos (asuntos con hitos)
@@ -51,12 +57,9 @@ tipos al molde nuevo. Índice: `docs/REGLAS-NEGOCIO.md`. Lo sustituido: `HISTORI
 
 - **Los tipos se pasan al molde nuevo de una vez**, con un botón de un solo uso que enseña antes lo que cambia; los asuntos abiertos no cambian (27-nov-2026, tema 694).
 - **Pasan 54 tipos de una vez** con el botón de Herramientas (datos en `docs/787-DATOS.json`): 23 con guía escrita, IPASEN TUTOR LEGAL con la de IPASEN ALUMNADO y 30 con la guía vacía; «Certificado de desempeño de la función tutorial» se une con FUNCIÓN TUTORIAL. Los 14 tipos largos, uno a uno, después (27-nov-2026, tema 694, fila 787).
-- **Lo que se cambia en un asunto de lista de tareas se queda en ese asunto**, y la app lo apunta (tarea añadida, frase cambiada, tarea de la guía borrada, dato añadido, plantilla usada con «Otra plantilla…») con el asunto, quién y el día. Se repasa en el editor de la guía de su tipo, «Cambios hechos en los asuntos», con «Pasar a la guía» o «Dejarlo en su asunto»; Ajustes dice «N cambios por repasar»; nada en Inicio. En estos asuntos desaparecen «¿Dónde se guarda?» al añadir un dato y «Pasar al tipo». Los asuntos con hitos siguen con su casilla (30-nov-2026, tema 694, fila 824).
+- **Con «Guía» apagado, lo que se cambia en un asunto de lista de tareas se queda en ese asunto**, y la app lo apunta (tarea añadida, frase cambiada, tarea de la guía borrada, dato añadido, plantilla usada con «Otra plantilla…») con el asunto, quién y el día. Se repasa en el editor de la guía de su tipo, «Cambios hechos en los asuntos», con «Pasar a la guía» o «Dejarlo en su asunto»; Ajustes dice «N cambios por repasar»; nada en Inicio. En estos asuntos desaparecen «¿Dónde se guarda?» al añadir un dato y «Pasar al tipo». Los asuntos con hitos siguen con su casilla (30-nov-2026, tema 694, fila 824; 11-dic-2026, tema 921).
 
-## Guía propuesta por Claude
+## Encargos de Claude
 
-- **Francisco no cuenta el trámite:** pide «la guía de <tipo>» y Claude la prepara con lo que ya hay (guía vieja, plantillas, recorridos, normativa, guías parecidas); solo pregunta lo que no puede saber, una cosa cada vez y con un caso (4-dic-2026, tema 849).
-- **La propuesta se lee en la app, no en el chat:** sale en la tarjeta del tipo y en el editor de la guía, se ve como una guía y se pone o se descarta con un botón; lo pequeño se retoca en el editor y lo grande se le pide a Claude, que deja una propuesta nueva en lugar de la anterior. Al ponerla, el tipo con hitos pasa a lista de tareas y los asuntos abiertos no cambian (4-dic-2026, tema 849, fila 858).
-- **Antes de poner una guía de Claude se ve todo lo que hará:** cada tarea enseña sus pasos (generar con qué plantilla y quién firma, poner a la firma, registrar, enviar a quién, por qué vía y con qué correo), cada uno marcado «Ya está», «Lo pone esta propuesta», «Cambia» o «Falta»; con algo que falta no se puede poner. Debajo, «Todo lo que cambia»: lo que no está en esa lista no se hace. La propuesta puede traer plantillas (dar de alta las de la biblioteca, cambiar lo que adjunta un correo) (7-dic-2026, tema 889, fila 899).
-- **Claude revisa su propuesta en la demostración antes de avisar:** a Francisco solo le llega lo que Claude ya ha visto en pantalla (7-dic-2026, tema 889, fila 900).
+- **La ventana «Guía propuesta por Claude» se retira** (fila 926): las guías ya puestas con ella (COMPRA, EXPULSIÓN DEL CENTRO) siguen como están (11-dic-2026, tema 921).
 - **Encargos de Claude:** los cambios de ajustes ya decididos con Francisco (unir tipos, cambiar el adjunto de un correo, desactivar un tipo, poner un dato en un asunto) los deja preparados Claude y salen en Ajustes, «Preparado por Claude», con «Todo lo que cambia», «Hacerlo» y «Descartarlo»; nada en Inicio. Cada clase de encargo nueva es trabajo de programación (7-dic-2026, tema 889, fila 901).

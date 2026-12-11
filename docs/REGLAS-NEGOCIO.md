@@ -24,7 +24,7 @@ por su versión corta. Pasado el 3-ene-2027 esta nota no vale.
 
 | Zona | Fichero | Qué cubre |
 |---|---|---|
-| Guías | `docs/reglas-negocio/guias.md` | Editor de la guía, «Solo si», lista común de tareas e hitos, fases, pasar los tipos al molde nuevo, guía propuesta por Claude |
+| Guías | `docs/reglas-negocio/guias.md` | Editor de la guía, «Solo si», lista común de tareas e hitos, fases, pasar los tipos al molde nuevo, la guía escrita desde el asunto, el mapa |
 | Tareas del asunto | `docs/reglas-negocio/tareas-del-asunto.md` | Molde nuevo (lista de tareas), hitos y tareas de los asuntos con hitos, esperas, «hecho», «Por liquidar», acciones de las tareas |
 | Documentos y papeles | `docs/reglas-negocio/documentos.md` | Recorrido del papel, tipos de documento, subir, generar, firmados, registro de Séneca, borrar |
 | Plantillas y campos | `docs/reglas-negocio/plantillas-y-campos.md` | Plantillas, textos condicionales, lista de campos, persona del asunto, el Word en la app, masculino o femenino, cambiar datos del asunto |

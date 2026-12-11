@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pantalla de prueba 921 · La guía se escribe desde el asunto</title>
+<meta name="claude:search" content="Pantalla de prueba de un gestor de asuntos administrativos de un instituto, con datos inventados. Enseña un asunto como lista de tareas: cada tarea es una frase a la que se puede poner una ayuda de la aplicación y una condición «Solo si». Un interruptor «Guía» enseña la guía entera con un mapa que se dibuja solo. Maqueta, prototipo, diagrama de flujo de un trámite.">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--tx:#1c2430;--mut:#667085;--lin:#d5d9e0;--pri:#1f4e79;--pri2:#e6eef6;--ok:#1a7f4b;--okb:#e5f4ec;--am:#8a6100;--amb:#fff4d6;--rj:#b42318;--rjb:#fde8e6;--gr:#9aa3af}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--card:#1b212a;--tx:#e6e9ee;--mut:#9aa3af;--lin:#333c48;--pri:#8ab8e6;--pri2:#22303f;--ok:#6fd19a;--okb:#16301f;--am:#f0c35a;--amb:#3a2f10;--rj:#ff9a8f;--rjb:#3d1a17;--gr:#5b6470}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:var(--card);border:1px solid var(--lin);border-radius:6px;padding:4px 10px}
+button.p{background:var(--pri);color:var(--card);border-color:var(--pri)}input[type=text],select{background:var(--card);border:1px solid var(--lin);border-radius:6px;padding:4px 8px}
+.mut{color:var(--mut)}.pq{font-size:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.av{background:#7a4b00;color:#fff;padding:6px 14px;font-size:13px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.av button{background:transparent;color:#fff;border-color:#ffffff88}
+.cab{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px}
+.cab h1{font-size:18px;margin:0 6px 0 0}.pas{border:1px solid var(--lin);border-radius:999px;padding:1px 9px;font-size:12px}
+.cab .der{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}.cab .der button{opacity:.55}
+</style>
+<div class="av"><b>Pantalla de prueba · datos inventados · no guarda nada.</b> Solo se pinta lo que cambia: los botones de la cabecera y los bloques de la derecha no hacen nada aquí.
+<button id="bEj">Cargar el ejemplo completo</button><button id="bIni">Volver a empezar</button></div>
+<div class="cab"><button disabled>← Volver</button><span class="pas">CERT. MATRICULA</span><span class="pas">A26-0931</span><h1>Ortega Ruiz, Lucía 2100099</h1><button disabled>⋯</button>
+<div class="der"><button disabled>Generar documento ▾</button><button disabled>Enviar ▾</button><button disabled>📞</button><button disabled>Ruta</button><button disabled class="p">Cerrar el asunto</button></div></div>
+
+<style>
+.pan{margin:0 14px;background:var(--pri2);border:1px solid var(--lin);border-radius:8px;padding:8px 12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.int{display:flex;gap:8px;align-items:center;margin-left:auto;font-weight:600}
+.sw{width:42px;height:22px;border-radius:999px;background:var(--gr);border:0;position:relative;padding:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff}
+.sw.on{background:var(--ok)}.sw.on::after{left:22px}
+.nota{margin:6px 14px 0;font-size:13px}
+.dat{margin:8px 14px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+</style>
+<div class="pan"><span id="toca"></span><span class="mut" id="cuenta"></span>
+<span class="int">Guía <button class="sw" id="sw" aria-label="Guía"></button></span></div>
+<div class="nota mut" id="nota"></div>
+<div class="dat" id="dat"></div>
+
+<style>
+.cu{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;padding:10px 14px 30px}
+@media (max-width:900px){.cu{grid-template-columns:1fr}}
+.caja{background:var(--card);border:1px solid var(--lin);border-radius:8px;padding:10px}
+.t{display:flex;gap:8px;align-items:flex-start;padding:6px 6px;border-radius:6px;border-left:3px solid transparent}
+.t+.t{border-top:1px solid var(--lin)}.t.grp{border-left-color:var(--pri)}
+.t.sel{background:var(--pri2)}.t.no{opacity:.5}.t.duda{background:var(--amb)}
+.t .n{width:18px;text-align:right;color:var(--mut)}.t .cu2{flex:1;min-width:0}
+.t .fr{width:100%;border-color:transparent;background:transparent;padding:2px 4px;font-weight:500}.t .fr:focus{border-color:var(--lin);background:var(--card)}
+.t .frt{padding:2px 4px;font-weight:500}.t.he .frt,.t.he .fr{text-decoration:line-through;color:var(--mut)}
+.ch{display:inline-block;font-size:12px;border-radius:999px;padding:1px 9px;margin:3px 4px 0 0;border:1px solid var(--lin);background:var(--card)}
+button.ch{cursor:pointer}.ch.ay{background:var(--okb);border-color:var(--ok);color:var(--ok)}.ch.ss{background:var(--pri2)}
+.ch.fa{background:var(--rjb);border-color:var(--rj);color:var(--rj)}.ch.am{background:var(--amb);color:var(--am);border-color:var(--am)}
+.ch.doc{border:0;background:transparent;color:var(--pri);padding-left:0;font-weight:600}
+.acc{white-space:nowrap}.mini{padding:1px 6px;font-size:12px}
+.pl{margin:6px 0 4px 26px;border:1px solid var(--lin);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.pl h4{margin:0 0 4px;font-size:13px}.op{display:flex;gap:8px;align-items:flex-start;padding:3px 0}.op b{font-weight:600}
+.ays{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.ays button{text-align:left;padding:6px 8px}.ays small{display:block;color:var(--mut)}
+.add{display:flex;gap:6px;margin-top:8px}.add input{flex:1}
+.blo{padding:8px 10px;border:1px solid var(--lin);border-radius:8px;background:var(--card);margin-bottom:8px;color:var(--mut)}
+</style>
+<div class="cu"><div class="caja"><div id="lista"></div>
+<div class="add"><input type="text" id="nueva" placeholder="+ Añadir tarea: escribe la frase y pulsa Intro"><button id="bAdd">Añadir</button></div>
+<div class="mut pq" id="pie" style="margin-top:6px"></div></div>
+
+<style>
+.mp{display:flex;flex-direction:column;align-items:stretch;gap:0}
+.bx{border:1.5px solid var(--pri);border-radius:8px;padding:6px 8px;background:var(--card);cursor:pointer;margin:0 auto;width:min(100%,340px);text-align:left}
+.ram .bx{width:100%}.bx small{display:block;color:var(--mut)}
+.bx.sinay{border-style:dashed}.bx.no{border-color:var(--gr);opacity:.55}.bx.duda{background:var(--amb)}.bx.si{box-shadow:0 0 0 2px var(--pri2)}
+.bx.he{background:var(--okb);border-color:var(--ok)}.bx.sel{outline:3px solid var(--am)}
+.con{width:2px;height:14px;background:var(--gr);margin:0 auto}
+.ram{display:grid;gap:6px 10px;border:1px dashed var(--gr);border-radius:8px;padding:6px 8px}
+.ramt{text-align:center;font-size:12px;color:var(--mut)}.ramv{text-align:center;font-weight:600;font-size:13px}
+.ley{font-size:12px;color:var(--mut);margin-top:10px}
+</style>
+<div id="der"></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CADA='Se elige en cada asunto';
+const DOCS=['SOLICITUD','CERTIFICADO','JUSTIFICANTE DE ENTREGA','COMUNICACION','AUTORIZACION'];
+const AY=[
+{k:'recibir',n:'Recibir un documento',d:'La tarea espera un papel que llega y se marca sola al guardarlo en el asunto.',q:['doc'],b:'Añadir el que ha llegado'},
+{k:'generar',n:'Generar un documento con una plantilla',d:'La tarea ofrece «Generar» con la plantilla y se marca al crearlo.',q:['doc','plantilla'],b:'Generar'},
+{k:'fuera',n:'Añadir un documento hecho fuera',d:'Para lo que sale de Séneca o escribe otra persona. Se marca al añadirlo.',q:['doc'],b:'Añadir uno ya hecho'},
+{k:'firma',n:'Poner a la firma',d:'El asunto queda esperando y la tarea se marca cuando vuelve firmado.',q:['doc','quien'],b:'Poner a la firma'},
+{k:'registrar',n:'Registrar en Séneca',d:'Manda el asiento al robot de Séneca y se marca al llegar el sellado.',q:['doc','sentido'],b:'Registrar'},
+{k:'enviar',n:'Enviar',d:'Prepara el envío del documento y lo apunta en el Registro del asunto.',q:['doc','aquien','via','espera'],b:'Enviar'},
+{k:'llamar',n:'Llamar por teléfono',d:'Abre «Apuntar llamada» y se marca al apuntarla.',q:['aquien','espera'],b:'Apuntar la llamada'},
+{k:'copiar',n:'Copiar a otra carpeta',d:'Copia el documento registrado a una carpeta de fuera del asunto.',q:['doc'],b:'Copiar'}];
+const PR={
+doc:{t:{recibir:'¿Qué documento llega?',generar:'¿Qué documento se genera?',fuera:'¿Qué documento se añade?',_:'¿De qué documento? (el de ese tipo que haya en el asunto)'},f:'qué documento'},
+plantilla:{t:'¿Con qué plantilla?',f:'la plantilla',o:[['Certificado de matrícula','El botón «Generar» usa siempre esta plantilla.'],['Matrícula con horario','El botón «Generar» usa siempre esta plantilla.'],[CADA,'Al generar, la aplicación enseña las plantillas del tipo y eliges una.']]},
+quien:{t:'¿Quién lo firma?',f:'quién firma',o:[['Dirección','Se espera y se reclama a Dirección; basta una firma.'],['Secretaría','Se espera y se reclama a Secretaría; basta una firma.'],['Secretaría con visto bueno de Dirección','Hacen falta dos firmas; la tarea se marca al llegar la segunda.'],['Jefatura de Estudios','Se espera y se reclama a Jefatura; basta una firma.'],[CADA,'Al pulsar «Poner a la firma», la aplicación pregunta quién.']]},
+sentido:{t:'¿En qué libro?',f:'entrada o salida',o:[['Entrada','El sello va arriba a la derecha; el robot abre el registro de entrada.'],['Salida','El sello va arriba a la izquierda; el robot abre el registro de salida.']]},
+aquien:{t:'¿A quién?',f:'a quién',o:[['Quien lo pide','Usa el contacto apuntado en «Lo pide» del asunto.'],['La familia','Usa los tutores legales del alumno.'],['El tutor o tutora del grupo','Usa el tutor que da el Centro de datos.'],[CADA,'La aplicación lo pregunta al pulsar el botón.']]},
+via:{t:'¿Por dónde?',f:'por dónde',o:[['Correo electrónico','La aplicación prepara el correo con el PDF y apunta el envío sola.'],['iPasen','Se envía en Séneca y aquí se pulsa «Marcar enviado».'],['En mano','Se entrega y aquí se pulsa «Marcar enviado».'],[CADA,'La aplicación pregunta la vía al pulsar «Enviar».']]},
+espera:{t:'¿Después se espera respuesta?',f:'si se espera respuesta',o:[['No','La tarea queda hecha y el asunto sigue.'],['Sí','El asunto pasa a «En espera» con un día para reclamar.']]}};
+let S;
+function inicio(){S={guia:true,id:6,tareas:['Solicitud','Emisión del certificado','Firma del certificado','Registro de salida del documento','Envío del documento'].map((x,i)=>({id:i+1,texto:x,ayuda:null,soloSi:null,soloAqui:false,hecha:false})),datos:[],val:{},ab:null,sel:null,pre:null,nd:false};pinta();}
+function ejemplo(){const a=(tipo,o)=>Object.assign({tipo},o);S={guia:true,id:8,datos:[{nombre:'Qué certificado pide',valores:['Normal','Con horario']}],val:{'Qué certificado pide':'Normal'},ab:null,sel:null,pre:null,nd:false,tareas:[
+{id:1,texto:'Solicitud',ayuda:a('llamar',{aquien:'Quien lo pide',espera:'No'}),soloSi:null},
+{id:2,texto:'Emisión del certificado en Séneca',ayuda:a('fuera',{doc:'CERTIFICADO'}),soloSi:{dato:'Qué certificado pide',valores:['Normal']}},
+{id:3,texto:'Firma de Dirección en Séneca',ayuda:a('firma',{doc:'CERTIFICADO',quien:'Dirección'}),soloSi:{dato:'Qué certificado pide',valores:['Normal']}},
+{id:4,texto:'Emisión del certificado con horario',ayuda:a('generar',{doc:'CERTIFICADO',plantilla:'Matrícula con horario'}),soloSi:{dato:'Qué certificado pide',valores:['Con horario']}},
+{id:5,texto:'Firma de Secretaría con visto bueno de Dirección',ayuda:a('firma',{doc:'CERTIFICADO',quien:'Secretaría con visto bueno de Dirección'}),soloSi:{dato:'Qué certificado pide',valores:['Con horario']}},
+{id:6,texto:'Registro de salida',ayuda:a('registrar',{doc:'CERTIFICADO',sentido:'Salida'}),soloSi:null},
+{id:7,texto:'Envío del documento',ayuda:a('enviar',{doc:'CERTIFICADO',aquien:'Quien lo pide',via:CADA,espera:'No'}),soloSi:null}].map(t=>Object.assign({soloAqui:false,hecha:false},t))};pinta();}
+const def=k=>AY.find(a=>a.k===k);
+const tarea=id=>S.tareas.find(t=>t.id===id);
+const dato=n=>S.datos.find(d=>d.nombre===n);
+function aplica(t){if(!t.soloSi||!t.soloSi.dato)return true;const v=S.val[t.soloSi.dato];if(!v)return 'falta';return t.soloSi.valores.includes(v);}
+function falta(t){if(!t.ayuda)return null;const d=def(t.ayuda.tipo);for(const q of d.q)if(!t.ayuda[q])return PR[q].f;return null;}
+function resumen(a){const d=def(a.tipo);const p=[d.n];['doc','plantilla','quien','sentido','aquien','via'].forEach(q=>{if(d.q.includes(q)&&a[q])p.push(a[q]===CADA?'se elige en cada asunto':a[q]);});if(a.espera==='Sí')p.push('después se espera');return p.join(' · ');}
+function textoSolo(t){if(t.soloSi&&!t.soloSi.dato)return 'Solo si… (elige el dato)';return t.soloSi?'Solo si '+t.soloSi.dato+': '+(t.soloSi.valores.join(' o ')||'(sin valores)'):'Siempre';}
+function visibles(){return S.tareas.filter(t=>S.guia?true:aplica(t)!==false);}
+
+function pinta(){
+ const vis=visibles(), mias=S.tareas.filter(t=>aplica(t)!==false), hechas=mias.filter(t=>t.hecha).length, prox=mias.find(t=>!t.hecha);
+ $('#toca').innerHTML=mias.length?(prox?'<b>Ahora toca:</b> '+esc(prox.texto)+'. Le toca a Administración.':'<b>Listo para cerrar.</b> Todas las tareas están hechas.'):'Este asunto no tiene tareas todavía.';
+ $('#cuenta').textContent=hechas+' de '+mias.length+' tareas hechas';
+ $('#sw').className='sw'+(S.guia?' on':'');
+ $('#nota').textContent=S.guia?'Guía encendida: ves la guía entera de CERT. MATRICULA y lo que escribas vale para este asunto y para los que nazcan después. Las tareas de otros casos salen en gris.':'Guía apagada: ves solo las tareas de este asunto. Lo que añadas se queda en este asunto («solo aquí»).';
+ $('#dat').innerHTML=S.datos.length?'<b>Datos del asunto:</b> '+S.datos.map((d,i)=>esc(d.nombre)+' <select data-val="'+i+'"><option value="">(sin rellenar)</option>'+d.valores.map(v=>'<option'+(S.val[d.nombre]===v?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select>').join(' '):'';
+ let h='',n=0,prevDoc=null;
+ vis.forEach(t=>{n++;const ap=aplica(t),f=falta(t),doc=t.ayuda&&t.ayuda.doc||null;const grp=doc&&doc===prevDoc;const ini=doc&&!grp;prevDoc=doc;
+  const sigDoc=(()=>{const i=vis.indexOf(t);const s=vis[i+1];return s&&s.ayuda&&s.ayuda.doc===doc&&doc;})();
+  h+='<div class="t'+(ap===false?' no':'')+(ap==='falta'?' duda':'')+(t.hecha?' he':'')+(S.sel===t.id?' sel':'')+((grp||sigDoc)?' grp':'')+'" id="t'+t.id+'">';
+  h+='<input type="checkbox" data-mar="'+t.id+'"'+(t.hecha?' checked':'')+(ap===false?' disabled':'')+'><span class="n">'+n+'</span><div class="cu2">';
+  if(ini&&sigDoc)h+='<span class="ch doc">📄 '+esc(doc)+'</span><br>';
+  h+=(S.guia&&!t.soloAqui)?'<input type="text" class="fr" data-fr="'+t.id+'" value="'+esc(t.texto)+'">':'<div class="frt">'+esc(t.texto)+'</div>';
+  if(t.ayuda)h+=(S.guia?'<button class="ch ay" data-ab="ayuda" data-id="'+t.id+'">':'<span class="ch ay">')+esc(resumen(t.ayuda))+(S.guia?'</button>':'</span>');
+  else if(S.guia&&!t.soloAqui)h+='<button class="ch" data-ab="ayuda" data-id="'+t.id+'">+ Ayuda</button>';
+  if(S.guia&&!t.soloAqui)h+='<button class="ch ss" data-ab="cuando" data-id="'+t.id+'">'+esc(textoSolo(t))+'</button>';
+  else if(t.soloSi)h+='<span class="ch ss">'+esc(textoSolo(t))+'</span>';
+  if(t.soloAqui)h+='<span class="ch">solo aquí</span>';
+  if(f)h+='<span class="ch fa">Falta: '+esc(f)+'</span>';
+  if(ap==='falta')h+='<span class="ch am">Falta: '+esc(t.soloSi.dato)+' (rellénalo arriba)</span>';
+  if(t.hecha&&t.nota)h+='<span class="ch">'+esc(t.nota)+'</span>';
+  if(S.pre&&S.pre.id===t.id){const p=PR[S.pre.q];h+='<div class="pl"><h4>'+esc(typeof p.t==='string'?p.t:p.t._)+'</h4>'+p.o.filter(o=>o[0]!==CADA).map(o=>'<button class="mini" data-resp="'+esc(o[0])+'">'+esc(o[0])+'</button> ').join('')+'</div>';}
+  if(S.ab&&S.ab.id===t.id)h+=S.ab.panel==='ayuda'?panelAyuda(t):panelCuando(t);
+  h+='</div><div class="acc">';
+  if(t.ayuda&&!t.hecha&&ap!==false&&!f)h+='<button class="mini p" data-hacer="'+t.id+'">'+esc(def(t.ayuda.tipo).b)+'</button> ';
+  if(S.guia&&!t.soloAqui)h+='<button class="mini" data-sube="'+t.id+'" title="Subir">↑</button><button class="mini" data-baja="'+t.id+'" title="Bajar">↓</button> ';
+  if(S.guia||t.soloAqui)h+='<button class="mini" data-borra="'+t.id+'" title="Quitar">✕</button>';
+  h+='</div></div>';});
+ $('#lista').innerHTML=h||'<div class="mut">Sin tareas. Escribe la primera abajo.</div>';
+ $('#pie').textContent=S.guia?'Con la guía encendida, la tarea nueva va a la guía y nace en «Siempre».':'Con la guía apagada, la tarea nueva es solo de este asunto.';
+ $('#der').innerHTML=S.guia?'<div class="caja"><b>Mapa de la guía de CERT. MATRICULA</b><div class="mut pq">Se dibuja solo con lo que hay a la izquierda. Pulsa una caja para ir a su tarea.</div><div class="mp" style="margin-top:8px">'+mapa()+'</div><div class="ley">Borde continuo: tarea con ayuda. Borde de rayas: solo texto, se marca a mano. En gris: no le toca a este asunto. En verde: hecha.</div></div>':['📋 Datos','👥 Personas y entidades relacionadas','📁 Documentos de la carpeta','📝 Registro','🗂️ Otros asuntos de este tercero'].map(x=>'<div class="blo">▸ '+x+' <span class="pq">(como hoy)</span></div>').join('');
+}
+function panelAyuda(t){
+ if(!t.ayuda)return '<div class="pl"><h4>¿Qué ayuda le pones a esta tarea?</h4><div class="ays">'+AY.map(a=>'<button data-pon="'+a.k+'"><b>'+esc(a.n)+'</b><small>'+esc(a.d)+'</small></button>').join('')+'<button data-noesta="1"><b>No encuentro lo que necesito</b><small>Avisa por «Soporte» con la frase de la tarea, para programar esa ayuda.</small></button></div>'+(S.ab.noesta?'<p class="mut">En la aplicación, aquí se enviaría el aviso «Falta una ayuda para: '+esc(t.texto)+' (CERT. MATRICULA)». En esta prueba no se envía nada.</p>':'')+'<p><button data-cierra="1">Cerrar</button></p></div>';
+ const d=def(t.ayuda.tipo);let h='<div class="pl"><h4>'+esc(d.n)+'</h4><div class="mut pq">'+esc(d.d)+'</div>';
+ d.q.forEach(q=>{const p=PR[q];const tit=typeof p.t==='string'?p.t:(p.t[t.ayuda.tipo]||p.t._);h+='<h4 style="margin-top:8px">'+esc(tit)+'</h4>';
+  if(q==='doc')h+='<input type="text" list="dl" data-doc="1" value="'+esc(t.ayuda.doc||'')+'" placeholder="Escribe para buscar el tipo de documento"><datalist id="dl">'+DOCS.map(x=>'<option value="'+x+'">').join('')+'</datalist>';
+  else p.o.forEach(o=>{h+='<label class="op"><input type="radio" name="q_'+q+'" data-q="'+q+'" value="'+esc(o[0])+'"'+(t.ayuda[q]===o[0]?' checked':'')+'><span><b>'+esc(o[0])+'</b> <span class="mut">— '+esc(o[1])+'</span></span></label>';});});
+ return h+'<p><button data-cierra="1" class="p">Hecho</button> <button data-quita="1">Quitar la ayuda</button></p></div>';}
+const FIJOS=[{nombre:'Por qué vía',valores:['Teléfono','En persona','Correo electrónico','Ventanilla electrónica']},{nombre:'Clase del tercero',valores:['Alumnado','Tutores legales','Personal','Empresas']},{nombre:'Enseñanza del alumno',valores:['E.S.O.','Bachillerato']}];
+const CENTRO=[{nombre:'Motivo de la baja',valores:['Traslado','Cambio de centro','A petición']},{nombre:'Cómo la quiere',valores:['En persona','Por correo','Por iPasen']},{nombre:'La factura',valores:['Llega en PDF','Llega en papel']},{nombre:'Pedido nuestro',valores:['Sí','No']},{nombre:'Tipo de ausencia',valores:['Enfermedad','Deber inexcusable','Otra']},{nombre:'Motivo de la expulsión',valores:['Conducta contraria','Conducta grave']}];
+function sugHTML(q){q=(q||'').trim().toLowerCase();const f=l=>l.filter(d=>!q||d.nombre.toLowerCase().includes(q));
+ const g=(tit,l)=>l.length?'<div class="mut pq" style="margin-top:6px">'+tit+'</div>'+l.map(d=>'<button class="mini" data-eld="'+esc(d.nombre)+'" style="margin:2px 4px 0 0">'+esc(d.nombre)+' <span class="mut">('+esc(d.valores.join(', '))+')</span></button>').join(''):'';
+ const deTipo=f(S.datos),fij=f(FIJOS.filter(d=>!dato(d.nombre))),cen=q?f(CENTRO.filter(d=>!dato(d.nombre))):[];
+ let h=g('De este tipo de asunto',deTipo)+g('Siempre disponibles',fij)+g('Otros datos de lista del centro',cen);
+ if(!q)h+='<div class="mut pq" style="margin-top:6px">Los demás datos del centro salen al escribir.</div>';
+ const todos=S.datos.concat(FIJOS,CENTRO);if(q&&!todos.some(d=>d.nombre.toLowerCase()===q))h+='<div style="margin-top:8px"><button class="mini" data-nuevo="1">+ Crear el dato «'+esc($('#bus')?$('#bus').value.trim():q)+'»</button>'+((deTipo.length+fij.length+cen.length)?' <span class="mut pq">Mira antes si alguno de los de arriba ya sirve.</span>':'')+'</div>';
+ return h;}
+function panelCuando(t){
+ let h='<div class="pl"><h4>¿Cuándo se hace esta tarea?</h4><label class="op"><input type="radio" name="cu" data-cu="siempre"'+(!t.soloSi?' checked':'')+'><span><b>Siempre</b> <span class="mut">— sale en todos los asuntos de este tipo.</span></span></label><label class="op"><input type="radio" name="cu" data-cu="solo"'+(t.soloSi?' checked':'')+'><span><b>Solo si…</b> <span class="mut">— sale solo cuando un dato del asunto vale lo que marques; con el dato sin rellenar sale en amarillo.</span></span></label>';
+ if(t.soloSi){h+='<div style="margin:6px 0 0 22px">';
+  if(S.nd)h+='Valores de «<b>'+esc(S.nd)+'</b>», separados por comas: <input type="text" id="ndv" style="width:260px"> <button data-crea="1">Crear</button> <button data-cambia="1">Cancelar</button>';
+  else if(t.soloSi.dato){const d=dato(t.soloSi.dato);h+='Dato: <b>'+esc(t.soloSi.dato)+'</b> <button class="mini" data-cambia="1">Cambiar</button><div style="margin-top:6px">Vale: '+d.valores.map(v=>'<label style="margin-right:12px"><input type="checkbox" data-sv="'+esc(v)+'"'+(t.soloSi.valores.includes(v)?' checked':'')+'> '+esc(v)+'</label>').join('')+'</div>';}
+  else h+='<input type="text" id="bus" placeholder="Escribe para buscar el dato (por ejemplo: vía, baja, factura)" style="width:min(100%,420px)"><div id="sug">'+sugHTML('')+'</div>';
+  h+='</div>';}
+ return h+'<p><button data-cierra="1" class="p">Hecho</button></p></div>';}
+function caja(t){const ap=aplica(t);return '<div class="bx'+(t.ayuda?'':' sinay')+(ap===false?' no':ap==='falta'?' duda':' si')+(t.hecha?' he':'')+(S.sel===t.id?' sel':'')+'" data-ir="'+t.id+'" style="STY">'+(t.hecha?'✓ ':'')+esc(t.texto)+'<small>'+(t.ayuda?esc(resumen(t.ayuda)):'solo texto')+'</small></div>';}
+function mapa(){const ts=S.tareas.filter(t=>!t.soloAqui);if(!ts.length)return '<div class="mut">La guía está vacía.</div>';let h='',i=0,pri=true;
+ while(i<ts.length){if(!pri)h+='<div class="con"></div>';pri=false;const t=ts[i];
+  if(!t.soloSi||!dato(t.soloSi.dato)){h+=caja(t).replace('STY','');i++;continue;}
+  const dn=t.soloSi.dato,vals=dato(dn).valores,run=[];while(i<ts.length&&ts[i].soloSi&&ts[i].soloSi.dato===dn){run.push(ts[i]);i++;}
+  const lib=vals.map(()=>3);h+='<div class="ram" style="grid-template-columns:repeat('+vals.length+',minmax(0,1fr))"><div class="ramt" style="grid-column:1/-1;grid-row:1">'+esc(dn)+'</div>'+vals.map((v,k)=>'<div class="ramv" style="grid-column:'+(k+1)+';grid-row:2">'+esc(v)+'</div>').join('');
+  run.forEach(r=>{let idx=vals.map((v,k)=>r.soloSi.valores.includes(v)?k:-1).filter(k=>k>=0);if(!idx.length)idx=vals.map((v,k)=>k);
+   let seg=[],a=idx[0],b=idx[0];for(let k=1;k<idx.length;k++){if(idx[k]===b+1)b=idx[k];else{seg.push([a,b]);a=b=idx[k];}}seg.push([a,b]);
+   seg.forEach(([a,b])=>{let row=3;for(let k=a;k<=b;k++)row=Math.max(row,lib[k]);for(let k=a;k<=b;k++)lib[k]=row+1;h+=caja(r).replace('STY','grid-column:'+(a+1)+'/'+(b+2)+';grid-row:'+row);});});
+  h+='</div>';}
+ return h;}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-ir]');if(!b)return;const d=b.dataset;
+ if(b.id==='sw'){S.guia=!S.guia;S.ab=null;S.pre=null;}
+ else if(b.id==='bEj'){ejemplo();return;}else if(b.id==='bIni'){inicio();return;}
+ else if(b.id==='bAdd'){anade();return;}
+ else if(d.ab){const id=+d.id;S.ab=(S.ab&&S.ab.id===id&&S.ab.panel===d.ab)?null:{id,panel:d.ab};S.sel=id;S.nd=false;}
+ else if(d.pon){tarea(S.ab.id).ayuda={tipo:d.pon};}
+ else if(d.noesta){S.ab.noesta=true;}
+ else if(d.cierra){S.ab=null;S.nd=false;}
+ else if(d.quita){tarea(S.ab.id).ayuda=null;}
+ else if(d.crea){const v=$('#ndv').value.split(',').map(x=>x.trim()).filter(Boolean);if(v.length<2){$('#ndv').placeholder='Pon al menos dos valores';return;}S.datos.push({nombre:S.nd,valores:v});tarea(S.ab.id).soloSi={dato:S.nd,valores:[]};S.nd=false;}
+ else if(d.eld){const n=d.eld;if(!dato(n)){const x=FIJOS.concat(CENTRO).find(z=>z.nombre===n);S.datos.push({nombre:x.nombre,valores:x.valores.slice()});}tarea(S.ab.id).soloSi={dato:n,valores:[]};}
+ else if(d.nuevo){S.nd=$('#bus').value.trim();}
+ else if(d.cambia){S.nd=false;tarea(S.ab.id).soloSi={dato:'',valores:[]};}
+ else if(d.hacer){const t=tarea(+d.hacer),q=def(t.ayuda.tipo).q.find(q=>t.ayuda[q]===CADA);if(q){S.pre={id:t.id,q};}else{t.hecha=true;t.nota='hecha con la aplicación';}}
+ else if(d.resp){const t=tarea(S.pre.id);t.hecha=true;t.nota='hecha con la aplicación · '+d.resp;S.pre=null;}
+ else if(d.sube||d.baja){const id=+(d.sube||d.baja),i=S.tareas.findIndex(t=>t.id===id),j=i+(d.sube?-1:1);if(j>=0&&j<S.tareas.length){const x=S.tareas[i];S.tareas[i]=S.tareas[j];S.tareas[j]=x;}}
+ else if(d.borra){S.tareas=S.tareas.filter(t=>t.id!==+d.borra);if(S.ab&&S.ab.id===+d.borra)S.ab=null;}
+ else if(d.ir){S.sel=+d.ir;pinta();const el=$('#t'+d.ir);if(el)el.scrollIntoView({block:'nearest'});return;}
+ else return;
+ pinta();});
+document.addEventListener('change',e=>{const x=e.target,d=x.dataset;
+ if(d.mar){const t=tarea(+d.mar);t.hecha=x.checked;t.nota=x.checked?'marcada a mano':'';}
+ else if(d.fr){tarea(+d.fr).texto=x.value.trim()||'(sin frase)';}
+ else if(d.val!==undefined){S.val[S.datos[+d.val].nombre]=x.value;}
+ else if(d.doc){tarea(S.ab.id).ayuda.doc=x.value.trim().toUpperCase();}
+ else if(d.q){tarea(S.ab.id).ayuda[d.q]=x.value;}
+ else if(d.cu){const t=tarea(S.ab.id);if(d.cu==='siempre'){t.soloSi=null;S.nd=false;}else if(!t.soloSi){t.soloSi={dato:'',valores:[]};}}
+ else if(d.sd){const t=tarea(S.ab.id);if(x.value==='__n'){S.nd=true;}else{S.nd=false;t.soloSi={dato:x.value,valores:[]};}}
+ else if(d.sv){const t=tarea(S.ab.id);const s=new Set(t.soloSi.valores);x.checked?s.add(d.sv):s.delete(d.sv);t.soloSi.valores=dato(t.soloSi.dato).valores.filter(v=>s.has(v));}
+ else return;
+ pinta();});
+function anade(){const i=$('#nueva'),v=i.value.trim();if(!v)return;S.tareas.push({id:S.id++,texto:v,ayuda:null,soloSi:null,soloAqui:!S.guia,hecha:false});i.value='';pinta();$('#nueva').focus();}
+document.addEventListener('input',e=>{if(e.target.id==='bus')$('#sug').innerHTML=sugHTML(e.target.value);});
+$('#nueva').addEventListener('keydown',e=>{if(e.key==='Enter')anade();});
+inicio();
+</script>
+</body>
+</html>
