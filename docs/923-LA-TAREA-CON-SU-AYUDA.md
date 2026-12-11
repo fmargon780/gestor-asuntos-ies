@@ -11,10 +11,10 @@ Eligió «1» a que firma, registro y envío se decidan en la guía.
 (Todo lo que dijo, en `docs/921-LA-GUIA-DESDE-EL-ASUNTO.md`.)
 
 ## Lo que entendió Claude (acordado con Francisco el 11-dic-2026)
-- Con «Guía» encendido (fila 922), cada tarea de la guía sin ayuda lleva bajo la frase el botón **«+ Ayuda»**. Al pulsarlo se abre, debajo de la tarea y sin ventana, «¿Qué ayuda le pones a esta tarea?», con todas las ayudas a la vista, cada una con su nombre y una línea de lo que hace: Recibir un documento · Generar un documento con una plantilla · Añadir un documento hecho fuera · Poner a la firma · Registrar en Séneca · Enviar · Llamar por teléfono · Copiar a otra carpeta. La última es «No encuentro lo que necesito».
+- Con «Guía» encendido (fila 922), cada tarea de la guía sin ayuda lleva bajo la frase el botón **«+ Ayuda»**. Al pulsarlo se abre, debajo de la tarea y sin ventana, «¿Qué ayuda le pones a esta tarea?», con todas las ayudas a la vista, cada una con su nombre y una línea de lo que hace: Recibir un documento · Generar un documento con una plantilla · Añadir documento · Poner a la firma · Registrar · Enviar · Llamar · Copiar a otra carpeta. La última es «No encuentro lo que necesito».
 - Elegida la ayuda, salen sus preguntas, **cada una con todas sus respuestas a la vista** y, junto a cada respuesta, una línea de lo que provocará en el asunto (los textos, los de la pantalla de prueba). Las preguntas: recibir, generar y añadir, «¿Qué documento?» (el tipo de documento, en casilla que se busca escribiendo); generar, además, «¿Con qué plantilla?» (las del tipo de asunto para ese documento); firmar, registrar, enviar y copiar, «¿De qué documento?» (el de ese tipo que haya en el asunto); firmar, «¿Quién lo firma?» (los cargos de siempre); registrar, «¿En qué libro?» (Entrada o Salida); enviar y llamar, «¿A quién?»; enviar, «¿Por dónde?»; enviar y llamar, «¿Después se espera respuesta?» (No o Sí).
 - Donde tiene sentido (plantilla, quién firma, a quién, por dónde) la última respuesta es **«Se elige en cada asunto»**: la guía no lo fija y, al pulsar el botón de la tarea en un asunto, la aplicación lo pregunta ahí mismo, en una línea bajo la tarea.
-- Debajo, «Hecho» y «Quitar la ayuda». La tarea con ayuda enseña bajo la frase su resumen («Registrar en Séneca · CERTIFICADO · Salida»); pulsarlo, con «Guía» encendido, vuelve a abrir sus preguntas.
+- Debajo, «Hecho» y «Quitar la ayuda». La tarea con ayuda enseña bajo la frase su resumen («Registrar · CERTIFICADO · Salida»); pulsarlo, con «Guía» encendido, vuelve a abrir sus preguntas.
 - **En el asunto** (con «Guía» apagado o encendido), una tarea con ayuda que le toca y está sin hacer ofrece a su derecha el botón de su ayuda («Generar», «Añadir uno ya hecho», «Poner a la firma», «Registrar», «Enviar», «Apuntar la llamada», «Copiar», «Añadir el que ha llegado»), que hace lo mismo que ya hace hoy esa acción en la aplicación.
 - **Se marca sola** cuando ocurre lo que espera, venga por donde venga: el documento de ese tipo entra en el asunto (también con «Generar documento ▾» de la cabecera, la bandeja o la carpeta), vuelve firmado con las firmas que hacen falta, llega su registro, sale el correo o se pulsa «Marcar enviado», se apunta la llamada. La casilla sigue ahí: se puede marcar y desmarcar a mano.
 - Con «¿Después se espera respuesta? Sí», al hacerse la tarea queda «Esperando a…» como hoy con «Después se espera a».
@@ -30,7 +30,7 @@ Eligió «1» a que firma, registro y envío se decidan en la guía.
 
 ## Casos
 - Casos 2, 3, 5 y 6 del tema.
-- Las cinco tareas de Francisco con sus ayudas: Solicitud (Llamar por teléfono), Emisión (Añadir un documento hecho fuera · CERTIFICADO), Firma (Poner a la firma · CERTIFICADO · Dirección), Registro (Registrar en Séneca · CERTIFICADO · Salida), Envío (Enviar · CERTIFICADO · Quien lo pide · se elige en cada asunto).
+- Las cinco tareas de Francisco con sus ayudas: Solicitud (Llamar), Emisión (Añadir documento · CERTIFICADO), Firma (Poner a la firma · CERTIFICADO · Dirección), Registro (Registrar · CERTIFICADO · Salida), Envío (Enviar · CERTIFICADO · Quien lo pide · se elige en cada asunto).
 - SOLICITUD-RESOLUCIÓN: el mismo documento se registra de entrada y de salida; dos tareas «Registrar», cada una con su libro, y cada una se marca con su registro.
 
 ## Qué NO se hace en esta tarea
@@ -65,8 +65,8 @@ Eligió «1» a que firma, registro y envío se decidan en la guía.
 - Qué hace la app que este texto no pide.
 
 ## Qué mirar al terminar
-- En un asunto de CERT. MATRICULA, poner a «Emisión del certificado» la ayuda «Añadir un documento hecho fuera» y añadir un certificado.
-- Poner «Registrar en Séneca · Salida» a la tarea de registro y registrar con el robot.
+- En un asunto de CERT. MATRICULA, poner a «Emisión del certificado» la ayuda «Añadir documento» y añadir un certificado.
+- Poner «Registrar · Salida» a la tarea de registro y registrar con el robot.
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)

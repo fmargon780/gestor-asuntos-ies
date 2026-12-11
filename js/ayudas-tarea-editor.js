@@ -69,7 +69,7 @@ var AyudasTareaEditor = (function () {
   function panelHTML(a, t) {
     var ay = t.ayuda, d = ay && AyudasTarea.de(ay.tipo);
     if (!d) return '<div class="ay-panel" data-ay-guia="' + esc(t.id) + '">' + listaHTML() +
-      (avisados[t.id] ? '<p class="suave ay-aviso">He avisado por «Soporte»: «Falta una ayuda para: ' + esc(t.texto) + ' (' + esc(tipoDe(a)) + ')».</p>' : '') +
+      (avisados[t.id] ? '<p class="suave ay-aviso">Lo que has pedido: «Falta una ayuda para: ' + esc(t.texto) + ' (' + esc(tipoDe(a)) + ')».</p>' : '') +
       '<p><button type="button" class="boton boton-chico" data-ay-cerrar="1">Cerrar</button></p></div>';
     return '<div class="ay-panel" data-ay-guia="' + esc(t.id) + '"><h4>' + esc(d.nombre) + '</h4><p class="suave">' + esc(d.linea) + '</p>' +
       d.preguntas.map(function (q) { return preguntaHTML(t.id, q, ay, a); }).join('') +
@@ -89,6 +89,7 @@ var AyudasTareaEditor = (function () {
       if (d.preguntas.indexOf('doc') !== -1) {
         for (var j = k - 1; j >= 0; j--) { var otra = guion[j].ayuda; if (otra && otra.doc) { ay.doc = otra.doc; break; } }
       }
+      AyudasTarea.sellar(a, ay);
       guion[k].ayuda = ay;
       delete guion[k].papel;
     });
@@ -100,6 +101,7 @@ var AyudasTareaEditor = (function () {
       if (!ay || ay[campo] === valor) return false;
       ay[campo] = valor;
       if (campo === 'doc') delete ay.plantilla;   /* otra plantilla es de otro documento */
+      AyudasTarea.sellar(a, ay);
     });
   }
 

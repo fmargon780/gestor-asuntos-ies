@@ -240,7 +240,7 @@ var AyudasTareaAsunto = (function () {
     hito = await fresco(); l = lista(hito);
     for (var j = 0; j < l.length; j++) {
       var g = l[j];
-      if (g.hecho || !TareaPapel.estado(a, g).todos) continue;
+      if (g.hecho || AyudasTarea.yaEstaba(a, g.ayuda) || !TareaPapel.estado(a, g).todos) continue;
       if (window.EsperaDespues) {
         if (EsperaDespues.estaEsperando(g)) continue;
         if (await EsperaDespues.alMarcar(a, hito, g)) { cambio = true; continue; }
