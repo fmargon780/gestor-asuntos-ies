@@ -71,7 +71,14 @@ var AyudasTareaAsunto = (function () {
   /* La pregunta de la línea: lo que falta decidir en este asunto antes de seguir (el documento si hay dos, a quién, por dónde). */
   function siguientePregunta(g, a) {
     var ay = AyudasTarea.efectiva(g);
-    if (!ay || ay.tipo === 'llamar') return null;
+    if (!ay) return null;
+    if (ay.tipo === 'llamar') {
+      if (AyudasTarea.porElegir(g).indexOf('aquien') !== -1) return { campo: 'aquien', titulo: AyudasTarea.tituloDe('aquien', ay.tipo), opciones: RecorridoTipo.AQUIEN.map(function (v) { return { valor: v, texto: v }; }) };
+      return null;
+    }
+    if (ay.tipo === 'firma' && AyudasTarea.porElegir(g).indexOf('quien') !== -1) {
+      return { campo: 'quien', titulo: AyudasTarea.tituloDe('quien', ay.tipo), opciones: RecorridoTipo.FIRMAS.filter(function (f) { return f !== 'Nadie'; }).map(function (v) { return { valor: v, texto: v }; }) };
+    }
     if (['firma', 'registrar', 'enviar', 'copiar'].indexOf(ay.tipo) !== -1) {
       var doc = AyudasTarea.documentoDe(a, g);
       if (doc.varios.length) return { campo: 'doc', titulo: '¿Cuál de los ' + ay.doc + ' es el de esta tarea?', opciones: doc.varios.map(function (n) { return { valor: n, texto: n }; }) };
@@ -165,8 +172,8 @@ var AyudasTareaAsunto = (function () {
   async function accion(a, h, g, boton, guardar) {
     var ay = AyudasTarea.efectiva(g), gp = comoPapel(g);
     if (soloLectura()) return;
-    if (ay.tipo === 'llamar') { if (window.Llamadas) Llamadas.abrirDeTarea(a, h, g); return; }
     if (siguientePregunta(g, a)) { preguntas[g.id] = { campo: '' }; seguir[g.id] = true; repintar(); return; }
+    if (ay.tipo === 'llamar') { if (window.Llamadas) Llamadas.abrirDeTarea(a, h, g); return; }
     await fijarDoc(a, h, gp);
     var doc = gp.papelDoc && gp.papelDoc.numero;
     if (ay.tipo === 'copiar') { guardar(boton, 'copiar el documento', function () { return TareaCopiar.intentar(a, h, g, doc, true); }); return; }
@@ -207,6 +214,12 @@ var AyudasTareaAsunto = (function () {
           if (b.dataset.ayCampo === 'doc') await TareaPapel.asignar(a, h, comoPapel(g), { numero: b.dataset.ayValor, nombre: '' });
           else await guardarElegido(a, h, g, b.dataset.ayCampo, b.dataset.ayValor);
           delete preguntas[g.id];
+          if (seguir[g.id]) {   /* sigue con lo que falte decidir, sin otra pulsación */
+            var gn = Object.assign({}, g);
+            if (b.dataset.ayCampo === 'doc') gn.papelDoc = Object.assign({}, g.papelDoc, { numero: b.dataset.ayValor });
+            else { gn.ayudaElegida = Object.assign({}, g.ayudaElegida); gn.ayudaElegida[b.dataset.ayCampo] = b.dataset.ayValor; }
+            if (siguientePregunta(gn, a)) preguntas[g.id] = { campo: '' };
+          }
         });
       };
     });

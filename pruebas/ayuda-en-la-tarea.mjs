@@ -242,6 +242,20 @@ const llamar = (origen) => pagina.evaluate(async ([k, o]) => {
 }, [A, origen]);
 await comprobar('13. «Llamar» con «Sí»: apuntada la llamada, queda «Esperando a…» y no hecha', llamar('g9'), [false, 'tutor']);
 await comprobar('13. «Llamar» con «No»: queda hecha', llamar('g10'), [true, '']);
+console.log('--- sin respuestas adelantadas; «Se elige en cada asunto» pregunta en una línea ---');
+await comprobar('14. una ayuda de enviar o llamar recién puesta nace sin contestar, también «¿Después se espera respuesta?»', pagina.evaluate(() => [AyudasTarea.nueva('enviar'), AyudasTarea.nueva('llamar'), AyudasTarea.falta(AyudasTarea.nueva('llamar'))]), [{ tipo: 'enviar' }, { tipo: 'llamar' }, 'a quién']);
+await pagina.evaluate(async ([tipo]) => {
+  await GuiasDelCentro.cambiarPasos(tipo, (pasos) => { const p = pasos.filter((x) => x.listaDeTareas)[0]; p.guion.push({ id: 'g11', texto: 'Firma a elegir', explicacion: '', ayuda: { tipo: 'firma', doc: 'CERTIFICADO', quien: AyudasTarea.CADA } }, { id: 'g12', texto: 'Llamar a elegir', explicacion: '', ayuda: { tipo: 'llamar', aquien: AyudasTarea.CADA, espera: 'No' } }); });
+}, [TIPO]);
+await abrirFicha(B);
+const ultimas = () => pagina.locator('#ficha-guia .ash-tarea');
+const nF = await ultimas().count();
+await ultimas().nth(nF - 2).locator('.ay-boton').click();
+await esperar(() => document.querySelectorAll('#ficha-guia .ay-pregunta').length >= 1);
+await comprobar('14. «Poner a la firma» con «Se elige» pregunta quién en una línea, sin ventana', [await texto(ultimas().nth(nF - 2).locator('.ay-pregunta b')), await pagina.locator('#capa:not(.oculto)').count()], ['¿Quién lo firma?', 0]);
+await ultimas().nth(nF - 1).locator('.ay-boton').click();
+await esperar(() => document.querySelectorAll('#ficha-guia .ay-pregunta').length >= 2);
+await comprobar('14. «Llamar» con «A quién: Se elige» pregunta a quién en una línea', texto(ultimas().nth(nF - 1).locator('.ay-pregunta b')), '¿A quién?');
 console.log('--- lo de siempre ---');
 await abrirFicha(B);
 await comprobar('9. con «Guía» apagada, una tarea sin ayuda sigue como antes (casilla, sin «+ Ayuda»)', pagina.evaluate(() => { const f = document.querySelectorAll('#ficha-guia .ash-tarea')[5]; return [!!f.querySelector('.ash-casilla'), !!f.querySelector('.ay-mas')]; }), [true, false]);

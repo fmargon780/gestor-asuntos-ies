@@ -123,7 +123,7 @@ var AyudasTarea = (function () {
     var est = window.TareaPapel ? TareaPapel.estado(a, g) : { pasos: [] };
     return documentosDe(a, (g.ayuda && g.ayuda.doc) || '').sort().join(',') + '|' + (est.pasos || []).map(function (p) { return p.k + (p.hecho ? '+' : '-'); }).join(',');
   }
-  function nueva(tipo) { var a = { tipo: tipo }; if (de(tipo) && de(tipo).preguntas.indexOf('espera') !== -1) a.espera = 'No'; return a; }
+  function nueva(tipo) { return { tipo: tipo }; }   /* sin ninguna respuesta: la aplicación no adelanta nada */
 
   /* Función pura. La primera pregunta sin contestar, escrita para «Falta: …»; '' si está completa. */
   function falta(ay) {
