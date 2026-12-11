@@ -42,7 +42,7 @@ await pagina.evaluate(async () => { App.E.tipos.push({ tipo: 'PRUEBA SIN LIQUIDA
 console.log('--- el tipo del seguro escolar ---');
 await abrirTipo('SEGURO ESCOLAR');
 await comprobar('1. el orden de los apartados de la columna izquierda', pagina.locator('#tipo-asunto-col-1 > details > summary .bloque-titulo').allTextContents(),
-  ['Datos del tipo', 'Campos', 'Guía', 'Al terminar el asunto', 'Plazo', 'Palabras clave']);
+  ['Datos del tipo', 'Datos del asunto', 'Guía', 'Al terminar el asunto', 'Plazo', 'Palabras clave']);
 await comprobar('2. sale plegado, con su texto gris', [await abierto(), await pagina.locator(apartado + ' > summary .bloque-pie').textContent()],
   [false, 'Qué pasa con un asunto de este tipo cuando se termina.']);
 await comprobar('3. sin abrirlo dice «pasa a Por liquidar»', resumen(), 'pasa a Por liquidar');
