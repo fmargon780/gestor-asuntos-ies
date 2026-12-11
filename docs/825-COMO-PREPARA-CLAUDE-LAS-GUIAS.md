@@ -42,7 +42,7 @@ tipos que quedan de la fila 825.
 
 ## Lo visto en `asuntos.json` (compartido el 5-dic-2026)
 
-- Solo trae los asuntos abiertos (59). Los cerrados están en el archivo; para ver más historia haría falta `indice-archivo.json`.
+- **No sirve para contar asuntos abiertos** (corregido el 11-dic-2026). Lo abierto es lo que tiene carpeta en la carpeta de abiertos (Inicio › «Todos los abiertos»): ese día eran 6, y `asuntos.json` tenía 49 fichas, casi todas de asuntos ya archivados antes de que la ficha viajara con su carpeta (las movería «Poner en orden las fichas del ARCHIVO», en Mantenimiento). Para saber qué tipos se usan más hace falta `indice-archivo.json`, que no está compartido con Claude.
 - Hay un tipo **PEDIDO** aparte de COMPRA: Diego abrió uno el 2-dic-2026 (Lyreco) con su documento PEDIDO. La guía de COMPRA
   también cubre el pedido. Pendiente de decidir con Francisco si PEDIDO sigue aparte.
 - Hay un tipo **SANCION** (2 asuntos de Diego, 14-oct-2026, «A. Convivencia»): COMUNICACION registrada de salida. Se
