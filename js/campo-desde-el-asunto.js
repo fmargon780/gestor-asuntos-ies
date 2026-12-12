@@ -215,7 +215,7 @@ window.CampoDesdeElAsunto = (function () {
     if (N && N.actual && N.actual.nombre === a.nombre) {
       var fresca = App.E.registro && App.E.registro.asuntos && App.E.registro.asuntos[a.nombre];
       if (fresca) N.actual.ficha = fresca;
-      N.pintar();
+      U.conservandoLoEscrito(document.getElementById('pantalla-asunto'), function () { N.pintar(); });   /* fila 944: lo que se escribe en otra casilla (p. ej. «Añadir tarea») no se pierde al guardar un dato */
     }
   }
 

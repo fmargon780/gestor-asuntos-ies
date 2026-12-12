@@ -70,9 +70,21 @@ var AccionesDatos = (function () {
     if (tipo === 'rellenar') {
       var ds = await datosDeRellenar(a, nombres);
       if (!caja.isConnected) return;
-      var html = DatosDelAsuntoVista.html(a, ds, { sinResumen: true, prefijo: 'ad-' + g.id, soloLectura: soloLectura() });
+      var html = '<div class="dap" data-prefijo="ad-' + esc(g.id) + '">' + ds.map(function (d, i) { return filaDe(a, d, g.id, i); }).join('') + '</div>';
       U.conservandoLoEscrito(caja, function () { caja.innerHTML = html; });
       DatosDelAsuntoVista.enganchar(caja, a, ds, { alCambiar: function () { alCambiarUnDato(a, h); } });
+      Array.prototype.forEach.call(caja.querySelectorAll('[data-ad-valor]'), function (b) {   /* un dato con respuestas fijas: un botón por respuesta */
+        b.onclick = function () {
+          if (soloLectura()) return;
+          var nombre = b.closest('.dap-fila').dataset.nombre, d = ds.filter(function (x) { return x.nombre === nombre; })[0];
+          guardar(b, 'guardar «' + nombre + '»', async function () {
+            var r = await DatosDelAsunto.guardar(a, nombre, b.dataset.adValor, d && d.info && d.info.valores);
+            if (!r.ok) { U.aviso(r.aviso, 'ambar'); return; }
+            DatosDelAsuntoVista.alGuardarAlgo(a);
+            await sincronizar(a, h);
+          });
+        };
+      });
       return;
     }
     /* Comprobar: los datos con su valor y los dos botones. */
@@ -94,6 +106,26 @@ var AccionesDatos = (function () {
     });
   }
 
+  /* Una fila de Rellenar: un dato con respuestas fijas se contesta con botones (el elegido resaltado); los demás, con su casilla de «Datos del asunto». */
+  function filaDe(a, d, gid, i) {
+    var info = d.info || {};
+    if (info.clase === 'lista' && info.valores && info.valores.length) {
+      var actual = d.falta ? '' : d.valor;
+      return '<div class="dap-fila' + (d.falta ? ' dap-falta' : '') + '" data-nombre="' + esc(d.nombre) + '"><span class="dap-nombre">' + esc(d.nombre) + '</span><span class="dap-valor">' +
+        info.valores.map(function (v) { return '<button type="button" class="boton boton-chico ad-respuesta' + (v === actual ? ' boton-principal' : '') + '" data-ad-valor="' + esc(v) + '" aria-pressed="' + (v === actual) + '">' + esc(v) + '</button>'; }).join(' ') + '</span><span></span></div>';
+    }
+    return DatosDelAsuntoVista.filaHtml(d, 'ad-' + gid, i, {});
+  }
+
+  /* Un dato se ha escrito en este asunto (desde la tarea, «Campos de este asunto» o donde sea): las tareas Rellenar con todo puesto se marcan y la lista se repinta. */
+  async function alGuardarDato(a) {
+    try {
+      if (soloLectura() || !a || !window.Hitos || !window.AsuntoSinHitos) return;
+      var h = AsuntoSinHitos.hitoDe(await Hitos.hitosDe(a.nombre));
+      if (h && await sincronizar(a, h)) AsuntoSinHitos.repintar();
+    } catch (e) { /* un dato guardado no se pierde porque la tarea no se marque ahora: se marcará al volver a abrir el asunto */ }
+  }
+
   /* Tras guardar un dato desde la tarea: se marcan las que ya tienen todo y la lista se repinta (salen o se van las tareas «Solo si»). */
   async function alCambiarUnDato(a, h) {
     try { await sincronizar(a, h); } catch (e) { U.accesorio('Guardado, pero no he podido marcar la tarea', e); }
@@ -103,7 +135,13 @@ var AccionesDatos = (function () {
   /* ---------- marcarse sola ---------- */
 
   /* Pone hecha cada tarea Rellenar sin hacer cuyos datos ya tienen valor. Devuelve true si ha cambiado algo. */
-  async function sincronizar(a, h) {
+  var colas = {};   /* un solo marcado a la vez por asunto: así una tarea no se marca (ni se apunta en el Registro) dos veces */
+  function sincronizar(a, h) {
+    var p = (colas[a.nombre] || Promise.resolve()).then(function () { return sincronizarUna(a, h); });
+    colas[a.nombre] = p.catch(function () { /* el siguiente sigue */ });
+    return p;
+  }
+  async function sincronizarUna(a, h) {
     if (soloLectura() || !a || !h || !window.DatosDePlantilla) return false;
     var hs = await Hitos.hitosDe(a.nombre), hito = Hitos.buscar(hs, h.id) || h, cambio = false;
     var pend = Hitos.guionDe(a, hito).filter(function (g) { return !g.hecho && !g.noaplica && tipoDe(g) === 'rellenar' && nombresDe(g).length; });
@@ -121,6 +159,6 @@ var AccionesDatos = (function () {
     return cambio;
   }
 
-  return { tipoDe: tipoDe, cajaHTML: cajaHTML, montar: montar, sincronizar: sincronizar };
+  return { tipoDe: tipoDe, cajaHTML: cajaHTML, montar: montar, sincronizar: sincronizar, alGuardarDato: alGuardarDato };
 })();
 window.AccionesDatos = AccionesDatos;
