@@ -99,6 +99,7 @@ var HitoMesa = (function () {
       if (window.FichaTarjetas && FichaTarjetas.alCambiarLaMesa) FichaTarjetas.alCambiarLaMesa();
       return;
     }
+    if (window.AsuntoGuiaMapa) AsuntoGuiaMapa.quitar();   /* fila 925: el mapa de la guía es solo de la lista de tareas */
     /* Fila 425: sin hito pedido, el actual (el primero sin hacer); con todos hechos, la lista. */
     if (a && (!abierta || abierta.clave !== a.nombre) && listaElegida !== a.nombre && window.EstadoHito && EstadoHito.idActual) {
       var porDefecto = EstadoHito.idActual(hitos, ajustes);

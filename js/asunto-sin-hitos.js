@@ -207,6 +207,7 @@ var AsuntoSinHitos = (function () {
       if (GE) GE.enganchar(caja, a, abierto);
       if (window.AyudasTareaAsunto) AyudasTareaAsunto.agrupar(caja, filas);   /* fila 923 */
       if (GE && window.AsuntoGuiaCuando) AsuntoGuiaCuando.enganchar(caja, a, abierto);   /* fila 924 */
+      if (window.AsuntoGuiaMapa) AsuntoGuiaMapa.pintar(a, abierto, filas !== lista ? filas : null);   /* fila 925: el mapa de la guía, a la derecha */
       if (window.SoltarDocumento && abierto) Array.prototype.forEach.call(caja.querySelectorAll('.ash-tarea'), function (el) { SoltarDocumento.enganchar(el, a); });   /* fila 686 */
     });
     /* Fila 703: los papeles que han llegado por otro camino se unen solos y las tareas de papel completas quedan hechas. */
