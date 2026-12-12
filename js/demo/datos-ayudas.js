@@ -2,7 +2,8 @@
    demo/datos-ayudas.js — la tarea con su ayuda (fila 923, docs/923-LA-TAREA-CON-SU-AYUDA.md) en la copia de pruebas con `?aula=1`:
    el tipo «CERT. MATRICULA LISTA» (alumnado, lista de tareas) con las cinco tareas de la fila, cada una con su ayuda
    (Solicitud: llamar · Emisión: añadir uno hecho fuera · Firma: Dirección · Registro de salida · Envío: «Se elige en cada asunto»),
-   una tarea sin ayuda y otra con una respuesta sin contestar; y un asunto con su certificado ya añadido.
+   una tarea sin ayuda y otra con una respuesta sin contestar; y un asunto con su certificado ya añadido. Fila 925: «CERT. MATRICULA CASOS»,
+   con los dos casos del certificado («Clase de certificado»: Normal o Con horario) y un asunto «Normal».
    Todo inventado. `Demo.ayudas.construir(o)` lo llama js/demo/datos-aula.js.
    ============================================================ */
 (function () {
@@ -70,9 +71,42 @@
     if (asunto) { await Hitos.cambiar(function (d) { delete d.porAsunto[asunto]; return d; }); await Hitos.crearDesdeGuia(asunto, TIPO_SIN_DOC); }
   }
 
+  /* Fila 925: «CERT. MATRICULA CASOS», el certificado normal y el de con horario en una sola guía (caso 1 del tema 921): siete tareas;
+     dos solo si «Clase de certificado» es «Normal», dos solo si es «Con horario» y tres siempre. Su asunto pide el «Normal»: salen cinco. */
+  var TIPO_CASOS = 'CERT. MATRICULA CASOS';
+  async function construirCasos(o) {
+    var CADA = window.AyudasTarea ? AyudasTarea.CADA : 'Se elige en cada asunto';
+    var DATO = 'Clase de certificado';
+    var normal = { campo: DATO, valores: ['Normal'] }, horario = { campo: DATO, valores: ['Con horario'] };
+    var guion = [
+      { id: 'cc-d1', texto: 'Solicitud', ayuda: { tipo: 'llamar', aquien: 'Quien lo pide', espera: 'No' } },
+      { id: 'cc-d2', texto: 'Emisión del certificado en Séneca', ayuda: { tipo: 'fuera', doc: 'CERTIFICADO' }, soloSi: normal },
+      { id: 'cc-d3', texto: 'Firma de Dirección en Séneca', ayuda: { tipo: 'firma', doc: 'CERTIFICADO', quien: 'Dirección' }, soloSi: normal },
+      { id: 'cc-d4', texto: 'Emisión del certificado con horario', ayuda: { tipo: 'generar', doc: 'CERTIFICADO', plantilla: CADA }, soloSi: horario },
+      { id: 'cc-d5', texto: 'Firma de Secretaría con visto bueno de Dirección', ayuda: { tipo: 'firma', doc: 'CERTIFICADO', quien: 'Secretaría con visto bueno de Dirección' }, soloSi: horario },
+      { id: 'cc-d6', texto: 'Registro de salida', ayuda: { tipo: 'registrar', doc: 'CERTIFICADO', sentido: 'Salida' } },
+      { id: 'cc-d7', texto: 'Envío del documento', ayuda: { tipo: 'enviar', doc: 'CERTIFICADO', aquien: 'Quien lo pide', via: CADA, espera: 'No' } }
+    ];
+    var tipo = await o.crearTipoConGuia(TIPO_CASOS, 'ALUMNADO', [{ id: 'cc-d0', titulo: 'Tareas', cuerpo: '', opciones: [], listaDeTareas: true, guion: guion }], null);
+    tipo.sinHitos = true;
+    await App.guardarTipos();
+    var campos = await Campos.guardarPropios(App.E.gestor, function (lista) { lista.push({ id: 'pcc' + Date.now().toString(36), nombre: DATO, clase: 'lista', valores: ['Normal', 'Con horario'] }); return lista; });
+    var propio = (campos.propios || []).filter(function (x) { return x.nombre === DATO; })[0];
+    var config = ((campos.porTipo || {})[tipo.tipo] || []).slice();
+    config.push({ origen: 'propio', id: propio.id, obligatorio: false, enNombre: false });
+    App.E.campos = await Campos.guardarConfigDeTipo(App.E.gestor, tipo.tipo, config);
+    var asunto = await o.crearAsunto(tipo, 'ALUMNADO', Nombres.terceroAlumno({ nombre: 'Gil Ortega, Rocío', id: '2100093' }), o.hace(1), { abiertoEl: o.hace(1) + 'T09:00:00.000Z' });
+    if (asunto) {
+      await Hitos.cambiar(function (d) { delete d.porAsunto[asunto]; return d; });
+      await Hitos.crearDesdeGuia(asunto, TIPO_CASOS);
+      await CampoDesdeElAsunto._i.escribirEnAsunto({ nombre: asunto }, Campos.claveDeCampo({ origen: 'propio', id: propio.id }), { valor: 'Normal' });
+    }
+  }
+
   async function construirTodo(o) {
     await construir(o);
     try { await construirSinDocumento(o); } catch (e) { /* la demostración sale igual, sin el tipo de las acciones sin documento */ }
+    try { await construirCasos(o); } catch (e) { /* la demostración sale igual, sin el tipo de los dos casos */ }   /* fila 925 */
   }
 
   window.Demo = window.Demo || {};

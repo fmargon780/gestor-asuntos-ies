@@ -131,7 +131,7 @@ var GuiasCuando = (function () {
   /* La frase gris del resumen de un hito o tarea: '' si es «Siempre». */
   function etiqueta(soloSi) { return window.SoloSi ? SoloSi.etiqueta(soloSi) : ''; }
 
-  /* Fila 737: los datos que ofrece ahora el desplegable, [{ nombre, valores }] (para «Ver la guía para»). */
+  /* Fila 737: los datos que ofrece ahora el desplegable, [{ nombre, valores }] (fila 925: también los usa el mapa de la guía). */
   function campos() { return camposDelTipo(); }
 
   return { ponerTipo: ponerTipo, tipoActual: tipoActual, campos: campos, bloque: bloque, html: html, enganchar: enganchar, leer: leer, etiqueta: etiqueta };

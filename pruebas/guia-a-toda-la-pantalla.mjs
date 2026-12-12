@@ -1,6 +1,6 @@
 /* Prueba de la fila 737 de docs/COLA.md (docs/737-GUIA-A-TODA-LA-PANTALLA.md): el editor de la guía de un tipo «sin hitos» ocupa toda
    la pantalla: la guía de un vistazo a la izquierda (Intro, borrar, «+», arrastrar), la tarea elegida a la derecha (con el recorrido
-   del papel), «Ver la guía para:» y Guardar/Cancelar arriba. Con Chromium real y el tipo «IPASEN ALUMNADO» de la copia de pruebas
+   del papel), el mapa de la guía (fila 925) y Guardar/Cancelar arriba. Con Chromium real y el tipo «IPASEN ALUMNADO» de la copia de pruebas
    (?demo=1&auto=1, js/demo/datos-guia-sin-hitos.js). */
 import { chromium } from 'playwright';
 
@@ -90,21 +90,28 @@ await pagina.selectOption('#gsh-der .gsh-papel', '');
 await comprobar('6. sin papel no sale nada', pagina.locator('#gsh-recorrido').innerHTML(), '');
 await pagina.selectOption('#gsh-der .gsh-papel', 'CREDENCIAL IPASEN');
 
-console.log('--- «Ver la guía para» ---');
-await comprobar('7. sale con un desplegable por dato, con «Todos los casos» y sus valores', pagina.evaluate(() => Array.from(document.querySelectorAll('#gsh-ver select')).map((s) => [s.dataset.campo, Array.from(s.options).map((o) => o.textContent)])), [['Cómo la quiere', ['Todos los casos', 'En persona', 'Por correo', 'Por iPasen']]]);
-const tachadas = () => pagina.locator('#gsh-lista .gsh-fila').evaluateAll((l) => l.map((f) => f.classList.contains('no-sale')));
-await pagina.selectOption('#gsh-ver select', 'En persona');
-await comprobar('7. «En persona»: la de enviar sale en gris y tachada, sin desaparecer', Promise.all([tachadas(), textos().then((l) => l.length)]), [[false, false, false, false, true, false], 6]);
-await pagina.selectOption('#gsh-ver select', 'Por iPasen');
-await comprobar('7. «Por iPasen»: la de entregar en mano', tachadas(), [false, false, false, true, false, false]);
-await pagina.selectOption('#gsh-ver select', '');
-await comprobar('7. «Todos los casos»: la lista queda normal', tachadas(), [false, false, false, false, false, false]);
-await comprobar('7. elegir un caso no se guarda: las frases siguen', textos(), ['Comprobar quién la pide', 'Guardar la solicitud firmada', 'Guardar aquí la credencial', 'Entregar la credencial en mano', 'Enviar la credencial', 'Archivar la copia']);
+console.log('--- el mapa de la guía (fila 925; ya no hay «Ver la guía para») ---');
+const FRASES = ['Comprobar quién la pide', 'Guardar la solicitud firmada', 'Guardar aquí la credencial', 'Entregar la credencial en mano', 'Enviar la credencial', 'Archivar la copia'];
+const cajas = () => pagina.locator('#gsh-mapa .gmd-caja').evaluateAll((l) => l.map((c) => c.firstChild.textContent));
+await comprobar('7. ya no sale «Ver la guía para»', pagina.evaluate(() => [!!document.getElementById('gsh-ver'), /Ver la guía para/.test(document.getElementById('capa').innerText)]), [false, false]);
+await comprobar('7. debajo de la tarea elegida sale el mapa, con su título', pagina.locator('#gsh-mapa .gmd-titulo').innerText(), 'Mapa de la guía de ' + TIPO);
+await comprobar('7. una caja por tarea, con su frase', cajas(), FRASES);
+await comprobar('7. el dato abre un recuadro con una columna por valor', pagina.evaluate(() => [Array.from(document.querySelectorAll('#gsh-mapa .gmd-dato')).map((x) => x.textContent), Array.from(document.querySelectorAll('#gsh-mapa .gmd-valor')).map((x) => x.textContent)]),
+  [['Cómo la quiere'], ['En persona', 'Por correo', 'Por iPasen']]);
+await comprobar('7. «Entregar en mano» ocupa una columna y «Enviar» las dos de al lado', pagina.evaluate(() => Array.from(document.querySelectorAll('#gsh-mapa .gmd-rama .gmd-caja')).map((c) => c.style.gridColumn.replace(/ /g, ''))), ['1/2', '2/4']);
+await comprobar('7. con papel, borde continuo; solo texto, de rayas', pagina.locator('#gsh-mapa .gmd-caja').evaluateAll((l) => l.map((c) => c.classList.contains('con-ayuda'))), [false, true, true, true, false, false]);
+await comprobar('7. sin asunto, ninguna caja va resaltada, en gris ni en amarillo', pagina.locator('#gsh-mapa .gmd-caja').evaluateAll((l) => l.filter((c) => /\b(si|no|duda|he)\b/.test(c.className)).length), 0);
+await pagina.locator('#gsh-mapa .gmd-caja').nth(2).click();
+await comprobar('7. pulsar una caja elige su tarea en la lista', pagina.locator('#gsh-lista .gsh-fila.elegida').getAttribute('data-pos'), '2');
+await fila(0).locator('.gsh-texto').fill('Comprobar quién la pide hoy');
+await comprobar('7. escribir una frase cambia el mapa al momento', cajas().then((l) => l[0]), 'Comprobar quién la pide hoy');
+await fila(0).locator('.gsh-texto').fill('Comprobar quién la pide');
+await comprobar('7. el mapa no guarda nada: las frases siguen', textos(), FRASES);
 await fila(3).click();
 await pagina.selectOption('#gsh-der .cuando-campo', '');
 await fila(4).click();
 await pagina.selectOption('#gsh-der .cuando-campo', '');
-await comprobar('7. si ninguna tarea tiene «Solo si», la línea no sale', pagina.locator('#gsh-ver').evaluate((x) => [x.classList.contains('oculto'), x.innerHTML]), [true, '']);
+await comprobar('7. si ninguna tarea tiene «Solo si», el mapa es una sola columna', pagina.evaluate(() => [document.querySelectorAll('#gsh-mapa .gmd-rama').length, document.querySelectorAll('#gsh-mapa .gmd-caja').length]), [0, 6]);
 await pagina.click('#gsh-cancelar');
 await pagina.waitForFunction(() => document.getElementById('capa').classList.contains('oculto'));
 await comprobar('8. «Cancelar» no guarda nada', guardada(), ['Comprobar quién la pide', 'Guardar la solicitud firmada', 'Guardar aquí la credencial', 'Entregar la credencial en mano', 'Enviar la credencial']);

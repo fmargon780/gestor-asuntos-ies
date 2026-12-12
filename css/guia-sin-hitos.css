@@ -17,9 +17,9 @@
 .gsh-cab-herr { display: flex; gap: 8px; margin-left: auto; }
 
 .gsh-dos { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(280px, 46%) minmax(0, 1fr); gap: 18px; }
-.gsh-izq, .gsh-der { min-height: 0; overflow-y: auto; padding-right: 4px; }
+.gsh-izq, .gsh-der-col { min-height: 0; overflow-y: auto; padding-right: 4px; }
 .gsh-der { padding: 4px 8px 16px 4px; }
-@media (max-width: 760px) { .gsh-dos { grid-template-columns: minmax(0, 1fr); overflow-y: auto; } .gsh-izq, .gsh-der { overflow: visible; } }
+@media (max-width: 760px) { .gsh-dos { grid-template-columns: minmax(0, 1fr); overflow-y: auto; } .gsh-izq, .gsh-der-col { overflow: visible; } }
 
 /* La guía de un vistazo. */
 .gsh-fila { position: relative; display: flex; align-items: flex-start; gap: 8px; padding: 7px 8px; border-radius: 6px; border: 1px solid transparent; cursor: pointer; }
@@ -44,16 +44,7 @@
 .gsh-fila:hover .gsh-meter { display: block; }
 .gsh-anadir { display: flex; gap: 8px; margin-top: 12px; }
 .gsh-anadir .boton { flex: 1 1 0; }
-.gsh-fila.no-sale .gsh-texto, .gsh-fila.no-sale .gp-texto { text-decoration: line-through; color: #9aa5b1; }
-.gsh-fila.no-sale .gsh-marca { opacity: .5; }
-.gsh-fila.no-sale .gsh-num { color: #c3cad2; }
 
-/* «Ver la guía para:» */
-.gsh-ver { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 10px; margin-bottom: 10px; background: #f5f8fb; border: 1px solid #e3e8ee; border-radius: 6px; }
-.gsh-ver.oculto { display: none; }
-.gsh-ver .etiqueta { margin: 0; }
-.gsh-ver label { display: flex; align-items: center; gap: 6px; font-size: 14px; }
-.gsh-ver select { font: inherit; font-size: 14px; padding: 4px 6px; border: 1px solid #c9d1da; border-radius: 5px; }
 
 /* La tarea elegida, en grande. */
 .gsh-der-titulo { margin: 0 0 14px; font-size: 16px; color: #5b6774; font-weight: 600; }
