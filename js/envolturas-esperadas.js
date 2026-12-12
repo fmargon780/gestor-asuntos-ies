@@ -27,6 +27,7 @@
      llamada a U.envolver); `nombre`, el mismo texto que se lee en
      Ajustes → Mantenimiento. */
   var ESPERADAS = [
+    { fichero: 'asunto-guia-encendida.js', nombre: 'App.abrirFicha' },   /* fila 922 (apuntada en la 942) */
     { fichero: 'archivo-personas.js', nombre: 'App.verDocumentos' },
     { fichero: 'avisos-lo-pide.js', nombre: 'App.cerrarAsunto' },
     { fichero: 'avisos-que-faltan.js', nombre: 'App.verAbiertos' },

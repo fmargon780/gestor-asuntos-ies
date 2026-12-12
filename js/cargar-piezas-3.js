@@ -393,7 +393,9 @@
     'js/tarea-espera.js',   // fila 702: la espera es de la tarea, con su día para volver a mirar (antes de js/asunto-sin-hitos-falta.js)
     'js/asunto-sin-hitos-falta.js',   // fila 701: «Falta: <dato>» en una tarea, que se rellena ahí mismo
     'js/asunto-guia-encendida.js',   // fila 922: el interruptor «Guía» del asunto de lista de tareas (usa GuiasDelCentro y AsuntoSinHitosGuia; después de js/ficha-asunto.js)
-    'js/ayudas-tarea.js', 'js/ayudas-tarea-editor.js', 'js/ayudas-tarea-asunto.js',   // fila 923: la tarea con su ayuda
+    'js/ayudas-tarea.js',   // fila 923: la tarea con su ayuda
+    'js/ayudas-tarea-editor.js',
+    'js/ayudas-tarea-asunto.js',
     'js/acciones-sin-documento.js',   // fila 942: Grabado, Entregado, Recogido, Publicado, Pagado y Archivado desde la tarea de la guía (usa TareaHecha, que se carga después)
     'js/asunto-guia-cuando.js',   // fila 924: «Cuándo se hace» de cada tarea desde el asunto, con buscador de datos (usa AsuntoGuiaEncendida, SoloSi y ListaNuevoListas)
     'js/guia-sin-hitos-mapa.js',   // fila 737: el recorrido del papel y «Ver la guía para»
