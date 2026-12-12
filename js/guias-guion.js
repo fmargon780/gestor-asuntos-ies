@@ -229,6 +229,12 @@ var GuiasGuion = (function () {
     if (!ay || !window.AyudasTarea || !AyudasTarea.de(String(ay.tipo || ''))) return null;
     var r = { tipo: String(ay.tipo) };
     ['doc', 'plantilla', 'quien', 'sentido', 'aquien', 'via', 'espera', 'aquienEntrega', 'concepto'].forEach(function (k) { var v = String(ay[k] == null ? '' : ay[k]).trim(); if (v) r[k] = v; });
+    /* Fila 944: «¿Qué datos?» y «¿Qué datos se enseñan?»: una lista de nombres. */
+    ['datos', 'ver'].forEach(function (k) {
+      if (!Array.isArray(ay[k])) return;
+      var l = ay[k].map(function (x) { return String(x == null ? '' : x).trim(); }).filter(function (x, i, t) { return x && t.indexOf(x) === i; }).slice(0, 30);
+      if (l.length) r[k] = l;
+    });
     /* Fila 942: «Dónde queda el papel» es un sitio (o zona) de «Sitios», { sitio, zona }, o «Se elige en cada asunto». */
     if (ay.donde && typeof ay.donde === 'object') { var d = window.Sitios ? Sitios.normalizarDonde(ay.donde) : null; if (d) r.donde = d; }
     else if (String(ay.donde || '').trim() === AyudasTarea.CADA) r.donde = AyudasTarea.CADA;

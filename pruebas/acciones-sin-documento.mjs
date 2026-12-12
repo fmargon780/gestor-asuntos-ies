@@ -131,7 +131,7 @@ await fila(9).locator('.ay-mas').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-panel'));
 await comprobar('8. la lista va en dos bloques con su rótulo y, debajo, «No encuentro la acción que necesito»', pagina.evaluate(() => [...document.querySelectorAll('#ficha-guia .ay-panel .ay-bloque-rotulo, #ficha-guia .ay-panel .ay-eleccion b')].map((x) => x.textContent)),
   ['Con un documento', 'Recibir un documento', 'Generar un documento con una plantilla', 'Añadir documento', 'Poner a la firma', 'Registrar', 'Enviar', 'Copiar a otra carpeta',
-   'Sin documento', 'Llamar', 'Grabar o cambiar datos', 'Entregar', 'Recoger', 'Publicar', 'Cobrar', 'Pagar', 'Archivar', 'No encuentro la acción que necesito']);
+   'Sin documento', 'Llamar', 'Grabar o cambiar datos', 'Rellenar datos del asunto', 'Comprobar', 'Entregar', 'Recoger', 'Publicar', 'Cobrar', 'Pagar', 'Archivar', 'No encuentro la acción que necesito']);
 await comprobar('8. ningún texto del panel dice «ayuda»', pagina.evaluate(() => /ayuda/i.test(document.querySelector('#ficha-guia .ay-panel').innerText)), false);
 await comprobar('8. el título es «¿Qué acción lleva esta tarea?»', texto(pagina.locator('#ficha-guia .ay-panel h4').first()), '¿Qué acción lleva esta tarea?');
 await pagina.locator('#ficha-guia [data-ay-pon="entregar"]').click();
