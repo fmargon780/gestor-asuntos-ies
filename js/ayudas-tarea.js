@@ -34,9 +34,11 @@ var AyudasTarea = (function () {
   };
   function sitiosElegibles() { try { return window.Sitios ? Sitios.opciones(Sitios.datos()) : []; } catch (e) { return []; } }
   function textoDeSitio(d) { return d && window.Sitios && typeof d === 'object' ? Sitios.textoDe(Sitios.datos(), d) : ''; }
+  var NINGUNO = 'ninguno';   /* fila 944: «Comprobar» sin ningún dato que enseñar */
   /* Lo que se enseña de una respuesta (el sitio, con su nombre; lo demás, tal cual). */
   function textoDeRespuesta(campo, v) {
     if (campo === 'concepto' && v && v !== CADA) { var c = window.Precios ? Precios.concepto(Precios.datos(), v) : null; return c ? c.nombre : ''; }   /* fila 943 */
+    if (Array.isArray(v)) return v.map(function (x) { return x === NINGUNO ? 'Ninguno' : x; }).join(', ');   /* fila 944: varios datos */
     return campo === 'donde' && v && typeof v === 'object' ? textoDeSitio(v) : String(v == null ? '' : v);
   }
   /* Lo que se guarda al elegir `texto` en la pregunta `campo`: el sitio, como { sitio, zona }; lo demás, el texto. */
@@ -44,8 +46,8 @@ var AyudasTarea = (function () {
     if (campo !== 'donde' || texto === CADA || !window.Sitios) return texto;
     return Sitios.deTexto(Sitios.datos(), texto) || texto;
   }
-  function lleno(v) { return v && typeof v === 'object' ? !!(v.sitio) : !!String(v == null ? '' : v).trim(); }
-  function igualRespuesta(campo, a, b) { return campo === 'donde' && a && b && typeof a === 'object' && typeof b === 'object' ? Sitios.igualDonde(a, b) : a === b; }
+  function lleno(v) { return Array.isArray(v) ? v.length > 0 : (v && typeof v === 'object' ? !!(v.sitio) : !!String(v == null ? '' : v).trim()); }
+  function igualRespuesta(campo, a, b) { if (Array.isArray(a) || Array.isArray(b)) return JSON.stringify(a || null) === JSON.stringify(b || null); return campo === 'donde' && a && b && typeof a === 'object' && typeof b === 'object' ? Sitios.igualDonde(a, b) : a === b; }
 
   /* ---------- las preguntas ---------- */
   /* titulo: texto o función del tipo de ayuda; falta: lo que se dice si no está contestada; cada: admite «Se elige en cada
@@ -105,6 +107,9 @@ var AyudasTarea = (function () {
       opciones: function () { return []; },
       lineaCada: 'La ventana sale sin concepto y se busca escribiendo al cobrar.'
     },
+    /* Fila 944: Rellenar datos del asunto (qué datos: nombres de dato, varios) y Comprobar (qué datos se enseñan: nombres, o «ninguno»). Se buscan escribiendo. */
+    datos: { campo: 'datos', falta: 'qué datos', titulo: '¿Qué datos?', opciones: function () { return []; } },
+    ver: { campo: 'ver', falta: 'qué datos se enseñan', titulo: '¿Qué datos se enseñan?', opciones: function () { return []; } },
     donde: {
       campo: 'donde', falta: 'dónde queda el papel', cada: true, titulo: '¿Dónde queda el papel?',
       opciones: function () { return sitiosElegibles().map(function (o) { return { valor: o.texto, linea: 'La ventana propone este sitio y se puede cambiar.' }; }); },
@@ -129,6 +134,8 @@ var AyudasTarea = (function () {
     { id: 'copiar', bloque: 'doc', nombre: 'Copiar a otra carpeta', linea: 'Copia el documento registrado a una carpeta de fuera del asunto.', preguntas: ['doc'], boton: 'Copiar', paso: '' },
     { id: 'llamar', bloque: 'sin', nombre: 'Llamar', linea: 'Abre «Apuntar llamada» y se marca al apuntarla.', preguntas: ['aquien', 'espera'], boton: 'Apuntar la llamada', paso: '' },
     { id: 'grabar', bloque: 'sin', ventana: 'seneca', nombre: 'Grabar o cambiar datos', linea: 'Para lo que se hace en Séneca o en otro programa. Se marca al pulsar «Grabado».', preguntas: [], boton: 'Grabado', paso: '' },
+    { id: 'rellenar', bloque: 'sin', datos: 'rellenar', nombre: 'Rellenar datos del asunto', linea: 'Pide los datos que se elijan dentro de la tarea y se marca cuando están todos puestos.', preguntas: ['datos'], boton: '', paso: '' },
+    { id: 'comprobar', bloque: 'sin', datos: 'comprobar', nombre: 'Comprobar', linea: 'Enseña los datos que se eligen para compararlos con el papel, con «Está bien» y «Falta algo».', preguntas: ['ver'], boton: '', paso: '' },
     { id: 'entregar', bloque: 'sin', ventana: 'entregar', nombre: 'Entregar', linea: 'Apunta a quién se entrega y cuándo.', preguntas: ['aquienEntrega'], boton: 'Entregado', paso: '' },
     { id: 'recoger', bloque: 'sin', ventana: 'recoger', nombre: 'Recoger', linea: 'Apunta de quién se recoge y cuándo.', preguntas: ['aquienEntrega'], boton: 'Recogido', paso: '' },
     { id: 'publicar', bloque: 'sin', ventana: 'publicar', nombre: 'Publicar', linea: 'Apunta cuándo se publica y hasta cuándo está expuesto; ese día avisa en Inicio.', preguntas: [], boton: 'Publicado', paso: '' },
@@ -192,7 +199,7 @@ var AyudasTarea = (function () {
     var d = ay && de(ay.tipo);
     if (!d) return '';
     var p = [d.nombre];
-    ['doc', 'plantilla', 'quien', 'sentido', 'aquien', 'via', 'aquienEntrega', 'donde', 'concepto'].forEach(function (q) {
+    ['doc', 'plantilla', 'quien', 'sentido', 'aquien', 'via', 'aquienEntrega', 'donde', 'concepto', 'datos', 'ver'].forEach(function (q) {
       if (d.preguntas.indexOf(q) !== -1 && lleno(ay[q])) p.push(ay[q] === CADA ? 'se elige en cada asunto' : textoDeRespuesta(q, ay[q]));
     });
     if (ay.espera === 'Sí') p.push('después se espera');
@@ -200,6 +207,8 @@ var AyudasTarea = (function () {
   }
 
   /* Fila 942: la acción de ventana de una acción (seneca, entregar, recoger, publicar, pagar, archivar) o ''. */
+  /* Fila 944: 'rellenar' o 'comprobar' si la acción trabaja con datos del asunto (sin ventana ni botón propio), si no ''. */
+  function datosDe(ay) { var d = ay && de(ay.tipo); return (d && d.datos) || ''; }
   function ventanaDe(ay) { var d = ay && de(ay.tipo); return (d && d.ventana) || ''; }
 
   /* Función pura. ¿Se hace con un documento del asunto (y se marca por el recorrido de ese documento)? */
@@ -274,7 +283,7 @@ var AyudasTarea = (function () {
   function tiposDeDocumento() { return ((window.App && App.E && App.E.tiposDocumento) || []).slice().sort(function (x, y) { return x.localeCompare(y, 'es'); }); }
 
   return {
-    CADA: CADA, AYUDAS: AYUDAS, PREGUNTAS: PREGUNTAS, PERSONAS_VENTANA: PERSONAS_VENTANA, ventanaDe: ventanaDe, valorGuardado: valorGuardado, textoDeRespuesta: textoDeRespuesta,
+    CADA: CADA, NINGUNO: NINGUNO, datosDe: datosDe, AYUDAS: AYUDAS, PREGUNTAS: PREGUNTAS, PERSONAS_VENTANA: PERSONAS_VENTANA, ventanaDe: ventanaDe, valorGuardado: valorGuardado, textoDeRespuesta: textoDeRespuesta,
     lleno: lleno, igualRespuesta: igualRespuesta, de: de, pregunta: pregunta, tituloDe: tituloDe, nueva: nueva, falta: falta, resumen: resumen,
     conDocumento: conDocumento, efectiva: efectiva, porElegir: porElegir, recorridoDe: recorridoDe, documentoDe: documentoDe, papelDocDe: papelDocDe,
     documentosDe: documentosDe, anotarBase: anotarBase, yaEstaba: yaEstaba, sinBase: sinBase, huella: huella, docDeAgrupar: docDeAgrupar, plantillasDe: plantillasDe, tiposDeDocumento: tiposDeDocumento

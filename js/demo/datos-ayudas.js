@@ -71,6 +71,29 @@
     if (asunto) { await Hitos.cambiar(function (d) { delete d.porAsunto[asunto]; return d; }); await Hitos.crearDesdeGuia(asunto, TIPO_SIN_DOC); }
   }
 
+  /* Fila 944: «Rellenar datos del asunto» (Motivo, con una tarea que solo sale si el motivo es «Traslado») y «Comprobar» (DNI y fecha de nacimiento; y otra sin datos). */
+  var TIPO_DATOS = 'PREGUNTAR MOTIVO LISTA';
+  async function construirDatos(o) {
+    var guion = [
+      { id: 'dm-d1', texto: 'Preguntar el motivo', ayuda: { tipo: 'rellenar', datos: ['Motivo de la consulta'] } },
+      { id: 'dm-d2', texto: 'Pedir el certificado de traslado', soloSi: { campo: 'Motivo de la consulta', valores: ['Traslado'] } },
+      { id: 'dm-d3', texto: 'Comprobar la identidad', ayuda: { tipo: 'comprobar', ver: ['DNI del alumnado o del personal', 'Fecha de nacimiento'] } },
+      { id: 'dm-d4', texto: 'Comprobar la firma del papel', ayuda: { tipo: 'comprobar', ver: [window.AyudasTarea ? AyudasTarea.NINGUNO : 'ninguno'] } },
+      { id: 'dm-d5', texto: 'Una tarea sin acción' }
+    ];
+    var tipo = await o.crearTipoConGuia(TIPO_DATOS, 'ALUMNADO', [{ id: 'dm-d0', titulo: 'Tareas', cuerpo: '', opciones: [], listaDeTareas: true, guion: guion }], null);
+    tipo.sinHitos = true;
+    await App.guardarTipos();
+    var propio = { id: 'p' + Date.now().toString(36) + 'dm', nombre: 'Motivo de la consulta', clase: 'lista', valores: ['A petición', 'Traslado', 'Fallecimiento'], grupo: 'Asunto' };
+    await Campos.guardarPropios(App.E.gestor, function (lista) { lista.push(propio); return lista; });
+    var campos = await Campos.leer(App.E.gestor);
+    var lista = ((campos.porTipo || {})[TIPO_DATOS] || []).slice();
+    lista.push({ origen: 'propio', id: propio.id, obligatorio: false, enNombre: false });
+    App.E.campos = await Campos.guardarConfigDeTipo(App.E.gestor, TIPO_DATOS, lista);
+    var asunto = await o.crearAsunto(tipo, 'ALUMNADO', Nombres.terceroAlumno({ nombre: 'Sanz Iglesias, Elena', id: '2100093' }), o.hace(1), { abiertoEl: o.hace(1) + 'T09:00:00.000Z' });
+    if (asunto) { await Hitos.cambiar(function (d) { delete d.porAsunto[asunto]; return d; }); await Hitos.crearDesdeGuia(asunto, TIPO_DATOS); }
+  }
+
   /* Fila 925: «CERT. MATRICULA CASOS», el certificado normal y el de con horario en una sola guía (caso 1 del tema 921): siete tareas;
      dos solo si «Clase de certificado» es «Normal», dos solo si es «Con horario» y tres siempre. Su asunto pide el «Normal»: salen cinco. */
   var TIPO_CASOS = 'CERT. MATRICULA CASOS';
@@ -106,6 +129,7 @@
   async function construirTodo(o) {
     await construir(o);
     try { await construirSinDocumento(o); } catch (e) { /* la demostración sale igual, sin el tipo de las acciones sin documento */ }
+    try { await construirDatos(o); } catch (e) { /* la demostración sale igual, sin el tipo de los datos del asunto */ }
     try { await construirCasos(o); } catch (e) { /* la demostración sale igual, sin el tipo de los dos casos */ }   /* fila 925 */
   }
 

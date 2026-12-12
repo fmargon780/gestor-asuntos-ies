@@ -187,6 +187,7 @@ var AsuntoSinHitos = (function () {
     if (window.FichaDocumentos && FichaDocumentos.marcarHito) FichaDocumentos.marcarHito(a, [], null, !!abierto);
   }
 
+  var escritoAnadir = {};   /* fila 944: lo escrito en «Añadir tarea», por asunto */
   function pintar(caja, a, hitos, ajustes, abierto) {
     var h = hitoDe(hitos);
     if (!caja || !h) return false;
@@ -327,6 +328,9 @@ var AsuntoSinHitos = (function () {
     var texto = caja.querySelector('.ash-anadir-texto');
     var boton = caja.querySelector('.ash-anadir-boton');
     if (texto && boton) {
+      /* Fila 944: lo escrito en «Añadir tarea» sobrevive a un repintado de la ficha que llega después (se guarda por asunto). */
+      if (!texto.value && escritoAnadir[a.nombre]) texto.value = escritoAnadir[a.nombre];
+      texto.addEventListener('input', function () { escritoAnadir[a.nombre] = texto.value; });
       var anadir = function () {
         var v = texto.value.trim();
         if (!v) { texto.focus(); return; }
@@ -335,7 +339,7 @@ var AsuntoSinHitos = (function () {
           var idNueva = U.nuevoId('gp');   /* fila 824: para apuntar la tarea añadida */
           var puesta = papel && papel.value && window.TareaPapel ? TareaPapel.anadir(a, h, v, papel.value, idNueva) : Hitos.anadirGuionPropio(a.nombre, h.id, v, { id: idNueva });
           return puesta.then(function () {
-            texto.value = '';
+            texto.value = ''; delete escritoAnadir[a.nombre];
             if (window.CambiosAsuntos) return CambiosAsuntos.tareaAnadida(a, { id: idNueva, texto: v, papel: papel && papel.value ? papel.value : '' });
           });
         });

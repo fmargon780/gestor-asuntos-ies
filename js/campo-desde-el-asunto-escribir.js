@@ -56,6 +56,12 @@ window.CampoDesdeElAsuntoEscribir = (function () {
      entrada para `camposPropiosDelAsunto`), quitar (true: sale de la lista
      «solo aquí»; con `borrarValor`, también su valor). */
   function escribirEnAsunto(a, clave, o) {
+    return escribirDeVerdad(a, clave, o).then(function (r) {
+      if (window.AccionesDatos && o && o.valor !== undefined) AccionesDatos.alGuardarDato(a);   /* fila 944: «Rellenar datos del asunto» se marca sola con lo que se rellene desde cualquier sitio */
+      return r;
+    });
+  }
+  function escribirDeVerdad(a, clave, o) {
     return App.guardarRegistroFresco(async function (registro) {
       await App.comprobarNoCerrado(a.nombre);
       var ficha = registro.asuntos[a.nombre] || (registro.asuntos[a.nombre] = {});

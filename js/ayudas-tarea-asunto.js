@@ -42,6 +42,7 @@ var AyudasTareaAsunto = (function () {
   function ofertaDe(g, a) {
     if (g.hecho || g.noaplica || g.espera) return null;
     var ay = AyudasTarea.efectiva(g), d = AyudasTarea.de(ay.tipo);
+    if (AyudasTarea.datosDe(ay)) return null;   /* fila 944: Rellenar y Comprobar llevan sus controles bajo la frase (js/acciones-datos.js) */
     if (ay.tipo === 'llamar' || AyudasTarea.ventanaDe(ay)) return { k: ay.tipo, texto: d.boton };   /* fila 942: Grabado, Entregado, Recogido, Publicado, Pagado, Archivado */
     var doc = AyudasTarea.documentoDe(a, g);
     if (ay.tipo === 'copiar') return doc.numero || doc.varios.length ? { k: 'copiar', texto: d.boton } : { espera: ay.doc };
@@ -106,6 +107,7 @@ var AyudasTareaAsunto = (function () {
     var h = '';
     if (g.ayuda) h += preguntaHTML(g, a);
     if (window.AccionesSinDocumento) h += AccionesSinDocumento.lineaHTML(g);   /* fila 942: lo apuntado, en verde */
+    if (window.AccionesDatos && g.ayuda) h += AccionesDatos.cajaHTML(g, a);   /* fila 944: Rellenar datos del asunto y Comprobar */
     var guiaT = editable ? AyudasTareaEditor.tareaDeGuia(a, gf.id) : null;
     var ay = guiaT ? guiaT.ayuda : g.ayuda;   /* encendida, manda la guía (la copia de una tarea hecha no se pone al día) */
     if (ay) {
@@ -226,6 +228,7 @@ var AyudasTareaAsunto = (function () {
         });
       };
     });
+    if (window.AccionesDatos && g.ayuda && AccionesDatos.tipoDe(g)) AccionesDatos.montar(el, a, h, g, guardar);   /* fila 944 */
     var abrirBoton = el.querySelector('[data-ay-abrir]');
     if (abrirBoton && gf) abrirBoton.onclick = function () { if (AyudasTareaEditor.estaAbierta(gf.id) && !abrirBoton.dataset.ayMas) AyudasTareaEditor.cerrar(gf.id); else AyudasTareaEditor.abrir(gf.id); repintar(); };
     if (gf && window.AyudasTareaEditor) {
@@ -242,6 +245,7 @@ var AyudasTareaAsunto = (function () {
   async function sincronizar(a, h) {
     if (soloLectura() || !a || !h) return false;
     var cambio = false;
+    if (window.AccionesDatos && await AccionesDatos.sincronizar(a, h)) cambio = true;   /* fila 944: Rellenar se marca sola cuando están todos los datos */
     function fresco() { return Hitos.hitosDe(a.nombre).then(function (hs) { return Hitos.buscar(hs, h.id) || h; }); }
     function lista(hito) { return Hitos.guionDe(a, hito).filter(function (g) { return g.ayuda && AyudasTarea.conDocumento(g.ayuda) && !g.noaplica && !AyudasTarea.falta(g.ayuda); }); }
     var hito = await fresco(), l = lista(hito);
