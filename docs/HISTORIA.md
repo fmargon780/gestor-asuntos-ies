@@ -5,6 +5,10 @@ nuevas arriba, de lo más nuevo a lo más viejo.
 
 ---
 
+## 12-dic-2026 — Fila 942: acciones sin documento en la tarea de la guía
+
+La tarea de la guía puede ahora grabar datos, entregar, recoger, publicar, pagar y archivar con su ventana, y «ayuda» pasa a llamarse «acción». Revisor aprobada a la primera. Dos pruebas heredadas de la 923 estaban rojas y se arreglaron (una lista de `<script>` con tres ficheros en una línea y una envoltura sin apuntar).
+
 ## 7-dic-2026 — Fila 869: se desbloquea y se publica
 
 La fila estaba BLOQUEADA desde el 5-dic-2026 porque el sistema negó fusionar la petición 467. Con el permiso de Francisco de escribir en sus repositorios, el 7-dic-2026 se llevó la rama al día con `main`, se puso la hora de la versión con `scripts/poner-version.mjs`, se sacó la petición del borrador (`ccr/ready_for_review`) y se fusionó (28d60bf). En Actions fallaron 8 pruebas ajenas: 6 pasan en la sesión; `convertir-en-plantilla-pantalla` falla igual en `main` y `campos-ventana-elegir` es inestable también en `main` (3 de 8 vueltas; pasos C, D y F). Ninguna es de esta fila.

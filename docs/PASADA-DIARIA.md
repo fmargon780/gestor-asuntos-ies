@@ -1,1 +1,1 @@
-Última pasada completa: 11-dic-2026 16:35 UTC (Madrid 17:35) · 45 min · con fallos (`al-terminar-el-asunto`, nueva, fila 940; `convertir-en-plantilla-pantalla`, fila 913; `campos-ventana-elegir`, a ratos, pasa a solas) · commit cb6f5477
+Última pasada completa: 12-dic-2026 09:12 UTC (Madrid 10:12) · 47 min · con fallos arreglados en la fila 942 (`scripts-cargados`, `envolturas`, heredadas de la 923; ahora en verde) · commit 6316cc1d
