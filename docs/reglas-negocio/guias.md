@@ -1,7 +1,7 @@
 # Reglas de negocio · Guías
 
 Cubre: el editor de la guía, «Solo si», la lista común de tareas e hitos, las fases y pasar los
-tipos al molde nuevo. La tarea con su ayuda: `tareas-del-asunto.md`. Índice: `docs/REGLAS-NEGOCIO.md`. Lo sustituido: `HISTORIA.md`.
+tipos al molde nuevo. La tarea con su acción: `tareas-del-asunto.md`. Índice: `docs/REGLAS-NEGOCIO.md`. Lo sustituido: `HISTORIA.md`.
 
 ## Una guía por tipo
 
@@ -9,8 +9,8 @@ tipos al molde nuevo. La tarea con su ayuda: `tareas-del-asunto.md`. Índice: `d
 - **La guía se escribe en el propio asunto, con el interruptor «Guía»:** apagado, lo que se añade es de ese asunto («solo aquí») y nada cambia la guía; encendido, se ve la guía entera (las tareas de otros casos, en gris) y todo lo que se escribe es guía. Un tipo sin guía abre sus asuntos con el interruptor encendido; se apaga solo al salir. No hay casilla de llevar los cambios a la guía (11-dic-2026, tema 921).
 - **Lo escrito con «Guía» encendido vale para ese asunto y para los que nazcan después:** el asunto se pone al día en sus tareas sin hacer; los demás asuntos abiertos del tipo no cambian, tampoco con las tareas añadidas. Desde la pantalla grande de la guía sigue la regla de siempre («añadir no es cambiar») (11-dic-2026, tema 921).
 - **Las guías las monta quien usa la aplicación, a trozos, desde los casos reales;** Claude no las prepara. No hay «probar la guía» con casos inventados (11-dic-2026, tema 921).
-- **Todo lo configurable de una ayuda se contesta en la guía:** en el programa no queda fijo nada del centro (cargos, plantillas, tipos de documento, vías, datos, textos). Las preguntas de una ayuda son pocas y de respuesta cerrada; si una necesitara fórmulas o condiciones dentro, Claude tiene que decir que no (11-dic-2026, tema 921).
-- **Lo que varía igual en todos los trámites va dentro de una ayuda; lo que varía solo en ese trámite, en la guía con «Solo si»** (11-dic-2026, tema 921).
+- **Todo lo configurable de una acción se contesta en la guía:** en el programa no queda fijo nada del centro (cargos, plantillas, tipos de documento, vías, datos, textos). Las preguntas de una acción son pocas y de respuesta cerrada; si una necesitara fórmulas o condiciones dentro, Claude tiene que decir que no (11-dic-2026, tema 921).
+- **Lo que varía igual en todos los trámites va dentro de una acción; lo que varía solo en ese trámite, en la guía con «Solo si»** (11-dic-2026, tema 921).
 - Un tipo sin guía nace sin ningún hito: «así obligamos a crear los correctos» (14-nov-2026, fila 660).
 - Mientras el molde nuevo no esté construido del todo, no se añade nada a hitos, fases ni hitos comunes. Lo nuevo se añade, no sustituye: Diego tiene que poder seguir trabajando igual (`docs/PLAN-2026-11.md`) (17-nov-2026).
 
