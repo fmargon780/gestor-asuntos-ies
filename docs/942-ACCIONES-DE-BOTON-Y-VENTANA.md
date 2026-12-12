@@ -77,3 +77,4 @@ Durante el diseño (12-dic-2026): «¿es la palabra Ayuda la mejor para definir 
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (12-dic-2026, Claude Code) Hecha y publicada. Segundo revisor APROBADA a la primera. Decide Claude: la frase de «Grabado» sin pasos (la ventana dice «Cambiar» en el camino de la casilla; el encargo pide «Cómo se hace»), los títulos largos que se pisan con «Falta: …», el parpadeo «Guardando…», y si «¿Dónde queda el papel?» debe limitarse a las zonas del archivo. «Después se espera a» no se aplica aún a las acciones nuevas.
