@@ -55,6 +55,18 @@ var AyudasTareaEditor = (function () {
       '<small>Avisa por «Soporte» con la frase de la tarea, para programar esa acción.</small></button></div>';
   }
 
+  /* Fila 943: «¿Qué se cobra?»: el concepto se busca escribiendo entre los de la lista de precios (nunca un desplegable con todos);
+     uno que no existe se crea ahí mismo, con su precio y la fecha desde la que vale; y «Se elige en cada asunto». */
+  function conceptoHTML(gid, h, ay) {
+    if (window.PreciosGuardado) { try { PreciosGuardado.cargar(); } catch (e0) { /* con los que haya */ } }
+    var activos = window.Precios ? Precios.activos(Precios.datos()) : [], cada = ay.concepto === AyudasTarea.CADA;
+    var actual = cada ? '' : AyudasTarea.textoDeRespuesta('concepto', ay.concepto);
+    return h + '<input type="text" class="campo ay-doc" list="ay-conceptos-' + esc(gid) + '" data-ay-concepto="1" value="' + esc(actual) + '" placeholder="Escribe para buscar el concepto o crear uno nuevo" aria-label="Concepto que se cobra">' +
+      '<datalist id="ay-conceptos-' + esc(gid) + '">' + activos.map(function (c) { return '<option value="' + esc(c.nombre) + '">'; }).join('') + '</datalist>' +
+      '<label class="ay-op"><input type="radio" name="ay-q-' + esc(gid) + '-concepto" data-ay-q="concepto" value="' + esc(AyudasTarea.CADA) + '"' + (cada ? ' checked' : '') + '>' +
+      '<span><b>' + esc(AyudasTarea.CADA) + '</b> <span class="suave">— ' + esc(AyudasTarea.pregunta('concepto').lineaCada) + '</span></span></label>';
+  }
+
   function preguntaHTML(gid, campo, ay, a) {
     var p = AyudasTarea.pregunta(campo), h = '<h4 class="ay-pregunta-titulo">' + esc(AyudasTarea.tituloDe(campo, ay.tipo)) + '</h4>';
     if (p.buscar) {
@@ -62,6 +74,7 @@ var AyudasTareaEditor = (function () {
       return h + '<input type="text" class="campo ay-doc" list="ay-docs-' + esc(gid) + '" data-ay-doc="1" value="' + esc(ay.doc || '') + '" placeholder="Escribe para buscar el tipo de documento" aria-label="Tipo de documento">' +
         '<datalist id="ay-docs-' + esc(gid) + '">' + tipos.map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>';
     }
+    if (campo === 'concepto') return conceptoHTML(gid, h, ay);   /* fila 943: se busca escribiendo */
     if (campo === 'donde' && window.SitiosGuardado) { try { SitiosGuardado.cargar(); } catch (e0) { /* con los que haya */ } }   /* fila 942: los sitios, ya leídos */
     var ops = campo === 'plantilla' ? ((plantillasLeidas(a, ay.doc) || []).map(function (n) { return { valor: n, linea: 'El botón «Generar» usa siempre esta plantilla.' }; })) : p.opciones({ a: a });
     if (p.cada) ops = ops.concat([{ valor: AyudasTarea.CADA, linea: p.lineaCada }]);
@@ -143,6 +156,15 @@ var AyudasTareaEditor = (function () {
     Array.prototype.forEach.call(panel.querySelectorAll('input[data-ay-q]'), function (r) {
       r.onchange = function () { guardar(r, 'guardar la acción', function () { return guardarCampo(a, t.id, r.dataset.ayQ, r.value); }); };
     });
+    var conc = panel.querySelector('[data-ay-concepto]');
+    if (conc) conc.onchange = async function () {   /* fila 943 */
+      var texto = conc.value.trim();
+      if (!texto) return;
+      var c = Precios.dePalabras(Precios.datos(), texto);
+      if (!c && window.PreciosVentana) c = await PreciosVentana.nuevoConcepto({ nombre: texto });
+      if (!c) { AsuntoSinHitos.repintar(); return; }
+      guardar(conc, 'guardar la acción', function () { return guardarCampo(a, t.id, 'concepto', c.id); });
+    };
     var doc = panel.querySelector('[data-ay-doc]');
     if (doc) doc.onchange = function () {
       var valor = AyudasTarea.tiposDeDocumento().filter(function (x) { return norm(x) === norm(doc.value); })[0];

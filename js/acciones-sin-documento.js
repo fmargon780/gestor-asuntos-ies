@@ -24,7 +24,8 @@ var AccionesSinDocumento = (function () {
       id: g.id, texto: g.texto, accion: v,
       como: window.AsuntoSinHitos && AsuntoSinHitos.comoDe ? AsuntoSinHitos.comoDe(a, g) : '',
       aQuien: (v === 'entregar' || v === 'recoger') && persona ? persona.id : '',
-      donde: v === 'archivar' && ay.donde && typeof ay.donde === 'object' ? ay.donde : null
+      donde: v === 'archivar' && ay.donde && typeof ay.donde === 'object' ? ay.donde : null,
+      conceptoId: v === 'cobrado' && ay.concepto && ay.concepto !== AyudasTarea.CADA ? ay.concepto : ''   /* fila 943 */
     };
   }
 
@@ -33,9 +34,11 @@ var AccionesSinDocumento = (function () {
     if (window.SoloConsulta && SoloConsulta.activo()) return;
     var t = comoTarea(a, g);
     guardar(boton, 'apuntar lo hecho', async function () {
-      var r = await TareaHecha.pedir(a, h, t, t.accion, { sinPasos: 'La guía no dice cómo se hace. Se puede escribir en «Cómo se hace» de la tarea.' });
+      var r = t.accion === 'cobrado' ? await CobrarVentana.abrir(a, h, t)   /* fila 943: Cobrado, con el precio de la lista */
+        : await TareaHecha.pedir(a, h, t, t.accion, { sinPasos: 'La guía no dice cómo se hace. Se puede escribir en «Cómo se hace» de la tarea.' });
       if (!r) return;   /* «Cancelar»: la tarea sigue como estaba */
       await TareaHecha.aplicar(a, h, t, t.accion, r, { enLaLibreta: true });
+      if (t.accion === 'cobrado' && window.PreciosGuardado) await PreciosGuardado.marcarUsado(r.conceptoId, r.precioId);   /* esa línea de precio ya no se cambia ni se borra */
       if (window.PorLiquidar) await PorLiquidar.alMarcarTarea(a, h, g, true);   /* como la casilla: la última tarea pasa el asunto a Por liquidar */
     });
   }

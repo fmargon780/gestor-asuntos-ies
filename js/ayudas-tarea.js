@@ -35,7 +35,10 @@ var AyudasTarea = (function () {
   function sitiosElegibles() { try { return window.Sitios ? Sitios.opciones(Sitios.datos()) : []; } catch (e) { return []; } }
   function textoDeSitio(d) { return d && window.Sitios && typeof d === 'object' ? Sitios.textoDe(Sitios.datos(), d) : ''; }
   /* Lo que se enseña de una respuesta (el sitio, con su nombre; lo demás, tal cual). */
-  function textoDeRespuesta(campo, v) { return campo === 'donde' && v && typeof v === 'object' ? textoDeSitio(v) : String(v == null ? '' : v); }
+  function textoDeRespuesta(campo, v) {
+    if (campo === 'concepto' && v && v !== CADA) { var c = window.Precios ? Precios.concepto(Precios.datos(), v) : null; return c ? c.nombre : ''; }   /* fila 943 */
+    return campo === 'donde' && v && typeof v === 'object' ? textoDeSitio(v) : String(v == null ? '' : v);
+  }
   /* Lo que se guarda al elegir `texto` en la pregunta `campo`: el sitio, como { sitio, zona }; lo demás, el texto. */
   function valorGuardado(campo, texto) {
     if (campo !== 'donde' || texto === CADA || !window.Sitios) return texto;
@@ -96,6 +99,12 @@ var AyudasTarea = (function () {
       opciones: function () { return Object.keys(PERSONAS_VENTANA).map(function (v) { return { valor: v, linea: PERSONAS_VENTANA[v].linea }; }); },
       lineaCada: 'La ventana sale sin nadie propuesto y se elige al pulsar el botón.'
     },
+    /* Fila 943: Cobrar (qué se cobra: el id de un concepto de la lista de precios de Ajustes, js/precios.js). Se busca escribiendo. */
+    concepto: {
+      campo: 'concepto', cada: true, falta: 'qué se cobra', titulo: '¿Qué se cobra?',
+      opciones: function () { return []; },
+      lineaCada: 'La ventana sale sin concepto y se busca escribiendo al cobrar.'
+    },
     donde: {
       campo: 'donde', falta: 'dónde queda el papel', cada: true, titulo: '¿Dónde queda el papel?',
       opciones: function () { return sitiosElegibles().map(function (o) { return { valor: o.texto, linea: 'La ventana propone este sitio y se puede cambiar.' }; }); },
@@ -123,6 +132,7 @@ var AyudasTarea = (function () {
     { id: 'entregar', bloque: 'sin', ventana: 'entregar', nombre: 'Entregar', linea: 'Apunta a quién se entrega y cuándo.', preguntas: ['aquienEntrega'], boton: 'Entregado', paso: '' },
     { id: 'recoger', bloque: 'sin', ventana: 'recoger', nombre: 'Recoger', linea: 'Apunta de quién se recoge y cuándo.', preguntas: ['aquienEntrega'], boton: 'Recogido', paso: '' },
     { id: 'publicar', bloque: 'sin', ventana: 'publicar', nombre: 'Publicar', linea: 'Apunta cuándo se publica y hasta cuándo está expuesto; ese día avisa en Inicio.', preguntas: [], boton: 'Publicado', paso: '' },
+    { id: 'cobrar', bloque: 'sin', ventana: 'cobrado', nombre: 'Cobrar', linea: 'Propone el precio del concepto y apunta el cobro; se marca al pulsar «Cobrado».', preguntas: ['concepto'], boton: 'Cobrado', paso: '' },
     { id: 'pagar', bloque: 'sin', ventana: 'pagar', nombre: 'Pagar', linea: 'Apunta el importe pagado y cómo.', preguntas: [], boton: 'Pagado', paso: '' },
     { id: 'archivar', bloque: 'sin', ventana: 'archivar', nombre: 'Archivar', linea: 'Apunta dónde queda el papel original.', preguntas: ['donde'], boton: 'Archivado', paso: '' }
   ];
@@ -182,7 +192,7 @@ var AyudasTarea = (function () {
     var d = ay && de(ay.tipo);
     if (!d) return '';
     var p = [d.nombre];
-    ['doc', 'plantilla', 'quien', 'sentido', 'aquien', 'via', 'aquienEntrega', 'donde'].forEach(function (q) {
+    ['doc', 'plantilla', 'quien', 'sentido', 'aquien', 'via', 'aquienEntrega', 'donde', 'concepto'].forEach(function (q) {
       if (d.preguntas.indexOf(q) !== -1 && lleno(ay[q])) p.push(ay[q] === CADA ? 'se elige en cada asunto' : textoDeRespuesta(q, ay[q]));
     });
     if (ay.espera === 'Sí') p.push('después se espera');

@@ -51,6 +51,13 @@ var TareaHecha = (function () {
   function hechoDe(accion, d) {
     if (accion === 'comprobar') return 'Comprobado: está bien';
     if (accion === 'publicar') return d && d.hasta ? 'Publicado hasta el ' + fechaLarga(d.hasta) + ' (aviso ese día)' : 'Publicado';
+    if (accion === 'cobrado') {   /* fila 943: «Cobrados 0,30 € en efectivo · Fotocopia, 3 × 0,10 €» */
+      var formaC = { Efectivo: ' en efectivo', Tarjeta: ' con tarjeta', Transferencia: ' por transferencia' }[d && d.forma] || '';
+      var cab = d && d.importe != null ? 'Cobrados ' + importeTexto(d.importe) + formaC : 'Cobrado' + formaC;
+      var u = d && d.unidades != null ? String(d.unidades).replace('.', ',') : '';
+      var cuanto = d && d.concepto ? d.concepto + (d.unidades != null && d.unidades !== 1 && d.precio != null ? ', ' + u + ' × ' + importeTexto(d.precio) : '') : '';
+      return [cab, cuanto].filter(Boolean).join(' · ');
+    }
     if (accion === 'pagar') {
       var forma = d && d.forma ? ' por ' + String(d.forma).toLowerCase() : '';
       return d && d.importe != null ? 'Pagados ' + importeTexto(d.importe) + forma : 'Pagado' + forma;
@@ -143,6 +150,9 @@ var TareaHecha = (function () {
       d.cobroPago = g.accion === 'pagar' || r.cobroPago === 'pago' ? 'pago' : 'cobro';
       if (r.importe != null) d.importe = r.importe;
       if (r.forma) d.forma = r.forma;
+    }
+    if (g.accion === 'cobrado' && r) {   /* fila 943: lo cobrado queda con su concepto, unidades, precio e importe, aunque cambie la lista */
+      ['concepto', 'conceptoId', 'precioId', 'precio', 'unidades', 'importe', 'forma'].forEach(function (k) { if (r[k] != null && r[k] !== '') d[k] = r[k]; });
     }
     if (g.accion === 'archivar' && r) {
       if (r.donde) d.donde = r.donde;

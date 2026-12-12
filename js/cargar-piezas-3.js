@@ -228,6 +228,7 @@
     'js/sitios.js',
     'js/sitios-guardado.js',
     'js/sitios-ventana.js',
+    'js/precios.js', 'js/precios-guardado.js', 'js/precios-ventana.js', 'js/cobrar-ventana.js',   // fila 943: la lista de precios de lo que se cobra y la ventana de «Cobrado»
     'js/donde-campo.js',
     // Fila 660 (docs/660-CREAR-HITOS-Y-TAREAS-DESDE-EL-ASUNTO.md): la marca de la guía, las fases y los dos «+ Añadir».
     'js/marca-guia.js',
