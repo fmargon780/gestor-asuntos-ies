@@ -179,7 +179,7 @@ var AyudasNucleo = AyudasNucleo || {};
     'plantillas-abrir': 'Abre la lista de plantillas de Word y de correo.',
     'fases-anadir': 'Crea una fase nueva para agrupar hitos. Las fases nuevas solo se crean aquí.',
     'sitios-abrir': 'Abre el mapa de sitios donde se hacen las tareas, para cambiarles el nombre, borrarlos o crear nuevos.',
-    'precios-abrir': 'Abre la lista de precios de lo que se cobra, con la historia de cada precio, para añadir conceptos y precios nuevos.',
+    'precios-abrir': 'Abre la lista de precios de lo que se cobra, con la historia de cada precio.',
     'btn-vaciar-registro': 'Borra del todo la lista de lo que se ha borrado. No se puede deshacer.',
     'copias-enlace-restaurar': 'Va al apartado donde se elige una copia de seguridad para recuperarla.',
     'btn-anadir-grupo': 'Crea una lista de personas para usarla como destinatarios en copia oculta.',
