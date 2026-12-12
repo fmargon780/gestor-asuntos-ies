@@ -12,8 +12,8 @@
    Fila 737 (docs/737-GUIA-A-TODA-LA-PANTALLA.md): el editor ocupa toda la pantalla. A la izquierda, la guía de un
    vistazo (una línea por tarea: asa, número, frase y sus marcas; Intro crea otra debajo, borrar en una frase
    vacía la quita, el «+» del borde mete una, y se arrastran por el asa). A la derecha, la tarea elegida en grande
-   (frase, papel con su recorrido, «Cuándo se hace» y «Cómo se hace»). Encima de la lista, «Ver la guía para:»
-   (js/guia-sin-hitos-mapa.js). Lo escrito se guarda en `tareas` al momento; no hay nada que «recoger» de la pantalla.
+   (frase, papel con su recorrido, «Cuándo se hace» y «Cómo se hace»). Fila 925: debajo de la tarea elegida, el mapa de la guía
+   (js/guia-mapa-dibujo.js), que se vuelve a dibujar con cada cambio (ya no hay «Ver la guía para:»). Lo escrito se guarda en `tareas` al momento; no hay nada que «recoger» de la pantalla.
 
    Se guarda como UN paso de la guía del tipo (`listaDeTareas: true`, sus frases en `guion`). Los demás
    pasos que el tipo tuviera (una guía con hitos de antes de marcar la casilla) se dejan como están,
@@ -36,7 +36,6 @@ var GuiaSinHitos = (function () {
     var resto = todos.filter(function (p) { return !p.listaDeTareas; });
     var tareas = ((paso && paso.guion) || []).filter(function (g) { return !g.pregunta; }).map(function (g) { return Object.assign({}, g); });
     var elegida = 0, arrastrada = null, mostrada = null;
-    var elegidos = {};   /* «Ver la guía para»: dato -> valor; solo para mirar, no se guarda */
     if (window.GuiasCuando) GuiasCuando.ponerTipo(nombreTipo, { conClase: true });
     /* Fila 824: los cambios hechos en los asuntos de este tipo, para repasarlos aquí (js/cambios-asuntos-repaso.js). */
     var R = window.CambiosAsuntosRepaso && window.CambiosAsuntos ? CambiosAsuntosRepaso.crear(nombreTipo, {
@@ -54,10 +53,10 @@ var GuiaSinHitos = (function () {
         '<div class="gsh-cab-herr"><button type="button" class="boton" id="gsh-cancelar">Cancelar</button>' +
         '<button type="button" class="boton boton-principal" id="gsh-guardar">Guardar</button></div></div>' +
       '<div class="gsh-dos"><div class="gsh-izq">' +
-        '<div class="gsh-cambios oculto" id="gsh-cambios"></div><div class="gsh-ver" id="gsh-ver"></div><div id="gsh-lista" class="gsh-lista"></div>' +
+        '<div class="gsh-cambios oculto" id="gsh-cambios"></div><div id="gsh-lista" class="gsh-lista"></div>' +
         '<div class="gsh-anadir"><button type="button" class="boton" id="gsh-anadir">+ Añadir una tarea</button>' +
         '<button type="button" class="boton" id="gsh-anadir-rotulo">+ Añadir rótulo</button></div></div>' +   /* fila 706 */
-      '<div class="gsh-der" id="gsh-der"></div></div>',
+      '<div class="gsh-der-col"><div class="gsh-der" id="gsh-der"></div><div class="gsh-mapa" id="gsh-mapa"></div></div></div>',
       'Guardar');
     if (cuadro) cuadro.classList.add('cuadro-gsh');
 
@@ -84,14 +83,17 @@ var GuiaSinHitos = (function () {
       return m.length ? '<div class="gsh-marcas">' + m.join('') + '</div>' : '';
     }
 
-    function pintarVer() {
-      var caja = $('gsh-ver');
-      if (!caja) return;
-      var html = window.GuiaSinHitosMapa ? GuiaSinHitosMapa.barraHTML(tareas, elegidos) : '';
-      caja.classList.toggle('oculto', !html);
-      caja.innerHTML = html;
-      Array.prototype.forEach.call(caja.querySelectorAll('select'), function (s) {
-        s.onchange = function () { if (s.value) elegidos[s.dataset.campo] = s.value; else delete elegidos[s.dataset.campo]; pintarLista(); };
+    /* Fila 925: el mapa de la guía, debajo de la tarea elegida. Pulsar una caja elige esa tarea en la lista. */
+    function valoresDelDato(campo) {
+      var c = (window.GuiasCuando ? GuiasCuando.campos() : []).filter(function (x) { return U.normalizar(x.nombre) === U.normalizar(campo); })[0];
+      return c ? c.valores.slice() : [];
+    }
+    function pintarMapa() {
+      var caja = $('gsh-mapa');
+      if (!caja || !window.GuiaMapaDibujo) return;
+      caja.innerHTML = GuiaMapaDibujo.cajaHTML(tareas, nombreTipo, { valores: valoresDelDato });
+      GuiaMapaDibujo.enganchar(caja, function (id) {
+        for (var i = 0; i < tareas.length; i++) if (tareas[i].id === id) { elegir(i); return; }
       });
     }
 
@@ -119,7 +121,7 @@ var GuiaSinHitos = (function () {
     }
 
     function pintarLista(foco) {
-      pintarVer();
+      pintarMapa();
       var caja = $('gsh-lista');
       if (!caja) return;
       caja.innerHTML = '';
@@ -127,12 +129,10 @@ var GuiaSinHitos = (function () {
       var n = 0;
       tareas.forEach(function (g, i) {
         if (!g.rotulo) n++;
-        var quitada = !g.rotulo && window.GuiaSinHitosMapa && !GuiaSinHitosMapa.sale(g, elegidos);
         var f = document.createElement('div');
-        f.className = 'gsh-fila' + (g.rotulo ? ' gsh-rotulo' : '') + (i === elegida ? ' elegida' : '') + (quitada ? ' no-sale' : '');
+        f.className = 'gsh-fila' + (g.rotulo ? ' gsh-rotulo' : '') + (i === elegida ? ' elegida' : '');
         f.dataset.pos = i;
         f.draggable = true;
-        if (quitada) f.title = 'En este caso, esta tarea no sale en el asunto';
         f.innerHTML = '<span class="gsh-asa" title="Arrastra para cambiarla de sitio" aria-hidden="true">⠿</span>' +
           '<span class="gsh-num">' + (g.rotulo ? '' : n) + '</span>' +
           '<div class="gsh-cuerpo"><input class="campo gsh-texto" value="' + esc(g.texto) + '" placeholder="' + (g.rotulo ? 'Escribe el rótulo' : 'Escribe la tarea') + '" aria-label="' + (g.rotulo ? 'Rótulo' : 'Tarea ' + n) + '">' + marcasHTML(g) + '</div>' +
@@ -140,7 +140,7 @@ var GuiaSinHitos = (function () {
         var caja2 = f.querySelector('.gsh-texto');
         f.addEventListener('click', function (e) { if (!e.target.classList.contains('gsh-meter')) elegir(i); });
         caja2.addEventListener('focus', function () { elegir(i); });
-        caja2.addEventListener('input', function () { g.texto = caja2.value; var d = $('gsh-d-frase'); if (d && elegida === i) d.value = caja2.value; });
+        caja2.addEventListener('input', function () { g.texto = caja2.value; var d = $('gsh-d-frase'); if (d && elegida === i) d.value = caja2.value; pintarMapa(); });
         caja2.addEventListener('keydown', function (e) {
           if (e.key === 'Enter') { e.preventDefault(); meter(i + 1, false); }
           else if (e.key === 'Backspace' && !caja2.value && tareas.length > 1) { e.preventDefault(); tareas.splice(i, 1); elegida = Math.max(0, i - 1); pintarTodo(elegida); }
@@ -199,6 +199,7 @@ var GuiaSinHitos = (function () {
         g.texto = this.value;
         var c = document.querySelectorAll('#gsh-lista .gsh-texto')[pos];
         if (c) c.value = this.value;
+        pintarMapa();
       };
       if (!rot) {
         var papel = caja.querySelector('.gsh-papel');

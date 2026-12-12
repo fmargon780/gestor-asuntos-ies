@@ -404,7 +404,9 @@
     'js/acciones-datos.js',   // fila 944: Rellenar datos del asunto y Comprobar, en el asunto
     'js/acciones-sin-documento.js',   // fila 942: Grabado, Entregado, Recogido, Publicado, Pagado y Archivado desde la tarea de la guía (usa TareaHecha, que se carga después)
     'js/asunto-guia-cuando.js',   // fila 924: «Cuándo se hace» de cada tarea desde el asunto, con buscador de datos (usa AsuntoGuiaEncendida, SoloSi y ListaNuevoListas)
-    'js/guia-sin-hitos-mapa.js',   // fila 737: el recorrido del papel y «Ver la guía para»
+    'js/guia-sin-hitos-mapa.js',   // fila 737: el recorrido del papel bajo el papel de la tarea (fila 925: ya no lleva «Ver la guía para»)
+    'js/guia-mapa-dibujo.js',   // fila 925: el dibujo del mapa de la guía (funciones puras; usa SoloSi y AyudasTarea)
+    'js/asunto-guia-mapa.js',   // fila 925: el mapa a la derecha del asunto con «Guía» encendida (usa AsuntoGuiaEncendida)
     'js/guia-espera-a.js',   // fila 785: «Después se espera a» en el editor de la guía
     'js/cambios-asuntos.js',   // fila 824: lo que se cambia en un asunto de lista de tareas se apunta
     'js/cambios-asuntos-pasar.js',   // fila 824: «Pasar a la guía» y «Dejarlo en su asunto»

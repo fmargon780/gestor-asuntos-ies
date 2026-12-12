@@ -1,0 +1,33 @@
+/* ============================================================
+   El mapa de la guía (fila 925; js/guia-mapa-dibujo.js): en el asunto, a la derecha de la lista con «Guía» encendida
+   (en lugar de los cinco bloques), y en el editor de la guía a toda la pantalla.
+   ============================================================ */
+.gmd { background: #fff; border: 1px solid #e3e8ee; border-radius: 8px; padding: 12px; }
+.gmd-titulo { display: block; }
+.gmd-nota { margin: 2px 0 8px; }
+.gmd-mapa { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+.gmd-caja { border: 1.5px solid #1f3d5f; border-radius: 8px; padding: 6px 8px; background: #fff; cursor: pointer; margin: 0 auto; width: min(100%, 340px); text-align: left; font-size: 14px; }
+.gmd-caja small { display: block; color: #6a7683; font-size: 12px; font-weight: 400; }
+.gmd-caja.sin-ayuda { border-style: dashed; }
+.gmd-caja.si { box-shadow: 0 0 0 2px #9fc0e3; }
+.gmd-caja.no { border-color: #b7bec7; opacity: .55; background: #f3f4f6; }
+.gmd-caja.duda { background: #fff7e0; border-color: #ecc866; }
+.gmd-caja.he { background: #e6f4ec; border-color: #1a7f4b; }
+.gmd-caja.sel { outline: 3px solid #e0a31a; }
+.gmd-caja:focus-visible { outline: 2px solid var(--azul, #1f4e79); outline-offset: 1px; }
+.gmd-caja .gmd-ademas { font-style: italic; }
+.gmd-raya { width: 2px; height: 14px; background: #b7bec7; margin: 0 auto; }
+.gmd-rama { display: grid; gap: 6px 10px; border: 1px dashed #b7bec7; border-radius: 8px; padding: 6px 8px; }
+.gmd-rama .gmd-caja { width: 100%; }
+.gmd-dato { text-align: center; font-size: 12px; color: #6a7683; }
+.gmd-valor { text-align: center; font-weight: 600; font-size: 13px; }
+.gmd-vacia { color: #6a7683; }
+.gmd-ley { font-size: 12px; color: #6a7683; margin-top: 10px; }
+
+/* En el asunto: el mapa ocupa el sitio de los cinco bloques mientras «Guía» está encendida. */
+.trabajo-der.con-mapa > .ficha-plegables { display: none; }
+.trabajo-der > .agi-mapa:empty { display: none; }
+.ash-tarea.agi-elegida { box-shadow: 0 0 0 3px #e0a31a; }
+
+/* En el editor de la guía a toda la pantalla: debajo de la tarea elegida. */
+.gsh-mapa { margin-top: 18px; }
