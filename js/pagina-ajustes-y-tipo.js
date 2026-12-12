@@ -92,6 +92,18 @@ document.write(`
         </div>
       </details>
 
+      <!-- Fila 943 (docs/943-COBRAR-CON-LISTA-DE-PRECIOS.md): la lista de precios de lo que se cobra, con su historia. La ventana la pinta js/precios-ventana.js. -->
+      <details class="bloque-ajustes" id="bloque-precios">
+        <summary>
+          <span class="bloque-titulo">Precios de lo que se cobra</span>
+          <span class="bloque-pie">Cada concepto con su precio de hoy y la historia de sus precios</span>
+        </summary>
+        <div class="bloque-cuerpo">
+          <p class="explica">Al cobrar desde una tarea, la aplicación propone el precio que valía ese día. Subir un precio no borra el anterior: se añade otro con su fecha.</p>
+          <button type="button" class="boton" id="precios-abrir" data-solo-lectura>Abrir los precios</button>
+        </div>
+      </details>
+
       <!-- Fila 84, 20-sep-2026, docs/FORMULARIOS-CON-LOS-DATOS-DEL-CENTRO.md:
            el mapa de casillas de cada impreso con PDF. Lo pinta y lo
            guarda js/formularios-rellenar.js. -->

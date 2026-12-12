@@ -47,8 +47,22 @@
       { id: 'sd-d4', texto: 'Publicar la lista en el tablón', ayuda: { tipo: 'publicar' } },
       { id: 'sd-d5', texto: 'Pagar la tasa', ayuda: { tipo: 'pagar' } },
       { id: 'sd-d6', texto: 'Archivar el original', ayuda: { tipo: 'archivar', donde: { sitio: 'st-archivo' } } },
-      { id: 'sd-d7', texto: 'Entregar sin decir a quién', ayuda: { tipo: 'entregar' } }
+      { id: 'sd-d7', texto: 'Entregar sin decir a quién', ayuda: { tipo: 'entregar' } },
+      { id: 'sd-d8', texto: 'Cobrar las fotocopias', ayuda: { tipo: 'cobrar', concepto: 'cn-demo-fotocopia' } },   /* fila 943 */
+      { id: 'sd-d9', texto: 'Cobrar lo que toque', ayuda: { tipo: 'cobrar', concepto: CADA } }
     ];
+    /* Fila 943: la lista de precios de la demostración: uno con dos precios en su historia, uno ya usado por un cobro, uno que solo vale desde el año que viene. */
+    if (window.PreciosGuardado) {
+      await PreciosGuardado.cambiar(function () {
+        var anio = String(Number(U.hoyIso().slice(0, 4)) + 1);
+        return { version: 1, borrados: [], conceptos: [
+          { id: 'cn-demo-seguro', nombre: 'Seguro escolar', activo: true, precios: [{ id: 'pr-demo-seguro-1', desde: '2024-09-01', precio: 1.12 }, { id: 'pr-demo-seguro-2', desde: '2026-09-01', precio: 1.20 }] },
+          { id: 'cn-demo-fotocopia', nombre: 'Fotocopia', activo: true, precios: [{ id: 'pr-demo-fotocopia-1', desde: '2025-09-01', precio: 0.10 }] },
+          { id: 'cn-demo-carnet', nombre: 'Carnet escolar', activo: true, precios: [{ id: 'pr-demo-carnet-1', desde: '2025-09-01', precio: 3, usado: true }] },
+          { id: 'cn-demo-cuota', nombre: 'Cuota del año que viene', activo: true, precios: [{ id: 'pr-demo-cuota-1', desde: anio + '-01-01', precio: 25 }] }
+        ] };
+      });
+    }
     var tipo = await o.crearTipoConGuia(TIPO_SIN_DOC, 'ALUMNADO', [{ id: 'sd-d0', titulo: 'Tareas', cuerpo: '', opciones: [], listaDeTareas: true, guion: guion }], null);
     tipo.sinHitos = true;
     await App.guardarTipos();

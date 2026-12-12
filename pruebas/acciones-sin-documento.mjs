@@ -61,8 +61,8 @@ async function guardarVentana() {
 console.log('--- el asunto: lo que ve la usuaria ---');
 await abrirFicha(A);
 const resumenes = await pagina.locator('#ficha-guia .ash-tarea').evaluateAll((l) => l.map((x) => (x.querySelector('.ay-resumen') || {}).textContent || ''));
-await comprobar('1. salen las ocho tareas y las de acción enseñan su resumen', resumenes, ['Grabar o cambiar datos', 'Entregar · Dirección', 'Recoger · se elige en cada asunto', 'Publicar', 'Pagar', 'Archivar · Archivo del centro', 'Entregar', '']);
-await comprobar('1. cada una ofrece el botón de su acción', pagina.evaluate(() => [...document.querySelectorAll('#ficha-guia .ash-tarea')].map((x) => (x.querySelector('.ay-boton') || {}).textContent || '')), ['Grabado', 'Entregado', 'Recogido', 'Publicado', 'Pagado', 'Archivado', '', '']);
+await comprobar('1. salen las diez tareas y las de acción enseñan su resumen', resumenes, ['Grabar o cambiar datos', 'Entregar · Dirección', 'Recoger · se elige en cada asunto', 'Publicar', 'Pagar', 'Archivar · Archivo del centro', 'Entregar', 'Cobrar · Fotocopia', 'Cobrar · se elige en cada asunto', '']);
+await comprobar('1. cada una ofrece el botón de su acción', pagina.evaluate(() => [...document.querySelectorAll('#ficha-guia .ash-tarea')].map((x) => (x.querySelector('.ay-boton') || {}).textContent || '')), ['Grabado', 'Entregado', 'Recogido', 'Publicado', 'Pagado', 'Archivado', '', 'Cobrado', 'Cobrado', '']);
 await comprobar('1. «Entregar» sin contestar a quién dice «Falta: a quién se entrega» y no hay botón', [await texto(fila(6).locator('.ay-falta')), await fila(6).locator('.ay-boton').count()], ['Falta: a quién se entrega', 0]);
 
 console.log('--- Grabado: los pasos, y dejar la tarea hecha con lo apuntado ---');
@@ -126,34 +126,34 @@ await comprobar('7. marcarla a mano la deja hecha sin datos', [(await hechas())[
 console.log('--- con «Guía» encendido: «+ Acción» ---');
 await pagina.locator('#ficha-guia .agi-sw').click();
 await esperar(() => document.querySelector('#ficha-guia .agi-sw.on'));
-await comprobar('8. la tarea sin acción lleva «+ Acción»', texto(fila(7).locator('.ay-mas')), '+ Acción');
-await fila(7).locator('.ay-mas').click();
+await comprobar('8. la tarea sin acción lleva «+ Acción»', texto(fila(9).locator('.ay-mas')), '+ Acción');
+await fila(9).locator('.ay-mas').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-panel'));
 await comprobar('8. la lista va en dos bloques con su rótulo y, debajo, «No encuentro la acción que necesito»', pagina.evaluate(() => [...document.querySelectorAll('#ficha-guia .ay-panel .ay-bloque-rotulo, #ficha-guia .ay-panel .ay-eleccion b')].map((x) => x.textContent)),
   ['Con un documento', 'Recibir un documento', 'Generar un documento con una plantilla', 'Añadir documento', 'Poner a la firma', 'Registrar', 'Enviar', 'Copiar a otra carpeta',
-   'Sin documento', 'Llamar', 'Grabar o cambiar datos', 'Entregar', 'Recoger', 'Publicar', 'Pagar', 'Archivar', 'No encuentro la acción que necesito']);
+   'Sin documento', 'Llamar', 'Grabar o cambiar datos', 'Entregar', 'Recoger', 'Publicar', 'Cobrar', 'Pagar', 'Archivar', 'No encuentro la acción que necesito']);
 await comprobar('8. ningún texto del panel dice «ayuda»', pagina.evaluate(() => /ayuda/i.test(document.querySelector('#ficha-guia .ay-panel').innerText)), false);
 await comprobar('8. el título es «¿Qué acción lleva esta tarea?»', texto(pagina.locator('#ficha-guia .ay-panel h4').first()), '¿Qué acción lleva esta tarea?');
 await pagina.locator('#ficha-guia [data-ay-pon="entregar"]').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-panel [data-ay-q="aquienEntrega"]'));
 await comprobar('9. «Entregar» pregunta «¿A quién se entrega?» con todas las respuestas y «Se elige en cada asunto»', [await texto(pagina.locator('#ficha-guia .ay-pregunta-titulo')), await pagina.evaluate(() => [...document.querySelectorAll('#ficha-guia .ay-panel [data-ay-q="aquienEntrega"]')].map((r) => r.value))],
   ['¿A quién se entrega?', ['La persona del asunto', 'Familia', 'Tutor/a del grupo', 'Dirección', 'Jefatura de Estudios', 'Secretaría', 'Se elige en cada asunto']]);
-await comprobar('9. sin contestar la tarea dice «Falta: a quién se entrega»', texto(fila(7).locator('.ay-falta')), 'Falta: a quién se entrega');
+await comprobar('9. sin contestar la tarea dice «Falta: a quién se entrega»', texto(fila(9).locator('.ay-falta')), 'Falta: a quién se entrega');
 await pagina.locator('#ficha-guia .ay-panel [data-ay-q="aquienEntrega"][value="Jefatura de Estudios"]').check();
 await pagina.waitForFunction((t) => GuiasDelCentro.pasosDe(t).filter((p) => p.listaDeTareas)[0].guion.slice(-1)[0].ayuda.aquienEntrega === 'Jefatura de Estudios', TIPO, { timeout: 15000 });
-await esperar(() => { const r = document.querySelectorAll('#ficha-guia .ash-tarea')[7].querySelector('.ay-resumen'); return !!r && r.textContent.indexOf('Jefatura') !== -1; });
-await comprobar('9. la respuesta se guarda en la guía y el resumen la dice', [(await guiaAcciones()).slice(-1)[0], await texto(fila(7).locator('.ay-resumen'))], [['sd-x', 'entregar', 'Jefatura de Estudios'], 'Entregar · Jefatura de Estudios']);
+await esperar(() => { const r = document.querySelectorAll('#ficha-guia .ash-tarea')[9].querySelector('.ay-resumen'); return !!r && r.textContent.indexOf('Jefatura') !== -1; });
+await comprobar('9. la respuesta se guarda en la guía y el resumen la dice', [(await guiaAcciones()).slice(-1)[0], await texto(fila(9).locator('.ay-resumen'))], [['sd-x', 'entregar', 'Jefatura de Estudios'], 'Entregar · Jefatura de Estudios']);
 await pagina.locator('#ficha-guia .ay-panel [data-ay-quitar]').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-mas'));
 await comprobar('9. «Quitar la acción» la deja en texto', (await guiaAcciones()).slice(-1)[0], ['sd-x']);
-await fila(7).locator('.ay-mas').click();
+await fila(9).locator('.ay-mas').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-panel [data-ay-pon]'));
 await pagina.locator('#ficha-guia [data-ay-pon="recoger"]').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-panel [data-ay-q="aquienEntrega"]'));
 await comprobar('10. «Recoger» pregunta «¿De quién se recoge?»', texto(pagina.locator('#ficha-guia .ay-pregunta-titulo')), '¿De quién se recoge?');
 await pagina.locator('#ficha-guia [data-ay-quitar]').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-mas'));
-await fila(7).locator('.ay-mas').click();
+await fila(9).locator('.ay-mas').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-panel [data-ay-pon]'));
 await pagina.locator('#ficha-guia [data-ay-pon="archivar"]').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-panel [data-ay-q="donde"]'));
@@ -161,16 +161,16 @@ const sitios = await pagina.evaluate(() => [...document.querySelectorAll('#ficha
 await comprobar('10. «Archivar» pregunta «¿Dónde queda el papel?» con los sitios de «Sitios» y «Se elige en cada asunto»', [await texto(pagina.locator('#ficha-guia .ay-pregunta-titulo')), sitios.indexOf('Archivo del centro') !== -1, sitios[sitios.length - 1]], ['¿Dónde queda el papel?', true, 'Se elige en cada asunto']);
 await pagina.locator('#ficha-guia .ay-panel [data-ay-q="donde"][value="Archivo del centro"]').check();
 await pagina.waitForFunction((t) => { const a = GuiasDelCentro.pasosDe(t).filter((p) => p.listaDeTareas)[0].guion.slice(-1)[0].ayuda; return a && a.donde && a.donde.sitio === 'st-archivo'; }, TIPO, { timeout: 15000 });
-await esperar(() => { const r = document.querySelectorAll('#ficha-guia .ash-tarea')[7].querySelector('.ay-resumen'); return !!r && r.textContent.indexOf('Archivo') !== -1; });
-await comprobar('10. el sitio se guarda como sitio y el resumen lo dice', [(await guiaAcciones()).slice(-1)[0], await texto(fila(7).locator('.ay-resumen'))], [['sd-x', 'archivar', '{"sitio":"st-archivo"}'], 'Archivar · Archivo del centro']);
+await esperar(() => { const r = document.querySelectorAll('#ficha-guia .ash-tarea')[9].querySelector('.ay-resumen'); return !!r && r.textContent.indexOf('Archivo') !== -1; });
+await comprobar('10. el sitio se guarda como sitio y el resumen lo dice', [(await guiaAcciones()).slice(-1)[0], await texto(fila(9).locator('.ay-resumen'))], [['sd-x', 'archivar', '{"sitio":"st-archivo"}'], 'Archivar · Archivo del centro']);
 await pagina.locator('#ficha-guia [data-ay-quitar]').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-mas'));
 for (const [tipo, nombre] of [['grabar', 'Grabar o cambiar datos'], ['publicar', 'Publicar'], ['pagar', 'Pagar']]) {
-  await fila(7).locator('.ay-mas').click();
+  await fila(9).locator('.ay-mas').click();
   await esperar(() => document.querySelector('#ficha-guia .ay-panel [data-ay-pon]'));
   await pagina.locator('#ficha-guia [data-ay-pon="' + tipo + '"]').click();
   await esperar((n) => document.querySelector('#ficha-guia .ay-panel h4') && document.querySelector('#ficha-guia .ay-panel h4').textContent === n, nombre);
-  await comprobar('11. «' + nombre + '» no pregunta nada y la tarea ya ofrece su botón', [await pagina.locator('#ficha-guia .ay-panel [data-ay-q]').count(), await texto(fila(7).locator('.ay-boton'))], [0, { grabar: 'Grabado', publicar: 'Publicado', pagar: 'Pagado' }[tipo]]);
+  await comprobar('11. «' + nombre + '» no pregunta nada y la tarea ya ofrece su botón', [await pagina.locator('#ficha-guia .ay-panel [data-ay-q]').count(), await texto(fila(9).locator('.ay-boton'))], [0, { grabar: 'Grabado', publicar: 'Publicado', pagar: 'Pagado' }[tipo]]);
   await pagina.locator('#ficha-guia [data-ay-quitar]').click();
   await esperar(() => document.querySelector('#ficha-guia .ay-mas'));
 }

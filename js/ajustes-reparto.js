@@ -59,6 +59,7 @@ var AjustesReparto = (function () {
     { id: 'bloque-hitos', donde: 'centro', otras: 'festivos, días no lectivos, vacaciones, responsables, plazos, hitos' },
     { id: 'bloque-fases', donde: 'centro', otras: 'fases, hitos, recibir, pedir, comprobar, archivar, añadir hito' },   /* fila 660 */
     { id: 'bloque-sitios', donde: 'centro', otras: 'dónde se hace, sitios, zonas, Séneca, iPasen, correo, en mano, tareas' },   /* fila 659 */
+    { id: 'bloque-precios', donde: 'centro', otras: 'precios, cobrar, cobros, importe, seguro escolar, fotocopias, concepto, historia de precios' },   /* fila 943 */
     { id: 'bloque-dias-aviso', donde: 'centro', otras: 'dormidos, vencimiento, antelación, papelera, registro' },
     { id: 'bloque-copias', donde: 'centro', otras: 'copia, restaurar, recuperar, caducidad' },
     { id: 'bloque-impresos', donde: 'centro', otras: 'casillas, PDF, anexo, catálogo, formularios' },
