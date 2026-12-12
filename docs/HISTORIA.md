@@ -5,6 +5,10 @@ nuevas arriba, de lo más nuevo a lo más viejo.
 
 ---
 
+## 12-dic-2026 — Fila 943: cobrar con la lista de precios
+
+Se puede cobrar desde la tarea de la guía con el precio vigente del concepto (lista «Precios de lo que se cobra» en Ajustes, con la historia de cada precio). Revisor aprobada a la primera; la confirmación de borrar un concepto quedaba tapada y se arregló.
+
 ## 12-dic-2026 — Fila 942: acciones sin documento en la tarea de la guía
 
 La tarea de la guía puede ahora grabar datos, entregar, recoger, publicar, pagar y archivar con su ventana, y «ayuda» pasa a llamarse «acción». Revisor aprobada a la primera. Dos pruebas heredadas de la 923 estaban rojas y se arreglaron (una lista de `<script>` con tres ficheros en una línea y una envoltura sin apuntar).

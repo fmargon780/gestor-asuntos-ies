@@ -70,3 +70,4 @@ Durante el diseño (12-dic-2026): «Cobrar o pagar deben formar parte de una mis
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (12-dic-2026, Claude Code) Hecha y publicada; segundo revisor APROBADA a la primera. Arreglado tras su informe: la confirmación de «Borrar el concepto» salía detrás de la ventana. Decide Claude: el aviso de parecidos no ve plurales («Fotocopias») ni palabras partidas; la ventana «Cobrado» deja guardar un concepto escrito que no existe (precio vacío, sin aviso); la lista de precios abierta en los primeros segundos de la demostración sale vacía hasta que cargan los datos.
