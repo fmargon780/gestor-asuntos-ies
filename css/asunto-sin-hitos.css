@@ -130,3 +130,10 @@
 .ay-bloque-rotulo { grid-column: 1 / -1; margin: 10px 0 4px; font-size: 12.5px; font-weight: 700; color: #1f3d5f; text-transform: none; }
 .ay-bloque-rotulo:first-child { margin-top: 0; }
 .ay-hecha-linea { margin-left: 28px; }
+
+/* Fila 944: Rellenar datos del asunto y Comprobar (js/acciones-datos.js) y las preguntas de datos del panel «+ Acción». */
+.ad-caja { margin: 4px 0 4px 28px; }
+.ad-datos-linea { margin: 2px 0 6px; }
+.ad-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+.ay-datos { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.ay-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--borde, #ccc); border-radius: 12px; }
