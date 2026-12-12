@@ -11,7 +11,10 @@
      Tarjeta, Transferencia—, fecha y nota) y «Archivado» (Dónde queda el papel, de los sitios y zonas, con «Ver todos los sitios…»;
      detalle, fecha y nota).
 
-   `abrir(a, h, g, modo)`: modo 'hecha' o 'falta'. Devuelve una promesa de { fecha, aQuien, nota } (hecha) o { texto } (falta),
+   Fila 942: la usan también las tareas de la guía de la lista de tareas (js/acciones-sin-documento.js), con `g.accion` 'pagar' («Pagado»:
+   importe, forma, fecha y nota, sin «Cobro o Pago») y, en `opciones`, `sinPasos` (el texto de «Grabado» sin pasos).
+
+   `abrir(a, h, g, modo, opciones)`: modo 'hecha' o 'falta'. Devuelve una promesa de { fecha, aQuien, nota } (hecha) o { texto } (falta),
    o null si se cancela. `opcionesDePersona(a)` es la lista de a quién se entrega o de quién se recoge.
    ============================================================ */
 var TareaHechaVentana = (function () {
@@ -60,16 +63,17 @@ var TareaHechaVentana = (function () {
 
   function pasosDe(g) { return String((g && g.como) || '').split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean); }
 
-  async function abrir(a, h, g, modo) {
+  async function abrir(a, h, g, modo, opciones) {
+    opciones = opciones || {};
     var falta = modo === 'falta';
     var persona = !falta && (g.accion === 'entregar' || g.accion === 'recoger');
     var opciones = persona ? await opcionesDePersona(a) : [];
     var pasos = !falta && g.accion === 'seneca' ? pasosDe(g) : null;
     var rotuloPersona = g.accion === 'recoger' ? 'De quién se recoge' : 'A quién se entrega';
-    var TITULO = { seneca: 'Grabado', entregar: 'Entregado', recoger: 'Recogido', publicar: 'Publicado', cobrar: 'Apuntar cobro o pago', archivar: 'Archivado' };
+    var TITULO = { seneca: 'Grabado', entregar: 'Entregado', recoger: 'Recogido', publicar: 'Publicado', cobrar: 'Apuntar cobro o pago', pagar: 'Pagado', archivar: 'Archivado' };
     var titulo = falta ? 'Falta algo · ' + g.texto : (TITULO[g.accion] || 'Hecho') + ' · ' + g.texto;
     var sitios = !falta && g.accion === 'archivar' ? true : false;
-    var cobro = !falta && g.accion === 'cobrar', publica = !falta && g.accion === 'publicar';
+    var pagar = !falta && g.accion === 'pagar', cobro = !falta && (g.accion === 'cobrar' || pagar), publica = !falta && g.accion === 'publicar';
     var dondeIni = sitios && window.Sitios ? Sitios.dondeDe(g) : null;
     var ini = proponida(opciones, g.aQuien);
 
@@ -82,11 +86,11 @@ var TareaHechaVentana = (function () {
         (pasos ? '<div class="th-rotulo">Cómo se hace</div>' + (pasos.length
           ? '<ol class="th-pasos">' + pasos.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol>' +
             '<button type="button" class="boton boton-chico" id="th-copiar">Copiar los pasos</button>'
-          : '<p class="suave th-sin-pasos">La guía no dice cómo se hace. Se puede escribir en «Cambiar».</p>') : '') +
+          : '<p class="suave th-sin-pasos">' + esc(opciones.sinPasos || 'La guía no dice cómo se hace. Se puede escribir en «Cambiar».') + '</p>') : '') +
         (persona ? '<label class="th-rotulo" for="th-persona">' + rotuloPersona + '</label><select class="campo" id="th-persona"><option value="">Nadie en concreto</option>' +
           opciones.map(function (o, i) { return '<option value="' + i + '"' + (i === ini ? ' selected' : '') + '>' + esc(o.texto) + '</option>'; }).join('') + '</select>' : '') +
-        (cobro ? '<div class="th-rotulo">Qué es</div><div class="th-dos"><label><input type="radio" name="th-cp" value="cobro" checked> Cobro</label>' +
-          '<label><input type="radio" name="th-cp" value="pago"> Pago</label></div>' +
+        (cobro ? (pagar ? '' : '<div class="th-rotulo">Qué es</div><div class="th-dos"><label><input type="radio" name="th-cp" value="cobro" checked> Cobro</label>' +
+          '<label><input type="radio" name="th-cp" value="pago"> Pago</label></div>') +
           '<label class="th-rotulo" for="th-importe">Importe en euros</label><input type="text" class="campo" id="th-importe" inputmode="decimal" placeholder="1,12" autocomplete="off">' +
           '<label class="th-rotulo" for="th-forma">Forma</label><select class="campo" id="th-forma"><option value="">Sin decir</option><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option></select>' : '') +
         (sitios ? '<label class="th-rotulo" for="th-donde">Dónde queda el papel</label><select class="campo" id="th-donde"></select>' +
@@ -145,7 +149,7 @@ var TareaHechaVentana = (function () {
         var r = { fecha: $('th-fecha').value || '', aQuien: o ? o.texto : '', nota: $('th-nota').value.trim() };
         if (publica) r.hasta = $('th-hasta').value || '';
         if (cobro) {
-          r.cobroPago = capa.querySelector('input[name="th-cp"]:checked').value;
+          r.cobroPago = pagar ? 'pago' : capa.querySelector('input[name="th-cp"]:checked').value;
           r.importe = TareaHecha.importeDe($('th-importe').value);
           r.forma = $('th-forma').value;
           if ($('th-importe').value.trim() && r.importe == null) { U.aviso('El importe no es un número: escríbelo como 1,12.', 'ambar'); $('th-importe').focus(); return; }

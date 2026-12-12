@@ -126,3 +126,7 @@
 .agc-valor { margin-right: 12px; white-space: nowrap; }
 .agc-nota { margin: 6px 0 0; font-size: 12px; }
 .agc-insertar .agc-ins-texto { width: min(100%, 360px); margin-right: 6px; }
+/* Fila 942: la lista de «+ Acción» va en dos bloques y lo apuntado se ve bajo la frase */
+.ay-bloque-rotulo { grid-column: 1 / -1; margin: 10px 0 4px; font-size: 12.5px; font-weight: 700; color: #1f3d5f; text-transform: none; }
+.ay-bloque-rotulo:first-child { margin-top: 0; }
+.ay-hecha-linea { margin-left: 28px; }

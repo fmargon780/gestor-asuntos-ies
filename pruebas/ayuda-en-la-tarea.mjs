@@ -1,6 +1,6 @@
 /* Prueba de la fila 923 de docs/COLA.md (docs/923-LA-TAREA-CON-SU-AYUDA.md): la tarea con su ayuda. En el asunto, cada tarea con
    ayuda enseña su resumen y el botón de lo que toca, se marca sola con el documento y dice «Falta: …» si le falta una respuesta;
-   las tareas seguidas del mismo documento van agrupadas; con «Guía» encendida, «+ Ayuda» abre las ayudas, sus preguntas y las
+   las tareas seguidas del mismo documento van agrupadas; con «Guía» encendida, «+ Acción» abre las acciones, sus preguntas y las
    guarda en la guía. Con Chromium real y los datos inventados de la copia de pruebas (?demo=1&auto=1). */
 import { chromium } from 'playwright';
 
@@ -138,15 +138,15 @@ await pagina.evaluate(() => { window.__llamada = null; Llamadas.abrirDeTarea = (
 await fila(0).locator('.ay-boton').click();
 await comprobar('6. abre «Apuntar llamada» desde la tarea', pagina.evaluate(() => window.__llamada), 'Solicitud');
 
-console.log('--- con «Guía» encendida: «+ Ayuda» ---');
+console.log('--- con «Guía» encendida: «+ Acción» ---');
 await abrirFicha(A);
 await pagina.locator('#ficha-guia .agi-sw').click();
 await esperar(() => document.querySelector('#ficha-guia .agi-sw.on'));
-await comprobar('7. la tarea sin ayuda lleva «+ Ayuda»; las que ya tienen ayuda, no', pagina.evaluate(() => [...document.querySelectorAll('#ficha-guia .ash-tarea')].map((x) => !!x.querySelector('.ay-mas'))), [false, false, false, false, false, true, false, false]);
+await comprobar('7. la tarea sin acción lleva «+ Acción»; las que ya tienen acción, no', pagina.evaluate(() => [...document.querySelectorAll('#ficha-guia .ash-tarea')].map((x) => !!x.querySelector('.ay-mas'))), [false, false, false, false, false, true, false, false]);
 await fila(5).locator('.ay-mas').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-panel'));
-await comprobar('7. salen las ocho ayudas y «No encuentro lo que necesito»', pagina.locator('#ficha-guia .ay-eleccion b').allInnerTexts(), ['Recibir un documento', 'Generar un documento con una plantilla', 'Añadir documento', 'Poner a la firma', 'Registrar', 'Enviar', 'Llamar', 'Copiar a otra carpeta', 'No encuentro lo que necesito']);
-await comprobar('7. cada una con su línea', (await pagina.locator('#ficha-guia .ay-eleccion small').allInnerTexts()).length, 9);
+await comprobar('7. salen las acciones, las de documento primero, y «No encuentro la acción que necesito»', pagina.locator('#ficha-guia .ay-eleccion b').allInnerTexts(), ['Recibir un documento', 'Generar un documento con una plantilla', 'Añadir documento', 'Poner a la firma', 'Registrar', 'Enviar', 'Copiar a otra carpeta', 'Llamar', 'Grabar o cambiar datos', 'Entregar', 'Recoger', 'Publicar', 'Pagar', 'Archivar', 'No encuentro la acción que necesito']);
+await comprobar('7. cada una con su línea', (await pagina.locator('#ficha-guia .ay-eleccion small').allInnerTexts()).length, 15);
 await pagina.locator('#ficha-guia [data-ay-pon="firma"]').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-panel [data-ay-q="quien"]'));
 await comprobar('7. «Poner a la firma» pregunta quién, con todas las respuestas y «Se elige en cada asunto»', pagina.evaluate(() => [...document.querySelectorAll('#ficha-guia .ay-panel [data-ay-q="quien"]')].map((r) => r.value)), await pagina.evaluate(() => RecorridoTipo.FIRMAS.filter((f) => f !== 'Nadie').concat([AyudasTarea.CADA])));
@@ -162,14 +162,14 @@ await comprobar('7. la respuesta se guarda en la guía del tipo', guiaAyudas().t
 await comprobar('7. y el resumen sale bajo la tarea', texto(fila(5).locator('.ay-resumen')), 'Poner a la firma · CERTIFICADO · Jefatura de Estudios');
 await pagina.locator('#ficha-guia .ay-panel [data-ay-quitar]').click();
 await esperar(() => !document.querySelector('#ficha-guia .ay-panel') || document.querySelector('#ficha-guia .ay-mas'));
-await comprobar('7. «Quitar la ayuda» la deja en texto', guiaAyudas().then((l) => l[5]), ['g6']);
+await comprobar('7. «Quitar la acción» la deja en texto', guiaAyudas().then((l) => l[5]), ['g6']);
 
 console.log('--- «No encuentro lo que necesito» ---');
 await pagina.evaluate(() => { window.__aviso = null; window.Soporte = { abrir: (o) => { window.__aviso = o; return true; } }; });
 await fila(5).locator('.ay-mas').click();
 await esperar(() => document.querySelector('#ficha-guia [data-ay-noesta]'));
 await pagina.locator('#ficha-guia [data-ay-noesta]').click();
-await comprobar('8. manda un aviso de mejora con la frase y el tipo', pagina.evaluate(() => window.__aviso), { tipo: 'mejora', texto: 'Falta una ayuda para: Una tarea sin ayuda (' + TIPO + ')' });
+await comprobar('8. manda un aviso de mejora con la frase y el tipo', pagina.evaluate(() => window.__aviso), { tipo: 'mejora', texto: 'Falta una acción para: Una tarea sin ayuda (' + TIPO + ')' });
 
 console.log('--- lo que ya estaba no marca la tarea ---');
 await comprobar('8. un documento que ya estaba al poner la ayuda no la marca; uno nuevo sí', pagina.evaluate(() => {

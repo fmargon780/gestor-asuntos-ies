@@ -1,13 +1,14 @@
 /* ============================================================
-   ayudas-tarea-asunto.js — la tarea con su ayuda, en el asunto (fila 923, docs/923-LA-TAREA-CON-SU-AYUDA.md).
+   ayudas-tarea-asunto.js — la tarea con su acción, en el asunto (fila 923, docs/923-LA-TAREA-CON-SU-AYUDA.md; fila 942: «acción»).
 
    Una tarea de la lista del asunto que lleva `ayuda` (js/ayudas-tarea.js; la copia de la de la guía) enseña bajo la frase su
    resumen y, a la derecha, el botón de su ayuda cuando le toca: Generar, Añadir uno ya hecho, Poner a la firma, Registrar,
    Enviar, Apuntar la llamada, Copiar, Añadir el que ha llegado. Cada botón hace lo que ya hace la aplicación (js/tarea-papel*.js,
    js/papel-enviado.js, js/llamadas*.js, js/tarea-copiar.js). Si falta una respuesta, sale «Falta: …» en rojo y no hay botón.
    Lo «Se elige en cada asunto» y el documento, si hay dos del tipo, se preguntan en una línea bajo la tarea y se recuerdan.
+   Las acciones «Sin documento» de ventana (Grabado, Entregado, Recogido, Publicado, Pagado, Archivado; fila 942) se hacen con su ventana: js/acciones-sin-documento.js.
    Se marca sola con las pruebas del documento (TareaPapel.estado con el recorrido de un paso de la ayuda): `sincronizar`.
-   Tareas seguidas del mismo documento se dibujan agrupadas (`agrupar`). Con «Guía» encendida, «+ Ayuda» y el resumen abren
+   Tareas seguidas del mismo documento se dibujan agrupadas (`agrupar`). Con «Guía» encendida, «+ Acción» y el resumen abren
    el panel de js/ayudas-tarea-editor.js.
    ============================================================ */
 var AyudasTareaAsunto = (function () {
@@ -41,7 +42,7 @@ var AyudasTareaAsunto = (function () {
   function ofertaDe(g, a) {
     if (g.hecho || g.noaplica || g.espera) return null;
     var ay = AyudasTarea.efectiva(g), d = AyudasTarea.de(ay.tipo);
-    if (ay.tipo === 'llamar') return { k: 'llamar', texto: d.boton };
+    if (ay.tipo === 'llamar' || AyudasTarea.ventanaDe(ay)) return { k: ay.tipo, texto: d.boton };   /* fila 942: Grabado, Entregado, Recogido, Publicado, Pagado, Archivado */
     var doc = AyudasTarea.documentoDe(a, g);
     if (ay.tipo === 'copiar') return doc.numero || doc.varios.length ? { k: 'copiar', texto: d.boton } : { espera: ay.doc };
     var est = TareaPapel.estado(a, g);
@@ -104,13 +105,14 @@ var AyudasTareaAsunto = (function () {
     var gf = guiaDe(g), ge = GE(), enc = !!(ge && ge.encendida(a, abierto)), editable = enc && gf && !gf.gris && !gf.resto && abierto && !soloLectura();
     var h = '';
     if (g.ayuda) h += preguntaHTML(g, a);
+    if (window.AccionesSinDocumento) h += AccionesSinDocumento.lineaHTML(g);   /* fila 942: lo apuntado, en verde */
     var guiaT = editable ? AyudasTareaEditor.tareaDeGuia(a, gf.id) : null;
     var ay = guiaT ? guiaT.ayuda : g.ayuda;   /* encendida, manda la guía (la copia de una tarea hecha no se pone al día) */
     if (ay) {
       var r = AyudasTarea.resumen(ay);
-      h += editable ? '<button type="button" class="ay-resumen ay-resumen-boton" data-ay-abrir="1" title="Cambiar la ayuda">' + esc(r) + '</button>' : '<div class="ay-resumen">' + esc(r) + '</div>';
+      h += editable ? '<button type="button" class="ay-resumen ay-resumen-boton" data-ay-abrir="1" title="Cambiar la acción">' + esc(r) + '</button>' : '<div class="ay-resumen">' + esc(r) + '</div>';
     } else if (editable && !g.papel && guiaT) {
-      h += '<button type="button" class="enlace ay-mas" data-ay-abrir="1" data-ay-mas="1">+ Ayuda</button>';
+      h += '<button type="button" class="enlace ay-mas" data-ay-abrir="1" data-ay-mas="1">+ Acción</button>';
     }
     if (editable && guiaT && AyudasTareaEditor.estaAbierta(gf.id)) h += AyudasTareaEditor.panelHTML(a, guiaT);
     return h;
@@ -174,6 +176,7 @@ var AyudasTareaAsunto = (function () {
     if (soloLectura()) return;
     if (siguientePregunta(g, a)) { preguntas[g.id] = { campo: '' }; seguir[g.id] = true; repintar(); return; }
     if (ay.tipo === 'llamar') { if (window.Llamadas) Llamadas.abrirDeTarea(a, h, g); return; }
+    if (AyudasTarea.ventanaDe(ay)) { AccionesSinDocumento.abrir(a, h, g, boton, guardar); return; }   /* fila 942 */
     await fijarDoc(a, h, gp);
     var doc = gp.papelDoc && gp.papelDoc.numero;
     if (ay.tipo === 'copiar') { guardar(boton, 'copiar el documento', function () { return TareaCopiar.intentar(a, h, g, doc, true); }); return; }

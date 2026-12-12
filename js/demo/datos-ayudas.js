@@ -36,6 +36,31 @@
     if (asunto && window.DocumentosDatos) await DocumentosDatos.anotar(asunto, 'D26-90001', { tipo: 'CERTIFICADO', fecha: U.hoyIso(), registros: [], campos: [], texto: '' });
   }
 
+  /* Fila 942: las acciones «Sin documento» de ventana (Grabado, Entregado, Recogido, Publicado, Pagado y Archivado): un tipo con una tarea de cada una. */
+  var TIPO_SIN_DOC = 'TRAMITE SIN PAPEL LISTA';
+  async function construirSinDocumento(o) {
+    var CADA = window.AyudasTarea ? AyudasTarea.CADA : 'Se elige en cada asunto';
+    var guion = [
+      { id: 'sd-d1', texto: 'Grabar la matrícula en Séneca', comoSeHace: 'Entrar en Séneca\nAlumnado › Matrícula\nGrabar los datos y guardar', ayuda: { tipo: 'grabar' } },
+      { id: 'sd-d2', texto: 'Entregar la copia a Dirección', ayuda: { tipo: 'entregar', aquienEntrega: 'Dirección' } },
+      { id: 'sd-d3', texto: 'Recoger el justificante', ayuda: { tipo: 'recoger', aquienEntrega: CADA } },
+      { id: 'sd-d4', texto: 'Publicar la lista en el tablón', ayuda: { tipo: 'publicar' } },
+      { id: 'sd-d5', texto: 'Pagar la tasa', ayuda: { tipo: 'pagar' } },
+      { id: 'sd-d6', texto: 'Archivar el original', ayuda: { tipo: 'archivar', donde: { sitio: 'st-archivo' } } },
+      { id: 'sd-d7', texto: 'Entregar sin decir a quién', ayuda: { tipo: 'entregar' } }
+    ];
+    var tipo = await o.crearTipoConGuia(TIPO_SIN_DOC, 'ALUMNADO', [{ id: 'sd-d0', titulo: 'Tareas', cuerpo: '', opciones: [], listaDeTareas: true, guion: guion }], null);
+    tipo.sinHitos = true;
+    await App.guardarTipos();
+    var asunto = await o.crearAsunto(tipo, 'ALUMNADO', Nombres.terceroAlumno({ nombre: 'Ruiz Peña, Mateo', id: '2100092' }), o.hace(1), { abiertoEl: o.hace(1) + 'T09:00:00.000Z' });
+    if (asunto) { await Hitos.cambiar(function (d) { delete d.porAsunto[asunto]; return d; }); await Hitos.crearDesdeGuia(asunto, TIPO_SIN_DOC); }
+  }
+
+  async function construirTodo(o) {
+    await construir(o);
+    try { await construirSinDocumento(o); } catch (e) { /* la demostración sale igual, sin el tipo de las acciones sin documento */ }
+  }
+
   window.Demo = window.Demo || {};
-  window.Demo.ayudas = { construir: construir };
+  window.Demo.ayudas = { construir: construirTodo };
 })();
