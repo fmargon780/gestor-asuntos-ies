@@ -21,6 +21,7 @@ var TareaHecha = (function () {
   var MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   /* El botón de cada acción (las tres primeras abren su ventana; «Comprobar» tiene dos). */
   var BOTON = { seneca: 'Grabado', entregar: 'Entregado', recoger: 'Recogido', publicar: 'Publicado', cobrar: 'Apuntar cobro o pago', archivar: 'Archivado' };
+  /* Fila 942: «pagar» solo lo usan las tareas de la guía de la lista de tareas (js/acciones-sin-documento.js): «Pagado», sin elegir cobro o pago. */
   var VERBO = { seneca: 'Grabado', entregar: 'Entregado', recoger: 'Recogido' };
 
   function esc(t) { return U.escapar(t == null ? '' : String(t)); }
@@ -50,6 +51,10 @@ var TareaHecha = (function () {
   function hechoDe(accion, d) {
     if (accion === 'comprobar') return 'Comprobado: está bien';
     if (accion === 'publicar') return d && d.hasta ? 'Publicado hasta el ' + fechaLarga(d.hasta) + ' (aviso ese día)' : 'Publicado';
+    if (accion === 'pagar') {
+      var forma = d && d.forma ? ' por ' + String(d.forma).toLowerCase() : '';
+      return d && d.importe != null ? 'Pagados ' + importeTexto(d.importe) + forma : 'Pagado' + forma;
+    }
     if (accion === 'cobrar') {
       var palabra = d && d.cobroPago === 'pago' ? 'Pago' : 'Cobro';
       return [palabra + (d && d.importe != null ? ' de ' + importeTexto(d.importe) : ''), d && d.forma].filter(Boolean).join(' · ');
@@ -115,26 +120,27 @@ var TareaHecha = (function () {
   /* ---------- lo que se hace al pulsar ---------- */
 
   /* Lo que se pide al pulsar `que` ('esta-bien', 'falta' o la acción): { fecha, aQuien, nota } o { texto } (falta); null si se cancela. */
-  async function pedir(a, h, g, que) {
+  async function pedir(a, h, g, que, opciones) {
     var hoy = (window.U && U.hoyIso && U.hoyIso()) || '';
     if (que === 'esta-bien') return { fecha: hoy };
     if (!window.TareaHechaVentana) return { fecha: hoy };
-    return TareaHechaVentana.abrir(a, h, g, que === 'falta' ? 'falta' : 'hecha');
+    return TareaHechaVentana.abrir(a, h, g, que === 'falta' ? 'falta' : 'hecha', opciones);
   }
 
   /* Guarda lo pedido y lo apunta en el Registro. */
-  async function aplicar(a, h, g, que, r) {
+  async function aplicar(a, h, g, que, r, opciones) {
+    var hReg = opciones && opciones.enLaLibreta ? null : h;   /* fila 942: la lista de tareas no tiene hitos a la vista: la línea va al Registro del asunto */
     if (que === 'falta') {
       var texto = String((r && r.texto) || '').trim();
       var guardada = await Hitos.apuntarFalta(a.nombre, h.id, g.id, { texto: texto });
-      await apuntarRegistro(a, h, 'Tarea «' + g.texto + '»: falta' + (texto ? ': ' + texto : ' algo'));
+      await apuntarRegistro(a, hReg, 'Tarea «' + g.texto + '»: falta' + (texto ? ': ' + texto : ' algo'));
       return guardada;
     }
     var d = { fecha: (r && r.fecha) || '', aQuien: (r && r.aQuien) || '', nota: String((r && r.nota) || '').trim() };
     /* Fila 672: lo propio de Publicar, Cobrar o pagar y Archivar (solo lo que se ha escrito). */
     if (g.accion === 'publicar' && r && r.hasta) d.hasta = r.hasta;
-    if (g.accion === 'cobrar' && r) {
-      d.cobroPago = r.cobroPago === 'pago' ? 'pago' : 'cobro';
+    if ((g.accion === 'cobrar' || g.accion === 'pagar') && r) {
+      d.cobroPago = g.accion === 'pagar' || r.cobroPago === 'pago' ? 'pago' : 'cobro';
       if (r.importe != null) d.importe = r.importe;
       if (r.forma) d.forma = r.forma;
     }
@@ -144,7 +150,7 @@ var TareaHecha = (function () {
     }
     var hechoCon = Object.assign({}, d, { texto: textoDe(g.accion, d, quien()) });
     var h2 = await Hitos.marcarConDatos(a.nombre, h.id, g.id, hechoCon);
-    await apuntarRegistro(a, h, registroDe(g, d));
+    await apuntarRegistro(a, hReg, registroDe(g, d));
     if (window.AvisosExposicion) AvisosExposicion.pintar();   /* fila 672: el aviso de «Expuesto hasta» se pone al día */
     return h2;
   }

@@ -263,6 +263,7 @@ var AsuntoSinHitos = (function () {
           await apuntar(a, g, hecha ? 'hecha' : 'sin hacer');
           if (window.PorLiquidar) await PorLiquidar.alMarcarTarea(a, h, g, hecha);   /* fila 708: la última tarea pasa el asunto a Por liquidar */
           if (hecha && window.PapelEsperaRecibir) await PapelEsperaRecibir.alEnviar(a);   /* fila 785: lo que espera a que esta se haga */
+          if (window.AvisosExposicion) AvisosExposicion.pintar();   /* fila 942: marcar o desmarcar a mano quita o deja el aviso de «Expuesto hasta» */
         });
       };
       var comoBoton = el.querySelector('.ash-como-boton');
@@ -381,6 +382,6 @@ var AsuntoSinHitos = (function () {
   }
 
   return { es: es, hitoDe: hitoDe, tipoSinHitos: tipoSinHitos, crear: crear, pintar: pintar, avisoAlCerrar: avisoAlCerrar,
-           cambiarLaGuia: cambiarLaGuia, revelarMenu: revelarMenu, repintar: repintar, guardar: guardar };
+           cambiarLaGuia: cambiarLaGuia, revelarMenu: revelarMenu, repintar: repintar, guardar: guardar, comoDe: comoDe };
 })();
 window.AsuntoSinHitos = AsuntoSinHitos;

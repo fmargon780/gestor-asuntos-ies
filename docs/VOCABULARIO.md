@@ -12,6 +12,7 @@ Esto es solo para lo que se **ve**. Los nombres internos (variables, funciones, 
 | El modelo de tramitación de un tipo de asunto | **guía** | «pasos del trámite» |
 | Cada paso de la guía, y de un asunto concreto | **hito** («Hito 3 de 7», «Hito actual») | paso, «Paso N de M», «Paso actual» |
 | Cada línea dentro de un hito | **tarea** | paso del guion, guion, receta, «qué hay que hacer», «cosas por reunir» |
+| Lo que la aplicación hace o apunta para cumplir una tarea de la guía (fila 942; antes «ayuda») | **acción** («+ Acción», «Quitar la acción», «Falta una acción para: …»); en la lista, «Con un documento» y «Sin documento»; sus botones: Grabado, Entregado, Recogido, Publicado, Pagado, Archivado | «ayuda» para esto («ayuda» queda para «Cómo se hace» y los textos al pasar el ratón); «Cobrado» y «Pagado» son los botones de cobrar y pagar |
 | La tarjeta de la ficha de un asunto donde viven sus campos (fila 254) | **Campos del asunto** (con «+ Añadir campo») | «Datos del trámite» |
 | La tarjeta de la mesa de un hito donde viven sus campos (fila 255) | **Campos de este hito** (con «+ Añadir campo») | datos del hito |
 | El modo de un ordenador que no guarda nada en las carpetas (fila 260) | **solo consulta** («En este ordenador, solo consultar») | «solo lectura», «modo lectura» |

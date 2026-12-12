@@ -1,11 +1,12 @@
 /* ============================================================
-   ayudas-tarea-editor.js — poner la ayuda a una tarea de la guía, desde el asunto (fila 923, docs/923-LA-TAREA-CON-SU-AYUDA.md).
+   ayudas-tarea-editor.js — poner la acción a una tarea de la guía, desde el asunto (fila 923, docs/923-LA-TAREA-CON-SU-AYUDA.md; desde la fila 942
+   se llama «acción» donde se lee, y la lista va en dos bloques).
 
-   Con «Guía» encendida (js/asunto-guia-encendida.js), cada tarea de la guía sin ayuda ni papel lleva «+ Ayuda». El panel va
-   debajo de la tarea, sin ventana: «¿Qué ayuda le pones a esta tarea?» con todas las ayudas a la vista (el registro es
+   Con «Guía» encendida (js/asunto-guia-encendida.js), cada tarea de la guía sin acción ni papel lleva «+ Acción». El panel va
+   debajo de la tarea, sin ventana: «¿Qué acción lleva esta tarea?» con todas las ayudas a la vista (el registro es
    js/ayudas-tarea.js) y, elegida, sus preguntas con todas las respuestas y la línea de lo que provocarán. Lo que se
    contesta se guarda al momento en la guía del tipo (AsuntoGuiaEncendida.cambiarGuia: no llega a los demás asuntos).
-   «No encuentro lo que necesito» avisa por «Soporte» (`Soporte.abrir`, sin tocar soporte-apps).
+   «No encuentro la acción que necesito» avisa por «Soporte» (`Soporte.abrir`, sin tocar soporte-apps).
    ============================================================ */
 var AyudasTareaEditor = (function () {
 
@@ -43,10 +44,15 @@ var AyudasTareaEditor = (function () {
   /* ---------- lo que se ve ---------- */
 
   function listaHTML() {
-    return '<h4>¿Qué ayuda le pones a esta tarea?</h4><div class="ay-ayudas">' + AyudasTarea.AYUDAS.map(function (d) {
+    function boton(d) {
       return '<button type="button" class="ay-eleccion" data-ay-pon="' + esc(d.id) + '"><b>' + esc(d.nombre) + '</b><small>' + esc(d.linea) + '</small></button>';
-    }).join('') + '<button type="button" class="ay-eleccion" data-ay-noesta="1"><b>No encuentro lo que necesito</b>' +
-      '<small>Avisa por «Soporte» con la frase de la tarea, para programar esa ayuda.</small></button></div>';
+    }
+    function bloque(clave, rotulo) {
+      return '<div class="ay-bloque-rotulo">' + rotulo + '</div>' + AyudasTarea.AYUDAS.filter(function (d) { return d.bloque === clave; }).map(boton).join('');
+    }
+    return '<h4>¿Qué acción lleva esta tarea?</h4><div class="ay-ayudas">' + bloque('doc', 'Con un documento') + bloque('sin', 'Sin documento') +
+      '<button type="button" class="ay-eleccion" data-ay-noesta="1"><b>No encuentro la acción que necesito</b>' +
+      '<small>Avisa por «Soporte» con la frase de la tarea, para programar esa acción.</small></button></div>';
   }
 
   function preguntaHTML(gid, campo, ay, a) {
@@ -56,11 +62,12 @@ var AyudasTareaEditor = (function () {
       return h + '<input type="text" class="campo ay-doc" list="ay-docs-' + esc(gid) + '" data-ay-doc="1" value="' + esc(ay.doc || '') + '" placeholder="Escribe para buscar el tipo de documento" aria-label="Tipo de documento">' +
         '<datalist id="ay-docs-' + esc(gid) + '">' + tipos.map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>';
     }
+    if (campo === 'donde' && window.SitiosGuardado) { try { SitiosGuardado.cargar(); } catch (e0) { /* con los que haya */ } }   /* fila 942: los sitios, ya leídos */
     var ops = campo === 'plantilla' ? ((plantillasLeidas(a, ay.doc) || []).map(function (n) { return { valor: n, linea: 'El botón «Generar» usa siempre esta plantilla.' }; })) : p.opciones({ a: a });
     if (p.cada) ops = ops.concat([{ valor: AyudasTarea.CADA, linea: p.lineaCada }]);
     if (campo === 'plantilla' && !ay.doc) return h + '<p class="suave">Primero elige el documento.</p>';
     return h + ops.map(function (o) {
-      return '<label class="ay-op"><input type="radio" name="ay-q-' + esc(gid + '-' + campo) + '" data-ay-q="' + esc(campo) + '" value="' + esc(o.valor) + '"' + (ay[campo] === o.valor ? ' checked' : '') + '>' +
+      return '<label class="ay-op"><input type="radio" name="ay-q-' + esc(gid + '-' + campo) + '" data-ay-q="' + esc(campo) + '" value="' + esc(o.valor) + '"' + (AyudasTarea.textoDeRespuesta(campo, ay[campo]) === o.valor ? ' checked' : '') + '>' +
         '<span><b>' + esc(o.valor) + '</b> <span class="suave">— ' + esc(o.linea) + '</span></span></label>';
     }).join('');
   }
@@ -69,11 +76,11 @@ var AyudasTareaEditor = (function () {
   function panelHTML(a, t) {
     var ay = t.ayuda, d = ay && AyudasTarea.de(ay.tipo);
     if (!d) return '<div class="ay-panel" data-ay-guia="' + esc(t.id) + '">' + listaHTML() +
-      (avisados[t.id] ? '<p class="suave ay-aviso">Lo que has pedido: «Falta una ayuda para: ' + esc(t.texto) + ' (' + esc(tipoDe(a)) + ')».</p>' : '') +
+      (avisados[t.id] ? '<p class="suave ay-aviso">Lo que has pedido: «Falta una acción para: ' + esc(t.texto) + ' (' + esc(tipoDe(a)) + ')».</p>' : '') +
       '<p><button type="button" class="boton boton-chico" data-ay-cerrar="1">Cerrar</button></p></div>';
     return '<div class="ay-panel" data-ay-guia="' + esc(t.id) + '"><h4>' + esc(d.nombre) + '</h4><p class="suave">' + esc(d.linea) + '</p>' +
       d.preguntas.map(function (q) { return preguntaHTML(t.id, q, ay, a); }).join('') +
-      '<p><button type="button" class="boton boton-chico boton-primario" data-ay-cerrar="1">Hecho</button> <button type="button" class="boton boton-chico" data-ay-quitar="1">Quitar la ayuda</button></p></div>';
+      '<p><button type="button" class="boton boton-chico boton-primario" data-ay-cerrar="1">Hecho</button> <button type="button" class="boton boton-chico" data-ay-quitar="1">Quitar la acción</button></p></div>';
   }
 
   /* ---------- lo que se guarda ---------- */
@@ -94,7 +101,8 @@ var AyudasTareaEditor = (function () {
   function guardarCampo(a, gid, campo, valor) {
     return AsuntoGuiaEncendida.cambiarGuia(a, function (guion) {
       var k = indiceDe(guion, gid), ay = k === -1 ? null : guion[k].ayuda;
-      if (!ay || ay[campo] === valor) return false;
+      valor = AyudasTarea.valorGuardado(campo, valor);   /* fila 942: «Dónde queda el papel» se guarda como sitio */
+      if (!ay || AyudasTarea.igualRespuesta(campo, ay[campo], valor)) return false;
       ay[campo] = valor;
       if (campo === 'doc') delete ay.plantilla;   /* otra plantilla es de otro documento */
     });
@@ -110,7 +118,7 @@ var AyudasTareaEditor = (function () {
 
   /* «No encuentro lo que necesito»: un aviso de mejora por «Soporte» con la frase de la tarea y el tipo de asunto. */
   function avisarFalta(a, t) {
-    var texto = 'Falta una ayuda para: ' + t.texto + ' (' + tipoDe(a) + ')';
+    var texto = 'Falta una acción para: ' + t.texto + ' (' + tipoDe(a) + ')';
     var abierto = false;
     try { abierto = !!(window.Soporte && Soporte.abrir({ tipo: 'mejora', texto: texto })); } catch (e) { abierto = false; }
     avisados[t.id] = true;
@@ -126,20 +134,20 @@ var AyudasTareaEditor = (function () {
     var cierra = panel.querySelector('[data-ay-cerrar]');
     if (cierra) cierra.onclick = function () { cerrar(t.id); AsuntoSinHitos.repintar(); };
     Array.prototype.forEach.call(panel.querySelectorAll('[data-ay-pon]'), function (b) {
-      b.onclick = function () { guardar(b, 'poner la ayuda', function () { return ponerAyuda(a, t.id, b.dataset.ayPon); }); };
+      b.onclick = function () { guardar(b, 'poner la acción', function () { return ponerAyuda(a, t.id, b.dataset.ayPon); }); };
     });
     var no = panel.querySelector('[data-ay-noesta]');
     if (no) no.onclick = function () { avisarFalta(a, t); AsuntoSinHitos.repintar(); };
     var quita = panel.querySelector('[data-ay-quitar]');
-    if (quita) quita.onclick = function () { cerrar(t.id); guardar(quita, 'quitar la ayuda', function () { return quitarAyuda(a, t.id); }); };
+    if (quita) quita.onclick = function () { cerrar(t.id); guardar(quita, 'quitar la acción', function () { return quitarAyuda(a, t.id); }); };
     Array.prototype.forEach.call(panel.querySelectorAll('input[data-ay-q]'), function (r) {
-      r.onchange = function () { guardar(r, 'guardar la ayuda', function () { return guardarCampo(a, t.id, r.dataset.ayQ, r.value); }); };
+      r.onchange = function () { guardar(r, 'guardar la acción', function () { return guardarCampo(a, t.id, r.dataset.ayQ, r.value); }); };
     });
     var doc = panel.querySelector('[data-ay-doc]');
     if (doc) doc.onchange = function () {
       var valor = AyudasTarea.tiposDeDocumento().filter(function (x) { return norm(x) === norm(doc.value); })[0];
       if (!valor) { if (doc.value.trim() && window.U && U.aviso) U.aviso('Ese tipo de documento no está en la lista del centro.', 'ambar'); AsuntoSinHitos.repintar(); return; }
-      guardar(doc, 'guardar la ayuda', function () { return guardarCampo(a, t.id, 'doc', valor); });
+      guardar(doc, 'guardar la acción', function () { return guardarCampo(a, t.id, 'doc', valor); });
     };
   }
 
