@@ -82,6 +82,14 @@ await comprobar('3. y el Registro lo apunta', (await registro('Comprobar la iden
 await fila(2).locator('.ash-casilla').uncheck();
 await pagina.waitForTimeout(900);
 await comprobar('3. desmarcar la casilla quita la línea verde', [(await hechas())[2], await fila(2).locator('.guion-hecha-linea').count()], [false, 0]);
+await fila(2).locator('.ash-casilla').check();
+await esperar(() => (document.querySelectorAll('#ficha-guia .ash-tarea')[2] || document.body).classList.contains('hecha'));
+await pagina.waitForTimeout(700);
+await comprobar('3. marcar la casilla a mano = «Está bien»: queda hecha con la línea verde «✔ Comprobado»', [(await hechas())[2], (await fila(2).locator('.guion-hecha-linea').allInnerTexts()).map((t) => /^✔ Comprobado: está bien · \d+-[a-z]{3}-\d{4} · .+$/.test(t.trim())), await fila(2).locator('.guion-falta-linea').count()], [true, [true], 0]);
+await comprobar('3. y el Registro lo apunta (dos «Comprobado»: el botón y la casilla)', (await registro('Comprobar la identidad')).filter((t) => /Comprobado/.test(t)).length, 2);
+await fila(2).locator('.ash-casilla').uncheck();
+await pagina.waitForTimeout(900);
+await comprobar('3. y desmarcarla otra vez la deja sin hacer y sin línea', [(await hechas())[2], await fila(2).locator('.guion-hecha-linea').count()], [false, 0]);
 
 console.log('--- Rellenar se marca sola si se rellena desde otro sitio ---');
 await pagina.evaluate(async (k) => { const a = App.E.listaAbiertos.filter((x) => x.nombre === k)[0]; await Hitos.cambiar((d) => { const h = AsuntoSinHitos.hitoDe(d.porAsunto[k].hitos); delete h.guionHecho['dm-d1']; return d; }); }, A);

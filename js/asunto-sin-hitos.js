@@ -260,10 +260,11 @@ var AsuntoSinHitos = (function () {
           /* Fila 785: si la guía dice «Después se espera a…», la tarea no queda hecha: queda esperando (js/espera-despues.js). */
           if (hecha && window.EsperaDespues && await EsperaDespues.alMarcar(a, h, g)) return;
           if (!hecha && window.AyudasTareaAsunto) await AyudasTareaAsunto.alCambiarAMano(a, h, g, false);   /* fila 923: lo desmarcado a mano no se vuelve a marcar solo (antes de desmarcar, para que ningún repintado la marque otra vez) */
-          await Hitos.marcarGuion(a.nombre, h.id, g.id, { hecho: hecha });
+          var comoEstaBien = hecha && window.AccionesDatos && await AccionesDatos.alMarcarAMano(a, h, g);   /* fila 944: en una tarea Comprobar, la casilla a mano = «Está bien» (línea verde y Registro) */
+          if (!comoEstaBien) await Hitos.marcarGuion(a.nombre, h.id, g.id, { hecho: hecha });
           if (hecha && window.AyudasTareaAsunto) await AyudasTareaAsunto.alCambiarAMano(a, h, g, true);
-          await apuntar(a, g, hecha ? 'hecha' : 'sin hacer');
-          if (window.PorLiquidar) await PorLiquidar.alMarcarTarea(a, h, g, hecha);   /* fila 708: la última tarea pasa el asunto a Por liquidar */
+          if (!comoEstaBien) await apuntar(a, g, hecha ? 'hecha' : 'sin hacer');
+          if (!comoEstaBien && window.PorLiquidar) await PorLiquidar.alMarcarTarea(a, h, g, hecha);   /* fila 708: la última tarea pasa el asunto a Por liquidar */
           if (hecha && window.PapelEsperaRecibir) await PapelEsperaRecibir.alEnviar(a);   /* fila 785: lo que espera a que esta se haga */
           if (window.AvisosExposicion) AvisosExposicion.pintar();   /* fila 942: marcar o desmarcar a mano quita o deja el aviso de «Expuesto hasta» */
         });

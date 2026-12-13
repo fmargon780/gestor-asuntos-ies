@@ -159,6 +159,15 @@ var AccionesDatos = (function () {
     return cambio;
   }
 
-  return { tipoDe: tipoDe, cajaHTML: cajaHTML, montar: montar, sincronizar: sincronizar, alGuardarDato: alGuardarDato };
+  /* Marcar a mano la casilla de una tarea Comprobar equivale a «Está bien»: línea verde «✔ Comprobado» y apunte en el Registro (decidido el 12-dic-2026).
+     Devuelve true si la ha marcado así; false si la tarea no es de Comprobar y la casilla sigue su camino de siempre. Desmarcarla ya quita la línea (Hitos.marcarGuion). */
+  async function alMarcarAMano(a, h, g) {
+    if (tipoDe(g) !== 'comprobar' || !window.TareaHecha) return false;
+    await TareaHecha.aplicar(a, h, comoTarea(g), 'esta-bien', { fecha: U.hoyIso() }, { enLaLibreta: true });
+    if (window.PorLiquidar) await PorLiquidar.alMarcarTarea(a, h, g, true);
+    return true;
+  }
+
+  return { tipoDe: tipoDe, cajaHTML: cajaHTML, montar: montar, sincronizar: sincronizar, alGuardarDato: alGuardarDato, alMarcarAMano: alMarcarAMano };
 })();
 window.AccionesDatos = AccionesDatos;
