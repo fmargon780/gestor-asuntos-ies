@@ -53,7 +53,8 @@
 - Qué hace la app que este texto no pide.
 
 ## Qué mirar al terminar
-- Encender «Guía» en un asunto de CERT. MATRICULA con sus dos casos y cambiar el dato del asunto.
+- Con `?demo=1&auto=1&aula=1`, encender «Guía» en «Gil Ortega, Rocío» (CERT. MATRICULA CASOS) y cambiar su «Clase de certificado».
 
 ## Revisión y respuestas durante el trabajo
-- (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (12-dic-2026) Revisor APROBADA a la primera, en local: los 8 puntos y el 9 (nada de más) BIEN. No probó entrar por Ajustes › Tipos de asunto (sí por «⋯» › «Cambiar la guía…»). En la pantalla grande el mapa queda debajo del formulario de la tarea.
+- Dato de la demostración: «Clase de certificado» (no «Qué certificado pide»).
