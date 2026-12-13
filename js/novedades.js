@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '944', texto: 'Dos acciones nuevas para las tareas de la guía: «Rellenar datos del asunto» (pide los datos dentro de la tarea y se marca sola) y «Comprobar» (enseña los datos para compararlos con el papel, con «Está bien» y «Falta algo»).' },
   { id: '925', fecha: '2026-12-12', texto: 'Con «Guía» encendido en un asunto, a la derecha sale el mapa de la guía: un dibujo de las tareas, con una columna por cada caso donde hay «Solo si». Se dibuja solo y cambia al escribir; pulsa una caja para ir a su tarea. Las de otros casos salen en gris. También sale en la pantalla grande de la guía, donde ya no está «Ver la guía para».' },
   { id: '943', texto: 'Nueva acción «Cobrar»: propone el precio de lo que se cobra (fotocopias, seguro escolar…) y apunta el cobro. Los precios se escriben en Ajustes, «Precios de lo que se cobra».' },
   { id: '942', fecha: '2026-12-12', texto: 'Lo que antes se llamaba «ayuda» de una tarea de la guía ahora se llama «acción»: «+ Acción», «¿Qué acción lleva esta tarea?» y «Quitar la acción». La lista va en dos bloques, «Con un documento» y «Sin documento». Nuevas acciones sin documento: Grabar o cambiar datos, Entregar, Recoger, Publicar, Pagar y Archivar. En el asunto, cada una tiene su botón («Grabado», «Entregado», «Recogido», «Publicado», «Pagado», «Archivado»): abre una ventana con datos opcionales y deja la tarea hecha con lo apuntado en verde debajo.' },

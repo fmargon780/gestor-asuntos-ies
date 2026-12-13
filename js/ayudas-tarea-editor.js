@@ -74,6 +74,7 @@ var AyudasTareaEditor = (function () {
       return h + '<input type="text" class="campo ay-doc" list="ay-docs-' + esc(gid) + '" data-ay-doc="1" value="' + esc(ay.doc || '') + '" placeholder="Escribe para buscar el tipo de documento" aria-label="Tipo de documento">' +
         '<datalist id="ay-docs-' + esc(gid) + '">' + tipos.map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>';
     }
+    if ((campo === 'datos' || campo === 'ver') && window.AccionesDatosEditor) return AccionesDatosEditor.preguntaHTML(gid, h, ay, a, campo);   /* fila 944 */
     if (campo === 'concepto') return conceptoHTML(gid, h, ay);   /* fila 943: se busca escribiendo */
     if (campo === 'donde' && window.SitiosGuardado) { try { SitiosGuardado.cargar(); } catch (e0) { /* con los que haya */ } }   /* fila 942: los sitios, ya leídos */
     var ops = campo === 'plantilla' ? ((plantillasLeidas(a, ay.doc) || []).map(function (n) { return { valor: n, linea: 'El botón «Generar» usa siempre esta plantilla.' }; })) : p.opciones({ a: a });
@@ -156,6 +157,7 @@ var AyudasTareaEditor = (function () {
     Array.prototype.forEach.call(panel.querySelectorAll('input[data-ay-q]'), function (r) {
       r.onchange = function () { guardar(r, 'guardar la acción', function () { return guardarCampo(a, t.id, r.dataset.ayQ, r.value); }); };
     });
+    if (window.AccionesDatosEditor) AccionesDatosEditor.enganchar(panel, a, t, guardar, guardarCampo);   /* fila 944 */
     var conc = panel.querySelector('[data-ay-concepto]');
     if (conc) conc.onchange = async function () {   /* fila 943 */
       var texto = conc.value.trim();

@@ -187,6 +187,7 @@ var AsuntoSinHitos = (function () {
     if (window.FichaDocumentos && FichaDocumentos.marcarHito) FichaDocumentos.marcarHito(a, [], null, !!abierto);
   }
 
+  var escritoAnadir = {};   /* fila 944: lo escrito en «Añadir tarea», por asunto */
   function pintar(caja, a, hitos, ajustes, abierto) {
     var h = hitoDe(hitos);
     if (!caja || !h) return false;
@@ -259,10 +260,11 @@ var AsuntoSinHitos = (function () {
           /* Fila 785: si la guía dice «Después se espera a…», la tarea no queda hecha: queda esperando (js/espera-despues.js). */
           if (hecha && window.EsperaDespues && await EsperaDespues.alMarcar(a, h, g)) return;
           if (!hecha && window.AyudasTareaAsunto) await AyudasTareaAsunto.alCambiarAMano(a, h, g, false);   /* fila 923: lo desmarcado a mano no se vuelve a marcar solo (antes de desmarcar, para que ningún repintado la marque otra vez) */
-          await Hitos.marcarGuion(a.nombre, h.id, g.id, { hecho: hecha });
+          var comoEstaBien = hecha && window.AccionesDatos && await AccionesDatos.alMarcarAMano(a, h, g);   /* fila 944: en una tarea Comprobar, la casilla a mano = «Está bien» (línea verde y Registro) */
+          if (!comoEstaBien) await Hitos.marcarGuion(a.nombre, h.id, g.id, { hecho: hecha });
           if (hecha && window.AyudasTareaAsunto) await AyudasTareaAsunto.alCambiarAMano(a, h, g, true);
-          await apuntar(a, g, hecha ? 'hecha' : 'sin hacer');
-          if (window.PorLiquidar) await PorLiquidar.alMarcarTarea(a, h, g, hecha);   /* fila 708: la última tarea pasa el asunto a Por liquidar */
+          if (!comoEstaBien) await apuntar(a, g, hecha ? 'hecha' : 'sin hacer');
+          if (!comoEstaBien && window.PorLiquidar) await PorLiquidar.alMarcarTarea(a, h, g, hecha);   /* fila 708: la última tarea pasa el asunto a Por liquidar */
           if (hecha && window.PapelEsperaRecibir) await PapelEsperaRecibir.alEnviar(a);   /* fila 785: lo que espera a que esta se haga */
           if (window.AvisosExposicion) AvisosExposicion.pintar();   /* fila 942: marcar o desmarcar a mano quita o deja el aviso de «Expuesto hasta» */
         });
@@ -327,6 +329,9 @@ var AsuntoSinHitos = (function () {
     var texto = caja.querySelector('.ash-anadir-texto');
     var boton = caja.querySelector('.ash-anadir-boton');
     if (texto && boton) {
+      /* Fila 944: lo escrito en «Añadir tarea» sobrevive a un repintado de la ficha que llega después (se guarda por asunto). */
+      if (!texto.value && escritoAnadir[a.nombre]) texto.value = escritoAnadir[a.nombre];
+      texto.addEventListener('input', function () { escritoAnadir[a.nombre] = texto.value; });
       var anadir = function () {
         var v = texto.value.trim();
         if (!v) { texto.focus(); return; }
@@ -335,7 +340,7 @@ var AsuntoSinHitos = (function () {
           var idNueva = U.nuevoId('gp');   /* fila 824: para apuntar la tarea añadida */
           var puesta = papel && papel.value && window.TareaPapel ? TareaPapel.anadir(a, h, v, papel.value, idNueva) : Hitos.anadirGuionPropio(a.nombre, h.id, v, { id: idNueva });
           return puesta.then(function () {
-            texto.value = '';
+            texto.value = ''; delete escritoAnadir[a.nombre];
             if (window.CambiosAsuntos) return CambiosAsuntos.tareaAnadida(a, { id: idNueva, texto: v, papel: papel && papel.value ? papel.value : '' });
           });
         });

@@ -131,5 +131,11 @@
 .ay-bloque-rotulo:first-child { margin-top: 0; }
 .ay-hecha-linea { margin-left: 28px; }
 
+/* Fila 944: Rellenar datos del asunto y Comprobar (js/acciones-datos.js) y las preguntas de datos del panel «+ Acción». */
+.ad-caja { margin: 4px 0 4px 28px; }
+.ad-datos-linea { margin: 2px 0 6px; }
+.ad-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+.ay-datos { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.ay-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--borde, #ccc); border-radius: 12px; }
 /* Fila 943: las ventanas de «Precios de lo que se cobra» quedan por debajo del cuadro de preguntar (.capa, 50), para que «Borrar el concepto» se vea. */
 .capa.precios-capa { z-index: 49; }
