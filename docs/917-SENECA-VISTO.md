@@ -1,6 +1,6 @@
-# Tema 917 · El robot de Séneca con los casos reales
+# Tema 917 · Lo visto en el Séneca real y lo registrado en 2026
 
-Conversación de diseño abierta el 14-dic-2026 con Francisco. Viene de la fila 916 (y de las 903 y 910).
+De la conversación de diseño del 14-dic-2026 con Francisco (tema 917, de la fila 916 y de las 903 y 910). Lo usan las instrucciones de las filas 953, 954 y 955.
 Aquí solo hay recuentos y nombres de campos: ningún nombre de persona ni extracto (el repositorio es público).
 
 ## Visto en el Séneca real por Claude (14-dic-2026, Chrome de Francisco, sin guardar ni descargar nada)
@@ -120,8 +120,7 @@ comunicaciones electrónicas, 34 sin clase) y **641 a mano**.
    asiento ya está guardado nada más rellenarlo y empieza a contar 30 segundos; (b) en la ventana del clip no hay
    enlace de descarga. Con el programa delante no se explica que las facturas sí vuelvan.
 
-## Pendiente
+## Datos que ya tiene la aplicación
 
-- La idea 951 (que no traiga el sellado de otro asiento) toca lo mismo: decidir si entra en este tema.
-- La aplicación ya tiene el DNI del alumnado y el documento entero del personal (`js/plantillas-valores.js`).
-- Por comprobar en el código: si la aplicación sabe que un documento entró desde un correo (para el modo de recepción).
+- El DNI del alumnado y el documento entero del personal (`js/plantillas-valores.js`).
+- No apunta hoy de qué correo salió cada documento (lo añade la fila 955).
