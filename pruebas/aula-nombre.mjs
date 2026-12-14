@@ -19,9 +19,28 @@ async function comprobar(titulo, promesa, esperado) {
   else console.log('bien   ' + titulo);
 }
 await pagina.addInitScript("try { localStorage.setItem('gestor.novedadesVistas', 'todo'); } catch (e) { /* sin almacenamiento */ }");
+/* (Fila 952, 14-dic-2026) Con ?aula=1 la app hace su propia pasada 4,5 s después de entrar (js/aula-convivencia.js, alEntrar). Si
+   cae justo después de que la prueba ponga la errata, renombra ella y la pasada de la prueba sale null. Se anota cuándo acaba la
+   de la app (la del retardo de 4500 ms) y la prueba no empieza hasta entonces. */
+await pagina.addInitScript(() => {
+  const original = window.setTimeout;
+  window.__pasadaDeLaApp = 'sin lanzar';
+  window.setTimeout = function (f, ms, ...resto) {
+    if (ms === 4500 && typeof f === 'function' && window.__pasadaDeLaApp === 'sin lanzar') {
+      window.__pasadaDeLaApp = 'esperando';
+      const g = f;
+      f = async function () { window.__pasadaDeLaApp = 'corriendo'; try { return await g.apply(this, arguments); } finally { window.__pasadaDeLaApp = 'acabada'; } };
+    }
+    return original.call(this, f, ms, ...resto);
+  };
+});
 await pagina.goto(DIRECCION);
 await pagina.waitForSelector('#aplicacion:not(.oculto)', { timeout: 20000 });
 await pagina.waitForFunction(() => App.E.tipos.some((t) => t.tipo === 'EXPULSIÓN AULA CONVIVENCIA' && t.sinHitos) && App.E.listaAbiertos.some((x) => /Lara Pardo/.test(x.nombre)), null, { timeout: 30000 });
+
+await pagina.waitForFunction(() => window.__pasadaDeLaApp === 'acabada' && window.Demo && !Demo.montando, null, { timeout: 60000 });
+/* ...y que el montaje de la demostración haya acabado de guardar: si no, la app recarga los tipos del disco y se lleva la errata. */
+await pagina.waitForFunction(() => App.E.tipos.some((t) => t.tipo === 'CERT. MATRICULA LISTA') && !ColaGuardado.hayGuardado(), null, { timeout: 60000 });
 
 const BUENO = 'EXPULSIÓN AULA CONVIVENCIA', VIEJO = 'EXPULSIÓN AULA CONVICENCIA';
 const esperarPasada = (extra) => pagina.evaluate(async () => {
