@@ -117,7 +117,11 @@ const preparacion = `
     if (!cuerpo && String(url).indexOf('script.google.com/macros/s/PRUEBAS/') !== -1 && !(opciones && opciones.body)) {
       return Promise.resolve(responder({ ok: true, soloVersion: true, version: estado.modo === 'antiguo' ? '27-nov-2026 · fila 772' : CE.SCRIPT_ESPERADO, cuenta: CE.cuentaDeAdministracion ? CE.cuentaDeAdministracion() : '' }));
     }
-    if (!cuerpo || cuerpo.accion !== 'numero') return original.apply(this, arguments);
+    if (!cuerpo || cuerpo.accion !== 'numero') {
+      /* Cualquier otra orden a ESTA dirección de mentira (las de Gmail, por ejemplo): contesta sin hacer nada, sin salir a internet. */
+      if (cuerpo && String(url).indexOf('script.google.com/macros/s/PRUEBAS/') !== -1) return Promise.resolve(responder({ ok: true, version: CE.SCRIPT_ESPERADO, cuenta: CE.cuentaDeAdministracion ? CE.cuentaDeAdministracion() : '', resultados: {}, recibidos: [], ponerAlDia: 0 }));
+      return original.apply(this, arguments);
+    }
     estado.llamadas.push(cuerpo);
     if (estado.modo === 'sin-respuesta') return Promise.reject(new TypeError('Failed to fetch'));
     if (estado.modo === 'antiguo') return Promise.resolve(responder({ ok: false, motivo: 'No hay ningún destinatario.', version: '27-nov-2026 · fila 772' }));
