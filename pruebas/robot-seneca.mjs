@@ -34,15 +34,14 @@ async function arrancar(conExtension) {
 
 console.log('--- las partes puras: de dónde sale cada campo ---');
 await arrancar(false);
-await comprobar('1. la clase del tercero decide la otra parte del asiento', pagina.evaluate(() => ['ALUMNADO', 'TUTORES LEGALES', 'EMPRESAS', 'ADMINISTRACIONES', 'PERSONAL'].map((c) => RobotSeneca.contraparteDe(c, { dni: '12345678Z', referencia: 'B12345678' }))), [
-  { lista: 'Alumnado', tipo: 'Alumnado', documento: '' }, { lista: 'Tutores Legales', tipo: 'Familia de alumnado', documento: '12345678Z' },
-  { lista: 'Proveedores', tipo: 'Persona jurídica', documento: 'B12345678' }, { lista: '', tipo: 'Unidad administrativa', documento: '' }, { lista: '', tipo: '', documento: '' }]);
+await comprobar('1. la clase del tercero decide la otra parte del asiento (más casos en pruebas/robot-seneca-tercero.mjs)', pagina.evaluate(() => [['ALUMNADO', { dni: '12345678Z' }], ['TUTORES LEGALES', { dni: '12345678Z' }], ['EMPRESAS', { referencia: 'B12345678' }], ['ADMINISTRACIONES', { nombre: 'Delegación Territorial de Educación' }], ['OTROS', {}]].map(([c, v]) => { const r = RobotSeneca.contraparteDe(c, v); return [r.lista, r.tipo, r.documento]; })),
+  [['Alumnado', 'Alumnado', '12345678Z'], ['Tutores Legales', 'Familia de alumnado', '12345678Z'], ['Proveedores', 'Persona jurídica', 'B12345678'], ['Delegación Territorial Educación', 'Unidad administrativa', ''], ['', '', '']]);
 await comprobar('2. el modo de envío sale de la vía; lo que no tiene equivalente, vacío', pagina.evaluate(() => ['Correo electrónico', 'En mano', 'Correo postal', 'iPasen', 'Tablón', ''].map(RobotSeneca.modoDe)), ['Correo electrónico', 'Entrega en mano', 'Correo ordinario', '', '', '']);
 await comprobar('3. entrada o salida según el recorrido y el paso', pagina.evaluate(() => [RobotSeneca.sentidoDe({ entra: true }, 'registrado'), RobotSeneca.sentidoDe({ entra: false }, 'registrado'), RobotSeneca.sentidoDe({ entra: true, devuelve: true }, 'registrado'), RobotSeneca.sentidoDe({ entra: true, devuelve: true }, 'registradoSalida')]), ['E', 'S', 'E', 'S']);
-await comprobar('4. las casillas llevan el id de Séneca, con el tipo ANTES que el número; entrada: procedencia y modo de recepción (vacío); salida: destino y modo de envío', pagina.evaluate(() => {
+await comprobar('4. las casillas llevan el id de Séneca, con el tipo ANTES que el número; entrada: procedencia y modo de recepción (sin correo, «Entrega en mano»); salida: destino y modo de envío', pagina.evaluate(() => {
   const o = { clase: 'Oficios', contraparte: { lista: 'Proveedores', tipo: 'Persona jurídica', documento: 'B1' }, extracto: 'X', via: 'En mano' };
   return [RobotSeneca.casillasDe('E', o).map((c) => c.id + '=' + c.valor + (c.esperar ? '*' : '')), RobotSeneca.casillasDe('S', o).map((c) => c.id + '=' + c.valor + (c.esperar ? '*' : ''))];
-}), [['C_CATALOGO=Oficios', 'X_PROASILIBCEN=Proveedores', 'D_TIP_REM=Persona jurídica', 'C_NUMIDE=B1*', 'T_RESUMEN=X', 'C_RECEPCION='],
+}), [['C_CATALOGO=Oficios', 'X_PROASILIBCEN=Proveedores', 'D_TIP_REM=Persona jurídica', 'C_NUMIDE=B1*', 'T_RESUMEN=X', 'C_RECEPCION=Entrega en mano'],
      ['C_CATALOGO=Oficios', 'X_PROASILIBCEN=Proveedores', 'D_TIP_REM=Persona jurídica', 'C_NUMIDE=B1*', 'T_RESUMEN=X', 'C_RECEPCION=Entrega en mano']]);
 
 console.log('--- «Clase en el Libro de salida» en el recorrido (fila 954: una casilla por libro; más en pruebas/clase-de-cada-libro.mjs) ---');

@@ -390,6 +390,7 @@
     'js/asunto-sin-hitos-guia.js',   // fila 701: las tareas de la guía de un tipo «sin hitos» llegan al asunto
     'js/tarea-papel.js',   // fila 703: la tarea de papel (antes de js/asunto-sin-hitos-falta.js)
     'js/tarea-papel-pintar.js',   // fila 703: lo que se ve de una tarea de papel
+    'js/robot-seneca-tercero.js',   // fila 955: las reglas de quién envía o recibe, el modo y el extracto del asiento
     'js/robot-seneca.js',   // fila 903: el robot de Séneca (la extensión de Chrome), lado de la app; lo llama «Registrar» de la tarea de papel
     'js/registrar-con-robot.js',   // fila 910: «Registrar» con el robot de Séneca desde la mesa del hito, el «⋯» del documento y la ficha
     'js/tarea-papel-firmante.js',   // fila 803: «¿Quién lo firma?» al poner un papel a la firma

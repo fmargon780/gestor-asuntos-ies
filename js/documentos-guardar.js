@@ -204,6 +204,7 @@
     if (opciones.numeroDoc) {
       try {
         var datosFicha = datosParaLaFicha(opciones);
+        if (opciones.serieAdjuntos && opciones.desdeBandeja) datosFicha.deCorreo = true;   /* fila 955: entró por un correo (el robot de Séneca pone «Correo electrónico» de modo de recepción) */
         await DocumentosDatos.anotar(N.asuntoActual.nombre, opciones.numeroDoc, datosFicha);
         Numeros.recordarOrigen(opciones.claveOrigen, opciones.numeroDoc);
         /* Fila 810: el número de factura pasa al bloque «Pedido y factura» (solo si estaba vacío). */

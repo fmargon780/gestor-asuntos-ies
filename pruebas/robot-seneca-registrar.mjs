@@ -83,6 +83,7 @@ async function esperarRobot() {
 }
 const libros = () => app.evaluate(() => window.__enviados.map((x) => x.libro));
 const clase = () => app.evaluate(() => { const e = window.__enviados[window.__enviados.length - 1]; const c = e && e.casillas.filter((x) => x.id === 'C_CATALOGO')[0]; return c ? c.valor : null; });
+const recepcion = () => app.evaluate(() => { const e = window.__enviados[window.__enviados.length - 1]; const c = e && e.casillas.filter((x) => x.id === 'C_RECEPCION')[0]; return c ? c.valor : null; });
 const avisos = (app) => app.evaluate(() => window.__avisos.map((x) => x[0]));
 /* Pulsa «Registrar» de un documento en la ficha (puede estar dentro de un menú). */
 
@@ -126,6 +127,12 @@ await esperarRobot();
 await comprobar('6. documento «nos llega» (JUSTIFICANTE): va al Libro de entrada', libros().then((l) => l.indexOf('Libro de entrada') !== -1), true);
 
 await comprobar('6b. fila 954: lleva la clase del Libro de entrada elegida en el recorrido', clase(), 'Comunicaciones');
+await comprobar('6c. fila 955: documento añadido a mano: modo de recepción «Entrega en mano»', recepcion(), 'Entrega en mano');
+await limpiar();
+await app.evaluate(async ([k]) => { await DocumentosDatos.anotar(k, 'D26-98002', { deCorreo: true }); }, [A]);
+await pulsarFicha(SOL);
+await esperarRobot();
+await comprobar('6d. fila 955: documento que entró desde un correo: modo de recepción «Correo electrónico»', recepcion(), 'Correo electrónico');
 
 console.log('--- un tipo sin recorrido guardado: «¿Entrada o salida?» ---');
 await limpiar();

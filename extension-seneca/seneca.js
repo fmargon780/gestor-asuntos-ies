@@ -17,7 +17,7 @@
 
   var T = window.__robotSenecaTiempos || {};   /* solo para las pruebas */
   var ESPERA_MENU = T.menu || 25000, ESPERA_CASILLA = T.casilla || 4000, ESPERA_NUMERO = T.numero || 8000, ESPERA_ADJUNTAR = T.adjuntar || 30000;
-  var ESPERA_LISTA = T.lista || 15000, ESPERA_SELLADO = T.sellado || 40000, ESPERA_FUERA = T.fuera || 4000, PULSO_VIVO = T.pulso || 2500;
+  var ESPERA_LISTA = T.lista || 15000, ESPERA_SELLADO = T.sellado || 40000, ESPERA_FUERA = T.fuera || 4000, ESPERA_LUPA = T.lupa || 4000, PULSO_VIVO = T.pulso || 2500;
   var FINALES = ['hecho', 'fallo', 'cancelado'], PULSO = 'robot.pulso', PDF = 'robot.pdf';
   var ultimoClic = {}, errores = 0;
 
@@ -96,25 +96,46 @@
     if (Date.now() - t.fuera > ESPERA_FUERA) { await pasar(t, 'cancelado'); await RS.decir(t, 'cancelado', ''); }
   }
 
+  /* Fila 955: la lupa de la casilla del número (o del código de centro), que trae el nombre de la persona. Sin lupa que pulsar o sin respuesta, `false`. */
+  var TRAIDOS = ['T_EMPRESA', 'T_APELLIDO1', 'T_APELLIDO2', 'T_NOMBRE', 'DENOMINACION'];
+  function traido() { return TRAIDOS.some(function (i) { var e = RS.porId(i); return e && String(e.value || '').trim(); }); }
+  function lupaDe(el) {
+    var cerca = Array.prototype.filter.call((el.parentElement || document).querySelectorAll('button,a,[role="button"]'), function (b) { return b !== el && RS.visible(b); });
+    return cerca[0] || RS.boton('Buscar') || null;
+  }
+  async function pulsarLupa(el) {
+    var lupa = lupaDe(el);
+    if (!lupa) return false;
+    lupa.click();
+    return !!(await esperar(traido, ESPERA_LUPA));
+  }
+
   async function rellenar(t) {
     var p = RS.pagina();
     if (p.tipo === 'asiento' && RS.boton('Adjuntar documentación')) { t.numero = leerNumero(); delete t.fuera; await pasar(t, 'adjuntar'); return; }   /* la persona guardó sin esperar a que acabara de rellenar */
     if (!(p.tipo === 'asiento' && p.libro === t.sentido && RS.activo(RS.porId('T_RESUMEN')))) { await fuera(t); return; }
     if (t.fuera) delete t.fuera;
     await pasar(t, 'rellenando');
-    var faltan = [], vivo = async function () { var a = (await leerTodo())[RS.TRABAJO]; return !!a && a.id === t.id && a.fase === 'rellenando' && a.duenio === RS.instancia; };
+    var faltan = [], noEncuentra = false, vivo = async function () { var a = (await leerTodo())[RS.TRABAJO]; return !!a && a.id === t.id && a.fase === 'rellenando' && a.duenio === RS.instancia; };
     for (var i = 0; i < (t.casillas || []).length; i++) {
       var c = t.casillas[i];
       if (!c.valor) continue;
       if (!(await vivo())) return;
       var el = await esperar(function () { var e = RS.porId(c.id); return RS.activo(e) ? e : null; }, c.esperar ? ESPERA_NUMERO : ESPERA_CASILLA);
       if (!el || !RS.poner(el, c.valor)) faltan.push(c.nombre || c.id);
+      else if (c.lupa && !(await pulsarLupa(el))) {   /* Séneca no la ha encontrado: el nombre va en «Descripción» */
+        noEncuentra = true;
+        if (c.siNo) {
+          var d = await esperar(function () { var e = RS.porId(c.siNo.id); return RS.activo(e) ? e : null; }, ESPERA_CASILLA);
+          if (!d || !RS.poner(d, c.siNo.valor)) faltan.push(c.siNo.nombre || c.siNo.id);
+        }
+      }
       await RS.pausa(150);   /* Séneca enciende o apaga otras casillas al elegir */
     }
     var fresco = (await leerTodo())[RS.TRABAJO];
     if (!fresco || fresco.id !== t.id || fresco.fase !== 'rellenando') return;
     await pasar(fresco, 'guardar');
-    await RS.decir(fresco, 'rellenado', '', { faltan: faltan, libro: libroDe(fresco) });
+    await RS.decir(fresco, 'rellenado', '', { faltan: faltan, libro: libroDe(fresco), noEncuentra: noEncuentra });
   }
 
   async function esperarGuardado(t) {

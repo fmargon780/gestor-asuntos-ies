@@ -22,15 +22,8 @@ var RobotSeneca = (function () {
 
   /* ---------- parte pura: de dónde sale cada campo ---------- */
 
-  /* Función pura. Lo que se sabe de la otra parte del asiento según la clase del tercero del asunto. Lo demás, vacío. */
-  function contraparteDe(categoria, valores) {
-    valores = valores || {};
-    if (categoria === 'ALUMNADO') return { lista: 'Alumnado', tipo: 'Alumnado', documento: '' };
-    if (categoria === 'TUTORES LEGALES') return { lista: 'Tutores Legales', tipo: 'Familia de alumnado', documento: valores.dni || '' };
-    if (categoria === 'EMPRESAS') return { lista: 'Proveedores', tipo: 'Persona jurídica', documento: valores.referencia || '' };
-    if (categoria === 'ADMINISTRACIONES') return { lista: '', tipo: 'Unidad administrativa', documento: '' };
-    return { lista: '', tipo: '', documento: '' };
-  }
+  /* Función pura (fila 955: sus reglas están en js/robot-seneca-tercero.js). Lo que se sabe de la otra parte del asiento según la clase del tercero del asunto. */
+  function contraparteDe(categoria, v) { return RobotSenecaTercero.contraparteDe(categoria, v); }
 
   /* Función pura. El modo de envío de Séneca según la vía del recorrido; sin equivalente, vacío. */
   function modoDe(via) {
@@ -45,15 +38,20 @@ var RobotSeneca = (function () {
      el tipo de remitente o destinatario va ANTES que el número, porque hasta elegirlo la casilla del número está apagada (`esperar`).
      `sentido`: 'E' o 'S'. Lo que va vacío, el robot lo deja. */
   function casillasDe(sentido, o) {
-    var contra = o.contraparte || { lista: '', tipo: '', documento: '' }, entrada = sentido === 'E';
-    return [
+    var contra = Object.assign({ lista: '', tipo: '', documento: '', centro: '', descripcion: '', nombre: '' }, o.contraparte || {}), entrada = sentido === 'E';
+    /* Fila 955: tras escribir el número (o el código de centro) el robot pulsa la lupa, que trae el nombre; si Séneca no la encuentra, el nombre va en «Descripción». */
+    var siNo = contra.nombre ? { id: 'T_DESCRIPCION', nombre: 'Descripción', valor: contra.nombre.slice(0, RobotSenecaTercero.LARGO_DESCRIPCION) } : null;
+    var c = [
       { id: 'C_CATALOGO', nombre: 'Clase de documento', valor: o.clase || '' },
       { id: 'X_PROASILIBCEN', nombre: entrada ? 'Procedencia' : 'Destino', valor: contra.lista },
-      { id: 'D_TIP_REM', nombre: entrada ? 'Tipo de remitente' : 'Tipo de destinatario', valor: contra.tipo },
-      { id: 'C_NUMIDE', nombre: 'Número de documento', valor: contra.documento, esperar: true },
-      { id: 'T_RESUMEN', nombre: 'Extracto', valor: o.extracto || '' },
-      { id: 'C_RECEPCION', nombre: entrada ? 'Modo de recepción' : 'Modo de envío', valor: entrada ? '' : modoDe(o.via) }
+      { id: 'D_TIP_REM', nombre: entrada ? 'Tipo de remitente' : 'Tipo de destinatario', valor: contra.tipo }
     ];
+    if (contra.centro) c.push({ id: 'CODIGO_CENTRO', nombre: 'Código de centro', valor: contra.centro, esperar: true, lupa: true, siNo: siNo });
+    else c.push({ id: 'C_NUMIDE', nombre: 'Número de documento', valor: contra.documento, esperar: true, lupa: !!contra.documento, siNo: contra.documento ? siNo : null });
+    if (contra.descripcion) c.push({ id: 'T_DESCRIPCION', nombre: 'Descripción', valor: contra.descripcion, esperar: true });
+    c.push({ id: 'T_RESUMEN', nombre: 'Extracto', valor: o.extracto || '' });
+    c.push({ id: 'C_RECEPCION', nombre: entrada ? 'Modo de recepción' : 'Modo de envío', valor: entrada ? RobotSenecaTercero.modoDeRecepcion(o.deCorreo) : modoDe(o.via) });
+    return c;
   }
 
   /* Función pura. ¿De entrada o de salida? El papel que llega se registra de entrada; el que hacemos, de salida; en «nos llega y lo devolvemos», el paso. */
@@ -131,6 +129,8 @@ var RobotSeneca = (function () {
       var faltan = m.faltan || [];
       U.aviso('He mandado el asiento a Séneca: ' + p.libro + '. Repásalo y pulsa Aceptar.', 'bueno');
       if (faltan.length) U.aviso('No he podido rellenar: ' + faltan.join(', ') + '. Ponlo tú.', 'ambar');
+      if (m.noEncuentra) U.aviso('Séneca no encuentra a esta persona. He escrito su nombre en Descripción.', 'ambar');   /* fila 955 */
+      if (p.recortado) U.aviso('He recortado el extracto a ' + RobotSenecaTercero.LARGO_EXTRACTO + ' caracteres.', 'ambar');
       return;
     }
     if (p && m.fase === 'sellado' && m.sellado) {
@@ -162,12 +162,16 @@ var RobotSeneca = (function () {
       var categoria = (a.ficha && a.ficha.categoria) || (a.leido && a.leido.categoria) || '';
       var extracto = '';
       try { extracto = await AsuntoExtracto.extractoDeDocumento(a, nombre); } catch (e) { extracto = ''; }
-      var tipo = (window.Documentos && Documentos.leerNombre(nombre, a.ficha).tipo) || '';
+      var corto = RobotSenecaTercero.extractoDe(extracto);
+      var leido = (window.Documentos && Documentos.leerNombre(nombre, a.ficha)) || {};
+      var datosDoc = (window.DocumentosDatos && leido.numero && DocumentosDatos.de(a.ficha, leido.numero)) || {};
+      var tipo = leido.tipo || '';
+      var contraparte = contraparteDe(categoria, await RobotSenecaTercero.datosDeAsunto(a, categoria, valores));
       var clase = RecorridoTipo.claseDe(tipo, sentido);   /* fila 954: la clase del libro que toca */
       if (!clase) U.aviso('El tipo ' + (tipo || 'de este documento') + ' no tiene clase para el Libro de ' + (sentido === 'E' ? 'entrada' : 'salida') + '. Elígela en su recorrido.', 'ambar');
-      var casillas = casillasDe(sentido, { clase: clase, contraparte: contraparteDe(categoria, valores), extracto: extracto, via: rec.via });
+      var casillas = casillasDe(sentido, { clase: clase, contraparte: contraparte, extracto: corto.texto, via: rec.via, deCorreo: !!datosDoc.deCorreo });
       var id = 'r' + Date.now().toString(36), libro = sentido === 'E' ? 'Libro de entrada' : 'Libro de salida';
-      pendientes[id] = { a: a, nombre: nombre, libro: libro, alTerminar: alTerminar };
+      pendientes[id] = { a: a, nombre: nombre, libro: libro, alTerminar: alTerminar, recortado: corto.recortado };
       enviar({ tipo: 'registrar', id: id, sentido: sentido === 'E' ? 'entrada' : 'salida', libro: libro, nombrePdf: nombre, pdf: aBase64(bytes), casillas: casillas });
       return true;
     } catch (e) {
