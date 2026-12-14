@@ -1,11 +1,12 @@
 # Robot de Séneca (extensión de Chrome del Gestor de asuntos)
 
-Filas 903 y 953 (`docs/903-ROBOT-DE-SENECA.md`, `docs/953-ROBOT-RECORRIDO-ENTERO.md`). Sin IA: ficheros de guion fijo, versión 2.
+Filas 903, 953 y 965 (`docs/903-ROBOT-DE-SENECA.md`, `docs/953-ROBOT-RECORRIDO-ENTERO.md`, `docs/965-LLEVAR-A-LA-PAGINA-DONDE-SE-HACE.md`). Sin IA: ficheros de guion fijo, versión 2 del protocolo (extensión 2.2.0).
 
 - `puente.js`: va en la página del Gestor (`https://gestor-asuntos-ies.github.io` y `localhost`). Pasa los mensajes entre la app y la extensión y dice si hay Séneca abierto y si hay un registro a medias.
 - `seneca-base.js` y `seneca.js`: van en Séneca. **Recorrido entero:** va solo al libro que toca (Comunicaciones › Registro electrónico › Libro de entrada o de salida), pulsa «Nuevo» y rellena las casillas que le manda la app (por su `id`, en su orden). **Nunca pulsa «Aceptar»**, ni «Aceptar e ir a nuevo asiento», ni el botón redondo: guardar es de la persona, y el robot espera sin límite de tiempo. Si la persona sale del asiento sin guardar, el registro se cancela solo. Al guardar, adjunta el PDF, vuelve a la lista del libro y trae el sellado **del asiento recién guardado** (por su número de registro); si no lo encuentra, no trae nada.
+- **Llevar a una pantalla (fila 965, extensión 2.2.0):** el trabajo `ir` (`{ ruta: [nombres del menú] }`). El robot pulsa los nombres de la ruta uno tras otro y deja Séneca en esa pantalla; no rellena ni pulsa nada más. Si un nombre no está en el menú, se para ahí y la app dice en qué paso. `fondo.js` (trabajo de fondo) solo pasa la pestaña de Séneca al frente.
 - `captura.js`: va en el mundo de la propia página de Séneca (`"world": "MAIN"`) solo para oír la respuesta `application/pdf` que Séneca pide al pulsar «Ver documentación» y avisar a `seneca.js`. No cambia nada de lo que Séneca recibe ni baja nada al disco.
-- Hablan por `chrome.storage.local` (la «mesa»), así que no hace falta ningún proceso de fondo. Las reglas de qué va en cada casilla viven en la app (`js/robot-seneca.js`): el robot solo sabe moverse por Séneca, así que cambiarlas no obliga a reinstalarlo.
+- Hablan por `chrome.storage.local` (la «mesa»), así que el único proceso de fondo es `fondo.js` (pasar la pestaña al frente). Las reglas de qué va en cada casilla viven en la app (`js/robot-seneca.js`): el robot solo sabe moverse por Séneca, así que cambiarlas no obliga a reinstalarlo.
 
 Instalación o sustitución (una vez por ordenador, `docs/905-INSTALAR-ROBOT-DE-SENECA.md`): Chrome › `chrome://extensions` › «Modo de desarrollador» › «Cargar descomprimida» › esta carpeta; si ya hay una versión antigua, se cambia el contenido de su carpeta y se pulsa «Recargar».
 
