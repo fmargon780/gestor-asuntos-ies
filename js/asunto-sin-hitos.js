@@ -211,6 +211,9 @@ var AsuntoSinHitos = (function () {
       if (window.AsuntoGuiaMapa) AsuntoGuiaMapa.pintar(a, abierto, filas !== lista ? filas : null);   /* fila 925: el mapa de la guía, a la derecha */
       if (window.SoltarDocumento && abierto) Array.prototype.forEach.call(caja.querySelectorAll('.ash-tarea'), function (el) { SoltarDocumento.enganchar(el, a); });   /* fila 686 */
     });
+    if (window.AbrirAsunto && abierto && tareasDe(a, h).some(function (g) { return g.ayuda && g.ayuda.tipo === 'abrirAsunto' && g.hecho; })) {   /* fila 964: el asunto unido que ya no está */
+      AbrirAsunto.sincronizar(a, h).then(function (cambio) { if (cambio && window.HitosPanel) HitosPanel.programarRepintado(); }, function () { /* accesorio */ });
+    }
     /* Fila 703: los papeles que han llegado por otro camino se unen solos y las tareas de papel completas quedan hechas. */
     if (window.TareaPapel && abierto && tareasDe(a, h).some(function (g) { return g.papel || g.ayuda; })) {
       TareaPapel.sincronizar(a, h).then(function (cambio) { if (cambio && window.HitosPanel) HitosPanel.programarRepintado(); });

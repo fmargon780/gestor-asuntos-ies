@@ -179,7 +179,13 @@
     DuplicadosAviso.pintar(c, b, function (nombre, archivado) {
       if (archivado) irAlCandidatoArchivado(nombre, categoria, tercero);
       else irAlCandidatoAbierto(nombre);
-    });
+    }, unirDeOrigen());
+  }
+
+  /* Fila 964: con origen (se viene de «Abrir otro asunto»), cada asunto abierto del mismo tipo ofrece «Unir con ese»; el propio origen no. */
+  function unirDeOrigen() {
+    var o = window.AbrirAsunto && AbrirAsunto.deOrigen();
+    return o ? { puede: function (nombre) { return nombre !== o.nombre; }, unir: AbrirAsunto.unirCon } : null;
   }
 
   /* Se envuelve la función que repinta la vista previa, para no tener

@@ -251,7 +251,8 @@
         '</div>' +
       '</header>' +
       '<div id="ficha-fin-tramite"></div>' +   /* fila 845: «Cerrado el…» y «Fin del trámite» de un asunto cerrado */
-      '<div id="ficha-importante"></div>' +   /* fila 867: la franja «Importante» */
+      '<div id="ficha-importante"></div>' +
+      '<div id="ficha-unidos"></div>' +   /* fila 964: «Sigue en» y «Viene de» */   /* fila 867: la franja «Importante» */
       '<div id="ficha-presencia"></div>' +
       '<div id="ficha-sellos"></div>' +
       '<div id="ficha-firmas"></div>' +
@@ -284,6 +285,7 @@
     pintarAcciones(a, abierto);
     if (window.FinTramite) FinTramite.pintarLinea($('ficha-fin-tramite'), a, !abierto);   /* fila 845 */
     if (window.NotasFijadasVer) NotasFijadasVer.pintarFranja(a);   /* fila 867 */
+    if (window.AbrirAsunto) AbrirAsunto.pintarLineas($('ficha-unidos'), a);   /* fila 964 */
     N.pintarNotas(a, abierto);
     N.pintarAvisoDeTipo(a, tipo);
     N.pintarGuia(a, tipo, abierto);

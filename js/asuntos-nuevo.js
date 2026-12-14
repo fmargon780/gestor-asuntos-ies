@@ -344,6 +344,7 @@ App.nuevoAsuntoCon = function (opciones) {
 
   App.ir('nuevo');
   App.E.nuevo.viaInicial = opciones.viaInicial || null;
+  App.E.nuevo.origenSiguiente = opciones.origenSiguiente || null;   /* fila 964: viene de la tarea «Abrir otro asunto» de otro asunto */
   if (categoria) App.elegirCategoria(categoria);
 
   if (tipoObj) {
