@@ -71,3 +71,5 @@
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (14-dic-2026) Revisor (agente aparte, contexto limpio, servidor local): **APROBADA**. Los 10 puntos y las 3 fijas, BIEN. Lo que el revisor deduce y no vio directo: en el punto 5 con `sinlista` no miró el documento en disco (solo que no sale aviso de sellado); en el 9 no lo comparó con una ejecución sin robot. Observaciones sin fallo: al arrancar la demostración sale un aviso verde «Documento registrado. El original sin sellar se conserva en «_Previas».» antes de pulsar Registrar (es de los datos de demostración, no de esta fila).
+- No visto en Séneca real (copia en `docs/COMPROBAR-A-MANO.md`): los nombres reales de casillas y botones están sacados de `docs/917-SENECA-VISTO.md`; la copia local de Séneca los imita.

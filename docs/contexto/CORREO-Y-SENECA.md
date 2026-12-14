@@ -773,3 +773,12 @@ Sustituye a `docs/ASUNTO-SIN-ELECCION.md` (fila 55): el asunto de correos y mens
 - Prueba: `pruebas/correo-con-formato.mjs`.
 
 (Fila 826: la Ventanilla Electrónica devuelve dos PDF con el mismo registro de salida; ver `docs/contexto/DOCUMENTOS.md`, «La comunicación de la Ventanilla».)
+
+## El robot de Séneca (filas 903, 910, 953; `docs/903-ROBOT-DE-SENECA.md`, `docs/953-ROBOT-RECORRIDO-ENTERO.md`)
+
+- **Es una extensión de Chrome propia, sin IA** (`extension-seneca/`, versión 2.0.0, sustituida en el ordenador por el paso de la fila 956). `puente.js` (en la app), `seneca-base.js` + `seneca.js` (en Séneca) y `captura.js` (en el mundo de la página, solo para oír el `application/pdf` de «Ver documentación»). Hablan por `chrome.storage.local`: `robot.trabajo`, `robot.pdf`, `robot.estado`, `robot.latido` (Séneca abierto con sesión) y `robot.pulso` (qué página lleva el trabajo).
+- **Recorrido entero**: «Registrar» → la pestaña de Séneca va sola al libro (Comunicaciones › Registro electrónico › Libro de entrada/salida), pulsa «Nuevo» y rellena las casillas por su `id` y en su orden (el tipo antes que el número) → **espera sin límite a que la persona pulse «Aceptar»** (el robot nunca guarda; si sale del asiento sin guardar, se cancela solo) → adjunta el PDF → vuelve a la lista → trae el sellado **de la fila con el número recién guardado** (nunca otro; si no lo encuentra, no trae nada y lo dice).
+- **La app** (`js/robot-seneca.js`): las reglas de qué va en cada casilla (`contraparteDe`, `modoDe`, `casillasDe`) viven aquí; `consultar()` pregunta versión, si hay Séneca abierto y si hay un registro a medias; `antesDeRegistrar()` da los avisos (robot antiguo → lo de siempre; Séneca cerrado → ámbar y nada; registro a medias → «Seguir con él» / «Cancelarlo y registrar este»). Los tres «Registrar» (tarea de papel, ficha y mesa del hito) pasan por ahí (`js/registrar-con-robot.js`, `js/tarea-papel-pintar.js`).
+- **Pruebas**: `robot-seneca` (partes puras y recorrido del tipo), `robot-seneca-registrar` (los tres sitios y el sentido, con una extensión de mentira), `robot-seneca-recorrido` (el robot con la copia local de Séneca, `pruebas/apoyo/seneca-falso/`) y `robot-seneca-extension-real` (la extensión cargada de verdad en Chromium).
+- **No visto en el Séneca real** (lo apunta `docs/COMPROBAR-A-MANO.md`): la pantalla tras «Adjuntar», dónde sale el «Nº de registro» y cómo abre el visor «Ver documentación».
+

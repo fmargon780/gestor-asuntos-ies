@@ -1,8 +1,142 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Séneca (copia de pruebas)</title></head>
-<body style="margin:0"><h3 style="margin:4px">Séneca · Comunicaciones › Registro electrónico (copia de pruebas, fila 903)</h3>
-<iframe name="cuerpo" id="cuerpo" style="width:100%;height:700px;border:1px solid #888" src="cuerpo.html"></iframe>
+<html lang="es"><head><meta charset="utf-8"><title>Séneca (copia de pruebas)</title>
+<style>body{font:14px sans-serif;margin:8px} label{display:inline-block;width:200px} .fila{margin:4px 0} #menu ul{list-style:none;margin:2px 0 2px 16px;padding:0} #menu a{cursor:pointer;color:#036}
+ .apagado{opacity:.4;display:inline-block} table{border-collapse:collapse} td,th{border:1px solid #999;padding:2px 6px} .menu-fila{position:absolute;background:#eef;border:1px solid #444;list-style:none;margin:0;padding:4px} .menu-fila[hidden]{display:none}
+ #visor-caja{border:2px solid #444;margin-top:8px;padding:4px} .error{color:#a00}</style></head>
+<body>
+<!-- Séneca, como se vio el 14-dic-2026 (docs/917-SENECA-VISTO.md): una sola página, sin marcos; botones por aria-label y casillas por id fijo.
+     Dirección: ?vista=portada|lista|asiento|adjuntos&libro=entrada|salida&n=<posición del asiento>&sinnuevo=1&sinlista=1&login=1&soloblob=1&sinmenu=1&sinmodo=1 -->
+<div id="menu"></div>
+<h2 id="titulo"></h2>
+<div id="contenido"></div>
 <script>
-  /* Los marcos de Séneca: el mismo cuerpo, con lo que dice la dirección (libro=entrada|salida, sin=1: sin el icono de asiento nuevo). */
-  document.getElementById('cuerpo').src = 'cuerpo.html' + location.search;
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search), vista = q.get('vista') || 'portada', libro = q.get('libro') === 'entrada' ? 'entrada' : 'salida';
+  var CLAVE = 'seneca-falso.estado';
+  function estado() { try { var e = JSON.parse(localStorage.getItem(CLAVE)); if (e) return e; } catch (x) { /* nuevo */ } return { siguiente: 731, aceptar: [], asientos: [
+    { n: 729, libro: 'entrada', numero: num(729), clase: 'Facturas', resumen: 'Factura de otro día', adjuntos: ['otra.pdf'], pdf: 'T1RSTw==' },
+    { n: 730, libro: 'entrada', numero: num(730), clase: 'Solicitud', resumen: 'Solicitud de otro asiento', adjuntos: ['otra2.pdf'], pdf: 'T1RSTw==' },
+    { n: 729, libro: 'salida', numero: num(729), clase: 'Oficios', resumen: 'Oficio de otro día', adjuntos: ['otro.pdf'], pdf: 'T1RSTw==' }] }; }
+  function num(n) { return '2026/29700692/M' + String(n).padStart(12, '0'); }
+  function guardarEstado(e) { localStorage.setItem(CLAVE, JSON.stringify(e)); }
+  function el(h) { var d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; }
+  var CLASES = {
+    entrada: ['Alegaciones', 'Bajas', 'Certificado', 'Comunicaciones', 'Denuncias', 'Facturas', 'Informes', 'Justificación', 'Matrícula', 'Permiso', 'Petición de informes', 'Proyecto de trabajo en prácticas', 'Recepción', 'Recibí', 'Reclamaciones', 'Recursos', 'Resolución', 'Solicitud'],
+    salida: ['Actas', 'Certificado entrega libros de texto', 'Certificados', 'Comunicación', 'Informes', 'Notificaciones', 'Oficios', 'Orden de transferencia', 'Parte de Trabajo', 'Parte disciplinario', 'Propuesta - Nombramientos', 'Resoluciones', 'Sanción disciplinaria', 'Solicitudes', 'Ventanilla electrónica']
+  };
+  var DESTINOS = ['Alumnado', 'Ayuntamiento', 'Centro Docente', 'Consejería de Educación y Deporte', 'Consejería de inclusión Social, Juventud, Familias e Igualdad', 'Delegación Territorial Educación', 'Fiscalía de Menores', 'Otros procedencia/destino sin definir', 'Personal de Administración y Servicios', 'Profesorado', 'Profesorado Licencias AI', 'Proveedores', 'Servicio Andaluz de Salud', 'Servicios Externos', 'Tablón de Anuncios', 'Tutores Legales', 'Universidad de Málaga'];
+  var MODOS = ['Correo certificado', 'Correo electrónico', 'Correo ordinario', 'Entrega en mano', 'Fax', 'Otros medios'];
+  var TIPOS = ['Alumnado', 'Familia de alumnado', 'Persona física', 'Persona jurídica', 'Centro', 'Unidad administrativa', 'Otros'];
+  var LIBRO = libro === 'entrada' ? 'LIBRO DE ENTRADA' : 'LIBRO DE SALIDA';
+  function opciones(l) { return '<option value=""></option>' + l.map(function (x) { return '<option>' + x + '</option>'; }).join(''); }
+  function ir(url) { var p = new URLSearchParams(url); ['sinlista', 'soloblob', 'sinnuevo', 'sinmodo'].forEach(function (k) { if (q.get(k) && !p.get(k)) p.set(k, q.get(k)); }); location.href = location.pathname + '?' + p.toString(); }
+  function conserva(extra) { var p = new URLSearchParams(location.search); Object.keys(extra).forEach(function (k) { p.set(k, extra[k]); }); return p.toString(); }
+
+  /* El menú de arriba: pestaña del sobre (Comunicaciones) › Registro electrónico › Libro de entrada / Libro de salida. */
+  var menu = document.getElementById('menu');
+  if (q.get('login')) { menu.innerHTML = '<p>Identifíquese: <input type="password" id="clave"> <button type="button">Entrar</button></p>'; document.getElementById('titulo').textContent = 'Acceso a Séneca'; return; }
+  if (!q.get('sinmenu')) {
+    menu.innerHTML = '<a aria-label="Comunicaciones" id="pestana">✉</a><ul id="m1" hidden><li><a id="registro">Registro electrónico</a><ul id="m2" hidden><li><a id="l-entrada">Libro de entrada</a></li><li><a id="l-salida">Libro de salida</a></li></ul></li></ul>';
+    document.getElementById('pestana').onclick = function () { document.getElementById('m1').hidden = false; };
+    document.getElementById('registro').onclick = function () { document.getElementById('m2').hidden = false; };
+    document.getElementById('l-entrada').onclick = function () { ir('vista=lista&libro=entrada'); };
+    document.getElementById('l-salida').onclick = function () { ir('vista=lista&libro=salida'); };
+  }
+  var c = document.getElementById('contenido'), t = document.getElementById('titulo');
+
+  if (vista === 'portada') { t.textContent = 'Séneca · Inicio'; c.textContent = 'Bienvenido a Séneca, el sistema de gestión de centros educativos de la Junta de Andalucía.'; return; }
+
+  if (vista === 'lista') {
+    t.textContent = LIBRO;
+    var e = estado(), filas = e.asientos.filter(function (a) { return a.libro === libro; }).reverse();
+    if (q.get('sinlista')) filas = filas.slice(1);
+    c.innerHTML = '<div id="barra"><a aria-label="Filtrar, Ordenar la tabla">F</a> <a aria-label="Exportar datos">X</a> ' + (q.get('sinnuevo') ? '' : '<a aria-label="Nuevo" id="nuevo" href="#">＋</a> ') + '<a aria-label="Imprimir libro">I</a> <a aria-label="Volver">↩</a></div>' +
+      '<table><tr><th>Nº registro</th><th>Fecha de trabajo</th><th>Clase de documento</th><th>Extracto</th><th></th></tr>' + filas.map(function (a, i) {
+        return '<tr data-i="' + i + '"><td>' + a.numero + '</td><td>14/12/2026</td><td>' + (a.clase || '') + '</td><td>' + (a.resumen || '') + '</td><td><button type="button" aria-haspopup="true" class="opener">⋮</button><ul class="menu-fila" hidden><li>Detalle</li><li>Anular</li><li>Borrar</li><li class="ver">Ver documentación</li><li>Descargar documentación</li></ul></td></tr>';
+      }).join('') + '</table><div id="visor-sitio"></div>';
+    var nuevo = document.getElementById('nuevo');
+    if (nuevo) nuevo.onclick = function (ev) { ev.preventDefault(); ir('vista=asiento&libro=' + libro + '&n=nuevo' + (q.get('sinlista') ? '&sinlista=1' : '')); };
+    document.querySelector('[aria-label="Volver"]').onclick = function () { ir('vista=portada'); };
+    Array.prototype.forEach.call(document.querySelectorAll('.opener'), function (b) { b.onclick = function () { b.nextElementSibling.hidden = !b.nextElementSibling.hidden; }; });
+    Array.prototype.forEach.call(document.querySelectorAll('.ver'), function (li) {
+      li.onclick = async function () {
+        var a = filas[+li.closest('tr').dataset.i], b64 = a.pdf || 'T1RSTw==', url = 'data:application/pdf;base64,' + b64, direccion = url;
+        if (q.get('soloblob')) { var s = atob(b64), u = new Uint8Array(s.length); for (var k = 0; k < s.length; k++) u[k] = s.charCodeAt(k); direccion = URL.createObjectURL(new Blob([u], { type: 'application/pdf' })); }
+        else { var r = await fetch(url); direccion = URL.createObjectURL(await r.blob()); }   /* «nav/EnviarFichero.jsp»: llega un application/pdf */
+        var caja = document.getElementById('visor-sitio');
+        caja.innerHTML = '<div id="visor-caja"><button type="button" aria-label="Cerrar">✕</button><iframe id="visor" style="width:100%;height:200px" src="' + direccion + '"></iframe></div>';
+        caja.querySelector('[aria-label="Cerrar"]').onclick = function () { caja.innerHTML = ''; window.__visorCerrado = (window.__visorCerrado || 0) + 1; localStorage.setItem('seneca-falso.visorCerrado', '1'); };
+      };
+    });
+    return;
+  }
+
+  /* El asiento: nuevo (n=nuevo) o ya guardado (n = posición en la lista de ese libro). */
+  var est = estado(), propios = est.asientos.filter(function (a) { return a.libro === libro; }), guardado = q.get('n') !== 'nuevo' ? propios[+q.get('n')] : null;
+  if (vista === 'asiento') {
+    t.textContent = 'ASIENTO DEL ' + LIBRO;
+    var ro = guardado ? ' disabled' : '';
+    c.innerHTML = '<div id="barra"><button type="button" aria-label="Aceptar">Aceptar</button> ' +
+      (guardado ? '<a aria-label="Adjuntar documentación" id="clip" href="#"><i class="fa-paperclip">📎</i></a>' : '<div class="apagado" id="clip" title="Solo se puede adjuntar documentación una vez creado el asiento">📎</div>') +
+      ' <button type="button" aria-label="Aceptar e ir a nuevo asiento">Aceptar e ir a nuevo asiento</button> <button type="button" aria-label="Volver">Volver</button></div>' +
+      '<div class="fila"><label>Fecha de registro</label><input id="F_REGISTRO" value="14/12/2026"' + ro + '></div><div class="fila"><label>Año académico</label><input id="CURSO" value="2026/2027" disabled></div>' +
+      (guardado ? '<div class="fila"><label for="N_REGISTRO">Nº de registro</label><input id="N_REGISTRO" readonly value="' + guardado.numero + '"></div>' : '') +
+      '<div class="fila"><label>Clase de documento</label><select id="C_CATALOGO"' + ro + '>' + opciones(CLASES[libro]) + '</select></div>' +
+      '<div class="fila"><label>' + (libro === 'entrada' ? 'Procedencia' : 'Destino') + '</label><select id="X_PROASILIBCEN"' + ro + '>' + opciones(DESTINOS) + '</select></div>' +
+      '<div class="fila"><label>Extracto</label><textarea id="T_RESUMEN" rows="3" cols="50"' + ro + '></textarea></div><div class="fila"><label>Observaciones</label><textarea id="T_ANOTACION" rows="1"' + ro + '></textarea></div>' +
+      (q.get('sinmodo') ? '' : '<div class="fila"><label>' + (libro === 'entrada' ? 'Modo de recepción' : 'Modo de envío') + '</label><select id="C_RECEPCION"' + ro + '>' + opciones(MODOS) + '</select></div>') +
+      '<div class="fila"><label>' + (libro === 'entrada' ? 'Tipo de remitente' : 'Tipo de destinatario') + '</label><select id="D_TIP_REM"' + ro + '>' + opciones(TIPOS) + '</select></div>' +
+      '<div class="fila"><label>Unidad administrativa</label><select id="X_UNIADM" disabled>' + opciones(['Secretaría General Provincial', 'Inspección']) + '</select></div>' +
+      '<div class="fila"><label>Tipo de documento</label><select id="TIPO_DOCUMENTO" disabled><option>DNI</option><option>Pasap.</option><option>CIF</option></select> <label style="width:auto">Número</label> <input id="C_NUMIDE" maxlength="15" disabled> <button type="button" aria-label="Buscar" id="lupa" disabled>🔍</button></div>' +
+      '<div class="fila"><label>Empresa</label><input id="T_EMPRESA" readonly> <input id="T_APELLIDO1" readonly> <input id="T_APELLIDO2" readonly> <input id="T_NOMBRE" readonly></div>' +
+      '<div class="fila"><label>Código de centro</label><input id="CODIGO_CENTRO" disabled> <input id="DENOMINACION" disabled></div><div class="fila"><label>Descripción</label><input id="T_DESCRIPCION" maxlength="80" disabled></div>' +
+      '<div id="error" class="error"></div><button type="button" class="redondo" aria-label="Guardar" style="position:fixed;right:10px;bottom:10px;border-radius:50%">💾</button>';
+    if (guardado) {
+      document.getElementById('C_CATALOGO').value = guardado.clase || ''; document.getElementById('T_RESUMEN').value = guardado.resumen || '';
+      document.getElementById('clip').onclick = function (ev) { ev.preventDefault(); ir(conserva({ vista: 'adjuntos' })); };
+    } else {
+      /* Al elegir el tipo, Séneca enciende unas casillas u otras: hasta entonces, el número está apagado. */
+      document.getElementById('D_TIP_REM').onchange = function () {
+        var v = this.value, num = ['Alumnado', 'Familia de alumnado', 'Persona física', 'Persona jurídica'].indexOf(v) !== -1;
+        ['C_NUMIDE', 'TIPO_DOCUMENTO', 'lupa'].forEach(function (i) { document.getElementById(i).disabled = !num; });
+        document.getElementById('CODIGO_CENTRO').disabled = v !== 'Centro';
+        document.getElementById('X_UNIADM').disabled = v !== 'Unidad administrativa';
+        document.getElementById('T_DESCRIPCION').disabled = !(v === 'Otros' || v === 'Centro' || v === 'Unidad administrativa' || num);
+      };
+    }
+    function guardarAsiento(boton) {   /* guardar: solo lo hace la persona; se apunta cada pulsación */
+      var e2 = estado(); e2.aceptar.push(boton); guardarEstado(e2);
+      if (guardado) return;
+      if (!document.getElementById('T_RESUMEN').value.trim()) { document.getElementById('error').textContent = 'El extracto es obligatorio.'; return; }
+      var a = { n: e2.siguiente, libro: libro, numero: num(e2.siguiente), clase: document.getElementById('C_CATALOGO').value, resumen: document.getElementById('T_RESUMEN').value, adjuntos: [],
+        casillas: ['C_CATALOGO', 'X_PROASILIBCEN', 'T_RESUMEN', 'C_RECEPCION', 'D_TIP_REM', 'C_NUMIDE', 'T_DESCRIPCION'].reduce(function (o, i) { var x = document.getElementById(i); o[i] = x ? x.value : ''; return o; }, {}) };
+      e2.siguiente++; e2.asientos.push(a); guardarEstado(e2);
+      var pos = e2.asientos.filter(function (x) { return x.libro === libro; }).length - 1;
+      if (boton === 'Aceptar e ir a nuevo asiento') ir('vista=asiento&libro=' + libro + '&n=nuevo'); else ir('vista=asiento&libro=' + libro + '&n=' + pos);
+    }
+    ['Aceptar', 'Aceptar e ir a nuevo asiento', 'Guardar'].forEach(function (nombre) { document.querySelector('[aria-label="' + nombre + '"]').onclick = function () { guardarAsiento(nombre); }; });
+    document.querySelector('[aria-label="Volver"]').onclick = function () { ir('vista=lista&libro=' + libro + (q.get('sinlista') ? '&sinlista=1' : '')); };
+    return;
+  }
+
+  /* «Archivos adjuntos del asiento»: una página entera con el número de registro, la tabla y «Nuevo fichero adjunto». */
+  if (vista === 'adjuntos' && guardado) {
+    t.textContent = 'ARCHIVOS ADJUNTOS DEL ASIENTO';
+    function pintarTabla() { return '<table>' + guardado.adjuntos.map(function (n, i) { return '<tr><td id="T_NOM_ADJ_' + i + '">' + n + '</td><td>14/12/2026</td><td>🗑</td></tr>'; }).join('') + '</table>'; }
+    c.innerHTML = '<div><button type="button" aria-label="Volver">Volver</button></div><p>Nº de registro: <b>' + guardado.numero + '</b></p><div id="tabla">' + pintarTabla() + '</div>' +
+      '<p><i>Nuevo fichero adjunto</i> <input type="file" id="RUTA_FICHERO"> <button type="button" aria-label="Adjuntar">Adjuntar</button></p><p><i>Documentos firmados digitalmente</i></p>';
+    document.querySelector('[aria-label="Volver"]').onclick = function () { ir(conserva({ vista: 'asiento' })); };
+    document.querySelector('[aria-label="Adjuntar"]').onclick = function () {
+      var f = document.getElementById('RUTA_FICHERO').files[0];
+      if (!f) return;
+      var e3 = estado(), a = e3.asientos.filter(function (x) { return x.libro === libro; })[+q.get('n')];
+      a.adjuntos.push(f.name); a.pdf = localStorage.getItem('seneca-falso.sellado') || 'T1RSTw=='; guardarEstado(e3);   /* el PDF con el sello, que deja puesto la prueba */
+      localStorage.setItem('seneca-falso.adjuntado', JSON.stringify({ nombre: f.name, tamano: f.size, numero: a.numero }));
+      guardado.adjuntos = a.adjuntos; document.getElementById('tabla').innerHTML = pintarTabla();
+    };
+    return;
+  }
+  t.textContent = 'Séneca';
+})();
 </script></body></html>

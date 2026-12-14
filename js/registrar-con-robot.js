@@ -58,6 +58,9 @@ var RegistrarConRobot = (function () {
     o = o || {};
     var no = { robot: false, cancelado: false };
     if (!window.RobotSeneca || (window.SoloConsulta && SoloConsulta.activo()) || !(await RobotSeneca.hayExtension())) return no;
+    var previo = await RobotSeneca.antesDeRegistrar();   /* fila 953: robot antiguo, Séneca cerrado o un registro a medias */
+    if (previo === 'nada') return { robot: false, cancelado: true };
+    if (previo === 'usual') return no;
     var datos = {}, sentido = o.sentido || '';
     var deTipo = await sentidoDelDocumento(a, nombre, datos);
     if (!sentido) sentido = deTipo;

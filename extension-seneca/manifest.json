@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Robot de Séneca (Gestor de asuntos)",
-  "version": "1.0.0",
-  "description": "Rellena el asiento del registro de Séneca con los datos del asunto, adjunta el PDF y devuelve el sellado al Gestor de asuntos. Nunca pulsa «Guardar»: lo hace la persona.",
+  "version": "2.0.0",
+  "description": "Abre el asiento del registro de Séneca, lo rellena con los datos del asunto, espera a que la persona lo guarde, adjunta el PDF y devuelve el sellado al Gestor de asuntos. Nunca pulsa «Aceptar»: guardar lo hace la persona.",
   "permissions": ["storage"],
   "content_scripts": [
     {
@@ -12,9 +12,14 @@
     },
     {
       "matches": ["https://seneca.juntadeandalucia.es/*", "https://*.juntadeandalucia.es/*"],
-      "js": ["seneca.js"],
-      "all_frames": true,
+      "js": ["seneca-base.js", "seneca.js"],
       "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://seneca.juntadeandalucia.es/*", "https://*.juntadeandalucia.es/*"],
+      "js": ["captura.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
     }
   ]
 }
