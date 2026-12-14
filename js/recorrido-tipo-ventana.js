@@ -93,11 +93,15 @@ var RecorridoTipoVentana = (function () {
       cambia('rt-registro-salida', function (x) { r.registroSalida = x.checked; });
       /* Fila 954: solo vale lo que está en la lista (sin mirar mayúsculas ni tildes); si no, vuelve a lo que había. */
       function clase(id, clave, lista) {
-        cambia(id, function (x) {
+        var x = document.getElementById(id);
+        if (!x) return;
+        x.onchange = function () {
           var k = U.normalizar(x.value.trim()), hallada = '';
           lista.forEach(function (c) { if (!hallada && U.normalizar(c) === k) hallada = c; });
-          if (hallada) r[clave] = hallada; else if (!k) delete r[clave];
-        });
+          if (hallada) { r[clave] = hallada; x.value = hallada; }
+          else if (!k) delete r[clave];
+          else pintar();   /* lo escrito no es de la lista: vuelve a lo que había (si es válido no se repinta, para no perder el foco) */
+        };
       }
       clase('rt-clase-entrada', 'claseSenecaEntrada', RecorridoTipo.CLASES_ENTRADA);
       clase('rt-clase-salida', 'claseSenecaSalida', RecorridoTipo.CLASES_SALIDA);

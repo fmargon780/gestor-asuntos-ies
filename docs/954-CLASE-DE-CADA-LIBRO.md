@@ -56,3 +56,5 @@
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (14-dic-2026) Revisor (agente aparte, contexto limpio): **APROBADA**; los 6 puntos y las 3 fijas, BIEN. Aviso en el encargo: la lista de entrada de `docs/917-SENECA-VISTO.md` tiene **18** clases, no 19 (el texto de la fila decía 19); se han puesto las 18. Defecto de uso que vio el revisor y ya está arreglado: en el recorrido con las dos clases, al escribir una clase válida la ventana se repintaba y el foco se perdía; ahora no se repinta salvo que lo escrito no sea de la lista. Una observación sin comprobar: un segundo «Registrar» en la misma sesión con el primer asiento sin Aceptar no mostró aviso en 20 s (es el caso de «registro a medias» de la 953, con su pregunta; en sesión limpia sale el aviso ámbar).
+- Sin ver en el Séneca real: que los textos de las 18 clases coinciden con los de su lista (copiados de `docs/917-SENECA-VISTO.md`).
