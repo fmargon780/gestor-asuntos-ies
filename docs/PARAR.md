@@ -1,1 +1,1 @@
-SEGUIR · filas 959, 960, 961 y 962
+SEGUIR
