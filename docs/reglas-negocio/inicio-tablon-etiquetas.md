@@ -18,6 +18,7 @@ cada usuario al entrar. Índice: `docs/REGLAS-NEGOCIO.md`. Lo sustituido: `HISTO
 - En Etiquetas, «A quién» tiene una pestaña **«Tutores legales»** entre Alumnado y Personal: se elige al alumnado y la etiqueta va a sus tutores, **una por familia** (los hermanos con los mismos tutores y dirección, juntos), con los nombres de los dos tutores, «Tutores de…» y la dirección de casa del alumno (20-nov-2026, tema 624).
 - Salen siempre los dos tutores, tenga o no la custodia; sin tutores, la etiqueta sale con el aviso «Sin tutores»; no hay un sobre aparte para cada tutor al elegir alumnado (20-nov-2026, fila 721).
 - En «Tutores legales» el buscador encuentra también a cada tutor por su nombre; elegido así, sale su propia etiqueta solo con su nombre, «Tutor de …» y la dirección de casa del alumno (por ejemplo, para los padres elegidos al Consejo Escolar). Elegir alumnado sigue dando la etiqueta de la familia (4-dic-2026, tema 852, fila 870).
+- **Alumnado antiguo en Etiquetas:** con la casilla «Incluir antiguos» marcada, el alumnado que ya no está matriculado entra en el buscador, la lista pegada y el filtro (unidad, nivel y enseñanza de su última matrícula), con el criterio «Curso de su última matrícula», que solo sale con la casilla marcada. Su dirección y sus tutores son los de su última matrícula y pueden estar desfasados. Francisco: «Sí, lo necesito» y opción 1 (14-dic-2026, fila 949, parte del tema 918).
 
 ## Nombre de cada usuario
 
