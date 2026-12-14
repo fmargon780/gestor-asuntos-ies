@@ -65,6 +65,7 @@ var GrupoEnviar = (function () {
     var c = { envian: [], sinCorreo: [], yaEnviado: [], sinRegistrar: [] };
     var aviso = esAviso(trabajo);
     est.personas.forEach(function (p, i) {
+      if (ctx.excluir && ctx.excluir.indexOf(clave(p)) !== -1) return;   /* fila 966: a quien no le toca en la tarea */
       var h = p.hechos[trabajo] || null;
       if (aviso) { if (h && h.enviado) { c.yaEnviado.push(p); return; } }
       else {

@@ -447,3 +447,5 @@ Después de los pasos de `docs/TE-TOCA.md` (fila 411):
 - Con el Google real: que el número del asunto nuevo llega y la unión se guarda por él.
 
 - (fila 965, 14-dic-2026) «Abrir en Séneca» con el robot de verdad (extensión 2.2.0 recargada, docs/905) en el Séneca real: poner la ruta real de una pantalla (nombres tal como salen en el menú) y ver que Séneca pasa al frente y se queda en esa pantalla sin pulsar nada más. Mirar también dos menús con el mismo nombre (el robot coge el primero que ve) y el caso del robot antiguo (versión 2.1.0 o menos: sale «El robot de este ordenador es antiguo. Sigue la ruta a mano…»), que no se pudo simular.
+
+- (fila 966, 14-dic-2026) Un asunto de grupo real (abono de transporte, entrega de libros): poner las acciones a sus tareas y ver la cuenta. Sin ver todavía: el envío de verdad a cada persona con el correo de Gmail (la prueba usa los envíos apuntados, no manda correos), y «Poner a la firma» con «llegados N de M» (no hecho: queda como IDEA).

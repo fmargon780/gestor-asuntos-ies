@@ -140,6 +140,9 @@ var GenerarParaRelacionados = (function () {
     if (opciones && opciones.soloA) {
       personas = personas.filter(function (r) { return r.categoria === opciones.soloA.categoria && r.nombre === opciones.soloA.nombre; });
     }
+    if (opciones && opciones.soloClaves) {   /* fila 966: solo las que faltan en la tarea (sin las que no les toca) */
+      personas = personas.filter(function (r) { return opciones.soloClaves.indexOf(r.categoria + '|' + r.nombre) !== -1; });
+    }
     if (!personas.length) { U.aviso('Este asunto no tiene relacionados.', 'ambar'); return; }
     var I = (window.PlantillasDocumento && PlantillasDocumento._interno) || {};
     if (!I.leerConMembrete) return;

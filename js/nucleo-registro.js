@@ -120,6 +120,7 @@ App.IDENTIDAD_LISTA = {
   candidaturas: function (c) { return (c && c.id) || ''; },   /* fila 347 */
   actasMesa: function (x) { return (x && x.id) || ''; },   /* fila 813 */
   plantillasEnviadas: function (x) { return (x && x.cuando || '') + '|' + (x && x.plantilla || '') + '|' + (x && x.hilo || ''); },   /* fila 963: con qué plantilla salió cada correo */
+  marcasPorPersona: function (x) { return (x && x.id) || ''; },   /* fila 966: cada marca por persona es un apunte suelto */
   fijadas: function (x) { return (x && x.nota || '') + '|' + (x && x.el || '') + '|' + (x && x.fijada ? 1 : 0); }   /* fila 867: cada fijar o quitar es un elemento nuevo */
 };
 

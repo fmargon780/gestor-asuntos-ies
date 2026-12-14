@@ -63,3 +63,4 @@ Idea 939 (prevista por Claude el 11-dic-2026 a petición de Francisco): «Ayuda 
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (14-dic-2026, Claude Code) Hecho: la cuenta «N de M ▾» (Faltan / No le toca), botones con solo las que faltan (generar, enviar, avisar con su plantilla, entregar/recoger/cobrar con casillas, abrir un asunto por persona con «Seguir creando»), tarea hecha o sin hacer según la cuenta, una sola espera, aviso desde la tarjeta que cuenta, «Por liquidar» → «En Administración» al añadir persona, marcas sueltas fundidas entre ordenadores. NO hecho: «Poner a la firma» con «llegados N de M» (sigue siendo una sola vez, sin la cuenta de llegados): queda como IDEA en `docs/COLA.md`. Cobrar usa la ventana de casillas y no la lista de precios de Ajustes. Registrar no lanza el robot por persona: lleva a la tarjeta.

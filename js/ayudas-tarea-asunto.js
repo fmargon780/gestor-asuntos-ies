@@ -31,7 +31,8 @@ var AyudasTareaAsunto = (function () {
     var ay = g.ayuda, f = AyudasTarea.falta(ay);
     if (f) return f;
     if (ay.tipo === 'avisar' && window.AvisarPorCorreo) return AvisarPorCorreo.faltaDe(a, ay);   /* fila 963: la plantilla borrada o que ahora adjunta un documento */
-    if (ay.tipo === 'abrirAsunto' && window.AbrirAsunto) return AbrirAsunto.faltaDe(ay);   /* fila 964: el tipo ya no existe */
+    if (ay.tipo === 'abrirAsunto' && window.AbrirAsunto) return AbrirAsunto.faltaDe(ay);
+    if (window.TareaGrupoAcciones && TareaGrupo.cuenta(a, g)) return TareaGrupoAcciones.faltaDe(a, g);   /* fila 966: registrar por persona pide la casilla de la tarjeta */   /* fila 964: el tipo ya no existe */
     if (ay.tipo === 'generar' && window.AyudasTareaEditor) {
       var lista = AyudasTareaEditor.plantillasLeidas(a, ay.doc);
       if (lista && !lista.length) return 'una plantilla de ' + ay.doc;
@@ -44,7 +45,7 @@ var AyudasTareaAsunto = (function () {
   function ofertaDe(g, a) {
     if (g.hecho || g.noaplica || g.espera) return null;
     var ay = AyudasTarea.efectiva(g), d = AyudasTarea.de(ay.tipo);
-    if (ay.tipo === 'abrirAsunto' && window.AbrirAsunto && AbrirAsunto.esGrupo(a)) return { nota: 'Para un grupo, en una próxima versión' };   /* fila 964 */
+    if (window.TareaGrupo && TareaGrupo.cuenta(a, g)) { var sg = TareaGrupo.situacion(a, g); return sg ? { k: ay.tipo, texto: TareaGrupoAcciones.textoBoton(a, g, d.boton) } : null; }   /* fila 966: en un grupo, los botones trabajan con las que faltan */
     if (AyudasTarea.datosDe(ay)) return null;   /* fila 944: Rellenar y Comprobar llevan sus controles bajo la frase (js/acciones-datos.js) */
     if (ay.tipo === 'llamar' || ay.tipo === 'avisar' || ay.tipo === 'abrirAsunto' || AyudasTarea.ventanaDe(ay)) return { k: ay.tipo, texto: d.boton };   /* fila 963: Avisar */   /* fila 942: Grabado, Entregado, Recogido, Publicado, Pagado, Archivado */
     var doc = AyudasTarea.documentoDe(a, g);
@@ -181,6 +182,7 @@ var AyudasTareaAsunto = (function () {
   async function accion(a, h, g, boton, guardar) {
     var ay = AyudasTarea.efectiva(g), gp = comoPapel(g);
     if (soloLectura()) return;
+    if (window.TareaGrupoAcciones && TareaGrupo.cuenta(a, g)) { await TareaGrupoAcciones.accion(a, h, g, boton, guardar, { plantillasDe: plantillasDe }); return; }   /* fila 966 */
     if (siguientePregunta(g, a)) { preguntas[g.id] = { campo: '' }; seguir[g.id] = true; repintar(); return; }
     if (ay.tipo === 'llamar') { if (window.Llamadas) Llamadas.abrirDeTarea(a, h, g); return; }
     if (ay.tipo === 'avisar') { if (window.AvisarPorCorreo) AvisarPorCorreo.abrir(a, h, g); return; }   /* fila 963 */
@@ -254,7 +256,7 @@ var AyudasTareaAsunto = (function () {
     var cambio = false;
     if (window.AccionesDatos && await AccionesDatos.sincronizar(a, h)) cambio = true;   /* fila 944: Rellenar se marca sola cuando están todos los datos */
     function fresco() { return Hitos.hitosDe(a.nombre).then(function (hs) { return Hitos.buscar(hs, h.id) || h; }); }
-    function lista(hito) { return Hitos.guionDe(a, hito).filter(function (g) { return g.ayuda && AyudasTarea.conDocumento(g.ayuda) && !g.noaplica && !AyudasTarea.falta(g.ayuda); }); }
+    function lista(hito) { return Hitos.guionDe(a, hito).filter(function (g) { return g.ayuda && AyudasTarea.conDocumento(g.ayuda) && !g.noaplica && !AyudasTarea.falta(g.ayuda) && !(window.TareaGrupo && TareaGrupo.cuenta(a, g)); }); }   /* fila 966: en un grupo, la cuenta por persona (js/tarea-de-grupo.js) */
     var hito = await fresco(), l = lista(hito);
     if (!l.length) return false;
     for (var i = 0; i < l.length; i++) {   /* llegado el PDF firmado, deja de esperar */

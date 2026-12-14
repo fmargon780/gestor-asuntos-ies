@@ -163,7 +163,7 @@ var AsuntoSinHitos = (function () {
         (gf && gf.id ? AsuntoGuiaEncendida.motivoHTML(gf) + AsuntoGuiaEncendida.mandosHTML(gf) : '') +   /* fila 922 */
       '</div>' + (gf && gf.id && g.papel ? AsuntoGuiaEncendida.fraseAparteHTML(g) : '') +
       (window.AsuntoGuiaCuando ? (gf ? AsuntoGuiaCuando.debajoHTML(g, a, abierto && !soloLectura()) : AsuntoGuiaCuando.apagadaHTML(g)) : '') +   /* fila 924: «Cuándo se hace» */
-      (comoAbierto ? '<div class="ash-como">' + esc(como) + '</div>' : '') + debajoHTML(g, a) + (window.AyudasTareaAsunto ? AyudasTareaAsunto.debajoHTML(g, a, abierto) : '') + (window.AbrirPagina ? AbrirPagina.debajoHTML(g, a, abierto) : '') +   /* fila 923; fila 965: «Dónde se hace» */
+      (comoAbierto ? '<div class="ash-como">' + esc(como) + '</div>' : '') + debajoHTML(g, a) + (window.AyudasTareaAsunto ? AyudasTareaAsunto.debajoHTML(g, a, abierto) : '') + (window.AbrirPagina ? AbrirPagina.debajoHTML(g, a, abierto) : '') + (window.TareaGrupoPintar ? TareaGrupoPintar.debajoHTML(g, a, abierto) : '') +   /* fila 923; fila 965: «Dónde se hace»; fila 966: «N de M ▾» */
       (window.TareaEspera ? TareaEspera.debajoHTML(g, puede) : '') + '</div>';   /* fila 702: la espera de la tarea */
   }
 
@@ -212,6 +212,9 @@ var AsuntoSinHitos = (function () {
       if (window.AsuntoGuiaMapa) AsuntoGuiaMapa.pintar(a, abierto, filas !== lista ? filas : null);   /* fila 925: el mapa de la guía, a la derecha */
       if (window.SoltarDocumento && abierto) Array.prototype.forEach.call(caja.querySelectorAll('.ash-tarea'), function (el) { SoltarDocumento.enganchar(el, a); });   /* fila 686 */
     });
+    if (window.TareaGrupo && abierto && TareaGrupo.esGrupo(a) && tareasDe(a, h).some(function (g) { return TareaGrupo.cuenta(a, g); })) {   /* fila 966: la cuenta por persona se lee de la carpeta y las fichas */
+      TareaGrupo.refrescar(a).then(function (cambio) { return TareaGrupo.sincronizar(a, h).then(function (c2) { if ((cambio || c2) && window.HitosPanel) HitosPanel.programarRepintado(); }); }, function () { /* accesorio */ });
+    }
     if (window.AbrirAsunto && abierto && tareasDe(a, h).some(function (g) { return g.ayuda && g.ayuda.tipo === 'abrirAsunto' && g.hecho; })) {   /* fila 964: el asunto unido que ya no está */
       AbrirAsunto.sincronizar(a, h).then(function (cambio) { if (cambio && window.HitosPanel) HitosPanel.programarRepintado(); }, function () { /* accesorio */ });
     }
@@ -292,7 +295,8 @@ var AsuntoSinHitos = (function () {
       if (window.TareaEspera && g.espera) TareaEspera.enganchar(el, a, h, g, guardar);   /* fila 702 */
       if (g.papel && window.TareaPapelPintar) TareaPapelPintar.enganchar(el, a, h, g, guardar);   /* fila 703: el botón del paso que toca */
       if (window.AyudasTareaAsunto) AyudasTareaAsunto.enganchar(el, a, h, g, guardar);   /* fila 923: la ayuda de la tarea */
-      if (window.AbrirPagina) AbrirPagina.enganchar(el, a, h, g);   /* fila 965: «Abrir en Séneca» y «Dónde se hace» */
+      if (window.AbrirPagina) AbrirPagina.enganchar(el, a, h, g);
+      if (window.TareaGrupoPintar) TareaGrupoPintar.enganchar(el, a, h, g);   /* fila 966 */   /* fila 965: «Abrir en Séneca» y «Dónde se hace» */
 
       var editar = el.querySelector('.ash-editar-texto');
       if (editar) {
