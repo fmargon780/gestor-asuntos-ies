@@ -48,7 +48,7 @@ var BajaMatricula = (function () {
   async function asegurarTipo(d) {
     var t = buscarTipo(d), r = { tipo: t, renombrado: false, creado: false, reactivado: false };
     if (!t) {
-      t = await App.crearTipo({ nombre: d.largo, categoria: d.categoria, nombreCorto: d.corto });
+      t = await App.crearTipo({ nombre: d.largo, categoria: d.categoria, nombreCorto: d.corto, sinHitos: false });
       r.tipo = t; r.creado = true;
       return r;
     }

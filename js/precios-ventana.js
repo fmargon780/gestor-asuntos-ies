@@ -29,7 +29,7 @@ var PreciosVentana = (function () {
 
   /* ---------- crear un concepto (desde la ventana y desde la guía) ---------- */
 
-  /* Pide nombre, precio y fecha; avisa de los parecidos. `o.nombre`: el nombre ya escrito. Devuelve el concepto creado o null. */
+  /* Pide nombre, precio y fecha; avisa de los parecidos. `o.nombre`: el nombre ya escrito; `o.desde`: «Vale desde» (por defecto hoy, fila 961). Devuelve el concepto creado o null. */
   function nuevoConcepto(o) {
     o = o || {};
     return new Promise(function (resolver) {
@@ -39,7 +39,7 @@ var PreciosVentana = (function () {
         '<label class="th-rotulo" for="pn-nombre">Qué se cobra</label><input type="text" class="campo" id="pn-nombre" autocomplete="off" value="' + esc(o.nombre || '') + '">' +
         '<div id="pn-aviso"></div>' +
         '<label class="th-rotulo" for="pn-precio">Precio por unidad, en euros</label><input type="text" class="campo" id="pn-precio" inputmode="decimal" placeholder="1,12" autocomplete="off">' +
-        '<label class="th-rotulo" for="pn-desde">Vale desde</label><input type="date" class="campo" id="pn-desde" value="' + esc(hoy()) + '">' +
+        '<label class="th-rotulo" for="pn-desde">Vale desde</label><input type="date" class="campo" id="pn-desde" value="' + esc(o.desde || hoy()) + '">' +
         '<div class="cuadro-botones"><button type="button" class="boton" id="pn-no">Cancelar</button><button type="button" class="boton boton-principal" id="pn-ok">Crear el concepto</button></div></div>';
       document.body.appendChild(capa);
       var previo = document.activeElement;

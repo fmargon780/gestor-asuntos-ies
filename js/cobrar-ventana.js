@@ -31,6 +31,7 @@ var CobrarVentana = (function () {
       capa.innerHTML = '<div class="cuadro th-cuadro" role="dialog" aria-modal="true" aria-labelledby="th-titulo"><h3 id="th-titulo">Cobrado · ' + esc(g.texto) + '</h3><div class="th-cuerpo">' +
         '<label class="th-rotulo" for="cv-concepto">Concepto</label><input type="text" class="campo" id="cv-concepto" list="cv-conceptos" autocomplete="off" placeholder="Escribe para buscar el concepto" value="' + esc(inicial ? inicial.nombre : '') + '">' +
         '<datalist id="cv-conceptos">' + conceptos.map(function (c) { return '<option value="' + esc(c.nombre) + '">'; }).join('') + '</datalist>' +
+        '<p class="suave" id="cv-no-esta" hidden><span id="cv-no-esta-texto"></span> <button type="button" class="boton boton-chico" id="cv-crear">Crearlo</button></p>' +
         '<label class="th-rotulo" for="th-fecha">Fecha</label><input type="date" class="campo" id="th-fecha">' +
         '<label class="th-rotulo" for="cv-precio">Precio por unidad, en euros</label><input type="text" class="campo" id="cv-precio" inputmode="decimal" placeholder="1,12" autocomplete="off">' +
         '<p class="suave" id="cv-sin-precio" hidden>Sin precio en esa fecha</p>' +
@@ -51,7 +52,25 @@ var CobrarVentana = (function () {
         linea = v;
         $('cv-precio').value = v ? coma(v.precio) : '';
         $('cv-sin-precio').hidden = !(c && !v);
+        pintarNoEsta(false);
         recalcular();
+      }
+      /* Fila 961: un concepto escrito que no está en la lista se ofrece crear; con `rojo`, es que se pulsó «Guardar» sin elegir uno. */
+      function pintarNoEsta(rojo) {
+        var texto = $('cv-concepto').value.trim(), hay = !!texto && !conceptoElegido();
+        $('cv-no-esta').hidden = !hay;
+        $('cv-no-esta').style.color = hay && rojo ? '#b3261e' : '';
+        $('cv-no-esta-texto').textContent = hay ? '«' + texto + '» no está en la lista de precios' + (rojo ? ': elige uno de la lista o créalo.' : '.') : '';
+      }
+      async function crearConcepto() {
+        var nuevo = await PreciosVentana.nuevoConcepto({ nombre: $('cv-concepto').value.trim(), desde: $('th-fecha').value || undefined });
+        if (!nuevo) { try { $('cv-concepto').focus(); } catch (e) { /* sin foco */ } return; }
+        var dl = $('cv-conceptos');
+        var op = document.createElement('option'); op.value = nuevo.nombre; dl.appendChild(op);
+        $('cv-concepto').value = nuevo.nombre;
+        importeAMano = false;
+        proponerPrecio();
+        try { $('cv-unidades').focus(); } catch (e) { /* sin foco */ }
       }
       function recalcular() {
         if (importeAMano) return;
@@ -82,6 +101,7 @@ var CobrarVentana = (function () {
       document.addEventListener('keydown', alTeclear, true);
       function aceptar() {
         var c = conceptoElegido(), texto = $('cv-concepto').value.trim();
+        if (texto && !c) { pintarNoEsta(true); return; }   /* fila 961: un concepto que no existe no se guarda */
         var precio = TareaHecha.importeDe($('cv-precio').value), importe = TareaHecha.importeDe($('th-importe').value), unidades = unidadesDe($('cv-unidades').value);
         if (($('cv-precio').value.trim() && precio == null) || ($('th-importe').value.trim() && importe == null)) { U.aviso('El importe no es un número: escríbelo como 1,12.', 'ambar'); return; }
         var r = { fecha: $('th-fecha').value || '', concepto: c ? c.nombre : texto, forma: $('th-forma').value, nota: $('th-nota').value.trim() };
@@ -97,6 +117,7 @@ var CobrarVentana = (function () {
         if (!b) return;
         if (b.id === 'th-no') cerrar(null);
         else if (b.id === 'th-ok') aceptar();
+        else if (b.id === 'cv-crear') crearConcepto();
       });
       $('cv-concepto').focus();
     });

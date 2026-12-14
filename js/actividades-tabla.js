@@ -196,7 +196,7 @@ var ActividadesTabla = (function () {
       if (Actividades.certMarcado()) return null;
       var tipo = tipoQueHay();
       if (!tipo) {
-        tipo = await App.crearTipo({ nombre: TIPO, categoria: 'PERSONAL', nombreCorto: NOMBRE_CORTO });
+        tipo = await App.crearTipo({ nombre: TIPO, categoria: 'PERSONAL', nombreCorto: NOMBRE_CORTO, sinHitos: false });
         await asegurarCampos();
         await asegurarPlantilla();
       }

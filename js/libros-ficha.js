@@ -225,7 +225,7 @@ var LibrosFicha = (function () {
 
   /* Crea el tipo con sus campos, su guía y su plantilla (sin mirar si ya está). */
   async function crear() {
-    var tipo = await App.crearTipo({ nombre: TIPO, categoria: 'ALUMNADO', nombreCorto: NOMBRE_CORTO });
+    var tipo = await App.crearTipo({ nombre: TIPO, categoria: 'ALUMNADO', nombreCorto: NOMBRE_CORTO, sinHitos: false });
     await asegurarCampos();
     await asegurarGuia();
     await asegurarPlantilla();
