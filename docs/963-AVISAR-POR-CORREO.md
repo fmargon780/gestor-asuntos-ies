@@ -64,3 +64,4 @@ Idea 933 (prevista por Claude el 11-dic-2026 a petición de Francisco, «dejarla
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (14-dic-2026) Revisor APROBADA a la primera. No visto: plantilla borrada tras guardar la acción (cubierto por la prueba `avisar-por-correo`). Observaciones del revisor, no son fallos: el cuadro de correo ofrece también las plantillas con documento (como siempre); marcar la casilla a mano no escribe la línea «Avisado»; «Para» sale vacío si el asunto no tiene dirección.
