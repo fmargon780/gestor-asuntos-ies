@@ -6,7 +6,7 @@ ficheros, lo que lee Claude y el Centro de mando. Índice: `docs/REGLAS-NEGOCIO.
 
 ## Dónde se abre
 
-- **La app se abre solo en `https://gestor-asuntos-ies.github.io`**, una dirección de GitHub que abre en la red del instituto. `asuntos.fmargon.com` solo dice que la app se ha mudado, con el enlace; ya no se publica en ella. La copia sin internet se queda como plan B (20-nov-2026, tema 718; 3-dic-2026, fila 842).
+- **La app se abre solo en `https://gestor-asuntos-ies.github.io`**, una dirección de GitHub que abre en la red del instituto. `asuntos.fmargon.com` solo dice que la app se ha mudado, con el enlace; ya no se publica en ella. La copia sin internet se queda como plan B. **Una publicación no vale si alguna pieza llega vacía** a esa dirección: se repite una vez y, si sigue, falla en rojo (20-nov-2026, tema 718; 3-dic-2026, fila 842; 14-dic-2026, tema 918).
 - **En cada ordenador hay que señalar las carpetas de nuevo** en la dirección nueva (el navegador guarda los permisos por dirección). La app lo guía, carpeta por carpeta y por su nombre, desde la lista «Carpetas por señalar» (20-nov-2026, tema 718).
 - **La dirección de prueba** sigue en demostración y no comparte permisos con la de verdad (20-nov-2026, tema 718).
 - **Solo en un Chromebook,** «Ruta» copia solo el nombre de la carpeta o del documento, para pegarlo en la lupa de la ventana «Abrir archivo», que encuentra las carpetas de Drive por su número de asunto. En la ficha del asunto hay un botón «Abrir en Drive», que busca la carpeta en otra pestaña con la cuenta común. En «Comprobación al entrar» no sale la línea «Ruta de la nube en este ordenador». En Windows no cambia nada (26-nov-2026, tema 757).
