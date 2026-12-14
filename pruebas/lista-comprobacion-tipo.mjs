@@ -98,9 +98,9 @@ await comprobarQue('"Nombre corto" sale marcada',
   filaConTexto('Nombre corto').first().evaluate((b) => b.classList.contains('tipo-comprobacion-hecha')));
 await comprobarQue('"Quién lo encarga" sale sin marcar',
   filaConTexto('Quién lo encarga').first().evaluate((b) => !b.classList.contains('tipo-comprobacion-hecha')));
-await comprobar('la guía dice "0 hitos", sin marcar',
+await comprobar('la guía dice "0 tareas" (el tipo nuevo nace como lista de tareas, fila 960), sin marcar',
   filaConTexto('Guía').first().evaluate((b) => [b.textContent.trim(), b.classList.contains('tipo-comprobacion-hecha')]),
-  ['☐ Guía (0 hitos)', false]);
+  ['☐ Guía (0 tareas)', false]);
 await comprobar('ni "Plantilla de documento" ni "Plantilla de correo" salen todavía (no aplican)',
   filas().allTextContents().then((ts) => ts.some((t) => /Plantilla de/.test(t))), false);
 await comprobarQue('"Plazo de conservación" sale sin marcar',
@@ -113,6 +113,9 @@ await comprobarQue('"Plazo de conservación" sale sin marcar',
 console.log('--- 2. la guía trae un "Generar un documento" sin plantilla ---');
 
 await pagina.evaluate(async (tipo) => {
+  /* Fila 960: el tipo nuevo nace como lista de tareas; esta parte necesita un tipo con hitos, así que se le quita la casilla. */
+  App.E.tipos.filter((t) => t.tipo === tipo)[0].sinHitos = false;
+  await App.guardarTipos();
   await GuiasDelCentro.guardarPasos(tipo, [
     { id: 'h1', titulo: 'Notificar la sanción', cuerpo: '', opciones: [],
       guion: [{ id: 'g1', texto: 'Generar el oficio', explicacion: '', accion: 'generar' }] }

@@ -38,7 +38,7 @@ const limpiarAvisos = () => pagina.evaluate(() => document.querySelectorAll('#me
 /* ===== 1. La casilla en Ajustes ===== */
 console.log('--- 1. la casilla del tipo ---');
 await pagina.evaluate(async (T) => {
-  const t = await App.crearTipo({ nombre: T, categoria: 'OTROS' });
+  const t = await App.crearTipo({ nombre: T, categoria: 'OTROS', sinHitos: false });
   window.__tipo = t;
 }, TIPO);
 await pagina.evaluate((T) => { App.abrirTipoDeAsunto(App.E.tipos.filter((t) => t.tipo === T)[0]); }, TIPO);

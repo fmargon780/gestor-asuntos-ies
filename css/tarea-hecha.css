@@ -13,6 +13,7 @@
 .guion-como[open] > summary::before { content: "▾ "; }
 .guion-como > ol { margin: 4px 0 2px; padding-left: 22px; }
 .capa.th-capa { z-index: 56; }
+.capa.precios-capa.precios-capa-nuevo { z-index: 60; }   /* fila 961: «Nuevo concepto» sale por encima de «Cobrado» */
 .capa.th-capa > .cuadro { max-width: 520px; }
 .th-cuadro > .th-cuerpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 2px; }
 .th-rotulo { display: block; margin: 10px 0 4px; font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--tinta-suave); }

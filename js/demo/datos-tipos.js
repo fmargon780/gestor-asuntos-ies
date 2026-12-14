@@ -15,7 +15,7 @@
   /* ---------- tipos y guías ---------- */
 
   async function crearTipoConGuia(nombre, categoria, pasos, plazo) {
-    var tipo = await App.crearTipo({ nombre: nombre, categoria: categoria });
+    var tipo = await App.crearTipo({ nombre: nombre, categoria: categoria, sinHitos: false });   /* fila 960: los tipos de la demo siguen como estaban */
     if (plazo) {
       tipo.plazo = plazo;
       await App.guardarTipos();

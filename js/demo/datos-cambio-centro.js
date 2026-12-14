@@ -18,7 +18,7 @@
   async function construir(opciones) {
     if (!pedido()) return;
     o = opciones;
-    var tipo = await App.crearTipo({ nombre: TIPO, categoria: 'ALUMNADO', nombreCorto: 'CAMBIO CENTRO' });
+    var tipo = await App.crearTipo({ nombre: TIPO, categoria: 'ALUMNADO', nombreCorto: 'CAMBIO CENTRO', sinHitos: false });
     await GuiasDelCentro.guardarPasos(TIPO, Guias.normalizar([
       { id: 'cc-1', titulo: 'Acordar el inicio del expediente', cuerpo: '<p>Con el instructor nombrado.</p>', responsable: 'yo' },
       { id: 'cc-2', titulo: 'Instruir el expediente', cuerpo: '<p>Alegaciones y propuesta.</p>', responsable: 'yo' },

@@ -460,6 +460,7 @@ App.crearTipo = async function (datos) {
   var tipo = { tipo: datos.nombre, categoria: datos.categoria, categorias: [datos.categoria] };   /* fila 493 */
   if (datos.nombreCorto) tipo.nombreCorto = datos.nombreCorto;
   if (datos.organo) tipo.organo = datos.organo;   /* fila 134 */
+  if (datos.sinHitos !== false) tipo.sinHitos = true;   /* fila 960: todo tipo nuevo nace como lista de tareas; solo sinHitos: false a propósito lo deja con hitos */
   await Borrados.revivir(App.E.gestor, 'tipos', datos.nombre);
   /* Fila 279: crear de todas formas — el nombre sale del `alias` de quien lo llevaba, en este mismo guardado. */
   if (datos.parecidos && window.TiposParecidos) TiposParecidos.alCrearNombre(datos.nombre, datos.parecidos);
