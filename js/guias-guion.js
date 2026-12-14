@@ -228,7 +228,7 @@ var GuiasGuion = (function () {
   function limpiarAyuda(ay) {
     if (!ay || !window.AyudasTarea || !AyudasTarea.de(String(ay.tipo || ''))) return null;
     var r = { tipo: String(ay.tipo) };
-    ['doc', 'plantilla', 'quien', 'sentido', 'aquien', 'via', 'espera', 'aquienEntrega', 'concepto'].forEach(function (k) { var v = String(ay[k] == null ? '' : ay[k]).trim(); if (v) r[k] = v; });
+    ['doc', 'plantilla', 'quien', 'sentido', 'aquien', 'via', 'espera', 'aquienEntrega', 'concepto', 'plantillaCorreo'].forEach(function (k) { var v = String(ay[k] == null ? '' : ay[k]).trim(); if (v) r[k] = v; });
     /* Fila 944: «¿Qué datos?» y «¿Qué datos se enseñan?»: una lista de nombres. */
     ['datos', 'ver'].forEach(function (k) {
       if (!Array.isArray(ay[k])) return;

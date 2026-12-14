@@ -126,11 +126,43 @@
     }
   }
 
+  /* Fila 963: «Avisar por correo»: un tipo con siete tareas de aviso (con plantilla, dos con la misma, «Se elige en cada asunto», con espera, sin plantilla
+     y con una plantilla que adjunta un documento) y sus plantillas de correo. */
+  var TIPO_AVISOS = 'AVISO POR CORREO LISTA';
+  async function construirAvisos(o) {
+    var CADA = window.AyudasTarea ? AyudasTarea.CADA : 'Se elige en cada asunto';
+    await Plantillas.guardar(App.E.gestor, function (a) {
+      a.documentos = a.documentos || []; a.lista = a.lista || [];
+      a.lista.push(
+        { id: 'pl-demo-av-jefatura', tipo: TIPO_AVISOS, categoria: 'ALUMNADO', nombre: 'Aviso a Jefatura y a la tutoría', para: ['tutor'], copia: ['pide'], saludo: 'Buenas:', texto: 'Os avisamos de la anulación de matrícula de {{NOMBRE NATURAL}}.' },
+        { id: 'pl-demo-av-familia', tipo: TIPO_AVISOS, categoria: 'ALUMNADO', nombre: 'Aviso a la familia', para: ['legales'], saludo: 'Buenas:', texto: 'Les avisamos de que ya está tramitada la solicitud de {{NOMBRE NATURAL}}.' },
+        { id: 'pl-demo-av-espera', tipo: TIPO_AVISOS, categoria: 'ALUMNADO', nombre: 'Aviso y esperar contestación', para: ['legales'], saludo: 'Buenas:', texto: 'Les pedimos que nos contesten a este correo.' },
+        { id: 'pl-demo-av-adjunta', tipo: TIPO_AVISOS, categoria: 'ALUMNADO', nombre: 'Envío con la citación', adjuntar: 'CITACION', para: ['legales'], saludo: 'Buenas:', texto: 'Les enviamos adjunta la citación.' });
+      return a;
+    });
+    var guion = [
+      { id: 'av-d1', texto: 'Avisar a Jefatura y a la tutoría del grupo', ayuda: { tipo: 'avisar', plantillaCorreo: 'pl-demo-av-jefatura', espera: 'No' } },
+      { id: 'av-d2', texto: 'Volver a avisar a Jefatura y a la tutoría', ayuda: { tipo: 'avisar', plantillaCorreo: 'pl-demo-av-jefatura', espera: 'No' } },
+      { id: 'av-d3', texto: 'Avisar a la familia', ayuda: { tipo: 'avisar', plantillaCorreo: 'pl-demo-av-familia', espera: 'No' } },
+      { id: 'av-d4', texto: 'Avisar a quien toque', ayuda: { tipo: 'avisar', plantillaCorreo: CADA, espera: 'No' } },
+      { id: 'av-d5', texto: 'Avisar y esperar contestación', ayuda: { tipo: 'avisar', plantillaCorreo: 'pl-demo-av-espera', espera: 'Sí' } },
+      { id: 'av-d6', texto: 'Aviso sin plantilla', ayuda: { tipo: 'avisar' } },
+      { id: 'av-d7', texto: 'Aviso con una plantilla que adjunta un documento', ayuda: { tipo: 'avisar', plantillaCorreo: 'pl-demo-av-adjunta', espera: 'No' } },
+      { id: 'av-d8', texto: 'Una tarea sin acción' }
+    ];
+    var tipo = await o.crearTipoConGuia(TIPO_AVISOS, 'ALUMNADO', [{ id: 'av-d0', titulo: 'Tareas', cuerpo: '', opciones: [], listaDeTareas: true, guion: guion }], null);
+    tipo.sinHitos = true;
+    await App.guardarTipos();
+    var asunto = await o.crearAsunto(tipo, 'ALUMNADO', Nombres.terceroAlumno({ nombre: 'Cano Bravo, Irene', id: '2100094' }), o.hace(1), { abiertoEl: o.hace(1) + 'T09:00:00.000Z' });
+    if (asunto) { await Hitos.cambiar(function (d) { delete d.porAsunto[asunto]; return d; }); await Hitos.crearDesdeGuia(asunto, TIPO_AVISOS); }
+  }
+
   async function construirTodo(o) {
     await construir(o);
     try { await construirSinDocumento(o); } catch (e) { /* la demostración sale igual, sin el tipo de las acciones sin documento */ }
     try { await construirDatos(o); } catch (e) { /* la demostración sale igual, sin el tipo de los datos del asunto */ }
     try { await construirCasos(o); } catch (e) { /* la demostración sale igual, sin el tipo de los dos casos */ }   /* fila 925 */
+    try { await construirAvisos(o); } catch (e) { /* la demostración sale igual, sin el tipo de los avisos por correo */ }   /* fila 963 */
   }
 
   window.Demo = window.Demo || {};

@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '963', fecha: '2026-12-14', texto: 'Nueva acción «Avisar por correo» para las tareas de la guía: eliges la plantilla de correo (sin documento adjunto) y, en el asunto, el botón «Avisar» abre el correo ya preparado. Al salir el correo la tarea queda hecha sola, con «Avisado · fecha · quién», venga el correo de donde venga (también desde «Enviar ▾»). Si la plantilla falta, la tarea dice «Falta: la plantilla de correo».' },
   { id: '961', fecha: '2026-12-14', texto: 'En «Cobrado», si escribes un concepto que no está en la lista de precios, sale el aviso y el botón «Crearlo»: lo creas ahí mismo y vuelves con su precio y el importe puestos. Si el concepto no existe, no se guarda el cobro hasta elegir uno o crearlo.' },
   { id: '960', fecha: '2026-12-14', texto: 'Los tipos de asunto nuevos nacen ya como lista de tareas: la casilla «Sin hitos» sale marcada al crearlos (puedes desmarcarla si quieres un tipo con hitos). Los tipos que ya existían no cambian.' },
   { id: '959', fecha: '2026-12-14', texto: 'Al guardar un correo o un documento en un asunto, en «Todos los asuntos» salen también los asuntos cerrados (con su marca «Cerrado»), y el buscador los encuentra por el nombre, la persona o el número. Si un correo nombra un número de asunto que la app no conoce, rehace sola la lista del archivo para reconocerlo.' },
