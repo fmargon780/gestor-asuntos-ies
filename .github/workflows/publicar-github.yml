@@ -101,3 +101,18 @@ jobs:
             sleep 30
           done
           echo "La dirección nueva no sirve la versión esperada tras 20 minutos."; exit 1
+
+      # Fila 962 (docs/962-PUBLICACION-SIN-FICHEROS-VACIOS.md): ningún fichero de la app puede llegar vacío o cortado (el 13-dic-2026 llegaron vacíos
+      # js/pagina-herramientas-y-ajustes.js y favicon.svg y la app no abrió). Si alguno no coincide, se vuelve a publicar una sola vez; si sigue, falla en rojo.
+      - name: Comprobar que ningún fichero llega vacío
+        env:
+          PAGES_TOKEN: ${{ secrets.PAGES_TOKEN }}
+        run: |
+          bash scripts/comprobar-ficheros-servidos.sh _sitio https://gestor-asuntos-ies.github.io && exit 0
+          echo "Algún fichero no llega entero: se vuelve a publicar una vez."
+          cd destino
+          git commit --allow-empty -m "Volver a publicar: algún fichero llegó vacío (de ${GITHUB_SHA::7})"
+          git push origin HEAD:main
+          cd ..
+          sleep 120
+          bash scripts/comprobar-ficheros-servidos.sh _sitio https://gestor-asuntos-ies.github.io

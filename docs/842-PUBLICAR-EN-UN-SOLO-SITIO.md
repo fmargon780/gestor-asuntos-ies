@@ -64,3 +64,5 @@ A «¿Escribo la instrucción y la dejo en la cola lista para lanzar?»: «1» (
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+
+- Fila 962 (14-dic-2026): tras esperar la versión, la acción comprueba con `scripts/comprobar-ficheros-servidos.sh` que cada fichero de la copia llega entero a la dirección (mismos bytes, sin vacíos); si alguno falla, republica una vez y, si sigue, falla en rojo. El registro dice «Comprobados N ficheros.»
