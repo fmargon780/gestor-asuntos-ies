@@ -162,7 +162,10 @@ var RobotSeneca = (function () {
       var categoria = (a.ficha && a.ficha.categoria) || (a.leido && a.leido.categoria) || '';
       var extracto = '';
       try { extracto = await AsuntoExtracto.extractoDeDocumento(a, nombre); } catch (e) { extracto = ''; }
-      var casillas = casillasDe(sentido, { clase: rec.claseSeneca || '', contraparte: contraparteDe(categoria, valores), extracto: extracto, via: rec.via });
+      var tipo = (window.Documentos && Documentos.leerNombre(nombre, a.ficha).tipo) || '';
+      var clase = RecorridoTipo.claseDe(tipo, sentido);   /* fila 954: la clase del libro que toca */
+      if (!clase) U.aviso('El tipo ' + (tipo || 'de este documento') + ' no tiene clase para el Libro de ' + (sentido === 'E' ? 'entrada' : 'salida') + '. Elígela en su recorrido.', 'ambar');
+      var casillas = casillasDe(sentido, { clase: clase, contraparte: contraparteDe(categoria, valores), extracto: extracto, via: rec.via });
       var id = 'r' + Date.now().toString(36), libro = sentido === 'E' ? 'Libro de entrada' : 'Libro de salida';
       pendientes[id] = { a: a, nombre: nombre, libro: libro, alTerminar: alTerminar };
       enviar({ tipo: 'registrar', id: id, sentido: sentido === 'E' ? 'entrada' : 'salida', libro: libro, nombrePdf: nombre, pdf: aBase64(bytes), casillas: casillas });

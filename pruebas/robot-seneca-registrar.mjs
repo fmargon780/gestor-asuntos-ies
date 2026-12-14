@@ -57,8 +57,8 @@ async function prepararAsunto(app) {
   await app.evaluate(async ([k, nombres]) => {
     for (const t of ['OFICIO', 'JUSTIFICANTE']) if (App.E.tiposDocumento.indexOf(t) === -1) App.E.tiposDocumento.push(t);
     await App.guardarTiposDocumento();
-    await RecorridoTipo.poner('OFICIO', { entra: false, firma: 'Dirección', registro: true, envia: true, aquien: 'Familia', via: 'Correo electrónico', claseSeneca: 'Oficios' });
-    await RecorridoTipo.poner('JUSTIFICANTE', { entra: true, registro: true, claseSeneca: 'Comunicación' });
+    await RecorridoTipo.poner('OFICIO', { entra: false, firma: 'Dirección', registro: true, envia: true, aquien: 'Familia', via: 'Correo electrónico', claseSenecaSalida: 'Oficios' });
+    await RecorridoTipo.poner('JUSTIFICANTE', { entra: true, registro: true, claseSenecaEntrada: 'Comunicaciones' });
     const PDFLib = await PdfHerramientas.cargarPdfLib();
     const a = App.E.listaAbiertos.filter((x) => x.nombre === k)[0];
     for (const n of nombres) {
@@ -82,6 +82,7 @@ async function esperarRobot() {
   catch (e) { console.log('NO LLEGÓ AL ROBOT. Avisos: ' + JSON.stringify(await avisos(app)) + ' · cuadro: ' + (await app.evaluate(() => document.getElementById('capa').className + ' | ' + document.getElementById('cuadro-titulo').textContent))); throw e; }
 }
 const libros = () => app.evaluate(() => window.__enviados.map((x) => x.libro));
+const clase = () => app.evaluate(() => { const e = window.__enviados[window.__enviados.length - 1]; const c = e && e.casillas.filter((x) => x.id === 'C_CATALOGO')[0]; return c ? c.valor : null; });
 const avisos = (app) => app.evaluate(() => window.__avisos.map((x) => x[0]));
 /* Pulsa «Registrar» de un documento en la ficha (puede estar dentro de un menú). */
 
@@ -118,10 +119,13 @@ async function pulsarFicha(nombre) {
 await pulsarFicha(OFI);
 await esperarRobot();
 await comprobar('5. documento «lo hacemos» (OFICIO): va al Libro de salida y no se abre el cuadro de siempre', Promise.all([libros().then((l) => l.indexOf('Libro de salida') !== -1), abierto()]), [true, 0]);
+await comprobar('5b. fila 954: lleva la clase del Libro de salida elegida en el recorrido', clase(), 'Oficios');
 await limpiar();
 await pulsarFicha(SOL);
 await esperarRobot();
 await comprobar('6. documento «nos llega» (JUSTIFICANTE): va al Libro de entrada', libros().then((l) => l.indexOf('Libro de entrada') !== -1), true);
+
+await comprobar('6b. fila 954: lleva la clase del Libro de entrada elegida en el recorrido', clase(), 'Comunicaciones');
 
 console.log('--- un tipo sin recorrido guardado: «¿Entrada o salida?» ---');
 await limpiar();
@@ -143,6 +147,7 @@ await app.waitForSelector('#capa:not(.oculto)', { timeout: 8000 });
 await app.click('#reg-robot-entrada');
 await esperarRobot();
 await comprobar('10. «Entrada» lo manda al Libro de entrada', libros().then((l) => l.indexOf('Libro de entrada') !== -1), true);
+await comprobar('10b. fila 954: un tipo sin clase para el libro la deja vacía y avisa con el libro (sin tipo reconocible: «El tipo de este documento»)', Promise.all([clase(), avisos(app).then((l) => l.filter((t) => /no tiene clase/.test(t)))]), ['', ['El tipo de este documento no tiene clase para el Libro de entrada. Elígela en su recorrido.']]);
 
 console.log('--- la mesa del hito: el «⋯» del documento y la tarea de una guía antigua ---');
 await limpiar();

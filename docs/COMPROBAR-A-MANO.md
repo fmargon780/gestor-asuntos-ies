@@ -434,3 +434,6 @@ Después de los pasos de `docs/TE-TOCA.md` (fila 411):
 - (fila 910, 10-dic-2026) Robot de Séneca desde todos los «Registrar»: probado solo con la extensión simulada y la copia local de Séneca. Falta el primer registro de verdad en el instituto (Chrome «Centro educativo» con el robot): «Registrar» de un papel real, repasar el asiento, pulsar «Aceptar» y ver que el sellado llega solo al asunto.
 
 - (Fila 840, 10-dic-2026) El revisor no pudo ver: (a) un tipo con «Fecha límite» pedida al crear pasada a «Añadidos a mano» con la casilla marcada (la demo no trae ninguno; sí lo hace con «¿Quién lo pide?» y «Importe»); (b) «+ Añadir dato» en un asunto de lista de tareas apuntado «por repasar» en el editor de la guía (no hay asunto de lista de tareas identificable en la demo); (c) la tarjeta «Campos de este hito» (no existe en la demo). Detalle: con el tipo ya abierto delante, la tarjeta no se refresca al volver de la plantilla hasta salir y volver a entrar; y el Registro escribe la fecha como 2026-12-20.
+
+## Fila 954 (14-dic-2026) — clases de cada libro
+- En el Séneca real: «Registrar» de una factura pone «Facturas» en «Clase de documento» del Libro de entrada, y el de un oficio «Oficios» en el de salida (los textos de las 18 y 15 clases están copiados de la lista vista el 14-dic-2026 y no se han comparado con Séneca en directo).

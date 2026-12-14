@@ -54,7 +54,7 @@ const A = await app.evaluate(() => App.E.listaAbiertos[0].nombre), OFI = '261207
 await app.evaluate(async ([k, n]) => {
   if (App.E.tiposDocumento.indexOf('OFICIO') === -1) App.E.tiposDocumento.push('OFICIO');
   await App.guardarTiposDocumento();
-  await RecorridoTipo.poner('OFICIO', { entra: false, firma: 'Dirección', registro: true, envia: true, aquien: 'Familia', via: 'Correo electrónico', claseSeneca: 'Oficios' });
+  await RecorridoTipo.poner('OFICIO', { entra: false, firma: 'Dirección', registro: true, envia: true, aquien: 'Familia', via: 'Correo electrónico', claseSenecaSalida: 'Oficios' });
   const PDFLib = await PdfHerramientas.cargarPdfLib();
   const q = App.E.listaAbiertos.filter((x) => x.nombre === k)[0];
   const doc = await PDFLib.PDFDocument.create(); const f = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
