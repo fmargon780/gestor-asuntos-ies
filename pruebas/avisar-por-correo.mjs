@@ -30,7 +30,7 @@ const A = await pagina.evaluate(async (tipo) => {
   await Plantillas.cargar(App.E.gestor);
   CorreoEnviar.tieneConexion = () => true;
   window.__enviados = [];
-  CorreoEnviar.enviar = async (c) => { window.__enviados.push(c); return window.__falla ? { ok: false, motivo: 'El programa de Google no contesta' } : { ok: true, hilo: 'h' + window.__enviados.length, matricula: 'm1' }; };
+  CorreoEnviar.enviar = async (c) => { if (c && c.para) window.__enviados.push(c); return window.__falla ? { ok: false, motivo: 'El programa de Google no contesta' } : { ok: true, hilo: 'h' + window.__enviados.length, matricula: 'm1' }; };
   return a;
 }, TIPO);
 

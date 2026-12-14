@@ -122,6 +122,11 @@ var AyudasTarea = (function () {
       opciones: function () { return []; },
       lineaCada: 'Al pulsar «Avisar», la ventana de correo sale con las plantillas del tipo para elegir una.'
     },
+    /* Fila 964: Abrir otro asunto (de qué tipo es el asunto que viene después: el nombre del tipo). Se busca escribiendo. */
+    tipoNuevo: {
+      campo: 'tipoNuevo', falta: 'de qué tipo es el asunto nuevo', titulo: '¿De qué tipo es el asunto nuevo?',
+      opciones: function () { return []; }
+    },
     espera: {
       campo: 'espera', falta: 'si se espera respuesta', titulo: '¿Después se espera respuesta?',
       opciones: function () { return [{ valor: 'No', linea: 'La tarea queda hecha y el asunto sigue.' }, { valor: 'Sí', linea: 'La tarea queda «Esperando a…» con un día para reclamar.' }]; }
@@ -141,6 +146,7 @@ var AyudasTarea = (function () {
     { id: 'copiar', bloque: 'doc', nombre: 'Copiar a otra carpeta', linea: 'Copia el documento registrado a una carpeta de fuera del asunto.', preguntas: ['doc'], boton: 'Copiar', paso: '' },
     { id: 'llamar', bloque: 'sin', nombre: 'Llamar', linea: 'Abre «Apuntar llamada» y se marca al apuntarla.', preguntas: ['aquien', 'espera'], boton: 'Apuntar la llamada', paso: '' },
     { id: 'avisar', bloque: 'sin', nombre: 'Avisar por correo', linea: 'Abre el correo con la plantilla y se marca sola al salir.', preguntas: ['plantillaCorreo', 'espera'], boton: 'Avisar', paso: '' },   /* fila 963 */
+    { id: 'abrirAsunto', bloque: 'sin', nombre: 'Abrir otro asunto', linea: 'Abre el asunto siguiente con la misma persona y deja los dos unidos.', preguntas: ['tipoNuevo'], boton: 'Abrir el asunto', paso: '' },   /* fila 964 */
     { id: 'grabar', bloque: 'sin', ventana: 'seneca', nombre: 'Grabar o cambiar datos', linea: 'Para lo que se hace en Séneca o en otro programa. Se marca al pulsar «Grabado».', preguntas: [], boton: 'Grabado', paso: '' },
     { id: 'rellenar', bloque: 'sin', datos: 'rellenar', nombre: 'Rellenar datos del asunto', linea: 'Pide los datos que se elijan dentro de la tarea y se marca cuando están todos puestos.', preguntas: ['datos'], boton: '', paso: '' },
     { id: 'comprobar', bloque: 'sin', datos: 'comprobar', nombre: 'Comprobar', linea: 'Enseña los datos que se eligen para compararlos con el papel, con «Está bien» y «Falta algo».', preguntas: ['ver'], boton: '', paso: '' },
@@ -207,7 +213,7 @@ var AyudasTarea = (function () {
     var d = ay && de(ay.tipo);
     if (!d) return '';
     var p = [d.nombre];
-    ['doc', 'plantilla', 'quien', 'sentido', 'aquien', 'via', 'aquienEntrega', 'donde', 'concepto', 'plantillaCorreo', 'datos', 'ver'].forEach(function (q) {
+    ['doc', 'plantilla', 'quien', 'sentido', 'aquien', 'via', 'aquienEntrega', 'donde', 'concepto', 'plantillaCorreo', 'tipoNuevo', 'datos', 'ver'].forEach(function (q) {
       if (d.preguntas.indexOf(q) !== -1 && lleno(ay[q])) p.push(ay[q] === CADA ? 'se elige en cada asunto' : textoDeRespuesta(q, ay[q]));
     });
     if (ay.espera === 'Sí') p.push('después se espera');

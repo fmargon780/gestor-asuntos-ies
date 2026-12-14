@@ -71,19 +71,20 @@ var DuplicadosAviso = (function () {
     return { texto: R ? R.nombreParaVer(a) : nombre, candado: R ? R.candadoHtml(a) : '' };
   }
 
-  function listaHTML(nombres, clase, archivado) {
+  function listaHTML(nombres, clase, archivado, unir) {
     return '<ul class="lista-parecidos">' + nombres.slice(0, MAX).map(function (n) {
       var v = comoVer(n, archivado);
       return '<li><button type="button" class="enlace parecido ' + clase + '" data-nombre="' + U.escapar(n) + '"' +
         (archivado ? ' data-archivado="1"' : '') + '>' + v.candado + U.escapar(v.texto) + '</button>' +
-        (archivado ? ' <span class="parecido-etiqueta">cerrado</span>' : '') + '</li>';
+        (archivado ? ' <span class="parecido-etiqueta">cerrado</span>' : '') +
+        (unir && unir.puede(n) ? ' <button type="button" class="boton boton-chico parecido-unir" data-unir="' + U.escapar(n) + '">Unir con ese</button>' : '') + '</li>';   /* fila 964 */
     }).join('') + '</ul>' +
     (nombres.length > MAX ? '<p class="nota">Y ' + (nombres.length - MAX) + ' más.</p>' : '');
   }
 
   /* Pinta el recuadro en `caja`. Devuelve si ha salido. `ir(nombre,
      archivado)`: lo que hace pulsar uno. */
-  function pintar(caja, b, ir) {
+  function pintar(caja, b, ir, unir) {
     if (!b.rojo.length && !b.archivados.length && !b.gris.length) {
       caja.className = 'oculto';
       caja.innerHTML = '';
@@ -92,7 +93,7 @@ var DuplicadosAviso = (function () {
     caja.className = 'aviso aviso-parecidos';
     caja.innerHTML =
       (b.rojo.length ? '<div class="parecidos-bloque parecido-mismo-tipo-bloque"><strong>Ya tiene abierto un asunto de este tipo</strong>' +
-        listaHTML(b.rojo, 'parecido-mismo-tipo', false) + '</div>' : '') +
+        listaHTML(b.rojo, 'parecido-mismo-tipo', false, unir) + '</div>' : '') +
       (b.archivados.length ? '<div class="parecidos-bloque"><strong>Cerrado hace poco, del mismo tipo</strong>' +
         listaHTML(b.archivados, 'parecido-archivado', true) + '</div>' : '') +
       (b.gris.length ? '<div class="parecidos-bloque parecido-otros-bloque"><strong>Otros asuntos abiertos de este tercero</strong>' +
@@ -100,6 +101,9 @@ var DuplicadosAviso = (function () {
       '<p class="nota parecidos-pie">Es solo un aviso. Si es otra gestión, créalo sin más.</p>';
     Array.prototype.forEach.call(caja.querySelectorAll('.parecido'), function (el) {
       el.onclick = function () { ir(el.dataset.nombre, el.dataset.archivado === '1'); };
+    });
+    Array.prototype.forEach.call(caja.querySelectorAll('[data-unir]'), function (el) {   /* fila 964: «Unir con ese» (solo si se viene de «Abrir otro asunto») */
+      el.onclick = function () { unir.unir(el.dataset.unir); };
     });
     return true;
   }

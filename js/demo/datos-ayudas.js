@@ -157,12 +157,50 @@
     if (asunto) { await Hitos.cambiar(function (d) { delete d.porAsunto[asunto]; return d; }); await Hitos.crearDesdeGuia(asunto, TIPO_AVISOS); }
   }
 
+
+  /* Fila 964: «Abrir otro asunto»: la admisión (lista de tareas) que da paso a la matrícula. Los dos tipos comparten el dato «Curso solicitado»;
+     otra tarea abre un tipo de personal (que no admite al alumnado) y otra no tiene tipo contestado. «Gallardo Reyes, Vera» ya tiene una matrícula abierta («Unir con ese»). */
+  var TIPO_ADMISION = 'ADMISION LISTA', TIPO_MATRICULA = 'MATRICULA SIGUE LISTA', TIPO_PERSONAL_SIGUE = 'PERSONAL SIGUE LISTA';
+  async function construirSiguiente(o) {
+    var guion = [
+      { id: 'sg-d1', texto: 'Abrir la matrícula', ayuda: { tipo: 'abrirAsunto', tipoNuevo: TIPO_MATRICULA } },
+      { id: 'sg-d2', texto: 'Abrir un asunto de personal', ayuda: { tipo: 'abrirAsunto', tipoNuevo: TIPO_PERSONAL_SIGUE } },
+      { id: 'sg-d3', texto: 'Abrir el asunto siguiente sin decir cuál', ayuda: { tipo: 'abrirAsunto' } },
+      { id: 'sg-d4', texto: 'Una tarea sin acción' }
+    ];
+    var tipo = await o.crearTipoConGuia(TIPO_ADMISION, 'ALUMNADO', [{ id: 'sg-d0', titulo: 'Tareas', cuerpo: '', opciones: [], listaDeTareas: true, guion: guion }], null);
+    tipo.sinHitos = true;
+    var matricula = await o.crearTipoConGuia(TIPO_MATRICULA, 'ALUMNADO', [{ id: 'sg-m0', titulo: 'Tareas', cuerpo: '', opciones: [], listaDeTareas: true, guion: [{ id: 'sg-m1', texto: 'Grabar la matrícula' }] }], null);
+    matricula.sinHitos = true;
+    await o.crearTipoConGuia(TIPO_PERSONAL_SIGUE, 'PERSONAL', [{ id: 'sg-p0', titulo: 'Tareas', cuerpo: '', opciones: [], listaDeTareas: true, guion: [{ id: 'sg-p1', texto: 'Dar de alta' }] }], null);
+    await App.guardarTipos();
+    var campos = await Campos.guardarPropios(App.E.gestor, function (lista) { lista.push({ id: 'psg' + Date.now().toString(36), nombre: 'Curso solicitado', clase: 'lista', valores: ['1.º Bachillerato', '2.º Bachillerato', '3.º ESO'] }); return lista; });
+    var propio = (campos.propios || []).filter(function (x) { return x.nombre === 'Curso solicitado'; })[0];
+    for (var i = 0; i < 2; i++) {
+      var nombreTipo = i ? TIPO_MATRICULA : TIPO_ADMISION;
+      var conf = (((await Campos.leer(App.E.gestor)).porTipo || {})[nombreTipo] || []).slice();
+      conf.push({ origen: 'propio', id: propio.id, obligatorio: false, enNombre: false });
+      App.E.campos = await Campos.guardarConfigDeTipo(App.E.gestor, nombreTipo, conf);
+    }
+    var clave = Campos.claveDeCampo({ origen: 'propio', id: propio.id });
+    var casos = [['Fuentes Calvo, Rubén', '2100007', '1.º Bachillerato'], ['Gallardo Reyes, Vera', '2100008', '2.º Bachillerato']];
+    for (var c = 0; c < casos.length; c++) {
+      var asunto = await o.crearAsunto(tipo, 'ALUMNADO', Nombres.terceroAlumno({ nombre: casos[c][0], id: casos[c][1] }), o.hace(1), { abiertoEl: o.hace(1) + 'T09:00:00.000Z' });
+      if (!asunto) continue;
+      await Hitos.cambiar(function (d) { delete d.porAsunto[asunto]; return d; });
+      await Hitos.crearDesdeGuia(asunto, TIPO_ADMISION);
+      await CampoDesdeElAsunto._i.escribirEnAsunto({ nombre: asunto }, clave, { valor: casos[c][2] });
+    }
+    await o.crearAsunto(matricula, 'ALUMNADO', Nombres.terceroAlumno({ nombre: 'Gallardo Reyes, Vera', id: '2100008' }), o.hace(1), { abiertoEl: o.hace(1) + 'T10:00:00.000Z' });
+  }
+
   async function construirTodo(o) {
     await construir(o);
     try { await construirSinDocumento(o); } catch (e) { /* la demostración sale igual, sin el tipo de las acciones sin documento */ }
     try { await construirDatos(o); } catch (e) { /* la demostración sale igual, sin el tipo de los datos del asunto */ }
     try { await construirCasos(o); } catch (e) { /* la demostración sale igual, sin el tipo de los dos casos */ }   /* fila 925 */
     try { await construirAvisos(o); } catch (e) { /* la demostración sale igual, sin el tipo de los avisos por correo */ }   /* fila 963 */
+    try { await construirSiguiente(o); } catch (e) { /* la demostración sale igual, sin los tipos de abrir el asunto siguiente */ }   /* fila 964 */
   }
 
   window.Demo = window.Demo || {};

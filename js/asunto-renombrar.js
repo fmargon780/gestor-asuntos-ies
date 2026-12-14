@@ -91,6 +91,7 @@ var AsuntoRenombrar = (function () {
       }
     });
 
+    if (window.AbrirAsunto) await AbrirAsunto.alMoverAsunto(claveVieja, claveNueva);   /* fila 964: «Sigue en» / «Viene de» de un asunto antiguo sin número */
     if (window.Encargos) await Encargos.alMoverAsunto(claveVieja, claveNueva);   /* fila 289: el nombre guardado en sus encargos */
     if (window.Actividades) await Actividades.alMoverAsunto(claveVieja, claveNueva);   /* fila 306 */
     if (window.DatosDeLista) await DatosDeLista.alMoverAsunto(claveVieja, claveNueva);   /* fila 722: las columnas de su lista pegada */

@@ -76,6 +76,7 @@ var AyudasTareaEditor = (function () {
     }
     if ((campo === 'datos' || campo === 'ver') && window.AccionesDatosEditor) return AccionesDatosEditor.preguntaHTML(gid, h, ay, a, campo);   /* fila 944 */
     if (campo === 'plantillaCorreo' && window.AvisarPorCorreo) return AvisarPorCorreo.preguntaHTML(gid, h, ay, a);   /* fila 963 */
+    if (campo === 'tipoNuevo' && window.AbrirAsunto) return AbrirAsunto.preguntaHTML(gid, h, ay);   /* fila 964 */
     if (campo === 'concepto') return conceptoHTML(gid, h, ay);   /* fila 943: se busca escribiendo */
     if (campo === 'donde' && window.SitiosGuardado) { try { SitiosGuardado.cargar(); } catch (e0) { /* con los que haya */ } }   /* fila 942: los sitios, ya leídos */
     var ops = campo === 'plantilla' ? ((plantillasLeidas(a, ay.doc) || []).map(function (n) { return { valor: n, linea: 'El botón «Generar» usa siempre esta plantilla.' }; })) : p.opciones({ a: a });
@@ -160,6 +161,7 @@ var AyudasTareaEditor = (function () {
     });
     if (window.AccionesDatosEditor) AccionesDatosEditor.enganchar(panel, a, t, guardar, guardarCampo);   /* fila 944 */
     if (window.AvisarPorCorreo) AvisarPorCorreo.enganchar(panel);   /* fila 963: la búsqueda de la plantilla */
+    if (window.AbrirAsunto) AbrirAsunto.enganchar(panel);   /* fila 964: la búsqueda del tipo */
     var conc = panel.querySelector('[data-ay-concepto]');
     if (conc) conc.onchange = async function () {   /* fila 943 */
       var texto = conc.value.trim();
