@@ -1,1 +1,1 @@
-SEGUIR · filas 963, 964, 965 y 966
+SEGUIR
