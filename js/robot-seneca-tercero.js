@@ -52,7 +52,7 @@ var RobotSenecaTercero = (function () {
   /* Función pura. El extracto a 370 caracteres: { texto, recortado }. */
   function extractoDe(t) {
     t = String(t || '');
-    return t.length > LARGO_EXTRACTO ? { texto: t.slice(0, LARGO_EXTRACTO), recortado: true } : { texto: t, recortado: false };
+    return t.length > LARGO_EXTRACTO ? { texto: t.slice(0, LARGO_EXTRACTO).replace(/[\s·,;:\-–]+$/, ''), recortado: true } : { texto: t, recortado: false };   /* sin un separador colgando al final */
   }
 
   /* Los datos del tercero del asunto que hacen falta para las reglas, de los ficheros de Datos. `a`: el asunto; `valores`: Plantillas.valoresDeAsunto. */
