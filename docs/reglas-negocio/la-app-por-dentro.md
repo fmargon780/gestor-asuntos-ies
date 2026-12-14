@@ -27,6 +27,10 @@ ficheros, lo que lee Claude y el Centro de mando. Índice: `docs/REGLAS-NEGOCIO.
 - No se parten todos los ficheros largos a la vez: se partieron los 10 de más de 600 líneas y `js/hitos-guion.js`; los demás de más de 400, cuando se toquen (5-nov-2026, tema 534).
 - Claude lee `guias.json`, `tareas-comunes.json`, `hitos-comunes.json` y `tipos.json` de `_GESTOR` porque están compartidos, solo como lector, con el Gmail personal de Francisco. Nada con datos de personas se comparte fuera de la cuenta del centro (14-nov-2026).
 
+## Números de asunto y de documento
+
+- **Los números de asunto y de documento los da un solo contador:** el programa de Google de la cuenta común de Administración (el de los correos), de uno en uno, para que dos ordenadores, o uno desde casa, no den nunca el mismo. Sin internet o sin respuesta del programa, no se crea ni se guarda nada hasta reintentar. Los ya repetidos (D26-00763 en A26-0810 y A26-0811) se quedan como están. «Sí» de Francisco (14-dic-2026, fila 949).
+
 ## Centro de mando
 
 - Las filas DEVUELTA cuentan en «En cola». Llegan arriba, pero llevan flechas: Francisco decide el orden completo y puede poner una PENDIENTE delante (4-nov-2026, tema 504).
