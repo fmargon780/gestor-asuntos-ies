@@ -65,3 +65,4 @@ Idea 937 (prevista por Claude el 11-dic-2026 a petición de Francisco): «Ayuda 
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (14-dic-2026) Revisor APROBADA a la primera. No visto: asunto de grupo (anotado en `docs/COMPROBAR-A-MANO.md`). Observaciones del revisor, no son fallos: los títulos largos de tarea se cortan junto a los controles con «Guía» encendido; al cerrar la admisión no se pregunta nada sobre la matrícula unida; al ir a la papelera, la admisión no avisa de que el vínculo se ha quitado; «Viene de» de un asunto cerrado lleva a «Asuntos cerrados» filtrado por número, no a su ficha (si no se encuentra la carpeta).
