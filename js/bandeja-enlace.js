@@ -103,7 +103,7 @@
     var texto = U.normalizar((d.asunto || '') + ' ' + (d.texto || ''));
     var suyos = await tercerosDelCorreo(d);
 
-    var porPuntos = E.mejores(E.todos().map(function (x) {
+    var porPuntos = E.mejores(E.todos(true).map(function (x) {
       return { nombre: x.nombre, ficha: x.ficha,
                puntos: puntuarUno(x.nombre, x.ficha, palabras, texto, suyos) };
     }));
@@ -140,7 +140,7 @@
                 '<br><span class="suave">de ' +
                 U.escapar((d.de && (d.de.nombre || d.de.correo)) || 'remitente desconocido') +
                 '</span></p>',
-      sugeridos: sugeridos,
+      sugeridos: sugeridos, conCerrados: true,   /* fila 959 */
       crearNuevo: { texto: 'No está: crear un asunto nuevo con este correo',
                     alPulsar: function () { window.Bandeja.llevarANuevo(item); } }
     });

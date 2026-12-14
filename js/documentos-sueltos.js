@@ -246,7 +246,7 @@ App.parecidoDelSuelto = function (nombre) {
   var texto = U.normalizar(nombre);
   var leido = window.LectorDeSueltos && window.LectorDeSueltos.resultadoDe(nombre);
   var S = window.SugerenciasAsuntoExistente;
-  return E.mejores(E.todos().map(function (x) {
+  return E.mejores(E.todos(true).map(function (x) {
     var puntos = E.puntosPorPalabras(palabras, x.nombre);
     if (E.terceroDentroDe(x.ficha, texto)) puntos += 40;
     puntos += E.puntosDeBase(x.nombre, x.ficha);
@@ -269,7 +269,7 @@ App.meterSueltoEnAsunto = async function (s) {
     titulo: 'Guardar el documento en un asunto',
     cabecera: '<p class="explica">' + U.escapar(s.nombre) +
               '<br><span class="suave">Elige el asunto. Después le pones nombre y dices de qué tarea es.</span></p>',   /* fila 661 */
-    sugeridos: sugeridos,
+    sugeridos: sugeridos, conCerrados: true,   /* fila 959 */
     crearNuevo: { texto: 'No está: crear un asunto nuevo con él',
                   alPulsar: function () { App.empezarAsuntoCon(s); } }
   });
