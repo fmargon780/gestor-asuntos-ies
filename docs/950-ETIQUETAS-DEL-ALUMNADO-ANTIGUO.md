@@ -1,4 +1,4 @@
-# 949 — Etiquetas del alumnado que ya no está matriculado
+# 950 — Etiquetas del alumnado que ya no está matriculado
 
 **Título llano:** Hacer etiquetas del alumnado antiguo
 **Para qué:** que en Etiquetas se pueda elegir también al alumnado que ya no está matriculado en el centro (por ejemplo, quienes terminaron el curso pasado) y sacar sus sobres y etiquetas como los de cualquier otro.
