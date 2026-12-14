@@ -37,7 +37,7 @@ const limpiarAvisos = () => pagina.evaluate(() => document.querySelectorAll('#me
 /* El asunto de las elecciones con candidaturas inventadas (la demo no tiene las nuestras). */
 await pagina.evaluate(async () => {
   const T = 'ELECCIONES CONSEJO ESCOLAR';
-  const tipo = await App.crearTipo({ nombre: T, categoria: 'OTROS' });
+  const tipo = await App.crearTipo({ nombre: T, categoria: 'OTROS', sinHitos: false });
   const t = App.E.tipos.filter((x) => x.tipo === T)[0];
   t.candidaturas = true;
   const numero = (await Numeros.reservar('asuntos', '')).numero;
