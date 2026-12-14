@@ -241,6 +241,10 @@ asunto"). Se carga antes que `js/documentos-sueltos.js`, `js/bandeja-enlace.js` 
   `Bandeja.llevarANuevo` en el correo). **La puntuación no se calcula aquí**: cada sitio mide su propio
   parecido y le pasa `sugeridos` ya hecho, porque de un correo se sabe mucho más que del nombre
   de un fichero.
+- Fila 959: con `conCerrados: true` (lo pasan la bandeja y «Por clasificar»; `todos(true)` en sus puntuaciones), «Todos los asuntos» suma, detrás
+  de los abiertos, los cerrados de la copia del índice del ARCHIVO (`CerradosReconocer.porNombre()`, todos los cursos; se repinta al llegar
+  la lectura). El buscador mira nombre, tercero y número. Si un correo nombra un número que ni los abiertos ni el índice conocen,
+  `CerradosReconocer.recuperarSiFalta` reconstruye el índice una vez por sesión (`js/bandeja-pantalla.js`).
 - `preguntarSiReabrir(elAsunto, {explica, reabrir, sinReabrir})` es el cuadro de "Ese asunto
   está archivado", con los textos de cada sitio. Se abre cuando el otro ya está cerrado.
 - Piezas comunes de puntuación: `trozosDelTercero`, `terceroDentroDe`, `puntosPorPalabras`,

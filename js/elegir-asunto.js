@@ -124,11 +124,18 @@ window.ElegirAsunto = (function () {
      LA LISTA COMPLETA
      ========================================================== */
 
-  function todosLosAsuntos() {
+  /* Fila 959: con `conCerrados`, detrás de los abiertos van también los cerrados del ARCHIVO (la copia del índice,
+     `CerradosReconocer`; todos los cursos), sin repetir los que aún estén en el registro. Sin esa copia leída, solo los de memoria. */
+  function todosLosAsuntos(conCerrados) {
     var registro = (App.E.registro && App.E.registro.asuntos) || {};
     var lista = Object.keys(registro).map(function (nombre) {
       return { nombre: nombre, ficha: registro[nombre] || {} };
     });
+    if (conCerrados && window.CerradosReconocer) {
+      CerradosReconocer.porNombre().forEach(function (x) {
+        if (!registro[x.nombre]) lista.push({ nombre: x.nombre, ficha: x.ficha });
+      });
+    }
     lista.sort(function (a, b) {
       var ca = estaArchivado(a.ficha) ? 1 : 0;
       var cb = estaArchivado(b.ficha) ? 1 : 0;
@@ -136,6 +143,12 @@ window.ElegirAsunto = (function () {
       return a.nombre < b.nombre ? -1 : 1;
     });
     return lista;
+  }
+
+  /* Lo que mira el buscador de un asunto: nombre, tercero y número (el nombre archivado con número va sin la persona). */
+  function textoParaBuscar(x) {
+    var numero = (x.ficha && x.ficha.numero) || (window.Numeros && Numeros.delNombreDeAsunto ? Numeros.delNombreDeAsunto(x.nombre) : '');
+    return U.normalizar(x.nombre + ' ' + ((x.ficha && x.ficha.tercero) || '') + ' ' + numero);
   }
 
   /* Fila 175, punto 6b: la puntuación sigue ordenando la lista (en
@@ -182,7 +195,7 @@ window.ElegirAsunto = (function () {
       var resuelto = false;
       function unaVez(v) { if (!resuelto) { resuelto = true; resolver(v); } }
 
-      var todos = todosLosAsuntos();
+      var todos = todosLosAsuntos(!!o.conCerrados);
       var capa = $('capa');
       var cuadro = document.querySelector('#capa .cuadro');
       if (cuadro) cuadro.classList.add('cuadro-medio', 'cuadro-elegir');
@@ -265,7 +278,9 @@ window.ElegirAsunto = (function () {
           b.onclick = function () {
             var nombre = b.dataset.nombre;
             cerrar();
-            unaVez({ nombre: nombre, ficha: (App.E.registro.asuntos || {})[nombre] || {} });
+            var delRegistro = (App.E.registro.asuntos || {})[nombre];
+            var visto = todos.filter(function (x) { return x.nombre === nombre; })[0];
+            unaVez({ nombre: nombre, ficha: delRegistro || (visto && visto.ficha) || {} });
           };
         });
       }
@@ -275,7 +290,7 @@ window.ElegirAsunto = (function () {
         var caja = $('enlace-todos');
         var vistos = todos.filter(function (x) {
           if (!busca) return true;
-          return U.normalizar(x.nombre + ' ' + (x.ficha.tercero || '')).indexOf(busca) !== -1;
+          return textoParaBuscar(x).indexOf(busca) !== -1;
         });
         caja.innerHTML = vistos.length
           ? vistos.slice(0, CUANTOS_EN_LA_LISTA).map(function (x) {
@@ -287,6 +302,14 @@ window.ElegirAsunto = (function () {
 
       engancharFilas($('cuadro-cuerpo'));
       pintarTodos();
+      /* Fila 959: si el índice del ARCHIVO aún no está leído, se lee una vez y la lista se repinta al llegar. */
+      if (o.conCerrados && window.CerradosReconocer) {
+        CerradosReconocer.asegurar(function () {
+          if (resuelto) return;
+          todos = todosLosAsuntos(true);
+          pintarTodos();
+        });
+      }
       var buscador = $('enlace-buscar');
       if (buscador) {
         buscador.oninput = pintarTodos;

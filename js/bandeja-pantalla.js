@@ -88,7 +88,11 @@ var BandejaPantalla = (function () {
     pintarCaja(correos);
     aplicarPlegado();
     /* Fila 869: los asuntos cerrados se leen una vez; cuando llegan, se pinta otra vez con ellos. */
-    if (n > 0 && window.CerradosReconocer) CerradosReconocer.asegurar(pintar);
+    if (n > 0 && window.CerradosReconocer) {
+      CerradosReconocer.asegurar(pintar);
+      /* Fila 959: un número de asunto que ni los abiertos ni el índice conocen → se reconstruye el índice una vez. */
+      CerradosReconocer.cargado().then(function () { return CerradosReconocer.recuperarSiFalta(correos.map(function (c) { return c.asunto; }), pintar); });
+    }
   }
 
   function pintarCaja(correos) {
