@@ -437,3 +437,7 @@ Después de los pasos de `docs/TE-TOCA.md` (fila 411):
 
 ## Fila 954 (14-dic-2026) — clases de cada libro
 - En el Séneca real: «Registrar» de una factura pone «Facturas» en «Clase de documento» del Libro de entrada, y el de un oficio «Oficios» en el de salida (los textos de las 18 y 15 clases están copiados de la lista vista el 14-dic-2026 y no se han comparado con Séneca en directo).
+
+## Fila 955 (14-dic-2026) — remitente o destinatario, modo y extracto
+- En el Séneca real: qué hace la lupa de «Número» (y la del código de centro) cuando encuentra y cuando no encuentra a la persona (el robot da por «no encontrada» que, pasado un momento, empresa, apellidos y nombre siguen vacíos); si la lupa es el primer botón junto a la casilla; y cuáles son los textos reales de «Procedencia/Destino» (los 17 de `docs/917-SENECA-VISTO.md`). Probado solo con la copia local de Séneca.
+- El modo «Correo electrónico» solo sale en los documentos que se guarden desde la bandeja desde hoy; los de antes salen «Entrega en mano».

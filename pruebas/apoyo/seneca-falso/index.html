@@ -104,6 +104,18 @@
         document.getElementById('X_UNIADM').disabled = v !== 'Unidad administrativa';
         document.getElementById('T_DESCRIPCION').disabled = !(v === 'Otros' || v === 'Centro' || v === 'Unidad administrativa' || num);
       };
+      /* Fila 955: la lupa trae el nombre de quien tiene ese número (o ese código de centro); a los demás no los encuentra (`lupaciega=1`: a nadie). */
+      var CONOCIDOS = { '12345678Z': { a1: 'PÉREZ', a2: 'LÓPEZ', n: 'MARÍA' }, '87654321X': { a1: 'RUIZ', a2: 'SOLA', n: 'LUIS' }, 'B12345678': { e: 'SUMINISTROS DOBLA S.L.' }, '29000001': { d: 'IES EJEMPLO' } };
+      document.getElementById('lupa').onclick = function () {
+        var k = document.getElementById('C_NUMIDE').value.trim().toUpperCase(), r = q.get('lupaciega') ? null : CONOCIDOS[k];
+        if (!k) return;
+        document.getElementById('T_EMPRESA').value = (r && r.e) || ''; document.getElementById('T_APELLIDO1').value = (r && r.a1) || ''; document.getElementById('T_APELLIDO2').value = (r && r.a2) || ''; document.getElementById('T_NOMBRE').value = (r && r.n) || '';
+      };
+      document.getElementById('CODIGO_CENTRO').insertAdjacentHTML('afterend', ' <button type="button" aria-label="Buscar centro" id="lupa-centro">🔍</button>');
+      document.getElementById('lupa-centro').onclick = function () {
+        var k = document.getElementById('CODIGO_CENTRO').value.trim(), r = q.get('lupaciega') ? null : CONOCIDOS[k];
+        document.getElementById('DENOMINACION').value = (r && r.d) || '';
+      };
     }
     function guardarAsiento(boton) {   /* guardar: solo lo hace la persona; se apunta cada pulsación */
       var e2 = estado(); e2.aceptar.push(boton); guardarEstado(e2);

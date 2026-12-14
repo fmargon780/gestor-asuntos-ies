@@ -145,7 +145,7 @@ await abrirSeneca('soloblob=1');
 await comprobar('13. un papel de entrada va al Libro de entrada (y el sellado, si llegara, se leería del visor del PDF)', registrarDoc(SOL).then((r) => r.robot), true);
 await seneca.waitForFunction(() => document.getElementById('T_RESUMEN') && document.getElementById('T_RESUMEN').value !== '', null, { timeout: 40000 });
 await app.waitForFunction(() => window.__avisos.some((x) => /Libro de entrada\. Repásalo/.test(x[0])), null, { timeout: 20000 });
-await comprobar('14. abre el asiento del Libro de entrada, con su clase y sin modo de recepción', Promise.all([titulo(), casillas().then((c) => [c[0], c[5]])]), ['ASIENTO DEL LIBRO DE ENTRADA', ['Informes', '']]);
+await comprobar('14. abre el asiento del Libro de entrada, con su clase y el modo de recepción «Entrega en mano»', Promise.all([titulo(), casillas().then((c) => [c[0], c[5]])]), ['ASIENTO DEL LIBRO DE ENTRADA', ['Informes', 'Entrega en mano']]);
 await seneca.click('[aria-label="Volver"]');   /* sale del asiento sin guardar */
 for (let i = 0; i < 60 && await trabajo(); i++) await app.waitForTimeout(250);
 await comprobar('15. salir del asiento sin guardar cancela el registro, sin aviso de fallo y sin guardar nada', Promise.all([ambar(), estadoSeneca().then((e) => e.aceptar), titulo()]), [[], [], 'LIBRO DE ENTRADA']);

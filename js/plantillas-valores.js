@@ -484,6 +484,8 @@
 
   Plantillas.nombreNaturalDe = nombreNaturalDe;   /* fila 309 */
   Plantillas.valoresDeAsunto = valoresDeAsunto;
+  Plantillas.personaDelAsunto = personaDelAsunto;   /* fila 955 */
+  Plantillas.terceroDelAsunto = terceroDelAsunto;
   Plantillas.telefonoYCorreoDelCentro = telefonoYCorreoDelCentro;   /* fila 375 */
   Plantillas.asuntoParaPersona = asuntoParaPersona;
   Plantillas.valoresDePersona = valoresDePersona;
