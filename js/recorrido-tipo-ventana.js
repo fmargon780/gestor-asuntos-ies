@@ -48,12 +48,16 @@ var RecorridoTipoVentana = (function () {
         '<label class="rt-opcion"><input type="checkbox" id="rt-registro"' + (r.registro ? ' checked' : '') + '> Se registra de salida</label>' +
         envio(r);
     }
-    /* Fila 903: la clase del asiento en Séneca, solo si el papel se registra (la usa el robot de Séneca). */
-    var claseSeneca = (r.registro || r.registroSalida)
-      ? '<label class="etiqueta" for="rt-clase-seneca">Clase en Séneca</label>' +
-        '<select id="rt-clase-seneca" class="campo"><option value="">Sin elegir</option>' +
-        RecorridoTipo.CLASES_SENECA.map(function (c) { return '<option' + (c === r.claseSeneca ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>'
-      : '';
+    /* Filas 903 y 954: la clase del asiento en Séneca, una casilla por libro (se busca escribiendo), solo si el papel se registra en ese libro. */
+    var sale = r.entra && r.devuelve ? r.registroSalida : (!r.entra && r.registro);
+    var entra = r.entra && r.registro;
+    var clase = function (id, titulo, valor, lista) {
+      return '<label class="etiqueta" for="' + id + '">' + titulo + '</label>' +
+        '<input id="' + id + '" class="campo" list="' + id + '-lista" autocomplete="off" placeholder="escribe para buscar" value="' + esc(valor || '') + '">' +
+        '<datalist id="' + id + '-lista">' + lista.map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>';
+    };
+    var claseSeneca = (entra ? clase('rt-clase-entrada', 'Clase en el Libro de entrada', r.claseSenecaEntrada, RecorridoTipo.CLASES_ENTRADA) : '') +
+      (sale ? clase('rt-clase-salida', 'Clase en el Libro de salida', r.claseSenecaSalida, RecorridoTipo.CLASES_SALIDA) : '');
     return '<p class="explica">Se escribe una vez y vale para todos los documentos de este tipo, en todos los trámites.</p>' +
       '<label class="etiqueta">Este papel</label>' +
       '<label class="rt-opcion"><input type="radio" name="rt-entra" value="no"' + (r.entra ? '' : ' checked') + '> Lo hacemos nosotros</label> ' +
@@ -73,6 +77,8 @@ var RecorridoTipoVentana = (function () {
     var cuerpo = document.getElementById('rt-cuerpo');
 
     function pintar() {
+      /* Fila 954: la propuesta de la clase de entrada, solo si ese libro se usa; no se guarda hasta que se guarda el recorrido. */
+      if (r.entra && r.registro && !r.claseSenecaEntrada && RecorridoTipo.propuestaEntrada(tipo)) r.claseSenecaEntrada = RecorridoTipo.propuestaEntrada(tipo);
       cuerpo.innerHTML = cuerpoHTML(tipo, r);
       Array.prototype.forEach.call(document.getElementsByName('rt-entra'), function (x) {
         x.onchange = function () {
@@ -85,7 +91,16 @@ var RecorridoTipoVentana = (function () {
       function cambia(id, fn) { var x = document.getElementById(id); if (x) x.onchange = function () { fn(x); pintar(); }; }
       cambia('rt-registro', function (x) { r.registro = x.checked; });
       cambia('rt-registro-salida', function (x) { r.registroSalida = x.checked; });
-      cambia('rt-clase-seneca', function (x) { if (x.value) r.claseSeneca = x.value; else delete r.claseSeneca; });
+      /* Fila 954: solo vale lo que está en la lista (sin mirar mayúsculas ni tildes); si no, vuelve a lo que había. */
+      function clase(id, clave, lista) {
+        cambia(id, function (x) {
+          var k = U.normalizar(x.value.trim()), hallada = '';
+          lista.forEach(function (c) { if (!hallada && U.normalizar(c) === k) hallada = c; });
+          if (hallada) r[clave] = hallada; else if (!k) delete r[clave];
+        });
+      }
+      clase('rt-clase-entrada', 'claseSenecaEntrada', RecorridoTipo.CLASES_ENTRADA);
+      clase('rt-clase-salida', 'claseSenecaSalida', RecorridoTipo.CLASES_SALIDA);
       cambia('rt-firma', function (x) { r.firma = x.value; });
       cambia('rt-envia', function (x) { r.envia = x.checked; r.aquien = r.aquien || RecorridoTipo.AQUIEN[0]; r.via = r.via || vias[0]; });
       cambia('rt-aquien', function (x) { r.aquien = x.value; });

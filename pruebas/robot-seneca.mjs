@@ -45,27 +45,28 @@ await comprobar('4. las casillas llevan el id de Séneca, con el tipo ANTES que 
 }), [['C_CATALOGO=Oficios', 'X_PROASILIBCEN=Proveedores', 'D_TIP_REM=Persona jurídica', 'C_NUMIDE=B1*', 'T_RESUMEN=X', 'C_RECEPCION='],
      ['C_CATALOGO=Oficios', 'X_PROASILIBCEN=Proveedores', 'D_TIP_REM=Persona jurídica', 'C_NUMIDE=B1*', 'T_RESUMEN=X', 'C_RECEPCION=Entrega en mano']]);
 
-console.log('--- «Clase en Séneca» en el recorrido ---');
+console.log('--- «Clase en el Libro de salida» en el recorrido (fila 954: una casilla por libro; más en pruebas/clase-de-cada-libro.mjs) ---');
 await pagina.evaluate(async () => {
   for (const t of ['OFICIO']) if (App.E.tiposDocumento.indexOf(t) === -1) App.E.tiposDocumento.push(t);
   await RecorridoTipo.poner('OFICIO', { entra: false, firma: 'Dirección', registro: true, envia: true, aquien: 'Familia', via: 'Correo electrónico' });
 });
-await comprobar('5. el recorrido ofrece las quince clases y se guarda y se conserva al reabrir', (async () => {
+await comprobar('5. el recorrido ofrece las quince clases de salida, se guarda y se conserva al reabrir', (async () => {
   await pagina.evaluate(() => { RecorridoTipoVentana.editar('OFICIO'); });
-  await pagina.waitForSelector('#rt-clase-seneca', { timeout: 8000 });
-  const cuantas = await pagina.evaluate(() => document.querySelectorAll('#rt-clase-seneca option').length - 1);
-  await pagina.selectOption('#rt-clase-seneca', 'Oficios');
+  await pagina.waitForSelector('#rt-clase-salida', { timeout: 8000 });
+  const cuantas = await pagina.evaluate(() => document.querySelectorAll('#rt-clase-salida-lista option').length);
+  await pagina.fill('#rt-clase-salida', 'Oficios');
+  await pagina.dispatchEvent('#rt-clase-salida', 'change');
   await pagina.click('#cuadro-aceptar');
   await pagina.waitForSelector('#capa.oculto', { state: 'attached', timeout: 8000 });
-  const guardada = await pagina.evaluate(() => RecorridoTipo.de('OFICIO').claseSeneca);
+  const guardada = await pagina.evaluate(() => RecorridoTipo.de('OFICIO').claseSenecaSalida);
   await pagina.evaluate(() => { RecorridoTipoVentana.editar('OFICIO'); });
-  await pagina.waitForSelector('#rt-clase-seneca', { timeout: 8000 });
-  const alReabrir = await pagina.evaluate(() => document.getElementById('rt-clase-seneca').value);
+  await pagina.waitForSelector('#rt-clase-salida', { timeout: 8000 });
+  const alReabrir = await pagina.evaluate(() => document.getElementById('rt-clase-salida').value);
   await pagina.click('#cuadro-cancelar');
   await pagina.waitForSelector('#capa.oculto', { state: 'attached', timeout: 8000 });
   return [cuantas, guardada, alReabrir];
 })(), [15, 'Oficios', 'Oficios']);
-await comprobar('6. sin elegir, no se guarda nada de más', pagina.evaluate(async () => { await RecorridoTipo.poner('DNI', { entra: true, registro: true }); return Object.keys(RecorridoTipo.de('DNI')).indexOf('claseSeneca'); }), -1);
+await comprobar('6. sin elegir, no se guarda nada de más', pagina.evaluate(async () => { await RecorridoTipo.poner('DNI', { entra: true, registro: true }); return Object.keys(RecorridoTipo.de('DNI')).filter((k) => k.indexOf('claseSeneca') === 0); }), []);
 
 console.log('--- sin la extensión, «Registrar» hace lo de siempre ---');
 await comprobar('7. sin la extensión no hay robot', pagina.evaluate(() => RobotSeneca.hayExtension()), false);

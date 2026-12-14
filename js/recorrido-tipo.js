@@ -24,7 +24,10 @@ var RecorridoTipo = (function () {
   var IDS_VIAS = ['st-correo', 'st-ipasen', 'st-postal', 'st-en-mano', 'st-tablon'];
   var VIAS_POR_DEFECTO = ['Correo electrónico', 'iPasen', 'Correo postal', 'En mano', 'Tablón'];
   /* Fila 903: las clases de documento del registro de Séneca del centro (el texto, no el número de Séneca, que puede cambiar). */
-  var CLASES_SENECA = ['Actas', 'Certificado entrega libros de texto', 'Certificados', 'Comunicación', 'Informes', 'Notificaciones', 'Oficios', 'Orden de transferencia', 'Parte de Trabajo', 'Parte disciplinario', 'Propuesta - Nombramientos', 'Resoluciones', 'Sanción disciplinaria', 'Solicitudes', 'Ventanilla electrónica'];
+  var CLASES_SALIDA = ['Actas', 'Certificado entrega libros de texto', 'Certificados', 'Comunicación', 'Informes', 'Notificaciones', 'Oficios', 'Orden de transferencia', 'Parte de Trabajo', 'Parte disciplinario', 'Propuesta - Nombramientos', 'Resoluciones', 'Sanción disciplinaria', 'Solicitudes', 'Ventanilla electrónica'];
+  /* Fila 954: las clases del Libro de entrada (18, vistas el 14-dic-2026 en docs/917-SENECA-VISTO.md; las automáticas del filtro no se eligen a mano). */
+  var CLASES_ENTRADA = ['Alegaciones', 'Bajas', 'Certificado', 'Comunicaciones', 'Denuncias', 'Facturas', 'Informes', 'Justificación', 'Matrícula', 'Permiso', 'Petición de informes', 'Proyecto de trabajo en prácticas', 'Recepción', 'Recibí', 'Reclamaciones', 'Recursos', 'Resolución', 'Solicitud'];
+  var CLASES_SENECA = CLASES_SALIDA;   /* nombre de antes (fila 903) */
   var mapa = {};
 
   function gestor() { return window.App && App.E && App.E.gestor; }
@@ -42,10 +45,13 @@ var RecorridoTipo = (function () {
 
   function viaEsVentanilla(via) { return clave(via) === clave(VIA_VENTANILLA); }
 
-  /* Lo guardado, limpio y con lo que no encaja quitado. Fila 903: `claseSeneca` (la clase del asiento en Séneca) solo va si es una de la lista. */
+  /* Lo guardado, limpio y con lo que no encaja quitado. Fila 903/954: las clases del asiento en Séneca solo van si son de su lista. */
   function limpiar(r) {
     var l = limpiarBase(r);
-    if (r && CLASES_SENECA.indexOf(r.claseSeneca) !== -1) l.claseSeneca = r.claseSeneca;
+    /* Fila 954: una clase por libro. La `claseSeneca` de antes era del Libro de salida. */
+    if (r && l.entra && l.registro && CLASES_ENTRADA.indexOf(r.claseSenecaEntrada) !== -1) l.claseSenecaEntrada = r.claseSenecaEntrada;
+    var salida = r && (r.claseSenecaSalida || r.claseSeneca);
+    if (CLASES_SALIDA.indexOf(salida) !== -1) l.claseSenecaSalida = salida;
     return l;
   }
   function limpiarBase(r) {
@@ -140,6 +146,25 @@ var RecorridoTipo = (function () {
   }
   function resumen(tipo) { return resumenDe(de(tipo)); }
 
+  /* Fila 954. La clase del Libro de entrada que se llama como el tipo, o igual salvo una «s» o «es» al final; '' si ninguna (nunca se inventa). */
+  function propuestaEntrada(tipo) {
+    var t = clave(tipo);
+    if (!t) return '';
+    var hallada = '';
+    CLASES_ENTRADA.forEach(function (c) {
+      var k = clave(c);
+      if (!hallada && (k === t || k === t + 's' || k === t + 'es' || k + 's' === t || k + 'es' === t)) hallada = c;
+    });
+    return hallada;
+  }
+
+  /* Fila 954. La clase que va en el asiento: la elegida en el recorrido del tipo; en entrada, si no hay, la propuesta. sentido: 'E' o 'S'. */
+  function claseDe(tipo, sentido) {
+    var r = tiene(tipo) ? de(tipo) : {};
+    if (sentido === 'E') return r.claseSenecaEntrada || propuestaEntrada(tipo);
+    return r.claseSenecaSalida || '';
+  }
+
   /* Guarda el recorrido del tipo, releyendo antes el fichero por si el otro ordenador ha tocado algo. */
   function poner(tipo, recorrido) {
     var limpio = limpiar(recorrido);
@@ -172,7 +197,7 @@ var RecorridoTipo = (function () {
   }
 
   return {
-    FICHERO: FICHERO, FIRMAS: FIRMAS, CLASES_SENECA: CLASES_SENECA, AQUIEN: AQUIEN, vias: vias, VIA_VENTANILLA: VIA_VENTANILLA, viaEsVentanilla: viaEsVentanilla,
+    FICHERO: FICHERO, FIRMAS: FIRMAS, CLASES_SENECA: CLASES_SENECA, CLASES_SALIDA: CLASES_SALIDA, CLASES_ENTRADA: CLASES_ENTRADA, propuestaEntrada: propuestaEntrada, claseDe: claseDe, AQUIEN: AQUIEN, vias: vias, VIA_VENTANILLA: VIA_VENTANILLA, viaEsVentanilla: viaEsVentanilla,
     cargar: cargar, tiene: tiene, de: de, pasos: pasos, resumen: resumen,
     pasosDe: pasosDe, resumenDe: resumenDe, limpiar: limpiar, poner: poner, mover: mover
   };

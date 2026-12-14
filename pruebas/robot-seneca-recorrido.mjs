@@ -67,8 +67,8 @@ await app.evaluate(async ([tipo, a, nombres]) => {
   await App.guardarTipos();
   for (const t of ['OFICIO', 'JUSTIFICANTE']) if (App.E.tiposDocumento.indexOf(t) === -1) App.E.tiposDocumento.push(t);
   await App.guardarTiposDocumento();
-  await RecorridoTipo.poner('OFICIO', { entra: false, firma: 'Dirección', registro: true, envia: true, aquien: 'Familia', via: 'Correo electrónico', claseSeneca: 'Oficios' });
-  await RecorridoTipo.poner('JUSTIFICANTE', { entra: true, registro: true, claseSeneca: 'Informes' });
+  await RecorridoTipo.poner('OFICIO', { entra: false, firma: 'Dirección', registro: true, envia: true, aquien: 'Familia', via: 'Correo electrónico', claseSenecaSalida: 'Oficios' });
+  await RecorridoTipo.poner('JUSTIFICANTE', { entra: true, registro: true, claseSenecaEntrada: 'Informes' });
   await Hitos.cambiar((d) => { delete d.porAsunto[a]; return d; });
   await Hitos.crearDesdeGuia(a, tipo);
   const PDFLib = await PdfHerramientas.cargarPdfLib();
