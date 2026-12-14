@@ -736,7 +736,7 @@ function guardarHilo(hilo, carpeta, respuestaDe, desde) {
    propia cuenta, sin mirar `para`/`cco`.
    ============================================================ */
 
-var VERSION_SCRIPT = '27-nov-2026 · fila 772';
+var VERSION_SCRIPT = '14-dic-2026 · fila 949';
 var SEGUNDOS_RECORDAR_ENVIO = 6 * 60 * 60;   /* el máximo de CacheService */
 
 /* Fila 471: la app pregunta la versión sin enviar nada. Con `?k=<clave>` correcta contesta
@@ -773,6 +773,8 @@ function doPost(e) {
       resultado = { ok: false, motivo: 'La clave no es correcta.' };
     } else if (cuerpo.accion === 'gmail') {
       resultado = ordenesGmail(cuerpo);   /* fila 480: leído / archivar / recibidos; no envía nada */
+    } else if (cuerpo.accion === 'numero') {
+      resultado = darNumero(cuerpo);   /* fila 949: el único repartidor de números; no envía nada */
     } else {
       resultado = enviarUnaVez(cuerpo);
     }
@@ -814,6 +816,39 @@ function enviarUnaVez(cuerpo) {
       marcarEnviadoPermanente(id);
     }
     return conVersion(resultado);
+  } finally {
+    candado.releaseLock();
+  }
+}
+
+/* Fila 949 (docs/949-UN-SOLO-REPARTIDOR-DE-NUMEROS.md): el único repartidor de los números de asunto
+   (A26-0137) y de documento (D26-01234). La app lo pide con doPost:
+     { accion: 'numero', clase: 'asuntos' | 'documentos', ano: '26', minimo: <entero> }
+   y contesta { ok: true, numero: <entero>, version, cuenta }. `minimo` es lo más alto que conoce el
+   ordenador que pide (su numeros.json y los números que ve en las fichas): el primer número que dé este
+   contador no repite ninguno de los ya dados. El candado del script atiende las peticiones de una en una,
+   así que dos ordenadores nunca reciben el mismo número. El contador vive en PropertiesService
+   (`numero:<clase>:<ano>`), que no caduca. Un número dado no se reutiliza nunca. */
+function darNumero(cuerpo) {
+  var clase = String(cuerpo.clase || '');
+  var ano = String(cuerpo.ano || '');
+  var minimo = Number(cuerpo.minimo);
+  if (clase !== 'asuntos' && clase !== 'documentos') return conVersion({ ok: false, motivo: 'La clase de número no es válida.' });
+  if (!/^\d{2}$/.test(ano)) return conVersion({ ok: false, motivo: 'El año del número no es válido.' });
+  if (!isFinite(minimo) || minimo < 0 || minimo > 99999 || Math.floor(minimo) !== minimo) minimo = 0;
+  var candado = LockService.getScriptLock();
+  try {
+    candado.waitLock(20000);
+  } catch (e) {
+    return conVersion({ ok: false, motivo: 'El programa de Google está ocupado. Vuelve a intentarlo.' });
+  }
+  try {
+    var propiedades = PropertiesService.getScriptProperties();
+    var clave = 'numero:' + clase + ':' + ano;
+    var guardado = parseInt(propiedades.getProperty(clave) || '0', 10) || 0;
+    var numero = Math.max(guardado + 1, minimo + 1);
+    propiedades.setProperty(clave, String(numero));
+    return conVersion({ ok: true, numero: numero, clase: clase, ano: ano });
   } finally {
     candado.releaseLock();
   }

@@ -44,7 +44,7 @@ window.CorreoEnviar = (function () {
 
   /* La versión de este mismo cambio (ha de coincidir con VERSION_SCRIPT
      de apps-script/gestor-correos.gs). */
-  var SCRIPT_ESPERADO = '27-nov-2026 · fila 772';
+  var SCRIPT_ESPERADO = '14-dic-2026 · fila 949';
   var CLAVE_VERSION_CONOCIDA = 'gestor-envio-script-version';
 
   /* El número de fila de una versión ('24-sep-2026 · fila 130' -> 130):
@@ -310,9 +310,38 @@ window.CorreoEnviar = (function () {
     }
   }
 
+  /* Fila 949: el script de mentira de la demostración reparte números (js/numeros.js los pide con
+     `accion: 'numero'`). Responde al momento (la demostración pide muchos al arrancar) y según una marca
+     de este navegador, para poder ver cada caso (localStorage `gestor-demo-numeros`):
+       'sin-respuesta'  el programa no contesta;      'sin-direccion'  este navegador no tiene la dirección.
+     Sin marca: con `gestor-demo-script-al-dia` = '1' el script está al día y reparte (el contador se
+     guarda en este navegador, así que dos pestañas reciben números distintos); si no, es uno antiguo, que
+     no conoce la orden y contesta como contestaría el de verdad. */
+  var VERSION_VIEJA_DEMO_NUMEROS = '20-sep-2026 · fila 180';
+
+  function marcaDemoNumeros() {
+    try { return window.localStorage.getItem('gestor-demo-numeros') || ''; } catch (e) { return ''; }
+  }
+
+  function numeroDeMentira(cuerpo) {
+    var marca = marcaDemoNumeros();
+    if (marca === 'sin-respuesta') return { ok: false, motivo: 'No hay conexión con Google (simulada).' };
+    var alDia = false;
+    try { alDia = window.localStorage.getItem('gestor-demo-script-al-dia') === '1'; } catch (e) { /* sin memoria: antiguo */ }
+    if (!alDia) return { ok: false, motivo: 'No hay ningún destinatario.', version: VERSION_VIEJA_DEMO_NUMEROS };
+    var clave = 'gestor-demo-numero:' + cuerpo.clase + ':' + cuerpo.ano;
+    var guardado = 0;
+    try { guardado = parseInt(window.localStorage.getItem(clave) || '0', 10) || 0; } catch (e2) { guardado = 0; }
+    var minimo = Number(cuerpo.minimo) || 0;
+    var numero = Math.max(guardado + 1, minimo + 1);
+    try { window.localStorage.setItem(clave, String(numero)); } catch (e3) { /* sin memoria: sin contador */ }
+    return { ok: true, numero: numero, clase: cuerpo.clase, ano: cuerpo.ano, version: SCRIPT_ESPERADO, cuenta: cuentaDeAdministracion(), demo: true };
+  }
+
   async function llamar(cuerpo, limiteMs) {
+    if (cuerpo && cuerpo.accion === 'numero' && enDemo()) return numeroDeMentira(cuerpo);
     /* Fila 411: el nombre que ve quien recibe el correo, siempre el del centro. */
-    if (cuerpo && !cuerpo.nombreRemitente) {
+    if (cuerpo && !cuerpo.nombreRemitente && !(cuerpo && cuerpo.accion === 'numero')) {
       if (!datosDelCentro() && window.Plantillas && window.App && App.E && App.E.gestor) {
         try { await Plantillas.cargarReciente(App.E.gestor); } catch (e) { /* se usa el de siempre */ }
       }
@@ -594,6 +623,7 @@ window.CorreoEnviar = (function () {
     mismaCuenta: mismaCuenta, lineaDeCuenta: lineaDeCuenta, estadoDeCuenta: estadoDeCuenta, repintarCuenta: repintarCuenta,
     versionConocida: leerVersionConocida,
     registrarVersionScript: registrarVersionScript,   /* fila 471: la usa js/correo-version.js */
+    numeroDeFila: numeroDeFila, marcaDemoNumeros: marcaDemoNumeros,   /* fila 949: los usa js/numeros.js */
     /* solo para las pruebas */
     _numeroDeFila: numeroDeFila,
     _registrarVersionScript: registrarVersionScript,

@@ -200,7 +200,7 @@
     /* Fila 239: un documento generado es nuevo: recibe su número de documento. */
     var numeroDoc = '';
     try { numeroDoc = (await Numeros.reservar('documentos', '')).numero; }
-    catch (eNum) { U.aviso('No he podido dar número al documento: ' + U.mensajeDeError(eNum), 'malo'); return; }
+    catch (eNum) { U.fallo('No he podido dar número al documento', eNum); return; }
     var nombreDoc = nombreDelDocumentoGenerado(plantillaDoc, U.hoyIso(), numeroDoc);
     if (nombreDoc.length > App.LARGO_MAXIMO_NOMBRE) {
       U.aviso('El nombre del documento sale demasiado largo (más de ' +

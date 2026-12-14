@@ -170,7 +170,7 @@ var ProblemasTextos = (function () {
   function script() {
     return {
       titulo: 'El envío de correo está anticuado',
-      que: 'Los correos se siguen enviando, pero sin las últimas mejoras.',
+      que: 'Los correos se siguen enviando, pero sin las últimas mejoras. El programa de Google está sin poner al día: los números se siguen dando como antes y pueden repetirse si trabajáis los dos a la vez.',
       porque: 'El script de Gmail que está puesto en Google es más antiguo que la aplicación.',
       quien: QUIEN,
       pasos: [

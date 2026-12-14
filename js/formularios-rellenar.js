@@ -226,7 +226,7 @@ var FormulariosRellenar = (function () {
     /* Fila 239: un impreso preparado es un documento nuevo, con su número. */
     var numeroDoc = '';
     try { numeroDoc = (await Numeros.reservar('documentos', '')).numero; }
-    catch (eNum) { U.aviso('No he podido dar número al documento: ' + U.mensajeDeError(eNum), 'malo'); return; }
+    catch (eNum) { U.fallo('No he podido dar número al documento', eNum); return; }
     var nombreDoc = Nombres.montarDocumento({ fecha: U.hoyIso(), tipo: 'IMPRESO', curso: f.n, extension: 'pdf', numeroDoc: numeroDoc });
     if (nombreDoc.length > App.LARGO_MAXIMO_NOMBRE) {
       U.aviso('El nombre del impreso sale demasiado largo (más de ' + App.LARGO_MAXIMO_NOMBRE + ' letras).', 'malo');

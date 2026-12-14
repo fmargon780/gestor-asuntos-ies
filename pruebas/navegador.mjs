@@ -99,6 +99,34 @@ const preparacion = `
     return h;
   };
 })();
+/* Fila 949: el programa de Google de mentira, el único repartidor de números (accion: 'numero', apps-script/gestor-correos.gs).
+   Las pruebas parten con una dirección de programa puesta en este navegador (la que se cambia con localStorage
+   "gestor-envio-correo") y con un "fetch" que contesta solo las peticiones de números: el resto de llamadas siguen su
+   camino (page.route de cada prueba). "window.__programaNumeros.modo": 'normal' (reparte), 'sin-respuesta' (falla la red) o
+   'antiguo' (contesta como un script anterior a la fila 949); ".llamadas" guarda lo que se le ha pedido. */
+(function () {
+  const estado = window.__programaNumeros = { modo: 'normal', llamadas: [], contadores: {} };
+  try { if (!window.localStorage.getItem('gestor-envio-correo') && !window.__SIN_PROGRAMA_DE_NUMEROS) window.localStorage.setItem('gestor-envio-correo', 'https://script.google.com/macros/s/PRUEBAS/exec?k=pruebas'); } catch (e) { /* sin almacenamiento */ }
+  const original = window.fetch;
+  window.fetch = function (url, opciones) {
+    let cuerpo = null;
+    try { cuerpo = opciones && typeof opciones.body === 'string' ? JSON.parse(opciones.body) : null; } catch (e) { cuerpo = null; }
+    const CE = window.CorreoEnviar || {};
+    const responder = (datos) => new Response(JSON.stringify(datos), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    /* La pregunta de la versión (doGet, fila 471) a ESTA dirección de mentira: la contesta el programa de mentira, sin salir a internet. */
+    if (!cuerpo && String(url).indexOf('script.google.com/macros/s/PRUEBAS/') !== -1 && !(opciones && opciones.body)) {
+      return Promise.resolve(responder({ ok: true, soloVersion: true, version: estado.modo === 'antiguo' ? '27-nov-2026 · fila 772' : CE.SCRIPT_ESPERADO, cuenta: CE.cuentaDeAdministracion ? CE.cuentaDeAdministracion() : '' }));
+    }
+    if (!cuerpo || cuerpo.accion !== 'numero') return original.apply(this, arguments);
+    estado.llamadas.push(cuerpo);
+    if (estado.modo === 'sin-respuesta') return Promise.reject(new TypeError('Failed to fetch'));
+    if (estado.modo === 'antiguo') return Promise.resolve(responder({ ok: false, motivo: 'No hay ningún destinatario.', version: '27-nov-2026 · fila 772' }));
+    const clave = cuerpo.clase + ':' + cuerpo.ano;
+    const numero = Math.max((estado.contadores[clave] || 0) + 1, (Number(cuerpo.minimo) || 0) + 1);
+    estado.contadores[clave] = numero;
+    return Promise.resolve(responder({ ok: true, numero: numero, clase: cuerpo.clase, ano: cuerpo.ano, version: CE.SCRIPT_ESPERADO, cuenta: CE.cuentaDeAdministracion ? CE.cuentaDeAdministracion() : '' }));
+  };
+})();
 /* Fila 353: las pruebas parten con el tablón desplegado (de fábrica sale plegado). Fila 368: el cuadro de avisos
    se queda plegado, porque abierto flota y tapa parte de la cabecera y de la lista; pruebas/inicio-compacto.mjs pone window.__PLEGADOS_DE_FABRICA para ver lo de fábrica. */
 if (!window.__PLEGADOS_DE_FABRICA) {
