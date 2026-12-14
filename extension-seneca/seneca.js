@@ -8,6 +8,7 @@
      adjuntar  → clip › #RUTA_FICHERO › «Adjuntar»; vale cuando la tabla de adjuntos enseña el fichero;
      volver    → deja Séneca en la lista del libro;
      sellado   → en esa lista, la fila del número recién guardado › «Ver documentación» y se hace con los bytes del PDF con el sello.
+     ir        → (fila 965) recorre la ruta de menús que manda la app, un nombre tras otro, y deja Séneca en esa pantalla: no rellena ni pulsa nada más.
    Si algo no se encuentra, lo dice en la app con el paso en que se ha parado: nunca se queda callado. */
 (function () {
   'use strict';
@@ -206,7 +207,17 @@
     if (Date.now() - t.pidiendo > ESPERA_SELLADO) await fallo(t, 'El PDF está adjunto, pero Séneca no me ha dado el documento con el sello tras pulsar «Ver documentación».' + por);
   }
 
-  var FASES = { abrir: abrir, rellenar: rellenar, guardar: esperarGuardado, adjuntar: adjuntar, volver: volver, sellado: sellado };
+  /* Fila 965: llevar Séneca a una pantalla. `t.paso` es el nombre de la ruta que toca pulsar; cada pulsación puede recargar la página y el trabajo sigue. */
+  async function ir(t) {
+    var ruta = t.ruta || [], paso = t.paso || 0;
+    if (!t.alFrente) { t.alFrente = true; await RS.guardar(t); try { chrome.runtime.sendMessage({ tipo: 'alFrente' }); } catch (e) { /* sin pasar la pestaña al frente */ } }
+    if (paso >= ruta.length) { await pasar(t, 'hecho'); await RS.decir(t, 'llegado', '', { ruta: ruta }); return; }
+    var el = RS.porTexto(ruta[paso]);
+    if (el) { if (clic('ir-' + paso, el, 1500)) { t.paso = paso + 1; t.faseEn = Date.now(); await RS.guardar(t); } return; }
+    if (Date.now() - t.faseEn > ESPERA_MENU) await fallo(t, 'Me he parado en el paso ' + (paso + 1) + ' de ' + ruta.length + ' de la ruta: no encuentro «' + ruta[paso] + '» en Séneca. He dejado Séneca donde está; sigue tú a mano o corrige la ruta en la guía.');
+  }
+
+  var FASES = { abrir: abrir, rellenar: rellenar, guardar: esperarGuardado, adjuntar: adjuntar, volver: volver, sellado: sellado, ir: ir };
 
   async function paso() {
     var r = await leerTodo(), t = r[RS.TRABAJO];

@@ -1,9 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Robot de Séneca (Gestor de asuntos)",
-  "version": "2.1.0",
-  "description": "Abre el asiento del registro de Séneca, lo rellena con los datos del asunto, espera a que la persona lo guarde, adjunta el PDF y devuelve el sellado al Gestor de asuntos. Nunca pulsa «Aceptar»: guardar lo hace la persona.",
+  "version": "2.2.0",
+  "description": "Abre el asiento del registro de Séneca, lo rellena con los datos del asunto, espera a que la persona lo guarde, adjunta el PDF y devuelve el sellado al Gestor de asuntos; y lleva Séneca a la pantalla que se le diga, recorriendo su menú. Nunca pulsa «Aceptar»: guardar lo hace la persona.",
   "permissions": ["storage"],
+  "background": { "service_worker": "fondo.js" },
   "content_scripts": [
     {
       "matches": ["https://gestor-asuntos-ies.github.io/*", "http://localhost/*", "http://localhost:*/*"],

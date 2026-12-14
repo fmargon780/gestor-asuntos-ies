@@ -194,12 +194,31 @@
     await o.crearAsunto(matricula, 'ALUMNADO', Nombres.terceroAlumno({ nombre: 'Gallardo Reyes, Vera', id: '2100008' }), o.hace(1), { abiertoEl: o.hace(1) + 'T10:00:00.000Z' });
   }
 
+
+  /* Fila 965: «Dónde se hace»: un tipo con una tarea que lleva a una pantalla de Séneca (y además tiene su acción «Grabado»), otra con una página de internet,
+     otra con una ruta cuyo segundo nombre no está en el menú y otra sin «Dónde se hace». «Herrera Lozano, Diego» es quien no hace anulaciones a menudo. */
+  var TIPO_DONDE = 'DONDE SE HACE LISTA';
+  async function construirDonde(o) {
+    var guion = [
+      { id: 'dh-d1', texto: 'Anular la matrícula en Séneca y quitarle la unidad', ayuda: { tipo: 'grabar' }, abrir: { tipo: 'seneca', ruta: ['Comunicaciones', 'Registro electrónico', 'Libro de salida'] } },
+      { id: 'dh-d2', texto: 'Consultar la instrucción en la web de la Junta', abrir: { tipo: 'web', url: 'https://example.org/instruccion' } },
+      { id: 'dh-d3', texto: 'Ir a una pantalla que Séneca ha cambiado', abrir: { tipo: 'seneca', ruta: ['Comunicaciones', 'Menú que ya no existe'] } },
+      { id: 'dh-d4', texto: 'Una tarea sin «Dónde se hace»' }
+    ];
+    var tipo = await o.crearTipoConGuia(TIPO_DONDE, 'ALUMNADO', [{ id: 'dh-d0', titulo: 'Tareas', cuerpo: '', opciones: [], listaDeTareas: true, guion: guion }], null);
+    tipo.sinHitos = true;
+    await App.guardarTipos();
+    var asunto = await o.crearAsunto(tipo, 'ALUMNADO', Nombres.terceroAlumno({ nombre: 'Herrera Lozano, Diego', id: '2100009' }), o.hace(1), { abiertoEl: o.hace(1) + 'T09:00:00.000Z' });
+    if (asunto) { await Hitos.cambiar(function (d) { delete d.porAsunto[asunto]; return d; }); await Hitos.crearDesdeGuia(asunto, TIPO_DONDE); }
+  }
+
   async function construirTodo(o) {
     await construir(o);
     try { await construirSinDocumento(o); } catch (e) { /* la demostración sale igual, sin el tipo de las acciones sin documento */ }
     try { await construirDatos(o); } catch (e) { /* la demostración sale igual, sin el tipo de los datos del asunto */ }
     try { await construirCasos(o); } catch (e) { /* la demostración sale igual, sin el tipo de los dos casos */ }   /* fila 925 */
     try { await construirAvisos(o); } catch (e) { /* la demostración sale igual, sin el tipo de los avisos por correo */ }   /* fila 963 */
+    try { await construirDonde(o); } catch (e) { /* la demostración sale igual, sin el tipo de «Dónde se hace» */ }   /* fila 965 */
     try { await construirSiguiente(o); } catch (e) { /* la demostración sale igual, sin los tipos de abrir el asunto siguiente */ }   /* fila 964 */
   }
 

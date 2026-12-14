@@ -124,6 +124,12 @@ var RobotSeneca = (function () {
     var p = pendientes[m.id];
     if (!p && m.sellado) { U.aviso('Ha llegado un sellado de Séneca, pero no sé de qué papel es. Guárdalo a mano encima del documento.', 'ambar'); return; }
     if (!p && m.fase !== 'fallo') return;   /* los avisos de un trabajo que esta página no lanzó (recargada) solo valen si algo ha ido mal */
+    if (p && p.ir) {   /* fila 965: llevar Séneca a una pantalla */
+      delete pendientes[m.id];
+      if (m.fase === 'fallo') U.aviso(m.mensaje, 'ambar');
+      if (p.alTerminar) p.alTerminar(m);
+      return;
+    }
     if (m.fase === 'cancelado') { delete pendientes[m.id]; return; }   /* la persona salió del asiento sin guardar: sin aviso de fallo */
     if (m.fase === 'rellenado') {
       var faltan = m.faltan || [];
@@ -180,6 +186,22 @@ var RobotSeneca = (function () {
     }
   }
 
-  return { contraparteDe: contraparteDe, modoDe: modoDe, casillasDe: casillasDe, sentidoDe: sentidoDe, hayExtension: hayExtension, consultar: consultar, antesDeRegistrar: antesDeRegistrar, registrar: registrar };
+  /* Fila 965: lleva la pestaña de Séneca a una pantalla, pulsando los menús de `ruta` uno tras otro (no rellena ni pulsa nada más).
+     Devuelve { estado }: 'sinRobot' (no hay extensión), 'antiguo' (su robot no sabe ir), 'sinSeneca' (Séneca cerrado o sin sesión), 'ocupado' (está registrando
+     un documento) o 'mandado'; en este último caso `alTerminar(m)` se llama con la contestación del robot (`m.fase`: 'llegado' o 'fallo' con `m.mensaje`). */
+  async function ir(ruta, alTerminar) {
+    if (!(await hayExtension())) return { estado: 'sinRobot' };
+    var e = await consultar();
+    if (!e) return { estado: 'sinRobot' };
+    if (!e.ir) return { estado: 'antiguo' };
+    if (!e.seneca) return { estado: 'sinSeneca' };
+    if (e.trabajo) return { estado: 'ocupado' };
+    var id = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    pendientes[id] = { ir: true, alTerminar: alTerminar };
+    enviar({ tipo: 'ir', id: id, ruta: ruta });
+    return { estado: 'mandado', id: id };
+  }
+
+  return { ir: ir, contraparteDe: contraparteDe, modoDe: modoDe, casillasDe: casillasDe, sentidoDe: sentidoDe, hayExtension: hayExtension, consultar: consultar, antesDeRegistrar: antesDeRegistrar, registrar: registrar };
 })();
 window.RobotSeneca = RobotSeneca;

@@ -445,3 +445,5 @@ Después de los pasos de `docs/TE-TOCA.md` (fila 411):
 ## Fila 964 (14-dic-2026) — Abrir otro asunto
 - Un asunto de grupo con una guía de lista de tareas que lleve «Abrir otro asunto»: no ofrece el botón y dice «Para un grupo, en una próxima versión» (la demostración no tiene un grupo con lista de tareas; la prueba lo comprueba solo con una ficha simulada).
 - Con el Google real: que el número del asunto nuevo llega y la unión se guarda por él.
+
+- (fila 965, 14-dic-2026) «Abrir en Séneca» con el robot de verdad (extensión 2.2.0 recargada, docs/905) en el Séneca real: poner la ruta real de una pantalla (nombres tal como salen en el menú) y ver que Séneca pasa al frente y se queda en esa pantalla sin pulsar nada más. Mirar también dos menús con el mismo nombre (el robot coge el primero que ve) y el caso del robot antiguo (versión 2.1.0 o menos: sale «El robot de este ordenador es antiguo. Sigue la ruta a mano…»), que no se pudo simular.

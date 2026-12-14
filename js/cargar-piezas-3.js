@@ -405,6 +405,7 @@
     'js/acciones-datos.js',   // fila 944: Rellenar datos del asunto y Comprobar, en el asunto
     'js/acciones-sin-documento.js',   // fila 942: Grabado, Entregado, Recogido, Publicado, Pagado y Archivado desde la tarea de la guía (usa TareaHecha, que se carga después)
     'js/avisar-por-correo.js',   // fila 963: Avisar por correo desde la tarea de la guía (usa Plantillas, CorreoNucleo, EsperaDespues y TareaHecha)
+    'js/abrir-pagina-tarea.js',   // fila 965: «Dónde se hace»: llevar a la pantalla de Séneca o a la página de internet de la tarea (usa RobotSeneca y AsuntoGuiaEncendida)
     'js/abrir-asunto-siguiente.js',   // fila 964: Abrir otro asunto, unido al primero (usa App.nuevoAsuntoCon, Gestor.alCrearAsunto, Base y Hitos)
     'js/asunto-guia-cuando.js',   // fila 924: «Cuándo se hace» de cada tarea desde el asunto, con buscador de datos (usa AsuntoGuiaEncendida, SoloSi y ListaNuevoListas)
     'js/guia-sin-hitos-mapa.js',   // fila 737: el recorrido del papel bajo el papel de la tarea (fila 925: ya no lleva «Ver la guía para»)

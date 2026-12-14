@@ -274,6 +274,9 @@ var GuiasGuion = (function () {
       /* Fila 923: la ayuda de la tarea (js/ayudas-tarea.js): solo los campos que conoce, como texto. */
       var ayuda = window.AyudasTarea ? limpiarAyuda(g && g.ayuda) : null;
       if (ayuda) base.ayuda = ayuda;
+      /* Fila 965: «Dónde se hace» de la tarea (js/abrir-pagina-tarea.js): una pantalla de Séneca o una página de internet; fuera de `ayuda`. */
+      var abrir = window.AbrirPagina ? AbrirPagina.limpiar(g && g.abrir) : null;
+      if (abrir) base.abrir = abrir;
       /* Fila 703: el papel de la tarea (un tipo de documento), solo en la lista de tareas de un tipo «sin hitos». */
       var papel = String((g && g.papel) || '').trim();
       if (papel) base.papel = papel;
