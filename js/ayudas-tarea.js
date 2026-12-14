@@ -37,6 +37,7 @@ var AyudasTarea = (function () {
   var NINGUNO = 'ninguno';   /* fila 944: «Comprobar» sin ningún dato que enseñar */
   /* Lo que se enseña de una respuesta (el sitio, con su nombre; lo demás, tal cual). */
   function textoDeRespuesta(campo, v) {
+    if (campo === 'plantillaCorreo' && v && v !== CADA) return window.AvisarPorCorreo ? (AvisarPorCorreo.nombreDe(v) || 'plantilla que ya no está') : '';   /* fila 963 */
     if (campo === 'concepto' && v && v !== CADA) { var c = window.Precios ? Precios.concepto(Precios.datos(), v) : null; return c ? c.nombre : ''; }   /* fila 943 */
     if (Array.isArray(v)) return v.map(function (x) { return x === NINGUNO ? 'Ninguno' : x; }).join(', ');   /* fila 944: varios datos */
     return campo === 'donde' && v && typeof v === 'object' ? textoDeSitio(v) : String(v == null ? '' : v);
@@ -115,6 +116,12 @@ var AyudasTarea = (function () {
       opciones: function () { return sitiosElegibles().map(function (o) { return { valor: o.texto, linea: 'La ventana propone este sitio y se puede cambiar.' }; }); },
       lineaCada: 'La ventana sale sin sitio y se elige al archivar.'
     },
+    /* Fila 963: Avisar por correo (qué plantilla de correo, sin documento adjunto; el id de la plantilla). Se busca escribiendo, con la línea de a quién va. */
+    plantillaCorreo: {
+      campo: 'plantillaCorreo', cada: true, falta: 'la plantilla de correo', titulo: '¿Con qué plantilla de correo?',
+      opciones: function () { return []; },
+      lineaCada: 'Al pulsar «Avisar», la ventana de correo sale con las plantillas del tipo para elegir una.'
+    },
     espera: {
       campo: 'espera', falta: 'si se espera respuesta', titulo: '¿Después se espera respuesta?',
       opciones: function () { return [{ valor: 'No', linea: 'La tarea queda hecha y el asunto sigue.' }, { valor: 'Sí', linea: 'La tarea queda «Esperando a…» con un día para reclamar.' }]; }
@@ -133,6 +140,7 @@ var AyudasTarea = (function () {
     { id: 'enviar', bloque: 'doc', nombre: 'Enviar', linea: 'Prepara el envío del documento y lo apunta en el Registro del asunto.', preguntas: ['doc', 'aquien', 'via', 'espera'], boton: 'Enviar', paso: 'enviado' },
     { id: 'copiar', bloque: 'doc', nombre: 'Copiar a otra carpeta', linea: 'Copia el documento registrado a una carpeta de fuera del asunto.', preguntas: ['doc'], boton: 'Copiar', paso: '' },
     { id: 'llamar', bloque: 'sin', nombre: 'Llamar', linea: 'Abre «Apuntar llamada» y se marca al apuntarla.', preguntas: ['aquien', 'espera'], boton: 'Apuntar la llamada', paso: '' },
+    { id: 'avisar', bloque: 'sin', nombre: 'Avisar por correo', linea: 'Abre el correo con la plantilla y se marca sola al salir.', preguntas: ['plantillaCorreo', 'espera'], boton: 'Avisar', paso: '' },   /* fila 963 */
     { id: 'grabar', bloque: 'sin', ventana: 'seneca', nombre: 'Grabar o cambiar datos', linea: 'Para lo que se hace en Séneca o en otro programa. Se marca al pulsar «Grabado».', preguntas: [], boton: 'Grabado', paso: '' },
     { id: 'rellenar', bloque: 'sin', datos: 'rellenar', nombre: 'Rellenar datos del asunto', linea: 'Pide los datos que se elijan dentro de la tarea y se marca cuando están todos puestos.', preguntas: ['datos'], boton: '', paso: '' },
     { id: 'comprobar', bloque: 'sin', datos: 'comprobar', nombre: 'Comprobar', linea: 'Enseña los datos que se eligen para compararlos con el papel, con «Está bien» y «Falta algo».', preguntas: ['ver'], boton: '', paso: '' },
@@ -199,7 +207,7 @@ var AyudasTarea = (function () {
     var d = ay && de(ay.tipo);
     if (!d) return '';
     var p = [d.nombre];
-    ['doc', 'plantilla', 'quien', 'sentido', 'aquien', 'via', 'aquienEntrega', 'donde', 'concepto', 'datos', 'ver'].forEach(function (q) {
+    ['doc', 'plantilla', 'quien', 'sentido', 'aquien', 'via', 'aquienEntrega', 'donde', 'concepto', 'plantillaCorreo', 'datos', 'ver'].forEach(function (q) {
       if (d.preguntas.indexOf(q) !== -1 && lleno(ay[q])) p.push(ay[q] === CADA ? 'se elige en cada asunto' : textoDeRespuesta(q, ay[q]));
     });
     if (ay.espera === 'Sí') p.push('después se espera');
@@ -219,7 +227,7 @@ var AyudasTarea = (function () {
     var ay = g && g.ayuda;
     if (!ay) return null;
     var e = g.ayudaElegida || {}, r = Object.assign({}, ay);
-    ['plantilla', 'quien', 'aquien', 'via'].forEach(function (q) { if (r[q] === CADA && e[q]) r[q] = e[q]; });
+    ['plantilla', 'quien', 'aquien', 'via', 'plantillaCorreo'].forEach(function (q) { if (r[q] === CADA && e[q]) r[q] = e[q]; });
     return r;
   }
 

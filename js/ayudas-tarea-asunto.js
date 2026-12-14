@@ -30,6 +30,7 @@ var AyudasTareaAsunto = (function () {
   function faltaDe(g, a) {
     var ay = g.ayuda, f = AyudasTarea.falta(ay);
     if (f) return f;
+    if (ay.tipo === 'avisar' && window.AvisarPorCorreo) return AvisarPorCorreo.faltaDe(a, ay);   /* fila 963: la plantilla borrada o que ahora adjunta un documento */
     if (ay.tipo === 'generar' && window.AyudasTareaEditor) {
       var lista = AyudasTareaEditor.plantillasLeidas(a, ay.doc);
       if (lista && !lista.length) return 'una plantilla de ' + ay.doc;
@@ -43,7 +44,7 @@ var AyudasTareaAsunto = (function () {
     if (g.hecho || g.noaplica || g.espera) return null;
     var ay = AyudasTarea.efectiva(g), d = AyudasTarea.de(ay.tipo);
     if (AyudasTarea.datosDe(ay)) return null;   /* fila 944: Rellenar y Comprobar llevan sus controles bajo la frase (js/acciones-datos.js) */
-    if (ay.tipo === 'llamar' || AyudasTarea.ventanaDe(ay)) return { k: ay.tipo, texto: d.boton };   /* fila 942: Grabado, Entregado, Recogido, Publicado, Pagado, Archivado */
+    if (ay.tipo === 'llamar' || ay.tipo === 'avisar' || AyudasTarea.ventanaDe(ay)) return { k: ay.tipo, texto: d.boton };   /* fila 963: Avisar */   /* fila 942: Grabado, Entregado, Recogido, Publicado, Pagado, Archivado */
     var doc = AyudasTarea.documentoDe(a, g);
     if (ay.tipo === 'copiar') return doc.numero || doc.varios.length ? { k: 'copiar', texto: d.boton } : { espera: ay.doc };
     var est = TareaPapel.estado(a, g);
@@ -107,6 +108,7 @@ var AyudasTareaAsunto = (function () {
     var h = '';
     if (g.ayuda) h += preguntaHTML(g, a);
     if (window.AccionesSinDocumento) h += AccionesSinDocumento.lineaHTML(g);   /* fila 942: lo apuntado, en verde */
+    if (window.AvisarPorCorreo) h += AvisarPorCorreo.lineaHTML(g);   /* fila 963: «Avisado · fecha · quién» */
     if (window.AccionesDatos && g.ayuda) h += AccionesDatos.cajaHTML(g, a);   /* fila 944: Rellenar datos del asunto y Comprobar */
     var guiaT = editable ? AyudasTareaEditor.tareaDeGuia(a, gf.id) : null;
     var ay = guiaT ? guiaT.ayuda : g.ayuda;   /* encendida, manda la guía (la copia de una tarea hecha no se pone al día) */
@@ -178,6 +180,7 @@ var AyudasTareaAsunto = (function () {
     if (soloLectura()) return;
     if (siguientePregunta(g, a)) { preguntas[g.id] = { campo: '' }; seguir[g.id] = true; repintar(); return; }
     if (ay.tipo === 'llamar') { if (window.Llamadas) Llamadas.abrirDeTarea(a, h, g); return; }
+    if (ay.tipo === 'avisar') { if (window.AvisarPorCorreo) AvisarPorCorreo.abrir(a, h, g); return; }   /* fila 963 */
     if (AyudasTarea.ventanaDe(ay)) { AccionesSinDocumento.abrir(a, h, g, boton, guardar); return; }   /* fila 942 */
     await fijarDoc(a, h, gp);
     var doc = gp.papelDoc && gp.papelDoc.numero;

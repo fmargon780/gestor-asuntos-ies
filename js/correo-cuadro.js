@@ -88,6 +88,7 @@ var CorreoCuadro = (function () {
       /* Fila 772: con formato (negrita, listas, tablas), solo si lo lleva; sin él, el correo sale como siempre. */
       cuerpoHtml: $('correo-cuerpo-texto') && $('correo-cuerpo-texto').esRico && CorreoFormato.tieneFormato($('correo-cuerpo-texto').html) ? $('correo-cuerpo-texto').html : '',
       adjuntos: marcadas,
+      plantilla: I.S.plantillaElegida || '',   /* fila 963: con qué plantilla sale (la que haya en el desplegable al enviar) */
       falta: falta
     });
   }
@@ -196,6 +197,8 @@ var CorreoCuadro = (function () {
       if (interno && interno.avisoActividad && window.ActividadesInforme) { var av = interno.avisoActividad; interno.avisoActividad = null; await ActividadesInforme.alEnviar(a, av); }   /* fila 309 */
       /* Fila 236 (docs/CORREO-ENVIADO-EN-PDF.md): el correo enviado, como PDF en el asunto. */
       if (window.CorreoEnviadoPdf) await CorreoEnviadoPdf.alEnviar(a, datos, respuesta);
+      /* Fila 963: todo correo guarda con qué plantilla salió y marca la tarea «Avisar por correo» que toque. */
+      if (window.AvisarPorCorreo) { var pedido = interno && interno.avisoTarea; if (interno) interno.avisoTarea = null; try { await AvisarPorCorreo.alEnviar(a, { plantilla: datos.plantilla, hilo: respuesta.hilo }, pedido); } catch (e) { /* accesorio: el correo ya ha salido */ } }
 
       var resumen = $('correo-resumen');
       if (resumen) {

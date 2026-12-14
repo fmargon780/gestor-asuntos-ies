@@ -1,5 +1,6 @@
 # La bandeja de Gmail, sus adjuntos, las plantillas de correo y el cuadro de Séneca
 
+
 Documento hijo de `docs/CONTEXTO.md` (fila 65, `docs/DOCUMENTOS-QUE-QUEPAN.md`, 19-sep-2026). Actualízalo al tocar la bandeja de correos, sus plantillas, o el mensaje/ayudante de Séneca. El índice general, las reglas de código comunes y la tabla de ficheros del repositorio están en el propio `docs/CONTEXTO.md`.
 
 ---
@@ -783,3 +784,6 @@ Sustituye a `docs/ASUNTO-SIN-ELECCION.md` (fila 55): el asunto de correos y mens
 - **Quién envía o recibe, modo y extracto (fila 955; `js/robot-seneca-tercero.js`)**: `contraparteDe(categoria, datos)` (alumnado, tutor legal, personal docente o no, empresa/autónomo, organismo, otro centro docente con su código; grupo o sin tercero, vacío), `modoDeRecepcion(deCorreo)` («Correo electrónico» si `DocumentosDatos` lleva `deCorreo`, que se apunta al guardar un adjunto de la bandeja; si no, «Entrega en mano») y `extractoDe` (370). El robot pulsa la lupa tras el número o el código de centro (`lupa`, `siNo`) y, si no trae a nadie, escribe el nombre en `T_DESCRIPCION` y avisa (`noEncuentra`). Pruebas: `robot-seneca-tercero`. **La clase por libro (fila 954)**: `RecorridoTipo.claseDe(tipo, 'E'|'S')`, claves `claseSenecaEntrada`/`claseSenecaSalida`.
 - **No visto en el Séneca real** (lo apunta `docs/COMPROBAR-A-MANO.md`): la pantalla tras «Adjuntar», dónde sale el «Nº de registro» y cómo abre el visor «Ver documentación».
 
+## Todo correo guarda con qué plantilla salió (fila 963)
+
+- Al salir un correo, `js/correo-cuadro.js` llama a `AvisarPorCorreo.alEnviar(a, { plantilla, hilo }, interno.avisoTarea)` (`js/avisar-por-correo.js`): `plantilla` es la elegida en el desplegable al pulsar «Enviar»; se apunta en `ficha.plantillasEnviadas` y marca la tarea «Avisar por correo» que toque. `js/correo.js` guarda `I.avisoTarea` (el botón «Avisar» de una tarea de la guía) y el cuadro lo borra al enviar.
