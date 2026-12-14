@@ -30,7 +30,8 @@ var RepartirFiltro = (function () {
   async function crear(fuente, relacionados, opciones) {
     opciones = opciones || {};
     var lista = (fuente && fuente.lista) || [];
-    if (!lista.length) return null;
+    var antiguos = opciones.antiguos || [];   /* fila 950: solo Etiquetas los pasa; el reparto no */
+    if (!lista.length && !antiguos.length) return null;
     var datos = null;
     try { datos = window.AlumnadoBD ? await AlumnadoBD.leer() : null; } catch (e) { datos = null; }
     var unidades = Datos.unidadesDistintas(lista);
@@ -41,11 +42,14 @@ var RepartirFiltro = (function () {
     /* Los relacionados que no están en el alumnado también se pueden leer. */
     (relacionados || []).forEach(function (p) { if (!vistos[p.tercero]) { vistos[p.tercero] = true; todos.push(p); } });
     var f = {
-      lista: lista, datos: datos, unidades: unidades, niveles: ne.niveles, ensenanzas: ne.ensenanzas, candidatos: todos,
+      lista: lista, listaAntiguos: antiguos, cursos: [], datos: datos, unidades: unidades, niveles: ne.niveles, ensenanzas: ne.ensenanzas, candidatos: todos,
       conds: [], antiguos: false, abierto: !!opciones.abierto, usado: false, cache: null, cacheMarcadas: null, memo: {},
       desmarcadas: {}, sinLista: !!opciones.sinLista,
       alSenalar: opciones.alSenalar || null   /* fila 345: con función, sale «Señalar los N» */
     };
+    f.universo = function () { return f.antiguos && antiguos.length ? lista.concat(antiguos) : lista; };
+    f.reponer = function () { reponer(f); };
+    reponer(f);
     f.activo = function () { return f.conds.length > 0; };
     f.todas = function () { if (!f.cache) f.cache = calcular(f); return f.cache; };
     f.clave = function (p) { return App.textoTercero(p); };
@@ -64,10 +68,23 @@ var RepartirFiltro = (function () {
     return f;
   }
 
+  /* Fila 950: las unidades, niveles, enseñanzas y cursos que se ofrecen, según se incluyan o no los antiguos (en un
+     antiguo, la unidad es la de su última matrícula). Sin `antiguos` en las opciones, es lo de siempre. */
+  function reponer(f) {
+    var u = f.universo();
+    f.unidades = Datos.unidadesDistintas(u);
+    var ne = Relacionados.nivelesYEnsenanzas(f.unidades);
+    f.niveles = ne.niveles; f.ensenanzas = ne.ensenanzas;
+    var cursos = {};
+    f.listaAntiguos.forEach(function (p) { if (p.cursoUltimo) cursos[p.cursoUltimo] = true; });
+    f.cursos = Object.keys(cursos).sort().reverse();
+  }
+
   /* Las personas del RegAlum que cumplen todos los criterios. */
   function calcular(f) {
-    var lista = f.lista;
+    var lista = f.universo();
     f.conds.forEach(function (c) {
+      if (c.tipo === 'curso') lista = lista.filter(function (p) { return p.antiguo && p.cursoUltimo === c.valor; });
       if (c.tipo === 'unidad') lista = Relacionados.filtrarPorUnidad(lista, c.valor);
       else if (c.tipo === 'nivel') lista = Relacionados.filtrarPorNivel(lista, c.valor);
       else if (c.tipo === 'ensenanza') lista = Relacionados.filtrarPorEnsenanza(lista, c.valor);
@@ -102,6 +119,7 @@ var RepartirFiltro = (function () {
     if (c.tipo === 'unidad') return 'Unidad = ' + c.valor;
     if (c.tipo === 'nivel') return 'Nivel = ' + c.valor;
     if (c.tipo === 'ensenanza') return 'Enseñanza = ' + c.valor;
+    if (c.tipo === 'curso') return 'Curso de su última matrícula = ' + c.valor;
     var campos = f.datos ? AlumnadoBD.porClave(f.datos) : {};
     return AlumnadoBDVer.etiqueta(campos[c.clave] || { clave: c.clave }) + ' = ' + c.valor;
   }
@@ -120,7 +138,8 @@ var RepartirFiltro = (function () {
         ? '<div class="atajo-fila"><span>Toda una unidad</span>' + CajaConSugerencias.html('rf-unidad', { placeholder: 'Escribe la unidad…' }) + '</div>' +
           '<div class="atajo-fila"><span>Todo un nivel</span>' + CajaConSugerencias.html('rf-nivel', { placeholder: 'Escribe el nivel…' }) + '</div>' +
           '<div class="atajo-fila"><span>Toda una enseñanza</span>' + CajaConSugerencias.html('rf-ensenanza', { placeholder: 'Escribe la enseñanza…' }) + '</div>' : '') +
-      (sueltos.length ? '<div class="atajo-fila"><label><input type="checkbox" id="rf-antiguos"' + (f.antiguos ? ' checked' : '') + '> Incluir antiguos</label></div>' : '') +
+      (f.antiguos && f.cursos.length ? '<div class="atajo-fila"><span>Curso de su última matrícula</span>' + CajaConSugerencias.html('rf-curso', { placeholder: 'Escribe el curso…' }) + '</div>' : '') +
+      (sueltos.length || f.listaAntiguos.length ? '<div class="atajo-fila"><label><input type="checkbox" id="rf-antiguos"' + (f.antiguos ? ' checked' : '') + '> Incluir antiguos</label></div>' : '') +
       '<div class="bd-grupo-conds repartir-pastillas">' + f.conds.map(function (c, i) {
         return '<span class="bd-grupo-cond">' + esc(textoCond(f, c)) +
           ' <button type="button" class="boton-mini" data-quitar="' + i + '" aria-label="Quitar">✕</button></span>';
@@ -168,7 +187,8 @@ var RepartirFiltro = (function () {
     }
     [['rf-unidad', 'unidad', function () { return f.unidades.map(function (u) { return { valor: u.unidad, texto: u.unidad + ' (' + u.cuantos + ')' }; }); }],
      ['rf-nivel', 'nivel', function () { return f.niveles.map(function (v) { return { valor: v, texto: v }; }); }],
-     ['rf-ensenanza', 'ensenanza', function () { return f.ensenanzas.map(function (v) { return { valor: v, texto: v }; }); }]].forEach(function (par) {
+     ['rf-ensenanza', 'ensenanza', function () { return f.ensenanzas.map(function (v) { return { valor: v, texto: v }; }); }],
+     ['rf-curso', 'curso', function () { return f.cursos.map(function (v) { return { valor: v, texto: v }; }); }]].forEach(function (par) {
       if (!q(par[0])) return;
       CajaConSugerencias.enganchar(det, par[0], {
         fuente: CajaConSugerencias.deLista(par[2]()),
@@ -182,7 +202,12 @@ var RepartirFiltro = (function () {
     if (senalar) senalar.onclick = function () { if (f.alSenalar && f.activo()) f.alSenalar(f.personas().slice()); };
     FiltroExportar.enganchar(det, function () { return FiltroExportar.listaDeAlumnado(f); });
     var antiguos = q('rf-antiguos');
-    if (antiguos) antiguos.onchange = function () { f.antiguos = antiguos.checked; cambiar(f, alCambiar); };
+    if (antiguos) antiguos.onchange = function () {
+      f.antiguos = antiguos.checked;
+      if (!f.antiguos) f.conds = f.conds.filter(function (c) { return c.tipo !== 'curso'; });   /* fila 950: sin antiguos no hay curso de última matrícula */
+      reponer(f);
+      cambiar(f, alCambiar);
+    };
     Array.prototype.forEach.call(det.querySelectorAll('[data-quitar]'), function (b) {
       b.onclick = function () { f.conds.splice(Number(b.getAttribute('data-quitar')), 1); cambiar(f, alCambiar); };
     });

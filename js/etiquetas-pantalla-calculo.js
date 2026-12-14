@@ -48,6 +48,24 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
 
   function nor(t) { return U.normalizar(String(t || '')); }
 
+  /* Fila 950: «Incluir antiguos». El alumnado que ya no está matriculado entra en Etiquetas como una copia con los datos de su
+     última matrícula (la unidad, el curso); `matriculado: true` solo vale para que los filtros de unidad, nivel y enseñanza
+     lo traten como a uno más: la copia no sale de esta pantalla. `antiguo` lo distingue. */
+  function paraEtiquetas(p) {
+    var c = Object.assign({}, p);
+    c.antiguo = true; c.matriculado = true;
+    c.unidad = p.unidadUltima || ''; c.curso = p.cursoUltima || '';
+    c.cursoUltimo = U.cursoDeAno(p.anoUltima);
+    return c;
+  }
+  function notaAntiguo(p) {
+    return p.antiguo ? 'antiguo · última matrícula ' + (p.cursoUltimo || '—') + (p.unidad ? ' · ' + p.unidad : '') : '';
+  }
+  function conAntiguos() { return !!(E.filtro && E.filtro.antiguos); }
+  /* Quien está en la lista de partida de esta pestaña: los matriculados y, con la casilla marcada, los antiguos. */
+  function alumnadoElegible() { return conAntiguos() ? (E.matriculados || []).concat(E.antiguos || []) : (E.matriculados || []); }
+  function visible(p) { return !p.antiguo || conAntiguos(); }
+
   function sinSalir(lista) { return lista.filter(function (p) { return !E.quitadas[clave(p)]; }); }
 
   /* `fichas`: { línea normalizada: su puesto en la lista pegada (desde 1) }. 0 = no está. */
@@ -80,7 +98,7 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
     var lista = [];
     if (!criterioActivo()) lista = [];
     else if (E.clase === 'alumnado') {
-      lista = E.base || E.matriculados || [];
+      lista = (E.base || alumnadoElegible()).filter(visible);
       if (E.filtro && E.filtro.activo()) {
         var dentro = {};
         E.filtro.todas().forEach(function (p) { dentro[clave(p)] = true; });
@@ -97,7 +115,7 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
     var salida = porPegado(lista);
     var vistos = {};
     salida.forEach(function (p) { vistos[clave(p)] = true; });
-    extra.forEach(function (p) { if (!vistos[clave(p)]) { vistos[clave(p)] = true; salida.push(p); } });
+    extra.forEach(function (p) { if (visible(p) && !vistos[clave(p)]) { vistos[clave(p)] = true; salida.push(p); } });
     return salida;
   }
 
@@ -173,7 +191,7 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
   function buscarPersonas(texto) {
     var palabras = nor(texto).split(/\s+/).filter(Boolean);
     var alumnado = E.clase === 'alumnado';
-    var pool = alumnado ? (E.matriculados || []) : (E.personal.lista || []);
+    var pool = alumnado ? alumnadoElegible() : (E.personal.lista || []);
     var salida = [];
     if (E.tutores) EtiquetasTutores.buscar(E.tutoresIdx, palabras).forEach(function (t) {
       salida.push({ valor: t.clave, texto: t.nombre, detalle: EtiquetasTutores.deQuien(t), tutor: t });
@@ -183,7 +201,7 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
       var documento = v ? String(v.dni || '') : '';
       var pajar = nor(p.nombre) + ' ' + (alumnado ? nor(p.id) : nor(documento.slice(-4)));
       if (palabras.every(function (w) { return pajar.indexOf(w) !== -1; })) {
-        salida.push({ valor: clave(p), texto: p.nombre, detalle: alumnado ? (p.unidad || '') : (v.departamento || ''), persona: p });
+        salida.push({ valor: clave(p), texto: p.nombre, detalle: alumnado ? (p.antiguo ? notaAntiguo(p) : (p.unidad || '')) : (v.departamento || ''), persona: p });
       }
     });
     salida.sort(function (a, b) { return nor(a.texto) < nor(b.texto) ? -1 : (nor(a.texto) > nor(b.texto) ? 1 : 0); });
@@ -254,6 +272,9 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
   I.nor = nor;
   I.porPegado = porPegado;
   I.candidatas = candidatas;
+  I.paraEtiquetas = paraEtiquetas;
+  I.notaAntiguo = notaAntiguo;
+  I.alumnadoElegible = alumnadoElegible;
   I.itemsTutores = itemsTutores;
   I.listaDePersonal = listaDePersonal;
   I.exportarPersonal = exportarPersonal;

@@ -90,7 +90,7 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
 
   function itemsLista() {
     return candidatas().map(function (p) {
-      return { clave: clave(p), texto: p.nombre + (p.unidad ? ' · ' + p.unidad : ''), anadida: !!E.anadidas[clave(p)] };
+      return { clave: clave(p), texto: p.antiguo ? p.nombre : p.nombre + (p.unidad ? ' · ' + p.unidad : ''), nota: I.notaAntiguo(p), anadida: !!E.anadidas[clave(p)] };
     }).concat(itemsTutores());   /* fila 870: los tutores elegidos solos, una línea más */
   }
 
@@ -179,7 +179,10 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
       b.onclick = function () { cambiarPestana(b.getAttribute('data-clase')); pintar(); };
     });
     $('et-empezar').onclick = empezarDeCero;
-    if (E.filtro && E.clase === 'alumnado') RepartirFiltro.enganchar(E.filtro, panel, function () { pintar(); });
+    if (E.filtro && E.clase === 'alumnado') RepartirFiltro.enganchar(E.filtro, panel, function () {
+      if (E.pegado && E.clase === 'alumnado') E.pegado = hacerPegado(E.pegado.texto, E.base || I.alumnadoElegible());   /* fila 950: el aviso cuenta también a los antiguos si la casilla está marcada */
+      pintar();
+    });
     CajaConSugerencias.enganchar(panel, 'et-buscar-persona', { fuente: buscarPersonas, minimo: 3, vaciar: true, alElegir: elegirPersona });
     var pc = $('et-pclase'), pd = $('et-pdepto');
     function conTodos(items, actual) {
@@ -220,7 +223,7 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
   }
 
   function pegar(texto) {
-    var lista = E.clase === 'alumnado' ? (E.base || E.matriculados || []) : (E.personal.lista || []);
+    var lista = E.clase === 'alumnado' ? (E.base || I.alumnadoElegible()) : (E.personal.lista || []);
     E.pegado = hacerPegado(texto, lista);
     pintar();
   }
