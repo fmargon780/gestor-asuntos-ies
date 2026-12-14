@@ -85,7 +85,7 @@ await p.waitForFunction(() => document.querySelectorAll('#ficha-guia .ash-tarea'
 await comprobar('6. con las seis hechas la tarea queda hecha, con su línea «Hecho para 6 personas»', p.evaluate(() => ((document.querySelectorAll('#ficha-guia .ash-tarea')[4].querySelector('.ay-hecha-linea, .guion-hecha-linea') || {}).textContent || '').slice(0, 21)), 'Hecho para 6 personas');
 
 console.log('--- añadir una persona: la tarea vuelve a sin hacer ---');
-await p.evaluate(async (c) => { await App.anotarLista(c, 'relacionados', { anadir: [{ categoria: 'ALUMNADO', nombre: 'Prueba Nueva, Ana 2100099' }] }); AsuntoSinHitos.repintar(); }, GRUPO);
+await p.evaluate(async (c) => { await App.anotarLista(c, 'relacionados', { anadir: [{ categoria: 'ALUMNADO', nombre: 'Prueba Nueva, Ana 2100099' }] }); await TareaGrupo.alAnadirPersona(App.E.listaAbiertos.filter((x) => x.nombre === c)[0]); }, GRUPO);   /* sin repintar a mano: lo hace alAnadirPersona, como al añadir desde la tarjeta */
 await esperarCuenta(4, '6 de 7 ▴');
 await p.waitForFunction(() => !document.querySelectorAll('#ficha-guia .ash-tarea')[4].classList.contains('hecha'), null, { timeout: 20000 });
 await comprobar('7. con una persona más, «6 de 7» y la tarea vuelve a sin hacer', (await hechas())[4], false);

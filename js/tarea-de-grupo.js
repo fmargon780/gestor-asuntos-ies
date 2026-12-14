@@ -164,11 +164,18 @@ var TareaGrupo = (function () {
   /* Al añadir una persona a un asunto de grupo que estaba en «Por liquidar», vuelve a «En Administración» (la tarea que contaba todas queda en «25 de 26»). */
   async function alAnadirPersona(a) {
     try {
-      if (!esGrupo(a) || !window.PorLiquidar || !PorLiquidar.estaPorLiquidar(a)) return;
-      await PorLiquidar.quitar(a);
-      if (window.RegistroAsunto) await RegistroAsunto.auto(a, 'Vuelve a En Administración: se ha añadido una persona al grupo');
-      U.aviso('El asunto vuelve a «En Administración»: se ha añadido una persona.', 'bueno');
-    } catch (e) { U.accesorio('No he podido sacar el asunto de «Por liquidar»', e); }
+      if (!esGrupo(a)) return;
+      if (window.PorLiquidar && PorLiquidar.estaPorLiquidar(a)) {
+        await PorLiquidar.quitar(a);
+        if (window.RegistroAsunto) await RegistroAsunto.auto(a, 'Vuelve a En Administración: se ha añadido una persona al grupo');
+        U.aviso('El asunto vuelve a «En Administración»: se ha añadido una persona.', 'bueno');
+      }
+      /* Las cuentas de las tareas se ponen al día en el momento, sin salir y volver a entrar en el asunto. */
+      await refrescar(a);
+      var hs = await Hitos.hitosDe(a.nombre), h = window.AsuntoSinHitos && AsuntoSinHitos.hitoDe(hs);
+      if (h) await sincronizar(a, h);
+      if (window.HitosPanel) HitosPanel.programarRepintado();
+    } catch (e) { U.accesorio('No he podido poner al día las tareas del grupo', e); }
   }
 
   return { alAnadirPersona: alAnadirPersona, CUENTAN: CUENTAN, clave: clave, esGrupo: esGrupo, cuenta: cuenta, fichaDe: fichaDe, ultimasMarcas: ultimasMarcas, marcar: marcar, hechoSolo: hechoSolo,
