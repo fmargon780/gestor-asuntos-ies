@@ -73,7 +73,7 @@ var EtiquetasPantalla = (function () {
     E.pegado = null; E.copias = 1;
     if (E.clase === 'alumnado') {
       E.base = null;
-      if (E.filtro) { E.filtro.conds = []; E.filtro.antiguos = false; E.filtro.abierto = false; E.filtro.cache = null; E.filtro.cacheMarcadas = null; }
+      if (E.filtro) { E.filtro.conds = []; E.filtro.antiguos = false; E.filtro.reponer(); E.filtro.abierto = false; E.filtro.cache = null; E.filtro.cacheMarcadas = null; }
     } else E.personal.clase = E.personal.depto = '', E.personal.todo = false;
     pintar();
   }
@@ -102,7 +102,7 @@ var EtiquetasPantalla = (function () {
     CLASES.forEach(function (c) {
       var s = t[c], P = E.pest[c];
       if (!s) return;
-      var lista = c === 'alumnado' ? (E.matriculados || []) : (E.personal.lista || []), por = {};
+      var lista = c === 'alumnado' ? (E.matriculados || []).concat(E.antiguos || []) : (E.personal.lista || []), por = {};
       lista.forEach(function (p) { por[clave(p)] = p; });
       (Array.isArray(s.anadidas) ? s.anadidas : []).forEach(function (k) { if (por[k]) P.anadidas[k] = por[k]; });
       (Array.isArray(s.quitadas) ? s.quitadas : []).forEach(function (k) { P.quitadas[k] = true; });
@@ -110,16 +110,17 @@ var EtiquetasPantalla = (function () {
       (Array.isArray(s.gastadas) ? s.gastadas : []).forEach(function (k) { P.gastadas[k] = true; });
       if (typeof s.pegado === 'string') P.pegado = hacerPegado(s.pegado, lista);
     });
+    var antiguosOn = !!(t.alumnado && t.alumnado.antiguos);
     (Array.isArray(t.tutoresSolos) ? t.tutoresSolos : []).forEach(function (k) { if (E.tutoresIdx[k]) E.tutoresSolos[k] = E.tutoresIdx[k]; });
     var a = t.alumnado || {};
     if (E.filtro && Array.isArray(a.conds)) {
-      E.filtro.conds = a.conds.filter(function (c) { return c && typeof c.tipo === 'string' && typeof c.valor === 'string'; });
-      E.filtro.antiguos = !!a.antiguos;
+      E.filtro.conds = a.conds.filter(function (c) { return c && typeof c.tipo === 'string' && typeof c.valor === 'string' && (c.tipo !== 'curso' || antiguosOn); });
+      E.filtro.antiguos = antiguosOn; E.filtro.reponer();
       E.filtro.abierto = E.filtro.conds.length > 0;
     }
     if (Array.isArray(a.base)) {
       var por2 = {};
-      (E.matriculados || []).forEach(function (p) { por2[clave(p)] = p; });
+      (E.matriculados || []).concat(E.antiguos || []).forEach(function (p) { por2[clave(p)] = p; });
       var base = a.base.map(function (k) { return por2[k]; }).filter(Boolean);
       if (base.length) E.base = base;
     }
@@ -172,10 +173,12 @@ var EtiquetasPantalla = (function () {
   async function cargarDatos(op) {
     var fuenteAl = await Datos.cargar(App.E.datos, 'ALUMNADO');
     E.matriculados = (fuenteAl.lista || []).filter(function (p) { return p.matriculado; });
-    E.indice = PersonasFamilias.indice(E.matriculados);
+    /* Fila 950: el alumnado antiguo, como copias con los datos de su última matrícula; solo se ve con «Incluir antiguos». */
+    E.antiguos = (fuenteAl.lista || []).filter(function (p) { return !p.matriculado && p.anoUltima; }).map(I.paraEtiquetas);
+    E.indice = PersonasFamilias.indice(E.matriculados.concat(E.antiguos));   /* las familias solo agrupan a quien está elegido */
     E.tutoresIdx = EtiquetasTutores.indice(E.matriculados);   /* fila 870 */
     E.filtro = null;
-    try { E.filtro = await RepartirFiltro.crear({ lista: E.matriculados }, [], { sinLista: true }); } catch (e) { E.filtro = null; }
+    try { E.filtro = await RepartirFiltro.crear({ lista: E.matriculados }, [], { sinLista: true, antiguos: E.antiguos }); } catch (e) { E.filtro = null; }
     if (E.filtro) { E.filtro.clave = clave; E.filtro.desmarcadas = E.quitadas; }   /* fila 350: lo desmarcado en la lista vale también para exportar */
     var fuentePe = null;
     try { fuentePe = await Datos.cargar(App.E.datos, 'PERSONAL'); } catch (e) { fuentePe = null; }
@@ -183,7 +186,7 @@ var EtiquetasPantalla = (function () {
     E.base = null;
     if (op.nombres) {
       var por = {};
-      E.matriculados.forEach(function (p) { por[App.textoTercero(p)] = p; por[p.nombre] = p; });
+      E.matriculados.forEach(function (p) { por[App.textoTercero(p)] = p; por[p.nombre] = p; });   /* desde un asunto de grupo: solo matriculados, como siempre */
       E.base = op.nombres.map(function (n) { return por[n]; }).filter(Boolean);
     }
   }

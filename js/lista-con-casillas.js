@@ -32,7 +32,7 @@ var ListaConCasillas = (function () {
       '<button type="button" class="enlace" data-cc="todas">Marcar todas</button> · ' +
       '<button type="button" class="enlace" data-cc="ninguna">Desmarcar todas</button></p>' +
       '<ul class="cc-lista">' + items.map(function (it) {
-        return '<li><label><input type="checkbox" data-cc-clave="' + esc(it.clave) + '"' + (desmarcadas[it.clave] ? '' : ' checked') + '> <span>' + esc(it.texto) + '</span></label>' +
+        return '<li><label><input type="checkbox" data-cc-clave="' + esc(it.clave) + '"' + (desmarcadas[it.clave] ? '' : ' checked') + '> <span>' + esc(it.texto) + '</span>' + (it.nota ? ' <span class="cc-nota">' + esc(it.nota) + '</span>' : '') + '</label>' +
           (it.anadida ? ' <span class="cc-marca">añadida</span> <button type="button" class="boton boton-mini" data-cc-quitar="' + esc(it.clave) + '" aria-label="Quitar a ' + esc(it.texto) + '">✕</button>' : '') + '</li>';
       }).join('') + '</ul></div>';
   }
