@@ -212,6 +212,39 @@
     if (asunto) { await Hitos.cambiar(function (d) { delete d.porAsunto[asunto]; return d; }); await Hitos.crearDesdeGuia(asunto, TIPO_DONDE); }
   }
 
+
+  /* Fila 966 (docs/966-TAREAS-DE-GRUPO-POR-PERSONA.md): un asunto de grupo «GRUPO Abono de transporte» con seis personas (Vera sin correo y con una
+     matrícula ya abierta) y tareas que cuentan por persona (Generar, Registrar, Enviar, Avisar, Recoger, Entregar, Abrir otro asunto) y una sola vez (Llamar). */
+  var TIPO_GRUPO = 'TAREAS DE GRUPO LISTA';
+  async function construirGrupo(o) {
+    var CADA = window.AyudasTarea ? AyudasTarea.CADA : 'Se elige en cada asunto';
+    var guion = [
+      { id: 'tg-d1', texto: 'Generar el justificante del abono', ayuda: { tipo: 'generar', doc: 'CERTIFICADO', plantilla: 'Justificante del abono' } },
+      { id: 'tg-d2', texto: 'Registrar el justificante', ayuda: { tipo: 'registrar', doc: 'CERTIFICADO', sentido: 'Salida' } },
+      { id: 'tg-d3', texto: 'Enviar el justificante a la familia', ayuda: { tipo: 'enviar', doc: 'CERTIFICADO', aquien: 'Quien lo pide', via: CADA, espera: 'No' } },
+      { id: 'tg-d4', texto: 'Avisar a la familia de la transferencia', ayuda: { tipo: 'avisar', plantillaCorreo: 'pl-demo-gr-aviso', espera: 'No' } },
+      { id: 'tg-d5', texto: 'Recoger el recibí firmado', ayuda: { tipo: 'recoger', aquienEntrega: CADA } },
+      { id: 'tg-d6', texto: 'Entregar el justificante en mano', ayuda: { tipo: 'entregar', aquienEntrega: CADA } },
+      { id: 'tg-d7', texto: 'Abrir la matrícula de cada persona', ayuda: { tipo: 'abrirAsunto', tipoNuevo: TIPO_MATRICULA } },
+      { id: 'tg-d9', texto: 'Avisar y esperar contestación', ayuda: { tipo: 'avisar', plantillaCorreo: CADA, espera: 'Sí' } },
+      { id: 'tg-d8', texto: 'Llamar a la Delegación', ayuda: { tipo: 'llamar', aquien: 'Quien lo pide', espera: 'No' } }
+    ];
+    await Plantillas.guardar(App.E.gestor, function (a) {
+      a.documentos = a.documentos || []; a.lista = a.lista || [];
+      a.lista.push({ id: 'pl-demo-gr-aviso', tipo: TIPO_GRUPO, categoria: 'ALUMNADO', nombre: 'Aviso de la transferencia', para: ['legales'], saludo: 'Buenas:', texto: 'Les avisamos de que ya se ha hecho la transferencia del abono de {{NOMBRE NATURAL}}.' });
+      a.documentos.push({ id: Plantillas.idNuevoDocumento(), tipo: TIPO_GRUPO, categoria: 'ALUMNADO', nombre: 'Justificante del abono', fichero: 'Justificante del abono.docx', tipoDocumento: 'CERTIFICADO', texto: '', firmante: '', vistoBueno: '', conLogoCentro: false });
+      return a;
+    });
+    var tipo = await o.crearTipoConGuia(TIPO_GRUPO, 'ALUMNADO', [{ id: 'tg-d0', titulo: 'Tareas', cuerpo: '', opciones: [], listaDeTareas: true, guion: guion }], null);
+    tipo.sinHitos = true;
+    await App.guardarTipos();
+    var alumnos = [['Castro Reina, Noa', '2100004'], ['Delgado Prieto, Iker', '2100005'], ['Lara Quintero, Bruno', '2100013'], ['Ibarra Nieto, Sara', '2100010'], ['Gallardo Reyes, Vera', '2100008'], ['Pardo Luna, Nerea', '2100016']];
+    var personas = alumnos.map(function (x) { return { categoria: 'ALUMNADO', nombre: Nombres.terceroAlumno({ nombre: x[0], id: x[1] }) }; });
+    var asunto = await o.crearAsunto(tipo, 'ALUMNADO', 'GRUPO Abono de transporte', o.hace(1), { abiertoEl: o.hace(1) + 'T09:00:00.000Z',
+      datos: { grupo: { nombre: 'Abono de transporte', origen: 'mano', creado: o.hace(1) + 'T09:00:00.000Z' }, relacionados: personas } });
+    if (asunto) { await Hitos.cambiar(function (d) { delete d.porAsunto[asunto]; return d; }); await Hitos.crearDesdeGuia(asunto, TIPO_GRUPO); }
+  }
+
   async function construirTodo(o) {
     await construir(o);
     try { await construirSinDocumento(o); } catch (e) { /* la demostración sale igual, sin el tipo de las acciones sin documento */ }
@@ -220,6 +253,7 @@
     try { await construirAvisos(o); } catch (e) { /* la demostración sale igual, sin el tipo de los avisos por correo */ }   /* fila 963 */
     try { await construirDonde(o); } catch (e) { /* la demostración sale igual, sin el tipo de «Dónde se hace» */ }   /* fila 965 */
     try { await construirSiguiente(o); } catch (e) { /* la demostración sale igual, sin los tipos de abrir el asunto siguiente */ }   /* fila 964 */
+    try { await construirGrupo(o); } catch (e) { /* la demostración sale igual, sin el asunto de grupo con tareas por persona */ }   /* fila 966 */
   }
 
   window.Demo = window.Demo || {};

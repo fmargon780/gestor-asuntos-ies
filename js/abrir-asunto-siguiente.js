@@ -186,7 +186,9 @@ var AbrirAsunto = (function () {
     var hitos = await Hitos.hitosDe(o.nombre), h = Hitos.buscar(hitos, o.hito) || AsuntoSinHitos.hitoDe(hitos);
     if (!h) return;
     var g = Hitos.guionDe(origen, h).filter(function (x) { return x.id === o.tarea; })[0];
-    if (!g || g.hecho) return;
+    if (!g) return;
+    if (o.persona && window.TareaGrupo) { await TareaGrupo.marcar(origen, g, [o.persona], 'hecho', 'Abierto ' + texto); return; }   /* fila 966: en un grupo, cada asunto marca a su persona; la tarea queda hecha con todas (TareaGrupo.sincronizar) */
+    if (g.hecho) return;
     var hoy = U.hoyIso();
     await Hitos.marcarConDatos(o.nombre, h.id, g.id, { fecha: hoy, numeroUnido: idNuevo, texto: 'Abierto ' + texto + ' · ' + fechaLarga(hoy) + ' · ' + quien() });
     if (window.RegistroAsunto) await RegistroAsunto.auto(origen, 'Tarea «' + g.texto + '»: abierto ' + texto);
@@ -262,6 +264,6 @@ var AbrirAsunto = (function () {
   if (window.Gestor && Gestor.alCrearAsunto) Gestor.alCrearAsunto.push(alCrear);
 
   return { preguntaHTML: preguntaHTML, enganchar: enganchar, faltaDe: faltaDe, esGrupo: esGrupo, abrir: abrir, deOrigen: deOrigen, unirCon: unirCon, lineaHTML: lineaHTML,
-           pintarLineas: pintarLineas, sincronizar: sincronizar, alMoverAsunto: alMoverAsunto, buscar: buscar, olvidarIndice: olvidarIndice, ir: ir };
+           pintarLineas: pintarLineas, sincronizar: sincronizar, unir: unir, elTipo: elTipo, numeroDe: numeroDe, tipoDe: tipoDe, fichaDe: fichaDe, alMoverAsunto: alMoverAsunto, buscar: buscar, olvidarIndice: olvidarIndice, ir: ir };
 })();
 window.AbrirAsunto = AbrirAsunto;

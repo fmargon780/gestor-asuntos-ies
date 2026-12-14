@@ -115,11 +115,11 @@ await pagina.waitForSelector('#ficha-guia .ash', { timeout: 15000 });
 await pagina.waitForTimeout(1000);
 await comprobar('8. no crea nada, une y marca la tarea', [(await abiertosN()) - antesSara, (await estado(SARA))[0], (await unidos()).map((t) => /^Sigue en: MATRICULA SIGUE LISTA A26-\d+$/.test(t))], [0, 'hecha', [true]]);
 
-console.log('--- en un asunto de grupo no hay botón ---');
-await comprobar('9. un grupo no ofrece el botón y lo dice', pagina.evaluate(() => {
+console.log('--- en un asunto de grupo cuenta por persona (fila 966) ---');
+await comprobar('9. un grupo aún sin leer no ofrece el botón (la fila 966 lo hace persona a persona: pruebas/tareas-de-grupo.mjs)', pagina.evaluate(() => {
   const g = { ayuda: { tipo: 'abrirAsunto', tipoNuevo: 'MATRICULA SIGUE LISTA' } }, a = { nombre: 'x', ficha: { grupo: { nombre: '1A' } } };
   return AyudasTareaAsunto.ofertaDe(g, a);
-}), { nota: 'Para un grupo, en una próxima versión' });
+}), null);
 
 console.log('--- con «Guía» encendido: «+ Acción» ---');
 await abrirFicha(DANIEL2);

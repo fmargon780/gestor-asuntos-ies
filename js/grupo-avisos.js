@@ -12,10 +12,10 @@
 var GrupoAvisos = (function () {
 
   /* Apunta un aviso nuevo en la ficha y devuelve su id. */
-  async function registrar(a, asunto, texto) {
+  async function registrar(a, asunto, texto, extra) {
     var id = 'av' + Date.now().toString(36);
     await GrupoEnviar.cambiarFicha(a, function (f) {
-      (f.avisosEnBloque = f.avisosEnBloque || []).push({ id: id, asunto: String(asunto || '').trim(), cuando: U.ahora(), quien: App.E.usuario || '', texto: texto || '' });
+      (f.avisosEnBloque = f.avisosEnBloque || []).push({ id: id, asunto: String(asunto || '').trim(), cuando: U.ahora(), quien: App.E.usuario || '', texto: texto || '', plantilla: (extra && extra.plantilla) || '', tarea: (extra && extra.tarea) || '' });   /* fila 966: con qué plantilla y desde qué tarea salió */
     });
     return id;
   }
@@ -23,8 +23,9 @@ var GrupoAvisos = (function () {
   function deLaFicha(a) { return GrupoEnviar.fichaDe(a).avisosEnBloque || []; }
 
   /* Abre la pantalla para un aviso nuevo (o, con `id`, para seguir con uno que quedó a medias). */
-  function abrir(a, id, conRegistro) {
-    return GrupoEnviarPantalla.abrir(a, id ? { trabajo: 'aviso:' + id, conRegistro: conRegistro } : { aviso: true, conRegistro: conRegistro });
+  function abrir(a, id, conRegistro, extra) {
+    var e = extra || {};
+    return GrupoEnviarPantalla.abrir(a, id ? { trabajo: 'aviso:' + id, conRegistro: conRegistro, excluir: e.excluir } : { aviso: true, conRegistro: conRegistro, plantilla: e.plantilla, tarea: e.tarea, excluir: e.excluir });
   }
 
   return { registrar: registrar, deLaFicha: deLaFicha, abrir: abrir };

@@ -38,7 +38,7 @@ var GrupoEnviarPantalla = (function () {
     if (!GrupoEnviar.puedeEnviar(a)) { U.aviso('Ahora no puedes enviar desde aquí: está en solo consulta o lo tiene el compañero.', 'ambar'); return; }
     try { await App.cargarRegistro(); } catch (e) { /* con lo que haya */ }
     var S = { a: a, aQuien: 'todas', indice: 0, valores: {}, fallos: [], enviando: false, parar: false, algoEnviado: false,
-      conRegistro: !!op.conRegistro, avisoId: '', texto: '', asunto: '', plantillaId: '' };
+      conRegistro: !!op.conRegistro, excluir: op.excluir || [], plantillaDeLaTarea: op.plantilla || '', tareaDelAviso: op.tarea || '', avisoId: '', texto: '', asunto: '', plantillaId: '' };
     var ficha = GrupoEnviar.fichaDe(a);
     var avisoViejo = op.trabajo && GrupoEnviar.esAviso(op.trabajo) ? (ficha.avisosEnBloque || []).filter(function (v) { return 'aviso:' + v.id === op.trabajo; })[0] : null;
     S.esAviso = !!(op.aviso || avisoViejo);
@@ -56,7 +56,7 @@ var GrupoEnviarPantalla = (function () {
       plantillas = Plantillas.deTipo(datos, categoria, tipo) || [];
     } catch (e1) { plantillas = []; }
     S.plantillas = plantillas;
-    var propia = S.esAviso ? null : GrupoEnviar.plantillaPropia(plantillas);
+    var propia = S.esAviso ? (S.plantillaDeLaTarea ? plantillas.filter(function (x) { return x.id === S.plantillaDeLaTarea; })[0] || null : null) : GrupoEnviar.plantillaPropia(plantillas);   /* fila 966: «Avisar» de una tarea abre el aviso con su plantilla */
     if (!avisoViejo) {
       S.plantillaId = propia ? propia.id : '';
       S.texto = propia ? propia.texto : (S.esAviso ? '' : 'Le enviamos adjunto el documento.');
@@ -125,7 +125,7 @@ var GrupoEnviarPantalla = (function () {
     document.addEventListener('keydown', alTeclear, true);
 
     function recalcular() {
-      clas = GrupoEnviar.clasificar(S.est, S.trabajo, { personas: S.personas, aQuien: S.aQuien, registro: S.conRegistro });
+      clas = GrupoEnviar.clasificar(S.est, S.trabajo, { personas: S.personas, aQuien: S.aQuien, registro: S.conRegistro, excluir: S.excluir });
       if (S.indice >= clas.envian.length) S.indice = Math.max(0, clas.envian.length - 1);
     }
 
@@ -262,7 +262,7 @@ var GrupoEnviarPantalla = (function () {
         var items = clas.envian.filter(function (x) { return !soloEstas || soloEstas.indexOf(x.persona.categoria + '|' + x.persona.nombre) !== -1; });
         if (!items.length) { U.aviso('No queda nadie a quien enviar.', 'ambar'); return; }
         if (S.esAviso && !S.avisoId) {
-          S.avisoId = await GrupoAvisos.registrar(a, S.asunto, S.texto);
+          S.avisoId = await GrupoAvisos.registrar(a, S.asunto, S.texto, { plantilla: S.plantillaId, tarea: S.tareaDelAviso });
           S.trabajo = 'aviso:' + S.avisoId;
         }
         var primero = items[0], valores1 = S.valores[primero.persona.categoria + '|' + primero.persona.nombre] || await GrupoEnviar.valoresDe(a, primero.persona);

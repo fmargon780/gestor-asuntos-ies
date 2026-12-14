@@ -153,6 +153,7 @@ var Relacionados = (function () {
       U.aviso('No he podido guardarlo: ' + U.mensajeDeError(e), 'malo');
       return false;
     }
+    if (window.TareaGrupo) await TareaGrupo.alAnadirPersona(a);   /* fila 966 */
     U.aviso('Relacionado añadido.', 'bueno');
     return true;
   }
@@ -376,6 +377,7 @@ var Relacionados = (function () {
       U.aviso('No he podido guardarlo: ' + U.mensajeDeError(e), 'malo');
       return false;
     }
+    if (window.TareaGrupo) await TareaGrupo.alAnadirPersona(a);   /* fila 966 */
 
     var partes = [resultado.anadidos + (resultado.anadidos === 1 ? ' añadido' : ' añadidos')];
     if (resultado.yaEstaban) partes.push(resultado.yaEstaban + ' ya estaban');

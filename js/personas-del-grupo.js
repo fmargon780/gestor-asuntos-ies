@@ -429,6 +429,6 @@ var PersonasDelGrupo = (function () {
   }
 
   return { alRenombrar: alRenombrar, repintar: repintar, estado: estado, filas: filas, cuentas: cuentas, textoResumen: textoResumen, conAlgoHecho: conAlgoHecho, conAlgo: conAlgo, celdaEnviado: celdaEnviado,
-           aplica: aplica, pintar: pintar, hitoActual: hitoActual, fechaLarga: fechaLarga, nombreDeTrabajo: nombreDeTrabajo };
+           aplica: aplica, pintar: pintar, hitoActual: hitoActual, fechaLarga: fechaLarga, nombreDeTrabajo: nombreDeTrabajo, abrirFicha: abrirFicha };
 })();
 window.PersonasDelGrupo = PersonasDelGrupo;
