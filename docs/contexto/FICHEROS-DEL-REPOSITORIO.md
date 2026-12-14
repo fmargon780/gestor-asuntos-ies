@@ -369,7 +369,7 @@ de `App` va después del fichero que lo define.
 | `js/exportar-ventana.js` | El botón «Exportar ▾» de Inicio y su ventana de columnas (fila 241) |
 | `js/duplicados-aviso.js` | `DuplicadosAviso` (fila 163): el recuadro de «Nuevo asunto» con lo que ya tiene el tercero (mismo tipo en rojo, archivados a 15 días, el resto en gris); lo llama `js/duplicados.js` |
 | `js/versiones-previas.js` | `VersionesPrevias` (fila 160): la subcarpeta de previas de cada asunto, `_Previas` (fila 239) o la «Versiones previas» de antes (mover, sacar, listar, qué va allí) y el botón de Ajustes › Mantenimiento |
-| `js/numeros.js` | `Numeros` (fila 239): el número único de asunto (`A26-0137`) y de documento (`D26-01234`), el contador de `_GESTOR/numeros.json` y el número de cada fichero de origen |
+| `js/numeros.js` | `Numeros` (fila 239): el número único de asunto (`A26-0137`) y de documento (`D26-01234`), el contador (lo reparte el programa de Google, fila 949; `_GESTOR/numeros.json` es el respaldo) y el número de cada fichero de origen |
 | `js/tipos-cortos.js` | `TiposDocumentoCortos` (nombre corto de los tipos de documento) y `TiposLargos` (los tipos de más de 25 y su lista «Arreglarlo»), fila 239 |
 | `js/documentos-datos.js` | `DocumentosDatos` (fila 239): registro, campos y texto de cada documento con número, en `ficha.documentos`; `linea`/`lineaHTML` (fila 436) pintan la línea de datos de todas las listas de documentos |
 | `js/largo-de-rutas.js` | `LargoDeRutas` (fila 239): el bloque «Largo de las rutas» de Ajustes → El centro |

@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '949', fecha: '2026-12-14', texto: 'Los números de asunto y de documento ya no se repiten aunque trabajéis los dos a la vez: los reparte un solo contador, el programa de Google de Administración. Crear un asunto o guardar un documento puede tardar un segundo más; si no hay internet o el programa no contesta, sale un aviso y no se guarda nada.' },
   { id: '950', fecha: '2026-12-14', texto: 'En Etiquetas, la casilla «Incluir antiguos» ya funciona: con ella marcada puedes buscar, pegar o filtrar al alumnado que ya no está matriculado (por su unidad de última matrícula) y sacar sus sobres y etiquetas. Sale un criterio nuevo, «Curso de su última matrícula», y cada antiguo lleva su nota gris con el curso de su última matrícula.' },
   { id: '944', texto: 'Dos acciones nuevas para las tareas de la guía: «Rellenar datos del asunto» (pide los datos dentro de la tarea y se marca sola) y «Comprobar» (enseña los datos para compararlos con el papel, con «Está bien» y «Falta algo»).' },
   { id: '925', fecha: '2026-12-12', texto: 'Con «Guía» encendido en un asunto, a la derecha sale el mapa de la guía: un dibujo de las tareas, con una columna por cada caso donde hay «Solo si». Se dibuja solo y cambia al escribir; pulsa una caja para ir a su tarea. Las de otros casos salen en gris. También sale en la pantalla grande de la guía, donde ya no está «Ver la guía para».' },

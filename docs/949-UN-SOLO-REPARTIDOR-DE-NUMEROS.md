@@ -52,4 +52,8 @@ En la conversación del mismo día: «realmente creo que el problema estuvo en l
 - En Ajustes → Problemas ya no sale el aviso del programa sin poner al día.
 
 ## Revisión y respuestas durante el trabajo
-- (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (14-dic-2026) Revisor (servidor local, contexto limpio): APROBADA (6 puntos y 3 fijas, todo BIEN). Nada que no pidiera el texto.
+- No visto: el programa de Google de verdad (solo se probó su código con un contexto simulado, `pruebas/un-solo-repartidor-de-numeros.mjs`) ni dos ordenadores reales: va en la fila 957, paso de Francisco, pegar el código nuevo. Hasta entonces los números se dan como antes y Ajustes → Problemas lo avisa en ámbar.
+- Aviso del revisor, no es fallo: en la demostración con la marca `gestor-demo-numeros` puesta, al recargar Inicio sale vacío (efecto de la marca); y en una ejecución salió «el A26-0031 lo acaba de usar otro ordenador» (la vista previa es una estimación local; el aviso es el de siempre, fila 275).
+- Decisión: con material-pedido-crear el asunto se crea antes de pedir el número de su documento; si falla ese número, queda el asunto sin documento y el fallo se dice (camino ya existente).
+- Prueba `inicio-columnas` falla también en main sin este cambio (layout): fila 958.

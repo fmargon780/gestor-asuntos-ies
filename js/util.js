@@ -305,6 +305,8 @@ var U = (function () {
   function fallo(texto, e) {
     if (e && e.yaAvisado) return;   /* fila 364: js/guardado-pendiente.js ya ha avisado, con su aviso fijo */
     if (window.Medidas) Medidas.cuentaError('fallo', e);   /* fila 332 */
+    /* Fila 949: el programa de Google no ha dado el número; su aviso ya es la frase entera (y, si falta la dirección, lleva a ponerla). */
+    if (e && e.sinNumero) { (window.U && U.aviso ? U : { aviso: aviso }).aviso(e.message, 'malo', e.accion); return; }
     avisar(texto + (e ? ': ' + mensajeDeError(e) : '.'), 'malo');
   }
 

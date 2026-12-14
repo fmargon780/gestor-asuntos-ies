@@ -13,6 +13,14 @@ el botón de Herramientas «Acortar las carpetas del archivo» deja sin el nombr
   `Copias.guardar`, dentro de `App.enFila`). Antes de dar uno se relee el disco y se mira lo ocupado: la
   ficha (`numero`, o las claves de `documentos`) de todos los asuntos (abiertos y archivados) y el
   índice del ARCHIVO. Si está ocupado se salta al siguiente libre; un número dado no se reutiliza nunca.
+- **Un solo repartidor (fila 949):** el número lo da el programa de Google de la cuenta común (`apps-script/gestor-correos.gs`,
+  `doPost` con `accion: 'numero'`, `clase`, `ano`, `minimo`; `darNumero`, con el candado del script y el contador en
+  `PropertiesService`, `numero:<clase>:<ano>`). `Numeros.reservar` pide `minimo` = lo más alto que conoce este ordenador y
+  usa lo que devuelva; `numeros.json` queda de historia y respaldo. Sin dirección o sin respuesta: `Error` con `sinNumero`
+  (y `accion` que lleva a Ajustes → Enviar correo), `U.fallo` enseña su frase entera y nada se guarda. Programa anterior a
+  la fila 949 (versión conocida vieja, o responde «No hay ningún destinatario»): número como antes y tarjeta ámbar de
+  Problemas. Demostración: marcas `gestor-demo-script-al-dia` y `gestor-demo-numeros` (`sin-respuesta`, `sin-direccion`).
+  Pruebas: `pruebas/navegador.mjs` trae el programa de mentira (`window.__programaNumeros`).
 - `Numeros.proximo(clase, fecha)` lo calcula SIN gastarlo (la vista previa); `Numeros.reservar(clase,
   esperado)` lo gasta y dice `{ numero, cambio }` (`cambio` si otro ordenador se quedó el esperado: fila 275,
   quien llama sigue adelante con el número nuevo, recalcula el nombre y lo dice en el aviso verde final).

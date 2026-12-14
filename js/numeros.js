@@ -12,6 +12,14 @@
    aparece ya en ninguna ficha ni en el índice del ARCHIVO; si aparece,
    se salta al siguiente libre. Un número dado no se reutiliza nunca.
 
+   Fila 949 (docs/949-UN-SOLO-REPARTIDOR-DE-NUMEROS.md): el número lo da UN SOLO
+   contador, el programa de Google de la cuenta común (el de los correos,
+   `accion: 'numero'` de apps-script/gestor-correos.gs), que atiende de una en
+   una: dos ordenadores nunca reciben el mismo número, tarde lo que tarde en
+   sincronizarse Drive. `numeros.json` queda de historia y de respaldo. Sin
+   respuesta del programa no se da ningún número; con un programa todavía sin
+   poner al día (no conoce la orden) se da como hasta entonces.
+
    Todo el acceso al fichero va por `ColaGuardado` (en fila con los
    demás) y se guarda con `Copias.guardar`.
 
@@ -138,6 +146,54 @@ var Numeros = (function () {
     return formato(clase, ano, n);
   }
 
+  /* ---------- el programa de Google (fila 949) ---------- */
+
+  var LIMITE_PROGRAMA_MS = 25000;   /* el script espera su candado hasta 20 s */
+
+  /* El error que ven quien llama y la persona: nada se ha guardado. Con `conBoton`
+     (falta la dirección) el aviso lleva a donde se pone, el mismo sitio de los correos. */
+  function falloDelPrograma(motivo, conBoton) {
+    var m = String(motivo || 'no ha contestado').trim().replace(/[.\s]+$/, '');
+    var e = new Error('No he podido pedir el número al programa de Google: ' + m + '. No se ha guardado nada; vuelve a intentarlo.');
+    e.sinNumero = true;
+    if (conBoton && window.CorreoEnviar && CorreoEnviar.irAAjustes) {
+      e.accion = { boton: 'Ir a «Enviar correo»', alPulsar: function () { CorreoEnviar.irAAjustes(); } };
+    }
+    return e;
+  }
+
+  /* Pide al programa el número siguiente a `minimo` (lo más alto que conoce este ordenador).
+     Devuelve el número, o null si el programa es una versión antigua que no conoce la orden
+     (entonces se da como hasta ahora y Ajustes → Problemas lo dice). Lanza falloDelPrograma si no
+     hay dirección o el programa no contesta. */
+  async function pedirAlPrograma(clase, ano, minimo) {
+    var CE = window.CorreoEnviar;
+    if (!CE || !CE.enviar) return null;   /* pruebas sueltas, sin el módulo del correo */
+    var enDemo = !!(window.Demo && Demo.activo && Demo.activo());
+    var sinDireccion = enDemo ? CE.marcaDemoNumeros() === 'sin-direccion' : !CE.leerUrl();
+    if (sinDireccion) throw falloDelPrograma('este navegador no tiene guardada la dirección del programa; se pone en Ajustes → Enviar correo', true);
+    var esperada = CE.numeroDeFila(CE.SCRIPT_ESPERADO);
+    var esAntigua = function (version) {
+      var f = CE.numeroDeFila(version);
+      return f === null || f < esperada;
+    };
+    if (!enDemo) {
+      var conocida = CE.versionConocida();
+      if (conocida !== null && esAntigua(conocida)) return null;   /* ya se sabe: no se pregunta */
+    }
+    var r = await CE.enviar({ accion: 'numero', clase: clase, ano: ano, minimo: minimo }, LIMITE_PROGRAMA_MS);
+    if (r && r.ok === true) {
+      if (typeof r.numero === 'number' && isFinite(r.numero) && Math.floor(r.numero) === r.numero && r.numero > minimo) return r.numero;
+      throw falloDelPrograma('la respuesta no trae un número válido');
+    }
+    var motivo = r && r.motivo;
+    /* Un programa anterior a esta orden contesta «No hay ningún destinatario» (sin enviar nada). */
+    if (r && ((Object.prototype.hasOwnProperty.call(r, 'version') && esAntigua(r.version)) ||
+        (!Object.prototype.hasOwnProperty.call(r, 'version') && /No hay ningún destinatario/.test(motivo || '')))) return null;
+    if (r && r.sinSaber) motivo = 'no ha contestado a tiempo';
+    throw falloDelPrograma(motivo);
+  }
+
   /* Gasta un número de verdad. `esperado` (el que se enseñó en la vista
      previa) se respeta si sigue libre; si otro ordenador se lo ha quedado,
      se da el siguiente y `cambio` sale a true para que quien llama lo diga.
@@ -156,7 +212,13 @@ var Numeros = (function () {
         if (e.n >= libre) quiero = e.n;   /* el esperado sigue libre (o más alto, por un hueco) */
         else cambio = true;
       }
-      c[clase][ano] = quiero;
+      /* Fila 949: el que manda es el programa de Google. */
+      var delPrograma = await pedirAlPrograma(clase, ano, quiero - 1);
+      if (delPrograma !== null && delPrograma !== quiero) {
+        if (e && e.clase === clase && e.ano === ano) cambio = true;
+        quiero = delPrograma;
+      }
+      c[clase][ano] = Math.max(Number(c[clase][ano]) || 0, quiero);
       await guardarContadores(c);
       return { numero: formato(clase, ano, quiero), cambio: cambio };
     }
@@ -198,6 +260,6 @@ var Numeros = (function () {
     FICHERO: FICHERO, RE_ASUNTO: RE_ASUNTO, RE_DOCUMENTO: RE_DOCUMENTO,
     anoDe: anoDe, formato: formato, leer: leer, siguienteLibre: siguienteLibre,
     delNombreDeAsunto: delNombreDeAsunto, delNombreDeDocumento: delNombreDeDocumento,
-    proximo: proximo, reservar: reservar, _ocupados: ocupados
+    proximo: proximo, reservar: reservar, _ocupados: ocupados, _pedirAlPrograma: pedirAlPrograma
   };
 })();
