@@ -7,9 +7,20 @@ import fs from 'node:fs';
 
 const BASE = (process.env.DIRECCION || 'http://localhost:8123/index.html');
 const DIRECCION = BASE + '?demo=1&auto=1';
-const SENECA = BASE.replace(/index\.html$/, '') + 'pruebas/apoyo/seneca-falso/index.html';
 const leer = (f) => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-const SHIM = leer('pruebas/apoyo/chrome-falso.js'), PUENTE = leer('extension-seneca/puente.js'), ROBOT = leer('extension-seneca/seneca.js');
+/* La extensión de mentira: contesta «presente» (versión 2, con Séneca abierto y sin nada a medias) y apunta lo que la app le manda. El recorrido
+   entero con la extensión de verdad y la copia local de Séneca está en pruebas/robot-seneca-recorrido.mjs (fila 953). */
+const STUB = `(function () {
+  window.__enviados = [];
+  function r(m) { window.postMessage(Object.assign({ robotSeneca: 1, de: 'extension' }, m), location.origin); }
+  window.addEventListener('message', function (ev) {
+    var m = ev.data;
+    if (ev.source !== window || !m || m.robotSeneca !== 1 || m.de !== 'app') return;
+    if (m.tipo === 'hola') r({ tipo: 'presente', version: 2, n: m.n || '', seneca: true, trabajo: null });
+    if (m.tipo === 'registrar') window.__enviados.push({ libro: m.libro, sentido: m.sentido, nombrePdf: m.nombrePdf, casillas: m.casillas });
+  });
+  r({ tipo: 'presente', version: 2 });
+})();`;
 let fallos = 0;
 async function comprobar(titulo, promesa, esperado) {
   const real = await promesa;
@@ -24,7 +35,7 @@ async function abrir(navegador, conExtension) {
   app.on('console', (m) => { if (m.type() === 'error' && m.text().indexOf('favicon') === -1) errores.push(m.text()); });
   app.on('pageerror', (e) => errores.push('EXCEPCIÓN: ' + e.message));
   await app.addInitScript("try { localStorage.setItem('gestor.novedadesVistas', 'todo'); } catch (e) { /* sin almacenamiento */ }");
-  if (conExtension) await app.addInitScript(SHIM + '\n' + PUENTE);
+  if (conExtension) await app.addInitScript(STUB);
   await app.goto(DIRECCION);
   await app.waitForSelector('#aplicacion:not(.oculto)', { timeout: 20000 });
   await app.waitForSelector('#inicio-tabla-cuerpo tr[data-asunto]', { timeout: 20000 });
@@ -67,9 +78,10 @@ async function abrirFicha(app, clave) {
   await app.evaluate(() => FichaTarjetas.abrir('documentos'));   /* la lista de documentos de la ficha */
 }
 async function esperarRobot() {
-  try { await app.waitForFunction(() => window.__avisos.some((x) => /robot de Séneca/.test(x[0])), null, { timeout: 10000 }); }
-  catch (e) { console.log('NO LLEGÓ EL AVISO. Avisos: ' + JSON.stringify(await avisos(app)) + ' · cuadro: ' + (await app.evaluate(() => document.getElementById('capa').className + ' | ' + document.getElementById('cuadro-titulo').textContent))); throw e; }
+  try { await app.waitForFunction(() => window.__enviados.length > 0, null, { timeout: 10000 }); }
+  catch (e) { console.log('NO LLEGÓ AL ROBOT. Avisos: ' + JSON.stringify(await avisos(app)) + ' · cuadro: ' + (await app.evaluate(() => document.getElementById('capa').className + ' | ' + document.getElementById('cuadro-titulo').textContent))); throw e; }
 }
+const libros = () => app.evaluate(() => window.__enviados.map((x) => x.libro));
 const avisos = (app) => app.evaluate(() => window.__avisos.map((x) => x[0]));
 /* Pulsa «Registrar» de un documento en la ficha (puede estar dentro de un menú). */
 
@@ -93,7 +105,7 @@ await abrirFicha(app, A);
 await comprobar('4. con la extensión, la app la encuentra', app.evaluate(() => RobotSeneca.hayExtension()), true);
 await app.evaluate(() => { window.__abierto = 0; window.__abrirOriginal = Registro.abrirCuadro; Registro.abrirCuadro = async function () { window.__abierto++; }; });
 const abierto = () => app.evaluate(() => window.__abierto);
-const limpiar = () => app.evaluate(() => { window.__avisos.length = 0; document.getElementById('cuadro-cancelar').click(); });
+const limpiar = () => app.evaluate(() => { window.__avisos.length = 0; window.__enviados.length = 0; document.getElementById('cuadro-cancelar').click(); });
 
 console.log('--- el «Registrar» de la lista de documentos de la ficha ---');
 async function pulsarFicha(nombre) {
@@ -105,11 +117,11 @@ async function pulsarFicha(nombre) {
 }
 await pulsarFicha(OFI);
 await esperarRobot();
-await comprobar('5. documento «lo hacemos» (OFICIO): va al Libro de salida y no se abre el cuadro de siempre', Promise.all([avisos(app).then((l) => l.some((t) => /Libro de salida/.test(t))), abierto()]), [true, 0]);
+await comprobar('5. documento «lo hacemos» (OFICIO): va al Libro de salida y no se abre el cuadro de siempre', Promise.all([libros().then((l) => l.indexOf('Libro de salida') !== -1), abierto()]), [true, 0]);
 await limpiar();
 await pulsarFicha(SOL);
 await esperarRobot();
-await comprobar('6. documento «nos llega» (JUSTIFICANTE): va al Libro de entrada', avisos(app).then((l) => l.some((t) => /Libro de entrada/.test(t))), true);
+await comprobar('6. documento «nos llega» (JUSTIFICANTE): va al Libro de entrada', libros().then((l) => l.indexOf('Libro de entrada') !== -1), true);
 
 console.log('--- un tipo sin recorrido guardado: «¿Entrada o salida?» ---');
 await limpiar();
@@ -119,61 +131,35 @@ await comprobar('7. sale la pregunta con «Entrada», «Salida» y «Cancelar»'
 await app.click('#cuadro-cancelar');
 await app.waitForSelector('#capa.oculto', { state: 'attached', timeout: 8000 });
 await app.waitForTimeout(600);
-await comprobar('8. «Cancelar» no hace nada: ni robot ni cuadro de siempre', Promise.all([avisos(app).then((l) => l.filter((t) => /robot de Séneca/.test(t)).length), abierto()]), [0, 0]);
+await comprobar('8. «Cancelar» no hace nada: ni robot ni cuadro de siempre', Promise.all([libros().then((l) => l.length), abierto()]), [0, 0]);
 await pulsarFicha(RARO);
 await app.waitForSelector('#capa:not(.oculto)', { timeout: 8000 });
 await app.click('#cuadro-aceptar');
 await esperarRobot();
-await comprobar('9. «Salida» lo manda al Libro de salida', avisos(app).then((l) => l.some((t) => /Libro de salida/.test(t))), true);
+await comprobar('9. «Salida» lo manda al Libro de salida', libros().then((l) => l.indexOf('Libro de salida') !== -1), true);
 await limpiar();
 await pulsarFicha(RARO);
 await app.waitForSelector('#capa:not(.oculto)', { timeout: 8000 });
 await app.click('#reg-robot-entrada');
 await esperarRobot();
-await comprobar('10. «Entrada» lo manda al Libro de entrada', avisos(app).then((l) => l.some((t) => /Libro de entrada/.test(t))), true);
+await comprobar('10. «Entrada» lo manda al Libro de entrada', libros().then((l) => l.indexOf('Libro de entrada') !== -1), true);
 
 console.log('--- la mesa del hito: el «⋯» del documento y la tarea de una guía antigua ---');
 await limpiar();
 await app.evaluate(async ([k, n]) => { const a = App.E.listaAbiertos.filter((x) => x.nombre === k)[0]; await HitosDocumentoMenu.registrar(a, { id: 'h' }, n); }, [A, OFI]);
 await esperarRobot();
-await comprobar('11. «Registrar» del «⋯» (sin sentido de tarea): sigue el recorrido del tipo, Libro de salida', Promise.all([avisos(app).then((l) => l.some((t) => /Libro de salida/.test(t))), abierto()]), [true, 0]);
+await comprobar('11. «Registrar» del «⋯» (sin sentido de tarea): sigue el recorrido del tipo, Libro de salida', Promise.all([libros().then((l) => l.indexOf('Libro de salida') !== -1), abierto()]), [true, 0]);
 await limpiar();
 await app.evaluate(async ([k, n]) => { const a = App.E.listaAbiertos.filter((x) => x.nombre === k)[0]; await HitosDocumentoMenu.registrar(a, { id: 'h' }, n, RegistrarConRobot.sentidoDeReceta({ receta: { sentido: 'entrada' } })); }, [A, OFI]);
 await esperarRobot();
-await comprobar('12. tarea de la guía con sentido Entrada: Libro de entrada, aunque el tipo diga salida', avisos(app).then((l) => l.some((t) => /Libro de entrada/.test(t))), true);
+await comprobar('12. tarea de la guía con sentido Entrada: Libro de entrada, aunque el tipo diga salida', libros().then((l) => l.indexOf('Libro de entrada') !== -1), true);
 await limpiar();
 await app.evaluate(async ([k, n]) => { const a = App.E.listaAbiertos.filter((x) => x.nombre === k)[0]; await HitosDocumentoMenu.registrar(a, { id: 'h' }, n, RegistrarConRobot.sentidoDeReceta({ receta: { sentido: 'salida' } })); }, [A, SOL]);
 await esperarRobot();
-await comprobar('13. tarea de la guía con sentido Salida: Libro de salida, aunque el tipo diga entrada', avisos(app).then((l) => l.some((t) => /Libro de salida/.test(t))), true);
-
-console.log('--- el sellado llega ---');
-await limpiar();
-await app.evaluate(async () => {
-  const PDFLib = await PdfHerramientas.cargarPdfLib();
-  const sel = await PDFLib.PDFDocument.create(); const g = await sel.embedFont(PDFLib.StandardFonts.Helvetica);
-  const p = sel.addPage([595, 842]); p.drawText('Oficio de prueba', { x: 50, y: 700, size: 14, font: g });
-  const d = new Date(); const fecha = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
-  p.drawText(d.getFullYear() + '/29700692/M000000000731SALIDA Fecha: ' + fecha + ' 10:15:00', { x: 50, y: 40, size: 9, font: g });
-  const b = await sel.save(); let s = ''; b.forEach((x) => { s += String.fromCharCode(x); });
-  localStorage.setItem('seneca-falso.sellado', btoa(s));
-});
-await app.evaluate(() => { localStorage.removeItem('chrome-falso'); });   /* los trabajos de antes, fuera: solo cuenta el del OFICIO */
-const seneca = await con.ctx.newPage();
-await seneca.addInitScript('window.__robotSenecaTiempos = { asiento: 8000, adjuntar: 20000 };\n' + SHIM + '\n' + ROBOT);
-await seneca.goto(SENECA + '?libro=salida');
-await pulsarFicha(OFI);
-await esperarRobot();
-const marco = async () => seneca.frame({ url: /cuerpo\.html/ });
-await marco().then((m) => m.waitForFunction(() => document.getElementById('extracto').value !== '', null, { timeout: 15000 }));
-await comprobar('14. el robot rellena el asiento del Libro de salida (clase y destino) y no pulsa «Aceptar»', marco().then((m) => m.evaluate(() => [document.getElementById('clase').value, window.__senecaFalso.aceptar])), ['Oficios', 0]);
-await marco().then((m) => m.click('#aceptar'));
-await seneca.waitForFunction(() => !!window.__adjuntado, null, { timeout: 15000 });
-await app.waitForFunction(() => { const d = DocumentosDatos.de(App.E.registro.asuntos[App.E.listaAbiertos[0].nombre], 'D26-93001'); return d && (d.registros || []).length > 0; }, null, { timeout: 20000 });
-await app.waitForFunction(() => window.__avisos.some((x) => /He traído el sellado de Séneca/.test(x[0])), null, { timeout: 15000 }).catch(() => {});
-await comprobar('15. llega el sellado: aviso «He traído el sellado de Séneca.» y el registro de salida anotado', Promise.all([avisos(app).then((l) => l.some((t) => /He traído el sellado de Séneca/.test(t))), app.evaluate(() => { const d = DocumentosDatos.de(App.E.registro.asuntos[App.E.listaAbiertos[0].nombre], 'D26-93001'); return d.registros.map((r) => [r.sentido, r.numero]); })]), [true, [['S', '0731']]]);
+await comprobar('13. tarea de la guía con sentido Salida: Libro de salida, aunque el tipo diga entrada', libros().then((l) => l.indexOf('Libro de salida') !== -1), true);
 
 console.log('--- lo de siempre ---');
-await comprobar('16. sin errores en la consola', Promise.resolve(errores), []);
+await comprobar('14. sin errores en la consola', Promise.resolve(errores), []);
 await nav.close();
 console.log(fallos ? '\n' + fallos + ' FALLOS' : '\nTodo bien');
 process.exit(fallos ? 1 : 0);

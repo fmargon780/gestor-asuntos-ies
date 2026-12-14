@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '953', fecha: '2026-12-14', texto: 'El robot de Séneca ya hace el recorrido entero: al pulsar «Registrar», abre solo el libro que toca y el asiento nuevo, lo rellena y espera a que lo guardes tú (nunca pulsa «Aceptar»); después adjunta el PDF y trae el documento sellado de ese asiento. Si Séneca no está abierto o el robot de este ordenador es antiguo, te lo dice. Hay que sustituir el robot en cada ordenador.' },
   { id: '949', fecha: '2026-12-14', texto: 'Los números de asunto y de documento ya no se repiten aunque trabajéis los dos a la vez: los reparte un solo contador, el programa de Google de Administración. Crear un asunto o guardar un documento puede tardar un segundo más; si no hay internet o el programa no contesta, sale un aviso y no se guarda nada.' },
   { id: '950', fecha: '2026-12-14', texto: 'En Etiquetas, la casilla «Incluir antiguos» ya funciona: con ella marcada puedes buscar, pegar o filtrar al alumnado que ya no está matriculado (por su unidad de última matrícula) y sacar sus sobres y etiquetas. Sale un criterio nuevo, «Curso de su última matrícula», y cada antiguo lleva su nota gris con el curso de su última matrícula.' },
   { id: '944', texto: 'Dos acciones nuevas para las tareas de la guía: «Rellenar datos del asunto» (pide los datos dentro de la tarea y se marca sola) y «Comprobar» (enseña los datos para compararlos con el papel, con «Está bien» y «Falta algo»).' },

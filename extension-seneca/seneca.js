@@ -1,146 +1,221 @@
-/* seneca.js — va en todas las páginas y marcos de Séneca. Sin IA: sigue los pasos de un guion fijo, uno por vez,
-   y los apunta en chrome.storage.local ('robot.trabajo') para que no los repitan dos marcos a la vez.
+/* seneca.js — va en las páginas de Séneca (después de seneca-base.js). Sin IA: sigue los pasos de un guion fijo, uno por vez, y los apunta
+   en chrome.storage.local ('robot.trabajo') porque cada paso recarga la página (fila 953, docs/953-ROBOT-RECORRIDO-ENTERO.md).
 
-     rellenar   → abre el asiento nuevo (si no está abierto) y rellena los campos que sabe; NUNCA pulsa «Aceptar» (guardar):
-     rellenado  → espera a que la persona guarde: cuando el clip se enciende, sigue;
-     adjuntando → abre el clip, pone el PDF en «Nuevo fichero adjunto» y pulsa «Adjuntar»;
-     adjuntado  → trae el PDF sellado y se lo manda a la app;
-     hecho / fallo → el trabajo termina. Si algo no se encuentra, lo dice: nunca se queda callado. */
+     abrir     → va al libro que toca (Comunicaciones › Registro electrónico › Libro de entrada/salida) y pulsa «Nuevo»;
+     rellenar  → pone las casillas que manda la app, en su orden (el tipo antes que el número: hasta entonces está apagado);
+     guardar   → espera, sin límite de tiempo, a que la PERSONA pulse «Aceptar». El robot NUNCA pulsa «Aceptar», ni «Aceptar e ir a
+                 nuevo asiento», ni el botón redondo de abajo; si la persona sale del asiento sin guardar, el registro se cancela solo;
+     adjuntar  → clip › #RUTA_FICHERO › «Adjuntar»; vale cuando la tabla de adjuntos enseña el fichero;
+     volver    → deja Séneca en la lista del libro;
+     sellado   → en esa lista, la fila del número recién guardado › «Ver documentación» y se hace con los bytes del PDF con el sello.
+   Si algo no se encuentra, lo dice en la app con el paso en que se ha parado: nunca se queda callado. */
 (function () {
   'use strict';
-  if (window.__robotSeneca) return;
+  var RS = window.__RS;
+  if (!RS || window.__robotSeneca) return;
   window.__robotSeneca = true;
 
-  var TRABAJO = 'robot.trabajo', ESTADO = 'robot.estado';
   var T = window.__robotSenecaTiempos || {};   /* solo para las pruebas */
-  var ESPERA_ASIENTO = T.asiento || 3 * 60 * 1000, ESPERA_GUARDAR = T.guardar || 30 * 60 * 1000, ESPERA_ADJUNTAR = T.adjuntar || 30000;
+  var ESPERA_MENU = T.menu || 25000, ESPERA_CASILLA = T.casilla || 4000, ESPERA_NUMERO = T.numero || 8000, ESPERA_ADJUNTAR = T.adjuntar || 30000;
+  var ESPERA_LISTA = T.lista || 15000, ESPERA_SELLADO = T.sellado || 40000, ESPERA_FUERA = T.fuera || 4000, PULSO_VIVO = T.pulso || 2500;
+  var FINALES = ['hecho', 'fallo', 'cancelado'], PULSO = 'robot.pulso', PDF = 'robot.pdf';
+  var ultimoClic = {}, errores = 0;
 
-  function norm(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); }
-  function leer() { return new Promise(function (ok) { chrome.storage.local.get(TRABAJO, function (r) { ok(r[TRABAJO] || null); }); }); }
-  function guardar(t) { var o = {}; o[TRABAJO] = t; return new Promise(function (ok) { chrome.storage.local.set(o, ok); }); }
-  function decir(t, fase, mensaje, extra) {
-    var o = {}; o[ESTADO] = Object.assign({ id: t.id, fase: fase, mensaje: mensaje }, extra || {});
-    return new Promise(function (ok) { chrome.storage.local.set(o, ok); });
-  }
-  function visible(e) { return !!e && !e.disabled && (e.offsetWidth > 0 || e.offsetHeight > 0 || e.getClientRects().length > 0); }
+  function leerTodo() { return new Promise(function (ok) { chrome.storage.local.get([RS.TRABAJO, PULSO, PDF], function (r) { ok(r); }); }); }
+  function latir(t) { var o = {}; o[PULSO] = { id: t.id, instancia: RS.instancia, cuando: Date.now() }; chrome.storage.local.set(o); }
+  function clic(clave, el, ms) { var ahora = Date.now(); if (ultimoClic[clave] && ahora - ultimoClic[clave] < (ms || 4000)) return false; ultimoClic[clave] = ahora; el.click(); return true; }
+  async function esperar(fn, ms) { var fin = Date.now() + ms, r; while (Date.now() < fin) { r = fn(); if (r) return r; await RS.pausa(100); } return fn(); }
+  async function pasar(t, fase) { t.fase = fase; t.faseEn = Date.now(); await RS.guardar(t); }
+  async function fallo(t, mensaje) { t.fase = 'fallo'; await RS.guardar(t); await RS.decir(t, 'fallo', mensaje); }
+  var libroDe = function (t) { return t.sentido === 'entrada' ? 'Libro de entrada' : 'Libro de salida'; };
 
-  /* El texto que acompaña a un control: su etiqueta, su aria-label o lo que tiene delante. */
-  function etiquetaDe(c) {
-    if (c.labels && c.labels[0]) return norm(c.labels[0].textContent);
-    if (c.getAttribute('aria-label')) return norm(c.getAttribute('aria-label'));
-    var prev = c.previousElementSibling;
-    if (prev && prev.textContent.length < 60) return norm(prev.textContent);
-    var celda = c.closest('td,th,div');
-    var antes = celda && celda.previousElementSibling;
-    return antes && antes.textContent.length < 60 ? norm(antes.textContent) : '';
+  /* El número de registro del asiento ya guardado: de la casilla «Nº de registro»; si no, del texto de la pantalla. */
+  function leerNumero() {
+    var nombre = /^n(º|°|o|umero|úmero)\.? ?(de )?registro:?$/;
+    var et = Array.prototype.filter.call(document.querySelectorAll('label,th,td,span,div'), function (e) { return e.children.length === 0 && nombre.test(RS.norm(e.textContent)); })[0];
+    if (et) {
+      var c = et.control || (et.htmlFor && document.getElementById(et.htmlFor)) || (et.nextElementSibling && (et.nextElementSibling.matches('input') ? et.nextElementSibling : et.nextElementSibling.querySelector('input')));
+      var v = c ? (c.value || c.textContent) : (et.nextElementSibling ? et.nextElementSibling.textContent : '');
+      if (String(v).trim()) return String(v).trim();
+    }
+    var m = /\b\d{4}\/\d{3,}\/[MA]\d{6,}\b/.exec(document.body.innerText || '');
+    return m ? m[0] : '';
   }
-  function controles() { return Array.prototype.slice.call(document.querySelectorAll('select, textarea, input:not([type=hidden]):not([type=file]):not([type=button]):not([type=submit])')); }
-  function campo(etiqueta) {
-    var buscada = norm(etiqueta);
-    return controles().filter(function (c) { var e = etiquetaDe(c); return e === buscada || e.indexOf(buscada) === 0; })[0] || null;
-  }
-  function boton(regex) {
-    var todos = Array.prototype.slice.call(document.querySelectorAll('button, a, input[type=button], [role=button], [title]'));
-    return todos.filter(function (b) {
-      var texto = norm((b.textContent || '') + ' ' + (b.getAttribute('title') || '') + ' ' + (b.getAttribute('aria-label') || '') + ' ' + (b.value || ''));
-      return regex.test(texto);
+  function filasDeAdjuntos() { return Array.prototype.slice.call(document.querySelectorAll('[id^="T_NOM_ADJ_"]')); }
+  /* La fila de la lista del libro cuyo primer dato es ese número (igual, o uno acaba como el otro: el número lleva delante la serie). */
+  function filaDe(numero) {
+    var n = RS.norm(numero).replace(/\s/g, '');
+    return Array.prototype.filter.call(document.querySelectorAll('tr'), function (f) {
+      var celda = f.querySelector('td,th'); if (!celda) return false;
+      var x = RS.norm(celda.textContent).replace(/\s/g, '');
+      return x && (x === n || (Math.min(x.length, n.length) >= 8 && (x.slice(-n.length) === n || n.slice(-x.length) === x)));
     })[0] || null;
   }
-
-  /* Pone un valor en un control. En una lista, la opción que se llame igual; si no la hay, se queda como estaba y se dice. */
-  function poner(c, valor) {
-    if (c.tagName === 'SELECT') {
-      var op = Array.prototype.filter.call(c.options, function (o) { return norm(o.textContent) === norm(valor); })[0];
-      if (!op) return false;
-      c.value = op.value;
-    } else c.value = valor;
-    c.dispatchEvent(new Event('input', { bubbles: true }));
-    c.dispatchEvent(new Event('change', { bubbles: true }));
-    return true;
+  function verDocumentacion(fila) {
+    var dentro = Array.prototype.filter.call(fila.querySelectorAll('*'), function (e) { return RS.visible(e) && e.children.length === 0 && RS.norm(e.textContent || e.getAttribute('aria-label')) === 'ver documentacion'; })[0];
+    if (dentro) return dentro;
+    var global = RS.porTexto('Ver documentación');
+    if (global) return global;
+    var botones = Array.prototype.filter.call(fila.querySelectorAll('button,a,[aria-haspopup]'), RS.visible);
+    if (botones.length) clic('menu-fila', botones[botones.length - 1], 3000);   /* el menú de la fila: «Detalle, Anular, Borrar, Ver documentación…» */
+    return null;
+  }
+  /* El visor del PDF dentro de la página: si Séneca lo abre como `blob:`, se leen sus bytes. */
+  async function pdfDelVisor() {
+    var v = Array.prototype.filter.call(document.querySelectorAll('iframe,embed,object'), function (e) { return /^blob:/.test(e.src || e.data || ''); })[0];
+    if (!v) return '';
+    try { var r = await fetch(v.src || v.data), b = await r.arrayBuffer(); return b.byteLength > 100 ? RS.aBase64(b) : ''; } catch (e) { return ''; }
+  }
+  function cerrarVisor() {
+    var x = RS.boton('Cerrar') || RS.porTexto('Cerrar');
+    if (x) x.click(); else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   }
 
-  function aBytes(b64) { var s = atob(b64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
-  function aBase64(buf) { var u = new Uint8Array(buf), s = '', t = 32768; for (var i = 0; i < u.length; i += t) s += String.fromCharCode.apply(null, u.subarray(i, i + t)); return btoa(s); }
-
-  async function paso() {
-    var t = await leer();
-    if (!t || t.fase === 'hecho' || t.fase === 'fallo') return;
-    var edad = Date.now() - (t.inicio || Date.now());
-
-    if (t.fase === 'rellenar') {
-      var extracto = campo('Extracto');
-      if (extracto && !(extracto.offsetWidth > 0 || extracto.getClientRects().length > 0)) extracto = null;   /* el asiento existe en la página pero no está abierto */
-      if (!extracto) {
-        var nuevo = boton(/nuevo asiento/);
-        if (nuevo && visible(nuevo) && !t.abierto) { t.abierto = true; await guardar(t); nuevo.click(); return; }
-        if (document.querySelector('iframe, frame')) return;   /* una página con marcos: el asiento estará en uno de ellos, que decide */
-        if (edad > ESPERA_ASIENTO) { t.fase = 'fallo'; await guardar(t); await decir(t, 'fallo', 'No he encontrado el asiento nuevo en Séneca. Ábrelo tú (' + (t.libro || 'el libro que toca') + ') y rellénalo a mano.'); }
-        return;
-      }
-      t.fase = 'rellenado'; await guardar(t);   /* primero se apunta, después se hace: así ningún otro marco lo repite */
-      var faltan = [];
-      (t.campos || []).forEach(function (c) {
-        if (!c.valor) return;
-        var control = campo(c.etiqueta);
-        if (!control || !poner(control, c.valor)) faltan.push(c.etiqueta);
-      });
-      await decir(t, 'rellenado', 'Repasa el asiento en Séneca y pulsa Guardar.' + (faltan.length ? ' No he podido rellenar: ' + faltan.join(', ') + '.' : ''), { faltan: faltan });
+  async function abrir(t) {
+    var p = RS.pagina(), libro = libroDe(t);
+    if (p.tipo === 'asiento' && p.libro === t.sentido) {
+      if (RS.boton('Adjuntar documentación')) { var v = RS.boton('Volver'); if (v) clic('volver-previo', v); return; }   /* un asiento ya guardado: no es este; se sale */
+      if (RS.activo(RS.porId('T_RESUMEN'))) { await pasar(t, 'rellenar'); return; }
+      if (Date.now() - t.faseEn > ESPERA_MENU) await fallo(t, 'Me he detenido al abrir el asiento nuevo: no encuentro la casilla del extracto (T_RESUMEN) en el ' + libro + ' de Séneca. Rellénalo a mano.');
+      return;   /* el asiento se está cargando */
+    }
+    if (p.tipo === 'lista' && p.libro === t.sentido) {
+      var nuevo = RS.boton('Nuevo');
+      if (nuevo) { clic('nuevo', nuevo, 8000); return; }
+      if (Date.now() - t.faseEn > ESPERA_MENU) await fallo(t, 'Me he detenido al abrir el asiento nuevo: no encuentro el botón «Nuevo» en el ' + libro + ' de Séneca. Ábrelo y rellénalo a mano.');
       return;
     }
+    var paso = RS.porTexto(libro) || RS.porTexto('Registro electrónico') || RS.porTexto('Comunicaciones');
+    if (paso) { clic('menu-' + RS.norm(paso.getAttribute('aria-label') || paso.textContent), paso, 5000); return; }
+    if (Date.now() - t.faseEn > ESPERA_MENU) await fallo(t, 'Me he detenido al ir al ' + libro + ': no encuentro «Comunicaciones», «Registro electrónico» ni «' + libro + '» en el menú de Séneca. Entra en el libro y vuelve a pulsar Registrar.');
+  }
 
-    if (t.fase === 'rellenado') {
-      if (edad > ESPERA_GUARDAR) { t.fase = 'fallo'; await guardar(t); await decir(t, 'fallo', 'Séneca no ha guardado el asiento a tiempo. Si lo guardas, adjunta el PDF a mano.'); return; }
-      var clip = boton(/adjunt|clip|archivos/);
-      if (!clip || !visible(clip)) return;   /* sigue apagado: todavía no se ha guardado */
-      t.fase = 'adjuntando'; t.inicioAdjuntar = Date.now(); await guardar(t);
-      await decir(t, 'adjuntando', 'Adjuntando el PDF…');
-      clip.click();
+  /* La persona ha salido del asiento (o Séneca está en otra pantalla): pasado un momento, el registro se cancela solo, sin aviso de fallo. */
+  async function fuera(t) {
+    if (!t.fuera) { t.fuera = Date.now(); await RS.guardar(t); return; }
+    if (Date.now() - t.fuera > ESPERA_FUERA) { await pasar(t, 'cancelado'); await RS.decir(t, 'cancelado', ''); }
+  }
+
+  async function rellenar(t) {
+    var p = RS.pagina();
+    if (p.tipo === 'asiento' && RS.boton('Adjuntar documentación')) { t.numero = leerNumero(); delete t.fuera; await pasar(t, 'adjuntar'); return; }   /* la persona guardó sin esperar a que acabara de rellenar */
+    if (!(p.tipo === 'asiento' && p.libro === t.sentido && RS.activo(RS.porId('T_RESUMEN')))) { await fuera(t); return; }
+    if (t.fuera) delete t.fuera;
+    await pasar(t, 'rellenando');
+    var faltan = [], vivo = async function () { var a = (await leerTodo())[RS.TRABAJO]; return !!a && a.id === t.id && a.fase === 'rellenando' && a.duenio === RS.instancia; };
+    for (var i = 0; i < (t.casillas || []).length; i++) {
+      var c = t.casillas[i];
+      if (!c.valor) continue;
+      if (!(await vivo())) return;
+      var el = await esperar(function () { var e = RS.porId(c.id); return RS.activo(e) ? e : null; }, c.esperar ? ESPERA_NUMERO : ESPERA_CASILLA);
+      if (!el || !RS.poner(el, c.valor)) faltan.push(c.nombre || c.id);
+      await RS.pausa(150);   /* Séneca enciende o apaga otras casillas al elegir */
+    }
+    var fresco = (await leerTodo())[RS.TRABAJO];
+    if (!fresco || fresco.id !== t.id || fresco.fase !== 'rellenando') return;
+    await pasar(fresco, 'guardar');
+    await RS.decir(fresco, 'rellenado', '', { faltan: faltan, libro: libroDe(fresco) });
+  }
+
+  async function esperarGuardado(t) {
+    var p = RS.pagina();
+    if (p.tipo === 'asiento' && RS.boton('Adjuntar documentación')) { t.numero = leerNumero(); delete t.fuera; await pasar(t, 'adjuntar'); return; }   /* el clip se ha encendido: la persona ha guardado */
+    if (p.tipo === 'asiento') { if (t.fuera) { delete t.fuera; await RS.guardar(t); } return; }
+    await fuera(t);   /* salió sin guardar: se cancela */
+  }
+
+  async function adjuntar(t, pdf) {
+    var p = RS.pagina();
+    if (p.tipo === 'asiento') {
+      var clip = RS.boton('Adjuntar documentación');
+      if (clip) clic('clip', clip, 4000);
+      else if (Date.now() - t.faseEn > ESPERA_MENU) await fallo(t, 'El asiento está guardado, pero no encuentro el clip para adjuntar el PDF. Adjúntalo tú.');
       return;
     }
-
-    if (t.fase === 'adjuntando') {
-      var fichero = document.querySelector('input[type=file]');
-      var adjuntar = boton(/^adjuntar$|\badjuntar\b/);
-      if (fichero && adjuntar && visible(adjuntar) && !t.adjuntado) {
-        t.adjuntado = true; await guardar(t);
+    if (p.tipo === 'adjuntos') {
+      if (!t.numero) t.numero = leerNumero();
+      var fichero = RS.porId('RUTA_FICHERO'), boton = RS.boton('Adjuntar');
+      if (!t.adjuntando) {
+        if (!fichero || !boton) { if (Date.now() - t.faseEn > ESPERA_MENU) await fallo(t, 'Me he detenido al adjuntar el PDF: no encuentro ' + (!fichero ? 'el campo del fichero (RUTA_FICHERO)' : 'el botón «Adjuntar»') + '. Adjúntalo tú.'); return; }
+        t.adjuntando = Date.now(); t.antes = filasDeAdjuntos().length; await RS.guardar(t);
         var dt = new DataTransfer();
-        dt.items.add(new File([aBytes(t.pdf)], t.nombrePdf || 'documento.pdf', { type: 'application/pdf' }));
+        dt.items.add(new File([RS.aBytes(pdf)], t.nombrePdf || 'documento.pdf', { type: 'application/pdf' }));
         fichero.files = dt.files;
         fichero.dispatchEvent(new Event('change', { bubbles: true }));
-        adjuntar.click();
-        t.fase = 'adjuntado'; t.inicioDescarga = Date.now(); await guardar(t);
+        boton.click();
         return;
       }
-      if (Date.now() - (t.inicioAdjuntar || Date.now()) > ESPERA_ADJUNTAR && !t.adjuntado && (fichero || !document.querySelector('iframe, frame'))) {
-        t.fase = 'fallo'; await guardar(t); await decir(t, 'fallo', 'No he podido adjuntar el PDF en Séneca. Adjúntalo tú con el clip.');
-      }
+      var nombre = RS.norm(t.nombrePdf), filas = filasDeAdjuntos();
+      if (filas.some(function (f) { return RS.norm(f.textContent).indexOf(nombre) !== -1; }) || filas.length > (t.antes || 0)) { await pasar(t, 'volver'); return; }
+      if (Date.now() - t.adjuntando > ESPERA_ADJUNTAR) await fallo(t, 'Me he detenido al adjuntar el PDF: tras pulsar «Adjuntar», la tabla de adjuntos no enseña el fichero. Mira si ha quedado adjunto y, si no, adjúntalo tú.');
       return;
     }
-
-    if (t.fase === 'adjuntado') {
-      var enlace = Array.prototype.filter.call(document.querySelectorAll('a[href]'), function (a) {
-        return norm(a.textContent).indexOf(norm(t.nombrePdf)) !== -1 || /descargar/.test(norm(a.textContent + ' ' + (a.title || '')));
-      })[0];
-      if (enlace && !t.descargando) {
-        t.descargando = true; await guardar(t);
-        try {
-          var r = await fetch(enlace.href, { credentials: 'include' });
-          if (!r.ok) throw new Error('Séneca contestó ' + r.status);
-          var b64 = aBase64(await r.arrayBuffer());
-          t.fase = 'hecho'; await guardar(t);
-          await decir(t, 'sellado', 'Traigo el sellado de Séneca.', { sellado: b64 });
-        } catch (e) {
-          t.fase = 'fallo'; await guardar(t);
-          await decir(t, 'fallo', 'El PDF está adjunto, pero no he podido traer el sellado (' + (e && e.message || e) + '). Descárgalo y guárdalo encima del documento como siempre.');
-        }
-        return;
-      }
-      if (Date.now() - (t.inicioDescarga || Date.now()) > ESPERA_ADJUNTAR && !t.descargando && !document.querySelector('iframe, frame')) {
-        t.fase = 'fallo'; await guardar(t); await decir(t, 'fallo', 'El PDF está adjunto, pero no encuentro dónde descargar el sellado. Descárgalo y guárdalo encima del documento como siempre.');
-      }
-    }
+    if (Date.now() - t.faseEn > ESPERA_ADJUNTAR) await fallo(t, 'Me he detenido al adjuntar el PDF: Séneca está en una pantalla que no reconozco. Adjúntalo tú con el clip.');
   }
 
+  async function volver(t) {
+    var p = RS.pagina();
+    if (p.tipo === 'lista' && p.libro === t.sentido) { await pasar(t, 'sellado'); return; }
+    var v = RS.boton('Volver');
+    if (v) clic('volver', v, 2500);
+    if (Date.now() - t.faseEn > ESPERA_MENU) await fallo(t, 'El PDF está adjunto, pero no he podido volver a la lista del ' + libroDe(t) + ' para traer el sellado. Descárgalo y guárdalo encima del documento como siempre.');
+  }
+
+  async function sellado(t) {
+    var por = ' Descárgalo y guárdalo encima del documento como siempre.';
+    if (!t.numero) { await fallo(t, 'El PDF está adjunto, pero no he podido leer el número de registro del asiento, así que no traigo el sellado (podría ser el de otro asiento).' + por); return; }
+    if (RS.pagina().tipo !== 'lista') { if (Date.now() - t.faseEn > ESPERA_LISTA) await pasar(t, 'volver'); return; }
+    if (!t.pidiendo) {
+      var fila = filaDe(t.numero);
+      if (!fila) { if (Date.now() - t.faseEn > ESPERA_LISTA) await fallo(t, 'El PDF está adjunto, pero no encuentro el asiento ' + t.numero + ' en la lista del ' + libroDe(t) + ', así que no traigo el sellado (podría ser el de otro asiento).' + por); return; }
+      var ver = verDocumentacion(fila);
+      if (!ver) { if (Date.now() - t.faseEn > ESPERA_LISTA) await fallo(t, 'El PDF está adjunto, pero no encuentro «Ver documentación» en el menú del asiento ' + t.numero + '.' + por); return; }
+      t.pidiendo = Date.now(); await RS.guardar(t);
+      RS.pdf = null;
+      ver.click();
+      return;
+    }
+    var b64 = RS.pdf && RS.pdf.cuando >= t.pidiendo ? RS.pdf.b64 : await pdfDelVisor();
+    if (b64) {
+      cerrarVisor();
+      await pasar(t, 'hecho');
+      await RS.decir(t, 'sellado', '', { sellado: b64 });
+      return;
+    }
+    if (Date.now() - t.pidiendo > ESPERA_SELLADO) await fallo(t, 'El PDF está adjunto, pero Séneca no me ha dado el documento con el sello tras pulsar «Ver documentación».' + por);
+  }
+
+  var FASES = { abrir: abrir, rellenar: rellenar, guardar: esperarGuardado, adjuntar: adjuntar, volver: volver, sellado: sellado };
+
+  async function paso() {
+    var r = await leerTodo(), t = r[RS.TRABAJO];
+    if (!t || FINALES.indexOf(t.fase) !== -1) return;
+    var p = r[PULSO];
+    if (p && p.id === t.id && p.instancia !== RS.instancia && Date.now() - p.cuando < PULSO_VIVO) return;   /* otra página de Séneca lleva el trabajo */
+    if (t.duenio !== RS.instancia) {
+      t.duenio = RS.instancia;
+      if (t.fase === 'rellenando') t.fase = 'rellenar';   /* la página que lo rellenaba se recargó: se empieza otra vez */
+      await RS.guardar(t);
+    }
+    latir(t);
+    t.faseEn = t.faseEn || t.inicio || Date.now();
+    var f = FASES[t.fase];
+    if (f) await f(t, r[PDF]);
+    errores = 0;
+  }
+
+  /* Al salir de la página, se suelta el mando: la página siguiente sigue el trabajo sin esperar. */
+  window.addEventListener('pagehide', function () { chrome.storage.local.remove(PULSO); });
+
   var ocupado = false;
-  setInterval(function () { if (ocupado) return; ocupado = true; paso().catch(function () { /* se vuelve a intentar */ }).then(function () { ocupado = false; }); }, 600);
+  setInterval(function () {
+    if (ocupado) return;
+    ocupado = true;
+    paso().catch(function (e) {
+      errores++;
+      if (errores < 8) return;   /* se vuelve a intentar */
+      errores = 0;
+      RS.leer().then(function (t) { if (t && FINALES.indexOf(t.fase) === -1) return fallo(t, 'Me he parado en el paso «' + t.fase + '»: ' + ((e && e.message) || e) + '. Sigue tú a mano.'); });
+    }).then(function () { ocupado = false; });
+  }, 600);
 })();
