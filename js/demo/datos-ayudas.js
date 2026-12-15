@@ -245,6 +245,45 @@
     if (asunto) { await Hitos.cambiar(function (d) { delete d.porAsunto[asunto]; return d; }); await Hitos.crearDesdeGuia(asunto, TIPO_GRUPO); }
   }
 
+  /* Fila 971 (docs/971-AVISAR-POR-SENECA.md): «Avisar» por Séneca. Un tipo con tareas de aviso por Séneca, por correo y «Se elige en cada asunto», con una plantilla con texto
+     propio para Séneca y otra sin él, para «Moreno Sanz, Hugo» (sus dos tutores legales tienen usuario de Séneca); y un asunto de grupo con dos tareas «Por Séneca», una con
+     una plantilla con datos de cada persona y otra con un texto común. */
+  var TIPO_SENECA = 'AVISO POR SENECA LISTA', TIPO_SENECA_GRUPO = 'AVISO POR SENECA GRUPO LISTA';
+  async function construirSeneca(o) {
+    var CADA = window.AyudasTarea ? AyudasTarea.CADA : 'Se elige en cada asunto';
+    await Plantillas.guardar(App.E.gestor, function (a) {
+      a.documentos = a.documentos || []; a.lista = a.lista || [];
+      a.lista.push(
+        { id: 'pl-demo-se-familia', tipo: TIPO_SENECA, categoria: 'ALUMNADO', nombre: 'Aviso de la anulación a la familia', para: ['legales'], saludo: 'Buenas:', texto: 'Les avisamos de que ya está tramitada la anulación de matrícula de {{NOMBRE NATURAL}}.', textoSeneca: 'Les comunicamos que ya está tramitada la anulación de matrícula de {{NOMBRE NATURAL}}.' },
+        { id: 'pl-demo-se-jefatura', tipo: TIPO_SENECA, categoria: 'ALUMNADO', nombre: 'Aviso a Jefatura', para: ['tutor'], saludo: 'Buenas:', texto: 'Se ha anulado la matrícula de {{NOMBRE NATURAL}}.' },
+        { id: 'pl-demo-sg-datos', tipo: TIPO_SENECA_GRUPO, categoria: 'ALUMNADO', nombre: 'Aviso con el nombre de cada alumno', para: ['legales'], saludo: 'Buenas:', texto: 'Les avisamos de que {{NOMBRE NATURAL}} tiene que traer el justificante.' },
+        { id: 'pl-demo-sg-comun', tipo: TIPO_SENECA_GRUPO, categoria: 'ALUMNADO', nombre: 'Aviso para todos igual', para: ['legales'], saludo: 'Buenas:', texto: 'Les recordamos que el viernes no hay clase.' });
+      return a;
+    });
+    var guion = [
+      { id: 'se-d1', texto: 'Avisar a la familia de la anulación', ayuda: { tipo: 'avisar', plantillaCorreo: 'pl-demo-se-familia', viaAviso: 'Por Séneca', espera: 'No' } },
+      { id: 'se-d2', texto: 'Avisar a Jefatura de la anulación', ayuda: { tipo: 'avisar', plantillaCorreo: 'pl-demo-se-jefatura', espera: 'No' } },
+      { id: 'se-d3', texto: 'Avisar a quien toque', ayuda: { tipo: 'avisar', plantillaCorreo: CADA, viaAviso: CADA, espera: 'No' } },
+      { id: 'se-d4', texto: 'Una tarea sin acción' }
+    ];
+    var tipo = await o.crearTipoConGuia(TIPO_SENECA, 'ALUMNADO', [{ id: 'se-d0', titulo: 'Tareas', cuerpo: '', opciones: [], listaDeTareas: true, guion: guion }], null);
+    tipo.sinHitos = true;
+    var guionG = [
+      { id: 'sg-g1', texto: 'Avisar a las familias con su nombre', ayuda: { tipo: 'avisar', plantillaCorreo: 'pl-demo-sg-datos', viaAviso: 'Por Séneca', espera: 'No' } },
+      { id: 'sg-g2', texto: 'Avisar a las familias del viernes', ayuda: { tipo: 'avisar', plantillaCorreo: 'pl-demo-sg-comun', viaAviso: 'Por Séneca', espera: 'No' } }
+    ];
+    var tipoG = await o.crearTipoConGuia(TIPO_SENECA_GRUPO, 'ALUMNADO', [{ id: 'sg-g0', titulo: 'Tareas', cuerpo: '', opciones: [], listaDeTareas: true, guion: guionG }], null);
+    tipoG.sinHitos = true;
+    await App.guardarTipos();
+    var asunto = await o.crearAsunto(tipo, 'ALUMNADO', Nombres.terceroAlumno({ nombre: 'Moreno Sanz, Hugo', id: '2100031' }), o.hace(1), { abiertoEl: o.hace(1) + 'T09:00:00.000Z' });
+    if (asunto) { await Hitos.cambiar(function (d) { delete d.porAsunto[asunto]; return d; }); await Hitos.crearDesdeGuia(asunto, TIPO_SENECA); }
+    var alumnos = [['Castro Reina, Noa', '2100004'], ['Delgado Prieto, Iker', '2100005'], ['Lara Quintero, Bruno', '2100013'], ['Ibarra Nieto, Sara', '2100010'], ['Gallardo Reyes, Vera', '2100008'], ['Pardo Luna, Nerea', '2100016']];
+    var personas = alumnos.map(function (x) { return { categoria: 'ALUMNADO', nombre: Nombres.terceroAlumno({ nombre: x[0], id: x[1] }) }; });
+    var grupo = await o.crearAsunto(tipoG, 'ALUMNADO', 'GRUPO Aviso por Séneca', o.hace(1), { abiertoEl: o.hace(1) + 'T09:30:00.000Z',
+      datos: { grupo: { nombre: 'Aviso por Séneca', origen: 'mano', creado: o.hace(1) + 'T09:30:00.000Z' }, relacionados: personas } });
+    if (grupo) { await Hitos.cambiar(function (d) { delete d.porAsunto[grupo]; return d; }); await Hitos.crearDesdeGuia(grupo, TIPO_SENECA_GRUPO); }
+  }
+
   async function construirTodo(o) {
     await construir(o);
     try { await construirSinDocumento(o); } catch (e) { /* la demostración sale igual, sin el tipo de las acciones sin documento */ }
@@ -254,6 +293,7 @@
     try { await construirDonde(o); } catch (e) { /* la demostración sale igual, sin el tipo de «Dónde se hace» */ }   /* fila 965 */
     try { await construirSiguiente(o); } catch (e) { /* la demostración sale igual, sin los tipos de abrir el asunto siguiente */ }   /* fila 964 */
     try { await construirGrupo(o); } catch (e) { /* la demostración sale igual, sin el asunto de grupo con tareas por persona */ }   /* fila 966 */
+    try { await construirSeneca(o); } catch (e) { /* la demostración sale igual, sin los avisos por Séneca */ }   /* fila 971 */
   }
 
   window.Demo = window.Demo || {};

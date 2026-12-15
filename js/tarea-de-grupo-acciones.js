@@ -130,6 +130,8 @@ var TareaGrupoAcciones = (function () {
       AsuntoSinHitos.repintar();
     } else if (tipo === 'avisar') {
       var pl = g.ayuda.plantillaCorreo && g.ayuda.plantillaCorreo !== AyudasTarea.CADA ? g.ayuda.plantillaCorreo : '';
+      var via = (ayuda && ayuda.via) || (AyudasTarea.viaAvisoDe(g.ayuda) === 'seneca' ? 'seneca' : 'correo');   /* fila 971: «Avisar por Séneca» abre su ventana con las que faltan */
+      if (via === 'seneca') { AvisarPorCorreo.abrir(a, h, g, 'seneca'); return; }
       await GrupoAvisos.abrir(a, '', conRegistro(a), { plantilla: pl, tarea: g.id, excluir: fuera });
       AsuntoSinHitos.repintar();
     } else if (tipo === 'registrar') {
@@ -144,6 +146,20 @@ var TareaGrupoAcciones = (function () {
     }
   }
 
-  return { accion: accion, faltaDe: faltaDe, textoBoton: textoBoton, _interno: { yaTiene: yaTiene } };
+  /* Fila 971: al desmarcar a mano una tarea de aviso que cuenta por persona, pregunta «¿Quitar también a las N personas avisadas?».
+     «Sí» las devuelve a «Faltan»; «No» deja la tarea desmarcada sin tocar la cuenta (y no se vuelve a marcar sola: `sinMarcaSola`, js/tarea-de-grupo.js). */
+  async function alDesmarcar(a, h, g) {
+    if (!g.ayuda || g.ayuda.tipo !== 'avisar' || !TareaGrupo.cuenta(a, g)) return;
+    var s = TareaGrupo.situacion(a, g);
+    if (!s || !s.hechas) return;
+    var avisadas = s.personas.filter(function (p) { return p.estado === 'hecho'; });
+    var si = await U.preguntar('¿Quitar también a las ' + avisadas.length + ' personas avisadas?', '<p>La tarea se desmarca. Si las quitas, vuelven a «Faltan» y se podrá avisarlas otra vez; si no, la cuenta se queda como está.</p>', 'Sí', false, 'No');
+    if (si) {
+      await TareaGrupo.marcar(a, g, avisadas.map(function (p) { return p.clave; }), 'faltan', '');
+      if (window.RegistroAsunto) await RegistroAsunto.auto(a, 'Tarea «' + g.texto + '»: ' + avisadas.length + ' personas vuelven a «Faltan»');
+    }
+  }
+
+  return { alDesmarcar: alDesmarcar, accion: accion, faltaDe: faltaDe, textoBoton: textoBoton, _interno: { yaTiene: yaTiene } };
 })();
 window.TareaGrupoAcciones = TareaGrupoAcciones;

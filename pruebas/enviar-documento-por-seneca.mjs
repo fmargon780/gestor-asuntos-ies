@@ -141,6 +141,8 @@ await comprobar('«Copiar el nombre» copia el nombre del documento',
   }), DOCUMENTO);
 await pagina.click('#seneca-copiar-texto');
 await pagina.waitForTimeout(500);
+await pagina.click('#seneca-ya-enviado');   /* fila 971: lo que antes hacía copiar el texto lo hace «3. Ya lo he enviado en Séneca» */
+await pagina.waitForSelector('#correo-rastro', { timeout: 15000 });   /* asunto con hitos: la ventana se queda con el rastro */
 await pagina.evaluate(() => document.getElementById('cuadro-aceptar').click());
 await pagina.waitForFunction(() => document.getElementById('capa').classList.contains('oculto'));
 

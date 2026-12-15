@@ -90,7 +90,12 @@
     var asunto = campoAsunto ? campoAsunto.value : '';
     var cola = asunto ? ' — asunto: "' + asunto + '"' : '';
     if (I.porSeneca) {
-      return 'Mensaje por Séneca a ' + (aQuien(I.viendo) || 'el tercero') + cola;
+      /* Fila 971: la nota la escribe el tercer botón, «3. Ya lo he enviado en Séneca»: el mensaje con su asunto, su texto y sus destinatarios. */
+      var campoTexto = $('seneca-cuerpo-texto'), textoMensaje = campoTexto ? campoTexto.value.trim() : '';
+      var usuarios = window.SenecaDestinatarios ? SenecaDestinatarios.estado().destinatarios : [];
+      return 'Mensaje por Séneca a ' + (aQuien(I.viendo) || 'el tercero') + cola +
+        (usuarios.length ? ' · destinatarios: ' + usuarios.map(function (u) { return '@' + u; }).join(', ') : '') +
+        (textoMensaje ? ' · texto: "' + textoMensaje + '"' : '');
     }
     var cc = window.CorreoCuadro;
     var para = cc ? cc.paraDelCuadro() : '';

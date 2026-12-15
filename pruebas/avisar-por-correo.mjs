@@ -1,6 +1,6 @@
 /* Prueba de la fila 963 de docs/COLA.md (docs/963-AVISAR-POR-CORREO.md): la acción «Avisar por correo» de una tarea de la guía.
    Con «Guía» encendido, «+ Acción» la ofrece en «Sin documento» con sus preguntas («¿Con qué plantilla de correo?» y «¿Después se espera respuesta?»);
-   en el asunto, «Avisar» abre el correo con la plantilla puesta y, al salir, la tarea queda hecha sola («Avisado · fecha · quién»), venga el correo
+   en el asunto, «Avisar» abre el correo con la plantilla puesta y, al salir, la tarea queda hecha sola («Avisado por correo · fecha · quién»; fila 971), venga el correo
    de donde venga. Con Chromium real y los datos inventados de la copia de pruebas (?demo=1&auto=1&aula=1); el envío es simulado. */
 import { chromium } from 'playwright';
 
@@ -72,8 +72,8 @@ async function enviar({ tarea, plantilla, fallar }) {
 await abrirFicha(A);
 console.log('--- el asunto: lo que ve la usuaria ---');
 await comprobar('1. cada tarea de aviso enseña su resumen', pagina.locator('#ficha-guia .ash-tarea').evaluateAll((l) => l.map((x) => (x.querySelector('.ay-resumen') || {}).textContent || '')),
-  ['Avisar por correo · Aviso a Jefatura y a la tutoría', 'Avisar por correo · Aviso a Jefatura y a la tutoría', 'Avisar por correo · Aviso a la familia', 'Avisar por correo · se elige en cada asunto', 'Avisar por correo · Aviso y esperar contestación · después se espera', 'Avisar por correo', 'Avisar por correo · Envío con la citación', '']);
-await comprobar('1. las cinco con plantilla ofrecen «Avisar»', pagina.evaluate(() => [...document.querySelectorAll('#ficha-guia .ash-tarea')].map((x) => (x.querySelector('.ay-boton') || {}).textContent || '')), ['Avisar', 'Avisar', 'Avisar', 'Avisar', 'Avisar', '', '', '']);
+  ['Avisar · Aviso a Jefatura y a la tutoría', 'Avisar · Aviso a Jefatura y a la tutoría', 'Avisar · Aviso a la familia', 'Avisar · se elige en cada asunto', 'Avisar · Aviso y esperar contestación · después se espera', 'Avisar', 'Avisar · Envío con la citación', '']);
+await comprobar('1. las cinco con plantilla ofrecen «Avisar»', pagina.evaluate(() => [...document.querySelectorAll('#ficha-guia .ash-tarea')].map((x) => (x.querySelector('.ay-boton') || {}).textContent || '')), ['Avisar por correo', 'Avisar por correo', 'Avisar por correo', 'Avisar por correo', 'Avisar por correo', '', '', '']);
 await comprobar('2. sin plantilla, o con una que adjunta un documento, dice «Falta: la plantilla de correo» y no hay botón', [await texto(fila(5).locator('.ay-falta')), await texto(fila(6).locator('.ay-falta')), await fila(5).locator('.ay-boton').count(), await fila(6).locator('.ay-boton').count()],
   ['Falta: la plantilla de correo', 'Falta: la plantilla de correo', 0, 0]);
 
@@ -81,7 +81,7 @@ console.log('--- Avisar: abre el correo con la plantilla y la tarea queda hecha 
 const elegida1 = await enviar({ tarea: 0 });
 await comprobar('3. el correo se abre con la plantilla de la tarea', elegida1, 'pl-demo-av-jefatura');
 await comprobar('3. solo la primera tarea con esa plantilla queda hecha', await estado(), ['hecha', 'sin', 'sin', 'sin', 'sin', 'sin', 'sin', 'sin']);
-await comprobar('3. enseña «Avisado · fecha · quién» en verde', (await lineaVerde(0)).map((t) => /^✔? ?Avisado · \d+-[a-z]{3}-\d{4} · .+$/.test(t)), [true]);
+await comprobar('3. enseña «Avisado por correo · fecha · quién» en verde', (await lineaVerde(0)).map((t) => /^✔? ?Avisado por correo · \d+-[a-z]{3}-\d{4} · .+$/.test(t)), [true]);
 await comprobar('3. el asunto guarda con qué plantilla salió y el correo, en lo enviado', [await enviadas(), await pagina.evaluate(() => window.__enviados.length)], [['pl-demo-av-jefatura'], 1]);
 await comprobar('3. y el Registro apunta que la tarea se hizo avisando', (await registro('avisado por correo')).length, 1);
 await comprobar('3. la tarea hecha ya no ofrece el botón', await fila(0).locator('.ay-boton').count(), 0);
@@ -129,7 +129,7 @@ await pagina.locator('#ficha-guia .agi-sw').click();
 await esperar(() => document.querySelector('#ficha-guia .agi-sw.on'));
 await fila(7).locator('.ay-mas').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-panel'));
-await comprobar('8. «Avisar por correo» sale en «Sin documento», con su línea', pagina.evaluate(() => { const b = [...document.querySelectorAll('#ficha-guia .ay-panel [data-ay-pon="avisar"]')][0]; return [b.querySelector('b').textContent, b.querySelector('small').textContent]; }), ['Avisar por correo', 'Abre el correo con la plantilla y se marca sola al salir.']);
+await comprobar('8. «Avisar» sale en «Sin documento», con su línea', pagina.evaluate(() => { const b = [...document.querySelectorAll('#ficha-guia .ay-panel [data-ay-pon="avisar"]')][0]; return [b.querySelector('b').textContent, b.querySelector('small').textContent]; }), ['Avisar', 'Abre el correo o el mensaje de Séneca con la plantilla y se marca al salir el aviso.']);
 await pagina.locator('#ficha-guia [data-ay-pon="avisar"]').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-panel [data-ay-busca-plantilla]'));
 await comprobar('8. «¿Con qué plantilla de correo?» enseña las del tipo y las de aviso de siempre, sin las que adjuntan un documento, cada una con a quién va, y «Se elige en cada asunto»',
@@ -140,11 +140,11 @@ await comprobar('8. escribir filtra la lista', pagina.evaluate(() => [...documen
 await comprobar('8. falta la plantilla y la tarea lo dice', texto(fila(7).locator('.ay-falta')), 'Falta: la plantilla de correo');
 await pagina.locator('#ficha-guia .ay-panel [data-ay-q="plantillaCorreo"][value="pl-demo-av-familia"]').check();
 await esperar(() => document.querySelector('#ficha-guia .ay-panel [data-ay-q="espera"]'));
-await comprobar('8. y pregunta «¿Después se espera respuesta?»', texto(pagina.locator('#ficha-guia .ay-panel .ay-pregunta-titulo').nth(1)), '¿Después se espera respuesta?');
+await comprobar('8. pregunta «¿Por dónde?» (fila 971) y después «¿Después se espera respuesta?»', [await texto(pagina.locator('#ficha-guia .ay-panel .ay-pregunta-titulo').nth(1)), await texto(pagina.locator('#ficha-guia .ay-panel .ay-pregunta-titulo').nth(2))], ['¿Por dónde?', '¿Después se espera respuesta?']);
 await pagina.locator('#ficha-guia .ay-panel [data-ay-q="espera"][value="No"]').check();
 await pagina.waitForTimeout(800);
 await comprobar('8. guardado en la guía del tipo', pagina.evaluate((t) => GuiasDelCentro.pasosDe(t).filter((p) => p.listaDeTareas)[0].guion.filter((g) => g.id === 'av-d8').map((g) => g.ayuda), TIPO), [{ tipo: 'avisar', espera: 'No', plantillaCorreo: 'pl-demo-av-familia' }]);
-await comprobar('8. la tarea ya ofrece «Avisar»', texto(fila(7).locator('.ay-boton')), 'Avisar');
+await comprobar('8. la tarea ya ofrece «Avisar por correo»', texto(fila(7).locator('.ay-boton')), 'Avisar por correo');
 
 await comprobar('sin errores en la consola', errores, []);
 await navegador.close();

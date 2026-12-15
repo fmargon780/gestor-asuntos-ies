@@ -404,7 +404,8 @@
     'js/acciones-datos-editor.js',   // fila 944: las preguntas «¿Qué datos?» y «¿Qué datos se enseñan?» del panel «+ Acción»
     'js/acciones-datos.js',   // fila 944: Rellenar datos del asunto y Comprobar, en el asunto
     'js/acciones-sin-documento.js',   // fila 942: Grabado, Entregado, Recogido, Publicado, Pagado y Archivado desde la tarea de la guía (usa TareaHecha, que se carga después)
-    'js/avisar-por-correo.js',   // fila 963: Avisar por correo desde la tarea de la guía (usa Plantillas, CorreoNucleo, EsperaDespues y TareaHecha)
+    'js/avisar-por-correo.js',
+    'js/avisar-por-seneca.js',   // fila 971: Avisar por Séneca y el tercer botón de la ventana de Séneca (usa CorreoNucleo, AvisarPorCorreo, TareaGrupo y GrupoAvisos)   // fila 963: Avisar por correo desde la tarea de la guía (usa Plantillas, CorreoNucleo, EsperaDespues y TareaHecha)
     'js/tarea-de-grupo.js',   // fila 966: las tareas de un asunto de grupo, persona a persona: la cuenta, las marcas y «No le toca» (usa AsuntoDeGrupo, PersonasDelGrupo y GrupoEnviar)
     'js/tarea-de-grupo-pintar.js',   // fila 966: «N de M ▾» bajo la tarea
     'js/tarea-de-grupo-acciones.js',   // fila 966: los botones de la tarea de grupo (usa GenerarParaRelacionados, GrupoEnviarPantalla, GrupoAvisos y AbrirAsunto)

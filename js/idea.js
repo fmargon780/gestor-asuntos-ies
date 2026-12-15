@@ -114,7 +114,18 @@
     return { usuarios: usuarios, sinUsuario: sinUsuario };
   }
 
+  /* Fila 971: los usuarios IdEA de los tutores legales 1 y 2 de una persona, sin repetidos, los que la aplicación tiene. */
+  function usuariosDeTutores(persona) {
+    var usuarios = [], vistos = {};
+    [1, 2].forEach(function (n) {
+      var u = usuarioDelTutor(persona, n);
+      if (u && !vistos[u.toLowerCase()]) { vistos[u.toLowerCase()] = true; usuarios.push(u); }
+    });
+    return usuarios;
+  }
+
   window.IdEA = {
+    usuariosDeTutores: usuariosDeTutores,
     usuarioDe: usuarioDe,
     usuarioDelTutor: usuarioDelTutor,
     usuariosDeGrupo: usuariosDeGrupo
