@@ -16,6 +16,7 @@ var TareaGrupoPintar = (function () {
   function lineaFalta(p, g, puede) {
     return '<li data-tg-persona="' + esc(p.clave) + '"><span class="tg-nombre">' + esc(nombreLimpio(p)) + '</span>' +
       (p.sinCorreo ? ' <span class="tg-sin suave">sin dirección</span>' + (puede ? ' <button type="button" class="enlace" data-tg-correo="' + esc(p.clave) + '">Escribir su correo</button>' : '') : '') +
+      (p.nota ? ' <span class="suave">· ' + esc(p.nota) + '</span>' : '') +   /* fila 972: «falta 1 de 2 firmas» */
       (puede ? ' <button type="button" class="boton boton-chico" data-tg-notoca="' + esc(p.clave) + '">No le toca</button>' : '') + '</li>';
   }
 
@@ -30,7 +31,7 @@ var TareaGrupoPintar = (function () {
     if (!s) return '';
     var puede = abierto && !TareaGrupo.soloLectura(), des = !!abiertas[g.id];
     var faltan = s.personas.filter(function (p) { return p.estado === 'falta'; }), fuera = s.personas.filter(function (p) { return p.estado === 'noToca'; });
-    var h = '<div class="tg" data-tg="' + esc(g.id) + '"><button type="button" class="tg-cuenta enlace" data-tg-cuenta="1" aria-expanded="' + des + '">' + s.hechas + ' de ' + s.total + ' ' + (des ? '▴' : '▾') + '</button>' +
+    var h = '<div class="tg" data-tg="' + esc(g.id) + '"><button type="button" class="tg-cuenta enlace" data-tg-cuenta="1" aria-expanded="' + des + '">' + (g.ayuda && g.ayuda.tipo === 'firma' ? 'llegados ' : '') + s.hechas + ' de ' + s.total + ' ' + (des ? '▴' : '▾') + '</button>' +
       (fuera.length ? ' <span class="suave">· ' + fuera.length + (fuera.length === 1 ? ' persona a la que no le toca' : ' personas a las que no les toca') + '</span>' : '');
     if (des) {
       h += '<div class="tg-detalle">';

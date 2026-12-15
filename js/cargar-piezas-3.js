@@ -408,6 +408,7 @@
     'js/avisar-por-seneca.js',   // fila 971: Avisar por Séneca y el tercer botón de la ventana de Séneca (usa CorreoNucleo, AvisarPorCorreo, TareaGrupo y GrupoAvisos)   // fila 963: Avisar por correo desde la tarea de la guía (usa Plantillas, CorreoNucleo, EsperaDespues y TareaHecha)
     'js/tarea-de-grupo.js',   // fila 966: las tareas de un asunto de grupo, persona a persona: la cuenta, las marcas y «No le toca» (usa AsuntoDeGrupo, PersonasDelGrupo y GrupoEnviar)
     'js/tarea-de-grupo-pintar.js',   // fila 966: «N de M ▾» bajo la tarea
+    'js/tarea-de-grupo-firma.js',   // fila 972: «Poner a la firma» en un grupo: «llegados N de M» (usa TareaGrupo, TareaPapel y TareaPapelFirmante)
     'js/tarea-de-grupo-acciones.js',   // fila 966: los botones de la tarea de grupo (usa GenerarParaRelacionados, GrupoEnviarPantalla, GrupoAvisos y AbrirAsunto)
     'js/abrir-pagina-tarea.js',   // fila 965: «Dónde se hace»: llevar a la pantalla de Séneca o a la página de internet de la tarea (usa RobotSeneca y AsuntoGuiaEncendida)
     'js/abrir-asunto-siguiente.js',   // fila 964: Abrir otro asunto, unido al primero (usa App.nuevoAsuntoCon, Gestor.alCrearAsunto, Base y Hitos)

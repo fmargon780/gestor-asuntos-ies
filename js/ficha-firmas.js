@@ -31,6 +31,7 @@
 
   async function sueltos(a) {
     if (!window.RegistroLector || !window.DocumentosFirmados) return [];
+    if (window.GrupoFirmas) await GrupoFirmas.revisar(a);   /* fila 972: en un grupo, los firmados con referencia se colocan antes de preguntar */
     if (window.GrupoRegistro && GrupoRegistro.activo(a)) return [];
     var lista = await Carpetas.ficheros(a.handle);
     var pdfs = lista.filter(function (f) {

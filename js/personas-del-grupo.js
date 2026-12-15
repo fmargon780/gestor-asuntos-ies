@@ -64,7 +64,8 @@ var PersonasDelGrupo = (function () {
       persona.hechos[plantilla] = {
         generado: { fecha: d.fecha || '', numero: n, fichero: porNumero[n] },
         registrado: (d.registros || []).map(function (r) { return r.codigo; }).filter(Boolean),
-        enviado: null
+        enviado: null,
+        firmas: Number(d.firmas) || 0   /* fila 972: las firmas que trae el documento que cuenta */
       };
       elegido[persona.categoria + '|' + persona.nombre + '|' + plantilla] = n;
     });

@@ -118,6 +118,7 @@ var TareaGrupoAcciones = (function () {
     if (TareaGrupo.soloLectura()) return;
     if (!s) { aviso('Estoy leyendo el grupo: vuelve a pulsar en un momento.'); TareaGrupo.refrescar(a).then(function () { AsuntoSinHitos.repintar(); }); return; }
     var pend = faltan(s), claves = pend.map(function (p) { return p.clave; }), fuera = s.personas.filter(function (p) { return p.estado === 'noToca'; }).map(function (p) { return p.clave; });
+    if (tipo === 'firma') { await TareaGrupoFirma.ponerAFirma(a, h, g, boton, guardar, s); return; }   /* fila 972: una sola vez para el grupo */
     if (!pend.length && tipo !== 'registrar') { aviso('No falta nadie.', 'bueno'); return; }
     if (tipo === 'generar') {
       var lista = await ayuda.plantillasDe(a, g.ayuda), fija = lista.filter(function (p) { return p.nombre === g.ayuda.plantilla; })[0] || (lista.length === 1 ? lista[0] : null);
