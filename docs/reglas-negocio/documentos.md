@@ -44,6 +44,7 @@ documentos. Índice: `docs/REGLAS-NEGOCIO.md`. Lo sustituido: `HISTORIA.md`.
 - Cuando llega el registrado encima, la app **lo resuelve sola y avisa**, sin preguntar (27-oct-2026, tema 477).
 - Si lo que llega encima **no trae sello, se deja** y el original pasa a versiones previas: la app nunca deshace lo que se guardó (por ejemplo, un firmado) (27-oct-2026, tema 477).
 - Lo que llega **ya registrado por la bandeja electrónica** sigue entrando por la carpeta y «Es un documento nuevo» (27-oct-2026, tema 477).
+- **En un asunto de grupo, un PDF sellado con la referencia de un documento de una persona del grupo se coloca siempre en ella**, con su registro y sus firmas, esté o no marcada «Estos documentos se registran en Séneca»; la casilla solo decide si se espera un registro por persona. Sin referencia que cuadre: con la casilla, a «PDF sellados sin colocar»; sin ella, el aviso ámbar de la ficha (15-dic-2026, tema 983).
 - Tras registrar, el registrado se queda siempre en la carpeta del asunto, con su «Ruta»; a versiones previas solo va el original sin sellar, si es otro fichero (9-nov-2026, fila 566).
 - Cada documento registrado guarda **su fecha de registro**, aparte de la suya: del sello al registrar o, sin sello, del listado de Séneca; si no coinciden, manda el listado. **Nunca se escribe a mano** (9-nov-2026, tema 517).
 - La fecha de registro va en las plantillas (marca «fecha de registro») y los plazos de la guía eligen «desde que se hace» o «desde su registro»; las guías de antes siguen «desde que se hace» (9-nov-2026, tema 517).
