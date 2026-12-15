@@ -284,6 +284,49 @@
     if (grupo) { await Hitos.cambiar(function (d) { delete d.porAsunto[grupo]; return d; }); await Hitos.crearDesdeGuia(grupo, TIPO_SENECA_GRUPO); }
   }
 
+  /* Fila 972 (docs/972-FIRMAS-DE-UN-GRUPO.md): un asunto de grupo «GRUPO Entrega de libros» con una tarea «Poner a la firma» (Secretaría, con visto bueno de Dirección: dos firmas)
+     y cinco personas con su certificado de entrega: Noa con las dos firmas (llegado), Iker con una (falta 1 de 2), Bruno y Sara sin ninguna, Vera sin certificado (no cuenta) y
+     Nerea con su certificado en la papelera (no cuenta). Sara tiene además un «CERTIFICADO DE NOTAS» firmado, de otro documento con nombre parecido (no cuenta). */
+  var TIPO_FIRMAS = 'FIRMAS DE GRUPO LISTA';
+  async function construirFirmasGrupo(o) {
+    var PDFLib = await PdfHerramientas.cargarPdfLib();
+    await Plantillas.guardar(App.E.gestor, function (a) {
+      a.documentos = a.documentos || [];
+      a.documentos.push({ id: 'doc-demo-fg-entrega', tipo: TIPO_FIRMAS, categoria: 'ALUMNADO', nombre: 'Certificado de entrega', fichero: 'Certificado de entrega.docx', tipoDocumento: 'CERTIFICADO', texto: '', firmante: '', vistoBueno: '', conLogoCentro: false });
+      a.documentos.push({ id: 'doc-demo-fg-notas', tipo: TIPO_FIRMAS, categoria: 'ALUMNADO', nombre: 'Certificado de notas', fichero: 'Certificado de notas.docx', tipoDocumento: 'CERTIFICADO DE NOTAS', texto: '', firmante: '', vistoBueno: '', conLogoCentro: false });
+      return a;
+    });
+    var guion = [
+      { id: 'fg-d1', texto: 'Poner a la firma los certificados de entrega', ayuda: { tipo: 'firma', doc: 'CERTIFICADO', quien: 'Secretaría, con visto bueno de Dirección' } },
+      { id: 'fg-d2', texto: 'Llamar a la editorial', ayuda: { tipo: 'llamar', aquien: 'Quien lo pide', espera: 'No' } }
+    ];
+    var tipo = await o.crearTipoConGuia(TIPO_FIRMAS, 'ALUMNADO', [{ id: 'fg-d0', titulo: 'Tareas', cuerpo: '', opciones: [], listaDeTareas: true, guion: guion }], null);
+    tipo.sinHitos = true;
+    await App.guardarTipos();
+    var alumnos = [['Castro Reina, Noa', '2100004'], ['Delgado Prieto, Iker', '2100005'], ['Lara Quintero, Bruno', '2100013'], ['Ibarra Nieto, Sara', '2100010'], ['Gallardo Reyes, Vera', '2100008'], ['Pardo Luna, Nerea', '2100016']];
+    var personas = alumnos.map(function (x) { return { categoria: 'ALUMNADO', nombre: Nombres.terceroAlumno({ nombre: x[0], id: x[1] }) }; });
+    var clave = await o.crearAsunto(tipo, 'ALUMNADO', 'GRUPO Entrega de libros', o.hace(2), { abiertoEl: o.hace(2) + 'T09:00:00.000Z',
+      datos: { grupo: { nombre: 'Entrega de libros', origen: 'mano', creado: o.hace(2) + 'T09:00:00.000Z' }, relacionados: personas } });
+    if (!clave) return;
+    var carpeta = await App.E.abiertos.getDirectoryHandle(clave), fecha = o.hace(2);
+    /* [persona, tipo del documento, firmas que trae, ¿su fichero está en la carpeta?] */
+    var docs = [[0, 'CERTIFICADO', 2, true], [1, 'CERTIFICADO', 1, true], [2, 'CERTIFICADO', 0, true], [3, 'CERTIFICADO', 0, true], [5, 'CERTIFICADO', 0, false], [3, 'CERTIFICADO DE NOTAS', 2, true]];
+    for (var i = 0; i < docs.length; i++) {
+      var d = docs[i], texto = alumnos[d[0]][0], numeroDoc = (await Numeros.reservar('documentos', '')).numero;
+      var nombre = Nombres.montarDocumento({ fecha: fecha, tipo: d[1], curso: texto, extension: 'pdf', numeroDoc: numeroDoc });
+      if (d[3]) {
+        var doc = await PDFLib.PDFDocument.create(), fuente = await doc.embedFont(PDFLib.StandardFonts.Helvetica), pagina = doc.addPage([595, 842]);
+        pagina.drawText(d[1] + ' de ' + texto.split(', ').reverse().join(' ') + ' (copia de pruebas)', { x: 50, y: 780, size: 12, font: fuente });
+        pagina.drawText('Ref. ' + numeroDoc, { x: 12, y: 82, size: 7, font: fuente, rotate: PDFLib.degrees(90) });
+        await Carpetas.escribirBytes(carpeta, nombre, await doc.save(), 'application/pdf');
+      }
+      await DocumentosDatos.anotar(clave, numeroDoc, Object.assign({ tipo: d[1], fecha: fecha, texto: texto, campos: [], valores: {}, registros: [],
+        generadoDe: (d[1] === 'CERTIFICADO' ? 'doc-demo-fg-entrega|' : 'doc-demo-fg-notas|') + personas[d[0]].categoria + '|' + personas[d[0]].nombre, hito: '' }, d[2] ? { firmas: d[2] } : {}));
+    }
+    await Hitos.cambiar(function (x) { delete x.porAsunto[clave]; return x; });
+    await Hitos.crearDesdeGuia(clave, TIPO_FIRMAS);
+  }
+
   async function construirTodo(o) {
     await construir(o);
     try { await construirSinDocumento(o); } catch (e) { /* la demostración sale igual, sin el tipo de las acciones sin documento */ }
@@ -294,6 +337,7 @@
     try { await construirSiguiente(o); } catch (e) { /* la demostración sale igual, sin los tipos de abrir el asunto siguiente */ }   /* fila 964 */
     try { await construirGrupo(o); } catch (e) { /* la demostración sale igual, sin el asunto de grupo con tareas por persona */ }   /* fila 966 */
     try { await construirSeneca(o); } catch (e) { /* la demostración sale igual, sin los avisos por Séneca */ }   /* fila 971 */
+    try { await construirFirmasGrupo(o); } catch (e) { /* la demostración sale igual, sin el grupo con firmas */ }   /* fila 972 */
   }
 
   window.Demo = window.Demo || {};

@@ -307,7 +307,7 @@ var AyudasTareaAsunto = (function () {
   async function alCambiarAMano(a, h, g, hecha) {
     if (!g.ayuda) return;
     var huella = hecha ? '' : AyudasTarea.huella(a, g);
-    if (!hecha && g.ayuda.tipo === 'avisar' && window.TareaGrupo && TareaGrupo.cuenta(a, g)) { var sit = TareaGrupo.situacion(a, g); huella = 'g|' + (sit ? sit.hechas : 0); }   /* fila 971: la cuenta de personas avisadas al desmarcar */
+    if (!hecha && (g.ayuda.tipo === 'avisar' || g.ayuda.tipo === 'firma') && window.TareaGrupo && TareaGrupo.cuenta(a, g)) { var sit = TareaGrupo.situacion(a, g); huella = 'g|' + (sit ? sit.hechas : 0); }   /* fila 971: la cuenta de personas avisadas al desmarcar */
     await editar(a, h, function (x) {
       x.guionHecho = x.guionHecho || {};
       var e = x.guionHecho[g.id] = x.guionHecho[g.id] || {};

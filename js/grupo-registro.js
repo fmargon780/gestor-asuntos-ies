@@ -169,7 +169,11 @@ var GrupoRegistro = (function () {
       var plan = await planDe(a, d, lista);
       if (plan && escribir) {
         if (plan.tipo === 'una') {
-          if (await RegistroSellado.asociar(a, d.nombre, plan.original, d.sello, { noMarcar: true })) { colocados++; continue; }
+          var firmas = window.DocumentosFirmados ? await DocumentosFirmados.contarEn(a.handle, d.nombre) : 0;   /* fila 972: un PDF firmado y registrado a la vez cuenta también sus firmas */
+          if (await RegistroSellado.asociar(a, d.nombre, plan.original, d.sello, { noMarcar: true })) {
+            if (firmas > 0) await DocumentosFirmados.anotarJuntoAlSello(a, plan.original, firmas);
+            colocados++; continue;
+          }
         } else if (await partir(a, d, plan.trozos, lista)) { partidos++; continue; }
       }
       var s = d.sello;
@@ -318,6 +322,6 @@ var GrupoRegistro = (function () {
 
   return { activo: activo, hayPendientes: hayPendientes, revisar: revisar, pasada: pasada, filtrarAviso: filtrarAviso,
            html: html, enganchar: enganchar, pendientesDe: pendientesDe,
-           _interno: { refsEn: refsEn, trozosPorReferencia: trozosPorReferencia, reiniciar: function () { ultimaPasada = 0; analisis = {}; } } };
+           referenciasDe: referenciasDe, _interno: { refsEn: refsEn, trozosPorReferencia: trozosPorReferencia, reiniciar: function () { ultimaPasada = 0; analisis = {}; } } };
 })();
 window.GrupoRegistro = GrupoRegistro;

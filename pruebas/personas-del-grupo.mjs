@@ -56,7 +56,7 @@ const est = await pagina.evaluate(([f, ficheros]) => PersonasDelGrupo.estado({ n
 await comprobar('1. dos plantillas dan dos trabajos, del más viejo al último',
   est.trabajos.map((t) => t.clave + ':' + t.fecha), ['plA:2026-10-07', 'plB:2026-10-08']);
 await comprobar('1. generado, registrado y enviado de la primera persona',
-  est.personas[0].hechos.plA, { generado: { fecha: '2026-10-07', numero: 'D26-00001', fichero: '261007 CERTIFICADO D26-00001.docx' }, registrado: ['26SM0412'], enviado: { fecha: '2026-10-08', cuando: '2026-10-08T09:00:00.000Z', correo: 'a@correo-demo.es', quien: 'Q' } });
+  est.personas[0].hechos.plA, { generado: { fecha: '2026-10-07', numero: 'D26-00001', fichero: '261007 CERTIFICADO D26-00001.docx' }, registrado: ['26SM0412'], enviado: { fecha: '2026-10-08', cuando: '2026-10-08T09:00:00.000Z', correo: 'a@correo-demo.es', quien: 'Q' }, firmas: 0 });
 await comprobar('1. la segunda: solo generado',
   [Object.keys(est.personas[1].hechos), est.personas[1].hechos.plA.registrado, est.personas[1].hechos.plA.enviado], [['plA'], [], null]);
 await comprobar('1. un documento que ya no está en la carpeta deja de contar; y uno sin `generadoDe` no es de nadie',

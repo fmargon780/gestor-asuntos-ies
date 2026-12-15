@@ -183,6 +183,7 @@
     'js/personas-del-grupo-ficha.js',
     'js/grupo-generar.js',   // fila 294
     'js/grupo-registro.js',
+    'js/grupo-firmas.js',   // fila 972: los PDF firmados de un grupo se colocan en su persona y cuentan sus firmas
     // Saltar a otro asunto del mismo tercero, y volver (fila 40,
     // 17-sep-2026): se lleva el bloque "Otros asuntos de este tercero"
     // de js/ficha-asunto.js. Va después de js/ficha-asunto.js (cuelga el
