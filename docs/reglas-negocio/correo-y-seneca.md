@@ -23,6 +23,7 @@ extracto del registro, Gmail y su script. Índice: `docs/REGLAS-NEGOCIO.md`. Lo 
 - **La plantilla de correo se escribe como un correo nuevo:** ventana a toda la pantalla, el correo a la izquierda en el orden en que se lee y «Así le llega» a la derecha (26-nov-2026, tema 758).
 - **El texto del correo admite negrita, cursiva, subrayado, listas y tablas**, en la plantilla y al enviar; pegar desde Word conserva solo eso. Las plantillas de correo siguen sin descargarse (26-nov-2026, tema 758).
 - **Séneca sigue en texto sencillo:** la app quita el formato y cada fila de una tabla va en una línea. Saludo y firma, sin formato (26-nov-2026, tema 758).
+- **Un mensaje de Séneca se apunta cuando quien lo manda dice que lo ha enviado**, con el botón «Ya lo he enviado en Séneca» de la ventana, que sale siempre: copiar el texto ya no apunta nada en el Registro. Ese botón dice qué tarea marcará. En un asunto de grupo, la ventana avisa si la plantilla lleva datos de cada persona, porque en Séneca sale el mismo texto para todos (15-dic-2026, tema 969).
 - **Sin el script de Gmail actualizado, el correo sale sin formato** y la app lo avisa en ámbar; el envío nunca falla por eso (26-nov-2026, tema 758).
 
 ## Asunto del correo y extracto
