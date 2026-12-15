@@ -78,18 +78,13 @@ existir ya.** Lo principal, en una línea cada cosa:
 - Plazo de conservación (fila 845): cuenta desde el «Fin del trámite» del asunto cerrado y solo avisan los tipos con años y tabla de valoración.
 - Archivo con índice por curso, papelera, solo consulta, comprobación al entrar y copia de pruebas con demo (`?demo=1&auto=1&grande=1`: juego grande inventado de 700 alumnos y cientos de asuntos, con los casos raros de `docs/CASOS-DE-PRUEBA.md`, `js/demo/datos-grande-*.js`; las filas nuevas añaden sus casos).
 - Plantillas de Word: «⋮ › Descargar el Word» baja el fichero para cambiarle el formato y se devuelve con «Sustituir el fichero…» (fila 748, `js/plantillas-descargar.js`). En «Retocar» y «Convertir en plantilla», un clic sin señalar nada pone un campo ahí, también en línea vacía (fila 839, `js/plantilla-insertar.js`); ya no hay «Esto se pregunta cada vez».
-- Ficha de entrega de libros de un alumno o un grupo, con duplicado (fila 501).
-- Tablas de personas en un Word (filas 806 y 864, `js/absentismo-*.js`, `docs/contexto/TABLAS-DE-DATOS.md`): `{{TABLA PERSONAS DEL GRUPO: …}}` y `{{TABLA ALUMNADO ABSENTISTA}}` (oficio mensual); un solo Word por asunto.
+- Ficha de entrega de libros (501), tablas de personas en un Word (806, 864) y tutor y tutorías desde el Centro de datos (376): detalle en `docs/contexto/QUE-ESTA-HECHO.md`.
 - Plan de las guías (fila 551): Herramientas → «Aplicar el plan» pasa las guías a las listas. BAJA MATRICULA (fila 592): el tipo de baja se renombra y recibe guía, datos y plantillas (`js/baja-matricula*.js`), la baja a petición (fila 807, `js/baja-a-peticion.js`) y la baja por fallecimiento (fila 844, `js/baja-fallecimiento.js`); anulación y traslado de matrícula (fila 808, `js/anulacion-traslado.js`); cambio de centro (fila 809, `js/cambio-centro.js`); EXPULSIÓN AULA CONVICENCIA (fila 723, `js/aula-convivencia*.js`). Molde nuevo (fila 787): ~51 tipos «Sin hitos». Lista: fila 824.
 - Guía propuesta por Claude (filas 858 y 899): retirada de la pantalla en la fila 926; quedan `js/guia-propuesta*.js` y sus datos de demostración porque los usan los encargos (fila 901).
 - Tarea «Copiar a otra carpeta» (fila 552): al llegar el registrado a su hito copia el documento a una carpeta de fuera del asunto (recordada por ordenador), con nombre de campos, sin pisar nunca (« (2)») y con «Dar permiso» si falta el permiso (`js/tarea-copiar*.js`).
-- «Importante» (fila 867, `js/notas-fijadas*.js`): notas del diario fijadas bajo la cabecera.
-- Alta de solicitante (fila 868, `js/alta-solicitante-*.js`): plaza, curso solicitado (lista), curso por edad, letra del DNI y repetidos.
-- Factura repetida (810) y propuesta de asunto igual, también cerrados (811 y 869, `js/asuntos-cerrados-reconocer.js`).
-- Comunicación de la Ventanilla (fila 826, `js/ventanilla-comunicacion.js`): dos PDF con el mismo registro de salida se colocan solos.
+- «Importante» (867), alta de solicitante (868), factura repetida y asunto igual (810, 811, 869) y comunicación de la Ventanilla (826): el detalle está en `docs/contexto/QUE-ESTA-HECHO.md`.
 - Medidas, «Qué hay de nuevo» y el botón «Soporte» común. Llamadas (`js/llamadas*.js`): tarea «Llamar» (fila 639) y «Apuntar llamada» sin asunto desde Inicio (fila 843, `_GESTOR/llamadas.json`). En la cabecera del asunto, «Generar documento ▾» y «Enviar ▾» siempre a la vista, sin tarea ni hito (filas 695 y 697, `js/generar-enviar-cabecera.js`). El hito abierto lleva Tareas, Campos, Documentos y Registro en recuadros; «Subir»/«Bajar» y «+ Añadir hito» con «Va detrás de» (fila 553, `js/hitos-guion-orden.js`).
 - Material de oficina (fila 750, tema 583, `docs/583-COMPRAS-DE-MATERIAL.md`): «Material» en el menú: «Lo que falta», «Pedidos» (fila 752: «Pedir lo marcado» crea un asunto COMPRA con su PDF por proveedor; 754: «Pedido y factura»; 755: «Devuelto» da la rectificativa), «Catálogo» y «Proveedores» (`js/material-*.js`, `_GESTOR/material-*.json`).
-- El tutor y las tutorías vienen solo de las fichas `hecho/tutorias` del Centro de datos, todos los cursos; el Gestor ya no lee el PDF de la función tutorial (fila 376).
 
 ## 6. Reglas de código que no se pueden olvidar
 

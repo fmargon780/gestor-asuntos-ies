@@ -218,3 +218,14 @@ Pasado tal cual desde la sección 5 de `docs/CONTEXTO-CORTO.md` el 2-nov-2026 (f
 - **El documento abierto, en una columna central** (fila 804, 29-nov-2026, `docs/804-VER-EL-DOCUMENTO-SIN-TAPAR-LOS-DATOS.md`, tema 796): con un PDF, imagen o Word abierto en la vista del asunto, tres columnas (tareas · documento · bloques con «Datos» abierto) en `#trabajo-doc` (`js/ficha-trabajo-visor.js`); «Cerrar el documento» sustituye a «← Carpeta»; «Solo el documento» / «Ver tareas y datos»; tiras «Tareas» (<1500 px de ficha) y «Datos» (<1100 px); la fila del abierto, marcada; un solo documento a la vez. Los adjuntos de notas de directivos siguen en el `Lector` lateral.
 - **Factura repetida** (fila 810, 4-dic-2026, `docs/810-FACTURA-REPETIDA.md`, tema 793): una factura es la misma si coinciden el NIF del proveedor, el número (sin mayúsculas ni espacios) y el año; se avisa, nunca se impide. `js/lector-factura.js` saca número, fecha y NIF del texto del PDF (`analisis.factura`); `js/facturas-repetidas.js` (`FacturasRepetidas.buscar`) mira `ficha.documentos[<nº>].factura = { num, fecha, nif }` y `ficha.pedido.factura` de todos los asuntos; línea roja `.factura-repetida` en «Por clasificar», en la bandeja, en el cuadro del nombre (casilla «Nº de factura» de `js/documentos-factura.js`, solo con tipo FACTURA) y en «Pedido y factura». Al guardar, el número pasa al «Nº» del bloque si estaba vacío.
 - **Robot de Séneca (filas 903, 910, 953; `extension-seneca/`, `js/robot-seneca.js`)**: extensión de Chrome propia, sin IA. «Registrar» abre solo el libro y el asiento nuevo de Séneca, lo rellena por el `id` de cada casilla, espera a que la persona pulse «Aceptar» (nunca guarda), adjunta el PDF y trae el sellado del asiento recién guardado. Avisos si el robot es antiguo, Séneca está cerrado o hay un registro a medias. Detalle: `docs/contexto/CORREO-Y-SENECA.md`.
+
+## Pasado desde CONTEXTO-CORTO.md el 15-dic-2026 (fila 958, texto íntegro)
+
+- «Importante» (fila 867, `js/notas-fijadas*.js`): notas del diario fijadas bajo la cabecera.
+- Alta de solicitante (fila 868, `js/alta-solicitante-*.js`): plaza, curso solicitado (lista), curso por edad, letra del DNI y repetidos.
+- Factura repetida (810) y propuesta de asunto igual, también cerrados (811 y 869, `js/asuntos-cerrados-reconocer.js`).
+- Comunicación de la Ventanilla (fila 826, `js/ventanilla-comunicacion.js`): dos PDF con el mismo registro de salida se colocan solos.
+
+- Ficha de entrega de libros de un alumno o un grupo, con duplicado (fila 501).
+- Tablas de personas en un Word (filas 806 y 864, `js/absentismo-*.js`, `docs/contexto/TABLAS-DE-DATOS.md`): `{{TABLA PERSONAS DEL GRUPO: …}}` y `{{TABLA ALUMNADO ABSENTISTA}}` (oficio mensual); un solo Word por asunto.
+- El tutor y las tutorías vienen solo de las fichas `hecho/tutorias` del Centro de datos, todos los cursos; el Gestor ya no lee el PDF de la función tutorial (fila 376).
