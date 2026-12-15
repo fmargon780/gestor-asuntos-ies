@@ -1,8 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "node scripts/version-al-publicar.mjs",
-  "outputDirectory": ".",
+  "buildCommand": null,
+  "outputDirectory": "mudada",
   "git": { "deploymentEnabled": false },
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "headers": [
     {
       "source": "/(.*)",
