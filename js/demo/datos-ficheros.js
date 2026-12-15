@@ -81,6 +81,11 @@
       if (id === '2100001' || id === '2100002') return fila.concat(['Joaquín', 'Aguilar', 'Reyes', 'Ponce Duarte, Rocío']);
       if (id === '2100012') return fila.concat(['', '', '', 'Abuela materna']);
       return fila.concat(['', '', '', '']);
+    })
+    /* Fila 971: el usuario de Séneca de los dos tutores legales de Moreno Sanz, Hugo (para «Avisar por Séneca»); los demás, sin usuario apuntado. */
+    .map(function (fila, i) {
+      if (i === 0) return fila.concat(['Usuario IdEA Tutor legal 1', 'Usuario IdEA Tutor legal 2']);
+      return fila.concat(fila[1] === '2100031' ? ['tutor1.hmoreno', 'tutor2.hmoreno'] : ['', '']);
     })));
 
     /* Fila 868: un solicitante dado de alta con un curso escrito a mano en «Curso de alta» («1º ESO», que no es un año académico),

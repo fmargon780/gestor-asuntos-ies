@@ -83,7 +83,7 @@ var AyudasTareaEditor = (function () {
     if (p.cada) ops = ops.concat([{ valor: AyudasTarea.CADA, linea: p.lineaCada }]);
     if (campo === 'plantilla' && !ay.doc) return h + '<p class="suave">Primero elige el documento.</p>';
     return h + ops.map(function (o) {
-      return '<label class="ay-op"><input type="radio" name="ay-q-' + esc(gid + '-' + campo) + '" data-ay-q="' + esc(campo) + '" value="' + esc(o.valor) + '"' + (AyudasTarea.textoDeRespuesta(campo, ay[campo]) === o.valor ? ' checked' : '') + '>' +
+      return '<label class="ay-op"><input type="radio" name="ay-q-' + esc(gid + '-' + campo) + '" data-ay-q="' + esc(campo) + '" value="' + esc(o.valor) + '"' + ((AyudasTarea.textoDeRespuesta(campo, ay[campo]) === o.valor || (campo === 'viaAviso' && !ay.viaAviso && o.valor === 'Por correo')) ? ' checked' : '') + '>' +
         '<span><b>' + esc(o.valor) + '</b> <span class="suave">— ' + esc(o.linea) + '</span></span></label>';
     }).join('');
   }

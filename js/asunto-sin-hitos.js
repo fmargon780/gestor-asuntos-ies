@@ -266,6 +266,7 @@ var AsuntoSinHitos = (function () {
         guardar(casilla, 'guardar la tarea', async function () {
           /* Fila 785: si la guía dice «Después se espera a…», la tarea no queda hecha: queda esperando (js/espera-despues.js). */
           if (hecha && window.EsperaDespues && await EsperaDespues.alMarcar(a, h, g)) return;
+          if (!hecha && window.TareaGrupoAcciones) await TareaGrupoAcciones.alDesmarcar(a, h, g);   /* fila 971: un aviso de grupo pregunta «¿Quitar también a las N personas avisadas?» */
           if (!hecha && window.AyudasTareaAsunto) await AyudasTareaAsunto.alCambiarAMano(a, h, g, false);   /* fila 923: lo desmarcado a mano no se vuelve a marcar solo (antes de desmarcar, para que ningún repintado la marque otra vez) */
           var comoEstaBien = hecha && window.AccionesDatos && await AccionesDatos.alMarcarAMano(a, h, g);   /* fila 944: en una tarea Comprobar, la casilla a mano = «Está bien» (línea verde y Registro) */
           if (!comoEstaBien) await Hitos.marcarGuion(a.nombre, h.id, g.id, { hecho: hecha });

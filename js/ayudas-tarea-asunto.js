@@ -45,9 +45,10 @@ var AyudasTareaAsunto = (function () {
   function ofertaDe(g, a) {
     if (g.hecho || g.noaplica || g.espera) return null;
     var ay = AyudasTarea.efectiva(g), d = AyudasTarea.de(ay.tipo);
-    if (window.TareaGrupo && TareaGrupo.cuenta(a, g)) { var sg = TareaGrupo.situacion(a, g); return sg ? { k: ay.tipo, texto: TareaGrupoAcciones.textoBoton(a, g, d.boton) } : null; }   /* fila 966: en un grupo, los botones trabajan con las que faltan */
+    var botonAvisar = ay.tipo === 'avisar' && window.AvisarPorCorreo ? AvisarPorCorreo.textoBoton(ay) : d.boton;   /* fila 971: «Avisar por correo», «Avisar por Séneca» o «Avisar ▾» */
+    if (window.TareaGrupo && TareaGrupo.cuenta(a, g)) { var sg = TareaGrupo.situacion(a, g); return sg ? { k: ay.tipo, texto: TareaGrupoAcciones.textoBoton(a, g, botonAvisar) } : null; }   /* fila 966: en un grupo, los botones trabajan con las que faltan */
     if (AyudasTarea.datosDe(ay)) return null;   /* fila 944: Rellenar y Comprobar llevan sus controles bajo la frase (js/acciones-datos.js) */
-    if (ay.tipo === 'llamar' || ay.tipo === 'avisar' || ay.tipo === 'abrirAsunto' || AyudasTarea.ventanaDe(ay)) return { k: ay.tipo, texto: d.boton };   /* fila 963: Avisar */   /* fila 942: Grabado, Entregado, Recogido, Publicado, Pagado, Archivado */
+    if (ay.tipo === 'llamar' || ay.tipo === 'avisar' || ay.tipo === 'abrirAsunto' || AyudasTarea.ventanaDe(ay)) return { k: ay.tipo, texto: botonAvisar };   /* fila 963: Avisar */   /* fila 942: Grabado, Entregado, Recogido, Publicado, Pagado, Archivado */
     var doc = AyudasTarea.documentoDe(a, g);
     if (ay.tipo === 'copiar') return doc.numero || doc.varios.length ? { k: 'copiar', texto: d.boton } : { espera: ay.doc };
     var est = TareaPapel.estado(a, g);
@@ -179,13 +180,13 @@ var AyudasTareaAsunto = (function () {
     FichaMenus.montar(boton, opciones);
   }
 
-  async function accion(a, h, g, boton, guardar) {
+  async function accion(a, h, g, boton, guardar, via) {   /* fila 971: `via` ('correo' | 'seneca'), la que eligió el menú «Avisar ▾» */
     var ay = AyudasTarea.efectiva(g), gp = comoPapel(g);
     if (soloLectura()) return;
-    if (window.TareaGrupoAcciones && TareaGrupo.cuenta(a, g)) { await TareaGrupoAcciones.accion(a, h, g, boton, guardar, { plantillasDe: plantillasDe }); return; }   /* fila 966 */
+    if (window.TareaGrupoAcciones && TareaGrupo.cuenta(a, g)) { await TareaGrupoAcciones.accion(a, h, g, boton, guardar, { plantillasDe: plantillasDe, via: via }); return; }   /* fila 966 */
     if (siguientePregunta(g, a)) { preguntas[g.id] = { campo: '' }; seguir[g.id] = true; repintar(); return; }
     if (ay.tipo === 'llamar') { if (window.Llamadas) Llamadas.abrirDeTarea(a, h, g); return; }
-    if (ay.tipo === 'avisar') { if (window.AvisarPorCorreo) AvisarPorCorreo.abrir(a, h, g); return; }   /* fila 963 */
+    if (ay.tipo === 'avisar') { if (window.AvisarPorCorreo) AvisarPorCorreo.abrir(a, h, g, via); return; }   /* fila 963 */
     if (ay.tipo === 'abrirAsunto') { if (window.AbrirAsunto) AbrirAsunto.abrir(a, h, g); return; }   /* fila 964 */
     if (AyudasTarea.ventanaDe(ay)) { AccionesSinDocumento.abrir(a, h, g, boton, guardar); return; }   /* fila 942 */
     await fijarDoc(a, h, gp);
@@ -220,6 +221,12 @@ var AyudasTareaAsunto = (function () {
     if (boton && g.ayuda) {
       var efec = AyudasTarea.efectiva(g);
       if (efec.tipo === 'generar' && efec.plantilla === AyudasTarea.CADA && !soloLectura()) montarMenuGenerar(a, h, g, boton, guardar);
+      else if (efec.tipo === 'avisar' && AyudasTarea.viaAvisoDe(efec) === 'cada' && window.FichaMenus && !soloLectura()) {   /* fila 971: «Avisar ▾» ofrece las dos vías */
+        FichaMenus.montar(boton, [
+          { texto: 'Por correo', clase: 'ay-avisar-correo', alPulsar: function () { accion(a, h, g, boton, guardar, 'correo'); } },
+          { texto: 'Por Séneca', clase: 'ay-avisar-seneca', alPulsar: function () { accion(a, h, g, boton, guardar, 'seneca'); } }
+        ]);
+      }
       else boton.onclick = function () { accion(a, h, g, boton, guardar); };
     }
     Array.prototype.forEach.call(el.querySelectorAll('.ay-resp'), function (b) {
@@ -300,6 +307,7 @@ var AyudasTareaAsunto = (function () {
   async function alCambiarAMano(a, h, g, hecha) {
     if (!g.ayuda) return;
     var huella = hecha ? '' : AyudasTarea.huella(a, g);
+    if (!hecha && g.ayuda.tipo === 'avisar' && window.TareaGrupo && TareaGrupo.cuenta(a, g)) { var sit = TareaGrupo.situacion(a, g); huella = 'g|' + (sit ? sit.hechas : 0); }   /* fila 971: la cuenta de personas avisadas al desmarcar */
     await editar(a, h, function (x) {
       x.guionHecho = x.guionHecho || {};
       var e = x.guionHecho[g.id] = x.guionHecho[g.id] || {};

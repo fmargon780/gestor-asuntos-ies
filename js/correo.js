@@ -317,6 +317,7 @@
       (extra && extra.cerrarTexto) || (I.avisoLoPide ? 'Esta vez no' : 'Cerrar'), true);
     var persona = null;
     try { persona = await buscarPersona(a); } catch (e) { persona = null; }
+    I.persona = persona;   /* fila 971: el cuadro de Séneca propone los usuarios de sus tutores legales */
     try { plantillasDatos = await Plantillas.cargar(App.E.gestor); } catch (e) { plantillasDatos = null; }
     try { valoresActuales = await Plantillas.valoresDeAsunto(a, { hito: I.hitoActual }); } catch (e) { valoresActuales = null; }
     await pintarCuadro(a, persona);
@@ -357,6 +358,7 @@
     try { opcionesGrupo = await window.CorreoGrupos.opciones(); } catch (e) { opcionesGrupo = ''; }
 
     if (I.porSeneca) {
+      if (window.SenecaDestinatarios && window.IdEA && I.persona && I.categoriaDe(a) === 'ALUMNADO') SenecaDestinatarios.anadir({ usuarios: IdEA.usuariosDeTutores(I.persona), sinUsuario: [] });   /* fila 971: a quién hay que marcar, ya puesto */
       caja.innerHTML = window.SenecaCuadro ? SenecaCuadro.cuerpoHtml(a, opcionesGrupo) : '';
       if (window.SenecaCuadro) SenecaCuadro.enganchar(a);
       if (window.SenecaDestinatarios) SenecaDestinatarios.enganchar();

@@ -122,6 +122,11 @@ var AyudasTarea = (function () {
       opciones: function () { return []; },
       lineaCada: 'Al pulsar «Avisar», la ventana de correo sale con las plantillas del tipo para elegir una.'
     },
+    /* Fila 971: «Avisar» por correo o por Séneca. Sin respuesta vale «Por correo» (las tareas de la fila 963). «Se elige en cada asunto» es el botón «Avisar ▾» con las dos. */
+    viaAviso: {
+      campo: 'viaAviso', falta: 'por dónde se avisa', titulo: '¿Por dónde?',
+      opciones: function () { return [{ valor: 'Por correo', linea: 'El botón abre la ventana de correo.' }, { valor: 'Por Séneca', linea: 'El botón abre la ventana del mensaje de Séneca.' }, { valor: CADA, linea: 'El botón ofrece las dos.' }]; }
+    },
     /* Fila 964: Abrir otro asunto (de qué tipo es el asunto que viene después: el nombre del tipo). Se busca escribiendo. */
     tipoNuevo: {
       campo: 'tipoNuevo', falta: 'de qué tipo es el asunto nuevo', titulo: '¿De qué tipo es el asunto nuevo?',
@@ -145,7 +150,7 @@ var AyudasTarea = (function () {
     { id: 'enviar', bloque: 'doc', nombre: 'Enviar', linea: 'Prepara el envío del documento y lo apunta en el Registro del asunto.', preguntas: ['doc', 'aquien', 'via', 'espera'], boton: 'Enviar', paso: 'enviado' },
     { id: 'copiar', bloque: 'doc', nombre: 'Copiar a otra carpeta', linea: 'Copia el documento registrado a una carpeta de fuera del asunto.', preguntas: ['doc'], boton: 'Copiar', paso: '' },
     { id: 'llamar', bloque: 'sin', nombre: 'Llamar', linea: 'Abre «Apuntar llamada» y se marca al apuntarla.', preguntas: ['aquien', 'espera'], boton: 'Apuntar la llamada', paso: '' },
-    { id: 'avisar', bloque: 'sin', nombre: 'Avisar por correo', linea: 'Abre el correo con la plantilla y se marca sola al salir.', preguntas: ['plantillaCorreo', 'espera'], boton: 'Avisar', paso: '' },   /* fila 963 */
+    { id: 'avisar', bloque: 'sin', nombre: 'Avisar', linea: 'Abre el correo o el mensaje de Séneca con la plantilla y se marca al salir el aviso.', preguntas: ['plantillaCorreo', 'viaAviso', 'espera'], boton: 'Avisar', paso: '' },   /* fila 963; fila 971: por correo o por Séneca */
     { id: 'abrirAsunto', bloque: 'sin', nombre: 'Abrir otro asunto', linea: 'Abre el asunto siguiente con la misma persona y deja los dos unidos.', preguntas: ['tipoNuevo'], boton: 'Abrir el asunto', paso: '' },   /* fila 964 */
     { id: 'grabar', bloque: 'sin', ventana: 'seneca', nombre: 'Grabar o cambiar datos', linea: 'Para lo que se hace en Séneca o en otro programa. Se marca al pulsar «Grabado».', preguntas: [], boton: 'Grabado', paso: '' },
     { id: 'rellenar', bloque: 'sin', datos: 'rellenar', nombre: 'Rellenar datos del asunto', linea: 'Pide los datos que se elijan dentro de la tarea y se marca cuando están todos puestos.', preguntas: ['datos'], boton: '', paso: '' },
@@ -203,6 +208,7 @@ var AyudasTarea = (function () {
     if (!d) return 'la acción';
     for (var i = 0; i < d.preguntas.length; i++) {
       var q = d.preguntas[i];
+      if (q === 'viaAviso') continue;   /* fila 971: sin contestar vale «Por correo» */
       if (!lleno(ay[q])) { var f = PREGUNTAS[q].falta; return typeof f === 'function' ? f(ay.tipo) : f; }
     }
     return '';
@@ -213,12 +219,15 @@ var AyudasTarea = (function () {
     var d = ay && de(ay.tipo);
     if (!d) return '';
     var p = [d.nombre];
-    ['doc', 'plantilla', 'quien', 'sentido', 'aquien', 'via', 'aquienEntrega', 'donde', 'concepto', 'plantillaCorreo', 'tipoNuevo', 'datos', 'ver'].forEach(function (q) {
+    ['doc', 'plantilla', 'quien', 'sentido', 'aquien', 'via', 'aquienEntrega', 'donde', 'concepto', 'plantillaCorreo', 'viaAviso', 'tipoNuevo', 'datos', 'ver'].forEach(function (q) {
       if (d.preguntas.indexOf(q) !== -1 && lleno(ay[q])) p.push(ay[q] === CADA ? 'se elige en cada asunto' : textoDeRespuesta(q, ay[q]));
     });
     if (ay.espera === 'Sí') p.push('después se espera');
     return p.join(' · ');
   }
+
+  /* Fila 971: por dónde sale el aviso de una tarea «Avisar»: 'correo' (sin respuesta, como antes), 'seneca' o 'cada' (el botón ofrece las dos). */
+  function viaAvisoDe(ay) { var v = ay && ay.viaAviso; return v === 'Por Séneca' ? 'seneca' : (v === CADA ? 'cada' : 'correo'); }
 
   /* Fila 942: la acción de ventana de una acción (seneca, entregar, recoger, publicar, pagar, archivar) o ''. */
   /* Fila 944: 'rellenar' o 'comprobar' si la acción trabaja con datos del asunto (sin ventana ni botón propio), si no ''. */
@@ -298,7 +307,7 @@ var AyudasTarea = (function () {
 
   return {
     CADA: CADA, NINGUNO: NINGUNO, datosDe: datosDe, AYUDAS: AYUDAS, PREGUNTAS: PREGUNTAS, PERSONAS_VENTANA: PERSONAS_VENTANA, ventanaDe: ventanaDe, valorGuardado: valorGuardado, textoDeRespuesta: textoDeRespuesta,
-    lleno: lleno, igualRespuesta: igualRespuesta, de: de, pregunta: pregunta, tituloDe: tituloDe, nueva: nueva, falta: falta, resumen: resumen,
+    viaAvisoDe: viaAvisoDe, lleno: lleno, igualRespuesta: igualRespuesta, de: de, pregunta: pregunta, tituloDe: tituloDe, nueva: nueva, falta: falta, resumen: resumen,
     conDocumento: conDocumento, efectiva: efectiva, porElegir: porElegir, recorridoDe: recorridoDe, documentoDe: documentoDe, papelDocDe: papelDocDe,
     documentosDe: documentosDe, anotarBase: anotarBase, yaEstaba: yaEstaba, sinBase: sinBase, huella: huella, docDeAgrupar: docDeAgrupar, plantillasDe: plantillasDe, tiposDeDocumento: tiposDeDocumento
   };

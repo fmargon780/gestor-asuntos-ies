@@ -61,6 +61,7 @@ var SenecaCuadro = (function () {
            '<div class="seneca-grid">' +
              '<div class="seneca-col-izq">' +
                (window.SenecaDestinatarios ? SenecaDestinatarios.bloqueHtml(opcionesGrupo) : '') +
+               (window.AvisarPorSeneca ? AvisarPorSeneca.grupoHtml() : '') +   /* fila 971: «A quién se avisa», en un asunto de grupo */
                bloqueAsunto(a) +
              '</div>' +
              '<div class="seneca-col-der">' +
@@ -70,6 +71,7 @@ var SenecaCuadro = (function () {
            '<div class="seneca-pasos">' +
              '<button type="button" class="boton boton-principal" id="seneca-copiar-asunto">1. Copiar el asunto</button>' +
              '<button type="button" class="boton" id="seneca-copiar-texto">2. Copiar el texto</button>' +
+             (window.AvisarPorSeneca ? AvisarPorSeneca.botonHtml() : '') +   /* fila 971: «3. Ya lo he enviado en Séneca» */
            '</div>' +
            '<div class="seneca-ayudante-caja">' +
              '<div id="seneca-ayudante-enlace"></div>' +
@@ -132,7 +134,7 @@ var SenecaCuadro = (function () {
     return desplegable +
       '<label class="etiqueta">Texto del mensaje</label>' +
       /* Fila 530: lo que falta se escribe aquí y se guarda en el asunto (js/datos-del-asunto-cuadro.js). */
-      (window.DatosDelAsuntoCuadro ? DatosDelAsuntoCuadro.html('seneca', a, cuerpo.faltan)
+      (window.DatosDelAsuntoCuadro && !(n()._interno && n()._interno.avisoTarea && n()._interno.avisoTarea.grupo) ? DatosDelAsuntoCuadro.html('seneca', a, cuerpo.faltan)   /* fila 971: en un asunto de grupo lo que falta no se guarda en el asunto */
         : (cuerpo.faltan.length ? '<p class="aviso aviso-ambar" id="seneca-faltan-datos">Faltan datos: ' + U.escapar(cuerpo.faltan.join(', ')) + '</p>' : '')) +
       '<textarea id="seneca-cuerpo-texto" class="campo" rows="14">' + U.escapar(cuerpo.texto) + '</textarea>';
   }
@@ -166,6 +168,7 @@ var SenecaCuadro = (function () {
 
     engancharPlantilla(a);
     engancharPasos(a);
+    if (window.AvisarPorSeneca) AvisarPorSeneca.enganchar(a);   /* fila 971 */
     engancharRuta(a);
     engancharDocAdjuntar();
     if (window.CorreoAdjuntoPlantilla) CorreoAdjuntoPlantilla.paraSeneca(a, plantillaElegida);   /* fila 299 */
@@ -249,6 +252,7 @@ var SenecaCuadro = (function () {
     $('seneca-comunes-der').innerHTML = bloqueCuerpo(a);
     engancharPlantilla(a);
     if (window.CorreoAdjuntoPlantilla) CorreoAdjuntoPlantilla.paraSeneca(a, plantillaElegida);   /* fila 299 */
+    if (window.AvisarPorSeneca) AvisarPorSeneca.alCambiarPlantilla(a);   /* fila 971: el tercer botón dice qué marcará con esta plantilla */
   }
 
   /* ---------- crear/editar la plantilla desde el propio cuadro
@@ -289,7 +293,7 @@ var SenecaCuadro = (function () {
          formato en español: no siempre está, así que el separador de
          millar se escribe a mano, como ya hacía el aviso de antes. */
       if (recortado) U.aviso('Copiado, recortado a ' + String(maximo).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' letras.', 'ambar');
-      if (n().apuntarElRastro) n().apuntarElRastro(a);
+      /* Fila 971: copiar ya no apunta nada en el Registro; lo apunta «3. Ya lo he enviado en Séneca» (js/avisar-por-seneca.js). */
     };
   }
 

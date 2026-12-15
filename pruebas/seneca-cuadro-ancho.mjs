@@ -142,7 +142,18 @@ await comprobar('4. y "Copiar el asunto" copia de verdad el asunto',
   pagina.evaluate(() => navigator.clipboard.readText()),
   await pagina.locator('#seneca-asunto').inputValue());
 
-await comprobarQue('4. copiar el texto ha dejado rastro en las notas del asunto',
+/* Fila 971: copiar ya no deja rastro; lo deja «3. Ya lo he enviado en Séneca». */
+const notasDeSeneca = (asunto) => pagina.evaluate(async (asunto) => {
+    const g = await window.__disco.abiertos.getDirectoryHandle('_GESTOR');
+    const h = await g.getFileHandle('asuntos.json');
+    const j = JSON.parse(await (await h.getFile()).text());
+    const notas = (j.asuntos[asunto] && j.asuntos[asunto].notas) || [];
+    return notas.filter((n) => String(n.texto || n).indexOf('Mensaje por Séneca') !== -1).length;
+  }, asunto);
+await comprobar('4. copiar el texto ya no deja rastro en las notas del asunto', notasDeSeneca(ASUNTO), 0);
+await pagina.click('#seneca-ya-enviado');
+await pagina.waitForSelector('#correo-rastro', { timeout: 15000 });   /* un asunto con hitos: la ventana se queda con el rastro y «Dejar el asunto esperando…» */
+await comprobarQue('4. «3. Ya lo he enviado en Séneca» deja el rastro en las notas del asunto',
   pagina.evaluate(async (asunto) => {
     const g = await window.__disco.abiertos.getDirectoryHandle('_GESTOR');
     const h = await g.getFileHandle('asuntos.json');

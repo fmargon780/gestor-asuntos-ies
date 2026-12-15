@@ -75,6 +75,12 @@ var TareaGrupo = (function () {
     return v.plantilla === ay.plantillaCorreo;
   }
 
+  /* Fila 971: ¿tiene esta persona un aviso de la tarea posterior a `cuando` (el momento en que se la devolvió a «Faltan»)? Pura. */
+  function avisoPosterior(ficha, g, k, cuando) {
+    var avisos = (ficha.avisosEnBloque || []).filter(function (v) { return avisoCuenta(v, g); }).map(function (v) { return v.id; });
+    return (ficha.enviosPorPersona || []).some(function (e) { return e.aviso && e.persona === k && avisos.indexOf(e.aviso) !== -1 && String(e.cuando || '') > String(cuando || ''); });
+  }
+
   /* ¿Lo tiene hecho por lo que ya guarda la aplicación? (sin las marcas) Pura. */
   function hechoSolo(ficha, est, g, p) {
     var tipo = g.ayuda.tipo, k = clave(p), tr = trabajosDe(est, g);
@@ -96,6 +102,7 @@ var TareaGrupo = (function () {
     var personas = m.est.personas.map(function (p) {
       var k = clave(p), mk = marcas[k], estado, nota = '';
       if (mk && mk.tipo === 'noToca') { estado = 'noToca'; nota = mk.nota || ''; }
+      else if (mk && mk.tipo === 'faltan' && g.ayuda.tipo === 'avisar' && !avisoPosterior(ficha, g, k, mk.cuando)) estado = 'falta';   /* fila 971: «¿Quitar también a las N personas avisadas?» → «Sí» */
       else if ((mk && mk.tipo === 'hecho') || hechoSolo(ficha, m.est, g, p)) estado = 'hecho';
       else estado = 'falta';
       return { clave: k, categoria: p.categoria, nombre: p.nombre, estado: estado, nota: nota, sinCorreo: esCorreo && m.correos[k] === false };
@@ -141,6 +148,12 @@ var TareaGrupo = (function () {
     for (var i = 0; i < tareas.length; i++) {
       var g = tareas[i], s = situacion(a, g);
       if (!s) continue;
+      /* Fila 971: un aviso desmarcado a mano con «No» no se vuelve a marcar solo mientras la cuenta sea la misma (`sinMarcaSola` = «g|<hechas>»). */
+      if (!g.hecho && g.sinMarcaSola && String(g.sinMarcaSola).indexOf('g|') === 0) {
+        if (g.sinMarcaSola === 'g|' + s.hechas) continue;
+        await Hitos._guionInterno.editarHito(a.nombre, h.id, function (x) { var e = (x.guionHecho || {})[g.id]; if (e) delete e.sinMarcaSola; });
+        cambio = true;
+      }
       if (!g.hecho && !g.noaplica && !g.espera && s.total > 0 && s.hechas === s.total) {
         if (window.EsperaDespues && await EsperaDespues.alMarcar(a, h, g)) {   /* «¿Después se espera respuesta? Sí»: una sola espera para el grupo, no una por persona */
           if (window.RegistroAsunto) await RegistroAsunto.auto(a, 'Tarea «' + g.texto + '»: hecha para las ' + s.hechas + ' personas del grupo; queda esperando');
