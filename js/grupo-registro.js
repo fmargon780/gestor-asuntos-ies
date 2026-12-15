@@ -12,8 +12,9 @@
        Con varias, una por página o grupo de páginas seguidas, se parte por referencia y cada trozo sigue ese
        camino. Sin referencia, o si no cuadra, NO se decide: sale en la tarjeta, «PDF sellados sin colocar»,
        con «¿De quién es?». Un registro mal puesto es peor que una pregunta.
-     - Solo en un asunto con `ficha.registroPorPersona` (la casilla «Estos documentos se registran en Séneca»;
-       sale marcada sola si el hito actual tiene una tarea de registrar).
+     - Con la casilla `ficha.registroPorPersona` («Estos documentos se registran en Séneca»; sale marcada sola si el hito
+       actual tiene una tarea de registrar) lo que no se coloca va a la tarjeta. Sin la casilla, en un asunto de grupo
+       también se colocan los que traen referencia que cuadra (fila 986); lo demás sale en el aviso ámbar de la ficha.
      - Se mira al abrir la ficha (`PersonasDelGrupo.pintar`) y en la pasada de fondo
        (`HacerEsteHitoSello.alRefrescar`): no en solo consulta, no con un guardado en marcha, no si el
        compañero tiene el mando, nunca dos a la vez.
@@ -31,6 +32,7 @@ var GrupoRegistro = (function () {
     var viva = a && window.App && App.E && App.E.registro && App.E.registro.asuntos && App.E.registro.asuntos[a.nombre];
     return viva || (a && a.ficha) || {};
   }
+  function esGrupo(a) { return !!(window.AsuntoDeGrupo && AsuntoDeGrupo.esGrupo(a)); }
   function soloConsulta() { return !!(window.SoloConsulta && SoloConsulta.activo()); }
   function hitoActual(a) { return window.PersonasDelGrupo && PersonasDelGrupo.hitoActual ? PersonasDelGrupo.hitoActual(a) : null; }
 
@@ -194,7 +196,8 @@ var GrupoRegistro = (function () {
     try {
       var r = await trabajar(a, 0);
       ultimoSin[a.nombre] = r.sinColocar;
-      if (r.colocados && puedeEscribir(a)) await marcarSiTodos(a);
+      if (r.colocados && !activo(a) && window.FichaNucleo && FichaNucleo.actual === a && FichaNucleo.pintarSellos) FichaNucleo.pintarSellos(a);   /* fila 986: el aviso ámbar de lo ya colocado se quita */
+      if (r.colocados && puedeEscribir(a) && activo(a)) await marcarSiTodos(a);   /* fila 986: marcar la tarea de registrar sigue solo con la casilla */
       return r;
     } catch (e) {
       return { sinColocar: ultimoSin[a.nombre] || [], colocados: 0 };
@@ -229,7 +232,7 @@ var GrupoRegistro = (function () {
       var abiertos = Gestor.asuntos ? Gestor.asuntos() : [];
       for (var i = 0; i < abiertos.length; i++) {
         var a = abiertos[i];
-        if (!hayPendientes(a) || !activo(a) || !puedeEscribir(a)) continue;
+        if (!hayPendientes(a) || !(activo(a) || esGrupo(a)) || !puedeEscribir(a)) continue;
         var r = await revisar(a);
         if (r.colocados && window.PersonasDelGrupo) PersonasDelGrupo.repintar(a);
       }
@@ -239,9 +242,16 @@ var GrupoRegistro = (function () {
 
   /* El aviso ámbar de la ficha no sale por estos PDF (van a la lista), salvo los de «No es de este trabajo». */
   async function filtrarAviso(a, detectados) {
-    if (!detectados.length || !activo(a) || !hayPendientes(a)) return detectados;
+    if (!detectados.length || !hayPendientes(a)) return detectados;
     var noEs = await leerNoEs(a);
-    return detectados.filter(function (d) { return noEs.indexOf(d.nombre) !== -1; });
+    if (activo(a)) return detectados.filter(function (d) { return noEs.indexOf(d.nombre) !== -1; });
+    if (!esGrupo(a) || !puedeEscribir(a)) return detectados;
+    /* Fila 986, sin la casilla: los que traen referencia que cuadra se colocan solos; el aviso es para el resto. */
+    var lista = await Carpetas.ficheros(a.handle), salida = [];
+    for (var i = 0; i < detectados.length; i++) {
+      if (noEs.indexOf(detectados[i].nombre) !== -1 || !(await planDe(a, detectados[i], lista))) salida.push(detectados[i]);
+    }
+    return salida;
   }
 
   /* ---------- lo que pinta la tarjeta ---------- */

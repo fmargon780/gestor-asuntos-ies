@@ -187,9 +187,9 @@ await pagina.evaluate((a) => window.__crearPdf('Descarga ' + a + '.pdf', [{ text
 await abrirTarjeta(pagina);
 await pagina.evaluate(async () => { GrupoRegistro._interno.reiniciar(); await GrupoRegistro.pasada(); });
 await pagina.waitForTimeout(1500);
-await comprobar('3. sin la casilla: no sale la columna «Registrado», no sale la lista y no se coloca nada',
+await comprobar('3. sin la casilla (fila 986): no sale la columna «Registrado» ni la lista, pero los PDF con referencia que cuadra se colocan',
   Promise.all([pagina.locator('.pg-tabla thead th').allTextContents(), carpeta(pagina).then((l) => [l.indexOf('Certificado firmado 1.pdf') !== -1, l.indexOf('Descarga ' + q3 + '.pdf') !== -1]), sinColocar(pagina), pagina.locator('.pg-registro-por').isChecked()]),
-  [['Persona', 'Unidad', 'Generado', 'Enviado', ''], [true, true], '', false]);
+  [['Persona', 'Unidad', 'Generado', 'Enviado', ''], [false, false], '', false]);
 await pagina.check('.pg-registro-por');
 await pagina.waitForFunction(() => [...document.querySelectorAll('.pg-tabla thead th')].some((t) => t.textContent === 'Registrado'));
 await esperarRegistro(pagina, 3, '26SM0415');
