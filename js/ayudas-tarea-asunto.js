@@ -246,7 +246,7 @@ var AyudasTareaAsunto = (function () {
     });
     if (window.AccionesDatos && g.ayuda && AccionesDatos.tipoDe(g)) AccionesDatos.montar(el, a, h, g, guardar);   /* fila 944 */
     var abrirBoton = el.querySelector('[data-ay-abrir]');
-    if (abrirBoton && gf) abrirBoton.onclick = function () { if (AyudasTareaEditor.estaAbierta(gf.id) && !abrirBoton.dataset.ayMas) AyudasTareaEditor.cerrar(gf.id); else AyudasTareaEditor.abrir(gf.id); repintar(); };
+    if (abrirBoton && gf) abrirBoton.onclick = function () { if (AyudasTareaEditor.estaAbierta(gf.id)) AyudasTareaEditor.cerrar(gf.id); else AyudasTareaEditor.abrir(gf.id); repintar(); };
     if (gf && window.AyudasTareaEditor) {
       var t = AyudasTareaEditor.tareaDeGuia(a, gf.id);
       if (t) AyudasTareaEditor.enganchar(el, a, t, guardar);

@@ -99,6 +99,8 @@
 .ay-panel { margin: 6px 0 0 28px; padding: 10px 12px; border: 1px solid #c9d6e6; border-radius: 8px; background: #fbfdff; }
 .ay-panel h4 { margin: 8px 0 4px; font-size: 14px; }
 .ay-panel h4:first-child { margin-top: 0; }
+.ay-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }   /* fila 985: el título y, a la derecha, «Cerrar» o «Cambiar de acción» */
+.ay-cabecera h4 { margin: 0; }
 .ay-ayudas { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
 .ay-eleccion { text-align: left; border: 1px solid #c9d6e6; background: #fff; border-radius: 8px; padding: 6px 9px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
 .ay-eleccion:hover { border-color: #1f3d5f; }

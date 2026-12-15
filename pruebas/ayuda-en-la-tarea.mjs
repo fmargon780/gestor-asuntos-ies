@@ -192,7 +192,7 @@ await esperar(() => document.querySelector('#ficha-guia .agi-sw.on'));
 const antes = (await registro(B, 'Una tarea sin ayuda')).length;
 for (const tipo of ['recibir', 'fuera', 'generar']) {
   if (await pagina.locator('#ficha-guia .ay-panel [data-ay-quitar]').count()) { await pagina.locator('#ficha-guia .ay-panel [data-ay-quitar]').click(); await hasta(() => !document.querySelector('#ficha-guia .ay-panel') && !!document.querySelector('#ficha-guia .ay-mas')); }
-  await fila(5).locator('.ay-mas').click();
+  if (!(await pagina.locator('#ficha-guia .ay-panel').count())) await fila(5).locator('.ay-mas').click();   /* fila 985: «+ Acción» abre y cierra; si la lista ya está abierta, no se vuelve a pulsar */
   await esperar(() => document.querySelector('#ficha-guia .ay-panel [data-ay-pon]'));
   await pagina.locator('#ficha-guia [data-ay-pon="' + tipo + '"]').click();
   await esperar(() => document.querySelector('#ficha-guia .ay-panel .ay-doc'));
