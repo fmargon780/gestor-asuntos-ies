@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '988', fecha: '2026-12-15', texto: 'Guía del asunto: nueva acción «Recibir una petición de palabra» para apuntar quién vino, cuándo y qué pidió en persona; la tarea queda hecha y la petición se ve en su línea verde y en el Registro.' },
   { id: '986', fecha: '2026-12-15', texto: 'Asuntos de grupo: un PDF que vuelve de Séneca firmado y sellado se coloca solo en su persona, aunque no esté marcada «Estos documentos se registran en Séneca»; sube «llegados N de M» y no sale el aviso ámbar.' },
   { id: '985', fecha: '2026-12-15', texto: 'Guía del asunto: «+ Acción» abre y cierra la lista de acciones, «Cerrar» está arriba, y una acción elegida se cambia con «Cambiar de acción».' },
   { id: '974', fecha: '2026-12-15', texto: 'Etiquetas: con «Incluir antiguos» sale también el alumnado que se trasladó o cuya matrícula se anuló este curso. En la nota gris se ve «(trasladada)» o «(anulada)» y la etiqueta lleva su unidad y su dirección de siempre.' },

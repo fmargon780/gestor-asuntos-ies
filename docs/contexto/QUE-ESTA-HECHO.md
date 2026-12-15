@@ -231,3 +231,4 @@ Pasado tal cual desde la sección 5 de `docs/CONTEXTO-CORTO.md` el 2-nov-2026 (f
 - Ficha de entrega de libros de un alumno o un grupo, con duplicado (fila 501).
 - Tablas de personas en un Word (filas 806 y 864, `js/absentismo-*.js`, `docs/contexto/TABLAS-DE-DATOS.md`): `{{TABLA PERSONAS DEL GRUPO: …}}` y `{{TABLA ALUMNADO ABSENTISTA}}` (oficio mensual); un solo Word por asunto.
 - El tutor y las tutorías vienen solo de las fichas `hecho/tutorias` del Centro de datos, todos los cursos; el Gestor ya no lee el PDF de la función tutorial (fila 376).
+- Recibir una petición de palabra (fila 988, `js/peticion-ventana.js`): acción «Sin documento» de la tarea de la guía; apunta quién vino, día y hora y qué pidió, y deja la línea en el Registro del asunto.

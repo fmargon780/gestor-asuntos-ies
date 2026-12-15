@@ -70,20 +70,24 @@ var TareaHecha = (function () {
       var sitio = textoDeSitio(d && d.donde);
       return 'Archivado' + (sitio ? ' en ' + sitio : '') + (d && d.detalle ? ' · ' + d.detalle : '');
     }
+    if (accion === 'peticion') return d && d.aQuien ? 'Petición de ' + d.aQuien : 'Petición de palabra';   /* fila 988 */
     var base = VERBO[accion] || 'Hecho';
     return base + (d && d.aQuien ? (accion === 'recoger' ? ' de ' : ' a ') + d.aQuien : '');
   }
 
+  /* La fecha de lo apuntado, con la hora si la lleva (fila 988: «15-dic-2026 10:40»). */
+  function conHora(d) { var f = fechaLarga(d && d.fecha); return f && d.hora ? f + ' ' + d.hora : f; }
+
   /* La línea verde: «✔ Entregado a Dirección · 14-nov-2026 · Francisco · nota». */
   function textoDe(accion, d, por) {
-    var partes = [hechoDe(accion, d), fechaLarga(d && d.fecha), por];
+    var partes = [hechoDe(accion, d), conHora(d), por];
     if (d && d.nota) partes.push(d.nota);
     return '✔ ' + partes.filter(Boolean).join(' · ');
   }
 
   /* La línea del Registro. */
   function registroDe(g, d) {
-    return 'Tarea hecha: ' + g.texto + ' — ' + hechoDe(g.accion, d) + (d && d.fecha ? ' (' + fechaLarga(d.fecha) + ')' : '') + (d && d.nota ? '. ' + d.nota : '');
+    return 'Tarea hecha: ' + g.texto + ' — ' + hechoDe(g.accion, d) + (d && d.fecha ? ' (' + conHora(d) + ')' : '') + (d && d.nota ? '. ' + d.nota : '');
   }
 
   function apuntarRegistro(a, h, texto) {
@@ -146,6 +150,7 @@ var TareaHecha = (function () {
     var d = { fecha: (r && r.fecha) || '', aQuien: (r && r.aQuien) || '', nota: String((r && r.nota) || '').trim() };
     /* Fila 672: lo propio de Publicar, Cobrar o pagar y Archivar (solo lo que se ha escrito). */
     if (g.accion === 'publicar' && r && r.hasta) d.hasta = r.hasta;
+    if (g.accion === 'peticion' && r && r.hora) d.hora = r.hora;   /* fila 988 */
     if ((g.accion === 'cobrar' || g.accion === 'pagar') && r) {
       d.cobroPago = g.accion === 'pagar' || r.cobroPago === 'pago' ? 'pago' : 'cobro';
       if (r.importe != null) d.importe = r.importe;

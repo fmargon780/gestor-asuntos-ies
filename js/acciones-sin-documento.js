@@ -35,6 +35,7 @@ var AccionesSinDocumento = (function () {
     var t = comoTarea(a, g);
     guardar(boton, 'apuntar lo hecho', async function () {
       var r = t.accion === 'cobrado' ? await CobrarVentana.abrir(a, h, t)   /* fila 943: Cobrado, con el precio de la lista */
+        : t.accion === 'peticion' ? await PeticionVentana.abrir(a, h, t)   /* fila 988: quién vino, cuándo y qué pidió */
         : await TareaHecha.pedir(a, h, t, t.accion, { sinPasos: 'La guía no dice cómo se hace. Se puede escribir en «Cómo se hace» de la tarea.' });
       if (!r) return;   /* «Cancelar»: la tarea sigue como estaba */
       await TareaHecha.aplicar(a, h, t, t.accion, r, { enLaLibreta: true });

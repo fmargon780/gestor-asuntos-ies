@@ -65,3 +65,4 @@ Tema 984 (reflexión del 15-dic-2026): «Apuntar lo que se pide en persona. Para
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (15-dic-2026, Claude Code) Segundo revisor (agente aparte, contexto limpio, servidor local): APROBADA a la primera. Coincide: la acción en «Sin documento» con su línea y sin preguntas; «Apuntar la petición» y la ventana (Quién vino, Día y hora, Qué pidió); personas con papel y «Otra persona»; línea verde y Registro; desmarcar conserva el Registro; grupo sin «N de M»; hitos y demás acciones como antes; consola sin errores. Avisos del revisor, sin cambiar: los tutores añadidos a mano salen como «(relacionado)», no «tutor» (así los guarda la app); «Pagados 12,00 €» es el texto de la fila 942, anterior. No lo he podido ver: un asunto con tutores legales venidos de Séneca (la demostración no los trae).
