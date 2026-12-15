@@ -66,3 +66,5 @@ Idea 968: «Poner a la firma en un asunto de grupo: una sola vez para el grupo, 
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- 15-dic-2026: hecho en la rama `fila-972`. Piezas nuevas: `js/tarea-de-grupo-firma.js` (la cuenta, el botón y hecha/vuelve a esperar) y `js/grupo-firmas.js` (coloca los PDF firmados sin sello por su «Ref.»); con sello, `js/grupo-registro.js` anota las firmas junto al registro. `TareaGrupo.delTipo` compara ya el documento exacto.
+- Decisiones mías: el texto bajo la tarea es «llegados N de M» (también antes de pulsar el botón); la espera dice «A la firma de X» (el texto que ya usaba la app); no se pone el hueco del sello por persona al poner a la firma en un grupo; un PDF firmado que trae varias «Ref.» no se parte (sigue el aviso de siempre).
