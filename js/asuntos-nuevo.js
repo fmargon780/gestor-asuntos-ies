@@ -61,7 +61,7 @@ App.actualizarLimiteNuevo = function () {
    mismo detrás (fila 220). */
 App.nuevoEnBlanco = function () {
   return { tipo: null, categoria: null, tercero: null, terceroPropuesto: null,
-           configCampos: [], viaInicial: null, departamento: null,
+           configCampos: [], viaInicial: null, departamento: null, departamentoDe: null,
            numero: '', pidiendoNumero: false, fallaNumero: '',
            tipoEnLinea: false };   /* fila 257: llega con el tipo reconocido → línea «Tipo de asunto: X · Cambiar» */   /* fila 239: el número de asunto previsto */
 };

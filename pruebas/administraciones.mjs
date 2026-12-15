@@ -156,6 +156,29 @@ await comprobar('3. al elegir el organismo en Nuevo asunto sale el desplegable c
   return sel ? Array.from(sel.options).map((o) => o.textContent) : null;
 }), ['Sin departamento', 'Servicio de Planificación', '— Sección de Escolarización']);
 
+/* Fila 987: el departamento elegido se conserva al elegir el tipo; solo se vacía si cambia el organismo. */
+const r3b = await pagina.evaluate(async () => {
+  const f = await Datos.cargar(App.E.datos, 'ADMINISTRACIONES');
+  const del = f.lista.find((p) => p.nombre === 'Delegación Educación Málaga');
+  const otro = f.lista.find((p) => p.nombre === 'Inspección Málaga');
+  let t = App.E.tipos.find((x) => x.categoria === 'ADMINISTRACIONES');
+  if (!t) { t = Object.assign({}, App.E.tipos[0], { tipo: 'PRUEBA987', categoria: 'ADMINISTRACIONES' }); App.E.tipos.push(t); }
+  const sel = () => document.getElementById('nuevo-departamento');
+  const vista = () => { const s = sel(); return s ? [App.E.nuevo.departamento && App.E.nuevo.departamento.nombre, s.options[s.selectedIndex].textContent] : null; };
+  App.fijarTercero(del);
+  sel().value = Array.from(sel().options).find((o) => /Escolarización/.test(o.textContent)).value;
+  sel().dispatchEvent(new Event('change'));
+  App.elegirTipo(t);
+  const trasTipo = vista();
+  App.elegirTipo(t);
+  const trasOtraVez = vista();
+  App.fijarTercero(otro);
+  return { trasTipo, trasOtraVez, otroOrganismo: [App.E.nuevo.departamento, sel() ? sel().value : 'sin desplegable'] };
+});
+await comprobar('987. al elegir el tipo el departamento sigue elegido', r3b.trasTipo, ['Sección de Escolarización', '— Sección de Escolarización']);
+await comprobar('987. y al cambiar de tipo otra vez', r3b.trasOtraVez, ['Sección de Escolarización', '— Sección de Escolarización']);
+await comprobar('987. con otro organismo, sin departamento', r3b.otroOrganismo[0] === null, true);
+
 /* ---------- 4. «Pasar a Administraciones» ---------- */
 console.log('--- 4. pasar lo de OTROS ---');
 const r4 = await pagina.evaluate(async (d) => {

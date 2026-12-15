@@ -275,17 +275,24 @@ var AdministracionesFicha = (function () {
   }
 
   function alFijarTercero(p, caja) {
+    /* Fila 987: elegir o cambiar el tipo vuelve a fijar el mismo tercero; el departamento ya
+       elegido de ese organismo se conserva. Solo se vacía si cambia el organismo. */
+    var antes = App.E.nuevo.departamento, deQuien = App.E.nuevo.departamentoDe;
     App.E.nuevo.departamento = null;
+    App.E.nuevo.departamentoDe = null;
     if (!p || p.categoria !== CAT || !caja) return;
     var o = A.organismoPorId(A.enMemoria(), p.idOrganismo);
     if (!o || !A.aplanar(o).length) return;
+    var conservado = (antes && deQuien === o.id) ? A.departamentoParaFicha(o, antes.id) : null;
+    if (conservado) { App.E.nuevo.departamento = conservado; App.E.nuevo.departamentoDe = o.id; }
     var div = document.createElement('div');
     div.className = 'adm-departamento-nuevo';
     div.innerHTML = '<label class="etiqueta">Departamento <span class="suave">(opcional; no va en el nombre)</span></label>' +
-      '<select id="nuevo-departamento" class="campo">' + opcionesDepartamento(o, '') + '</select>';
+      '<select id="nuevo-departamento" class="campo">' + opcionesDepartamento(o, conservado ? conservado.id : '') + '</select>';
     caja.appendChild(div);
     $('nuevo-departamento').onchange = function () {
       App.E.nuevo.departamento = A.departamentoParaFicha(o, this.value);
+      App.E.nuevo.departamentoDe = App.E.nuevo.departamento ? o.id : null;
     };
   }
 
