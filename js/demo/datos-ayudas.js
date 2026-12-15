@@ -50,7 +50,8 @@
       { id: 'sd-d6', texto: 'Archivar el original', ayuda: { tipo: 'archivar', donde: { sitio: 'st-archivo' } } },
       { id: 'sd-d7', texto: 'Entregar sin decir a quién', ayuda: { tipo: 'entregar' } },
       { id: 'sd-d8', texto: 'Cobrar las fotocopias', ayuda: { tipo: 'cobrar', concepto: 'cn-demo-fotocopia' } },   /* fila 943 */
-      { id: 'sd-d9', texto: 'Cobrar lo que toque', ayuda: { tipo: 'cobrar', concepto: CADA } }
+      { id: 'sd-d9', texto: 'Cobrar lo que toque', ayuda: { tipo: 'cobrar', concepto: CADA } },
+      { id: 'sd-d10', texto: 'Recibir la petición en persona', ayuda: { tipo: 'peticion' } }   /* fila 988 */
     ];
     /* Fila 943: la lista de precios de la demostración: uno con dos precios en su historia, uno ya usado por un cobro, uno que solo vale desde el año que viene. */
     if (window.PreciosGuardado) {
