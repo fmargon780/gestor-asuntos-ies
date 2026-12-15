@@ -146,7 +146,7 @@ await comprobar('7. la tarea sin acción lleva «+ Acción»; las que ya tienen 
 await fila(5).locator('.ay-mas').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-panel'));
 await comprobar('7. salen las acciones, las de documento primero, y «No encuentro la acción que necesito»', pagina.locator('#ficha-guia .ay-eleccion b').allInnerTexts(), ['Recibir un documento', 'Generar un documento con una plantilla', 'Añadir documento', 'Poner a la firma', 'Registrar', 'Enviar', 'Copiar a otra carpeta', 'Llamar', 'Recibir una petición de palabra', 'Avisar', 'Abrir otro asunto', 'Grabar o cambiar datos', 'Rellenar datos del asunto', 'Comprobar', 'Entregar', 'Recoger', 'Publicar', 'Cobrar', 'Pagar', 'Archivar', 'No encuentro la acción que necesito']);
-await comprobar('7. cada una con su línea', (await pagina.locator('#ficha-guia .ay-eleccion small').allInnerTexts()).length, 20);
+await comprobar('7. cada una con su línea', (await pagina.locator('#ficha-guia .ay-eleccion small').allInnerTexts()).length, 21);
 await pagina.locator('#ficha-guia [data-ay-pon="firma"]').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-panel [data-ay-q="quien"]'));
 await comprobar('7. «Poner a la firma» pregunta quién, con todas las respuestas y «Se elige en cada asunto»', pagina.evaluate(() => [...document.querySelectorAll('#ficha-guia .ay-panel [data-ay-q="quien"]')].map((r) => r.value)), await pagina.evaluate(() => RecorridoTipo.FIRMAS.filter((f) => f !== 'Nadie').concat([AyudasTarea.CADA])));

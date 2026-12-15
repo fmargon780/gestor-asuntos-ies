@@ -141,7 +141,7 @@ await comprobar('9. «Entregar» pregunta «¿A quién se entrega?» con todas l
 await comprobar('9. sin contestar la tarea dice «Falta: a quién se entrega»', texto(fila(10).locator('.ay-falta')), 'Falta: a quién se entrega');
 await pagina.locator('#ficha-guia .ay-panel [data-ay-q="aquienEntrega"][value="Jefatura de Estudios"]').check();
 await pagina.waitForFunction((t) => GuiasDelCentro.pasosDe(t).filter((p) => p.listaDeTareas)[0].guion.slice(-1)[0].ayuda.aquienEntrega === 'Jefatura de Estudios', TIPO, { timeout: 15000 });
-await esperar(() => { const r = document.querySelectorAll('#ficha-guia .ash-tarea')[9].querySelector('.ay-resumen'); return !!r && r.textContent.indexOf('Jefatura') !== -1; });
+await esperar(() => { const r = document.querySelectorAll('#ficha-guia .ash-tarea')[10].querySelector('.ay-resumen'); return !!r && r.textContent.indexOf('Jefatura') !== -1; });
 await comprobar('9. la respuesta se guarda en la guía y el resumen la dice', [(await guiaAcciones()).slice(-1)[0], await texto(fila(10).locator('.ay-resumen'))], [['sd-x', 'entregar', 'Jefatura de Estudios'], 'Entregar · Jefatura de Estudios']);
 await pagina.locator('#ficha-guia .ay-panel [data-ay-quitar]').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-mas'));
@@ -161,7 +161,7 @@ const sitios = await pagina.evaluate(() => [...document.querySelectorAll('#ficha
 await comprobar('10. «Archivar» pregunta «¿Dónde queda el papel?» con los sitios de «Sitios» y «Se elige en cada asunto»', [await texto(pagina.locator('#ficha-guia .ay-pregunta-titulo')), sitios.indexOf('Archivo del centro') !== -1, sitios[sitios.length - 1]], ['¿Dónde queda el papel?', true, 'Se elige en cada asunto']);
 await pagina.locator('#ficha-guia .ay-panel [data-ay-q="donde"][value="Archivo del centro"]').check();
 await pagina.waitForFunction((t) => { const a = GuiasDelCentro.pasosDe(t).filter((p) => p.listaDeTareas)[0].guion.slice(-1)[0].ayuda; return a && a.donde && a.donde.sitio === 'st-archivo'; }, TIPO, { timeout: 15000 });
-await esperar(() => { const r = document.querySelectorAll('#ficha-guia .ash-tarea')[9].querySelector('.ay-resumen'); return !!r && r.textContent.indexOf('Archivo') !== -1; });
+await esperar(() => { const r = document.querySelectorAll('#ficha-guia .ash-tarea')[10].querySelector('.ay-resumen'); return !!r && r.textContent.indexOf('Archivo') !== -1; });
 await comprobar('10. el sitio se guarda como sitio y el resumen lo dice', [(await guiaAcciones()).slice(-1)[0], await texto(fila(10).locator('.ay-resumen'))], [['sd-x', 'archivar', '{"sitio":"st-archivo"}'], 'Archivar · Archivo del centro']);
 await pagina.locator('#ficha-guia [data-ay-quitar]').click();
 await esperar(() => document.querySelector('#ficha-guia .ay-mas'));
