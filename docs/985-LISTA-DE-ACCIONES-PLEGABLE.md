@@ -55,3 +55,4 @@ Tarea pequeña: sin segundo revisor; el revisor de `CLAUDE.md` pasa esta lista e
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- Revisor (local, contexto limpio): APROBADA, los 8 puntos y las 3 fijas BIEN. No lo ha podido ver: recarga completa del navegador (la demo no guarda). Usó A26-0048 porque ningún asunto «Sin hitos» de la demo tiene la lista del centro cargada.

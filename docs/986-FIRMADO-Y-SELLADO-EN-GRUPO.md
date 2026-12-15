@@ -45,3 +45,4 @@ Tarea pequeña: sin segundo revisor; el revisor de `CLAUDE.md` pasa esta lista e
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- Revisor (local, contexto limpio): APROBADA, los 5 puntos y las 3 fijas BIEN. Justo tras reabrir la ficha el contador tardó unos segundos en pasar a «llegados 2 de 4». Se cambió la prueba de grupo-registro que esperaba «sin casilla no se coloca nada» (ahora sí se coloca lo que trae referencia).
