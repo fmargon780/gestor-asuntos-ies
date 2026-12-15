@@ -51,15 +51,21 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
   /* Fila 950: «Incluir antiguos». El alumnado que ya no está matriculado entra en Etiquetas como una copia con los datos de su
      última matrícula (la unidad, el curso); `matriculado: true` solo vale para que los filtros de unidad, nivel y enseñanza
      lo traten como a uno más: la copia no sale de esta pantalla. `antiguo` lo distingue. */
-  function paraEtiquetas(p) {
+  /* Fila 974: «última matrícula» aquí es la más reciente del listado, sea cual sea su estado (también trasladada o anulada);
+     si el listado no trae años, esa matrícula es la del curso actual (`cursoActual`). */
+  function paraEtiquetas(p, cursoActual) {
     var c = Object.assign({}, p);
     c.antiguo = true; c.matriculado = true;
-    c.unidad = p.unidadUltima || ''; c.curso = p.cursoUltima || '';
-    c.cursoUltimo = U.cursoDeAno(p.anoUltima);
+    var hayReciente = p.anoReciente !== undefined;
+    c.unidad = hayReciente ? (p.unidadReciente || '') : (p.unidadUltima || '');
+    c.curso = hayReciente ? (p.cursoReciente || '') : (p.cursoUltima || '');
+    var ano = (hayReciente && p.anoReciente) || p.anoUltima;
+    c.cursoUltimo = ano ? U.cursoDeAno(ano) : (cursoActual || U.cursoActual());
+    c.estadoUltimo = p.estadoReciente || '';
     return c;
   }
   function notaAntiguo(p) {
-    return p.antiguo ? 'antiguo · última matrícula ' + (p.cursoUltimo || '—') + (p.unidad ? ' · ' + p.unidad : '') : '';
+    return p.antiguo ? 'antiguo · última matrícula ' + (p.cursoUltimo || '—') + (p.estadoUltimo ? ' (' + p.estadoUltimo + ')' : '') + (p.unidad ? ' · ' + p.unidad : '') : '';
   }
   function conAntiguos() { return !!(E.filtro && E.filtro.antiguos); }
   /* Quien está en la lista de partida de esta pestaña: los matriculados y, con la casilla marcada, los antiguos. */

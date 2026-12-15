@@ -159,7 +159,8 @@
         porId[clave] = {
           nombre: nombre, id: id, ano: 0, categoria: 'ALUMNADO', campos: {},
           fechaNac: '', matriculado: false, unidad: '', curso: '',
-          anoUltima: 0, unidadUltima: '', cursoUltima: ''
+          anoUltima: 0, unidadUltima: '', cursoUltima: '',
+          anoReciente: 0, unidadReciente: '', cursoReciente: '', estadoReciente: ''
         };
       }
       var r = porId[clave];
@@ -175,6 +176,9 @@
           if (v) campos[String(cab[c]).trim()] = v;
         }
         r.campos = campos;
+        /* Fila 974: la matrícula más reciente sea cual sea su estado (Etiquetas la usa para el alumnado antiguo). */
+        r.anoReciente = ano; r.unidadReciente = unidad; r.cursoReciente = curso;
+        r.estadoReciente = cuenta ? '' : estado;
       }
 
       if (!cuenta) continue;

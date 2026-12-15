@@ -60,6 +60,11 @@
       ['Soler Vega, Adrián', '2100040', '1º de E.S.O.', '1º A', '20' + anoMatricula, 'Matriculado', '10/10/2013', '600404040', 'tutor.adrian1@correo-demo.es'],
       ['Soler Vega, Adrián', '2100041', '3º de E.S.O.', '3º A', '20' + anoMatricula, 'Matriculado', '05/05/2011', '600414141', 'tutor.adrian3@correo-demo.es'],
       /* aspirante sin matricular: sin fila propia hasta que se dé de alta a mano */
+      /* Fila 974: dos que este curso se trasladaron o a los que se anuló la matrícula (su única fila es la de este curso). */
+      ['Zurita Campos, Alba', '2100050', '1º de E.S.O.', '1º A', '20' + anoMatricula, 'Trasladada', '06/06/2013', '600505050', 'tutor.alba@correo-demo.es'],
+      ['Yáñez Roldán, Mario', '2100051', '3º de E.S.O.', '3º A', '20' + anoMatricula, 'Anulada', '18/03/2011', '600515151', 'tutor.mario@correo-demo.es'],
+      ['Xifré Mora, Pablo', '2100052', '2º de E.S.O.', '2º B', '20' + (parseInt(anoMatricula, 10) - 1), 'Matriculado', '25/09/2012', '600525252', 'tutor.pablo@correo-demo.es'],
+      ['Xifré Mora, Pablo', '2100052', '3º de E.S.O.', '3º A', '20' + anoMatricula, 'Trasladada', '25/09/2012', '600525252', 'tutor.pablo@correo-demo.es'],
       /* un alumno antiguo (ya no está matriculado este curso) */
       ['Moya Santana, Elena', '2099998', '4º de E.S.O.', '4º A', '20' + (parseInt(anoMatricula, 10) - 1), 'Baja', '02/02/2010', '600444888', 'tutor.elena@correo-demo.es']
     ].map(function (fila, i) { return fila.concat([i === 0 ? 'Correo del alumno' : (ALUMNO_CON_CORREO[fila[1]] || '')]); })

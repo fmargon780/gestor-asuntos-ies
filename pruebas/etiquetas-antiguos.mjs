@@ -36,8 +36,10 @@ await pagina.waitForTimeout(3000);
 const datos = await pagina.evaluate(async () => {
   const f = await Datos.cargar(App.E.datos, 'ALUMNADO');
   const ant = f.lista.filter((p) => !p.matriculado && p.anoUltima)[0];
-  const hermano = f.lista.filter((p) => p.matriculado && p.unidad === ant.unidadUltima && Datos.tutoresDe(p).length)[0]
-    || f.lista.filter((p) => p.matriculado && Datos.tutoresDe(p).length)[0];
+  /* Fila 974: el hermano tiene que tener un tutor con nombre (en la demostración, casi todos llevan los datos del tutor vacíos y no forman familia). */
+  const conTutor = (p) => Datos.tutoresDe(p).some((t) => t.nombre || t.documento);
+  const hermano = f.lista.filter((p) => p.matriculado && p.unidad === ant.unidadUltima && conTutor(p))[0]
+    || f.lista.filter((p) => p.matriculado && conTutor(p))[0];
   ant.campos = Object.assign({}, hermano.campos);   /* en memoria: la copia de pruebas se vuelve a sacar al recargar */
   const actuales = f.lista.filter((p) => p.matriculado && p.unidad === ant.unidadUltima).length;
   return { id: ant.id, nombre: ant.nombre, apellido: ant.nombre.split(',')[0], unidad: ant.unidadUltima, curso: U.cursoDeAno(ant.anoUltima), actuales, hermano: hermano.nombre, hermanoUnidad: hermano.unidad };
@@ -112,7 +114,7 @@ console.log('--- 4. la etiqueta ---');
 const et = await pagina.evaluate((id) => {
   const N = EtiquetasPantallaNucleo, E = N.E;
   const a = E.antiguos.filter((p) => p.id === id)[0];
-  const h = E.matriculados.filter((p) => Datos.tutoresDe(p).length && p.campos && JSON.stringify(p.campos) === JSON.stringify(a.campos))[0];
+  const h = E.matriculados.filter((p) => Datos.tutoresDe(p).some((t) => t.nombre || t.documento) && p.campos && JSON.stringify(p.campos) === JSON.stringify(a.campos))[0];
   const v = EtiquetasDatos.valores(a, 'alumnado', {});
   return { unidad: v.unidad, escolar: v.escolar, grupos: h ? EtiquetasDatos.familias([h, a], E.indice).length : -1 };
 }, datos.id);
@@ -146,6 +148,47 @@ await marcarAntiguos(false);
 await comprobar('5b. con la casilla desmarcada deja de verse en la lista y en el contador', [await resumen(), await pagina.locator('#et-lista .cc-lista li').count()], ['0 personas · 0 etiquetas', 0]);
 await marcarAntiguos(true);
 await comprobar('5b. al volver a marcarla vuelve, sin haber perdido la selección', resumen(), '1 persona · 1 etiqueta');
+
+console.log('--- 5c. fila 974: trasladadas y anuladas ---');
+const hoy = await pagina.evaluate(() => (EtiquetasPantallaNucleo.E.antiguos.length ? EtiquetasPantallaNucleo.E.antiguos : []).filter((p) => p.id === '2100050')[0].cursoUltimo);
+const notaT = 'antiguo · última matrícula ' + hoy + ' (trasladada) · 1º A';
+const notaA = 'antiguo · última matrícula ' + hoy + ' (anulada) · 3º A';
+const notaX = 'antiguo · última matrícula ' + hoy + ' (trasladada) · 3º A';   /* normal en el curso anterior (2º B) y trasladada en este (3º A) */
+await pagina.click('#et-empezar');
+await pagina.waitForTimeout(300);
+await marcarAntiguos(false);
+await comprobar('5c. sin la casilla no salen ni la trasladada, ni la anulada, ni la de dos matrículas', Promise.all([buscar('Zurit'), buscar('Yañez'), buscar('Xifr')]), [[], [], []]);
+await marcarAntiguos(true);
+const t5 = await buscar('Zurit'), a5 = await buscar('Yañez'), x5 = await buscar('Xifr');
+await comprobar('5c. con la casilla, la trasladada sale con «(trasladada)» y la unidad de su matrícula', [t5.length, t5[0].indexOf('Zurita Campos, Alba') !== -1, t5[0].indexOf(notaT) !== -1], [1, true, true]);
+await comprobar('5c. la anulada sale con «(anulada)»', [a5.length, a5[0].indexOf(notaA) !== -1], [1, true]);
+await comprobar('5c. quien tuvo una normal y luego una trasladada sale con la unidad de la trasladada, no la de la normal', [x5.length, x5[0].indexOf(notaX) !== -1], [1, true]);
+await comprobar('5c. el antiguo de siempre sale como antes, sin paréntesis', buscar(datos.apellido.slice(0, 5)).then((h) => [h.length, h[0].indexOf(nota) !== -1, h[0].indexOf('(') === -1]), [1, true, true]);
+await comprobar('5c. la lista pegada reconoce a la trasladada por su número escolar', pegarLista('2100050'), '1 de 1 línea encontrada.');
+await quitarLista();
+await abrirFiltro();
+await pagina.fill('#rf-curso', hoy);
+await pagina.press('#rf-curso', 'Enter');
+await pagina.waitForTimeout(300);
+await comprobar('5c. «Curso de su última matrícula» ofrece el curso actual y deja a los tres de este curso (ningún matriculado)', resumen(), '3 personas · 3 etiquetas');
+await pagina.click('[data-quitar="0"]');
+await pagina.waitForTimeout(300);
+await abrirFiltro();
+await pagina.fill('#rf-unidad', '1º A');
+await pagina.press('#rf-unidad', 'Enter');
+await pagina.waitForSelector('.bd-grupo-cond');
+const en1A = await pagina.evaluate(() => EtiquetasPantallaNucleo.E.matriculados.filter((p) => p.unidad === '1º A').length);
+await comprobar('5c. «Toda una unidad» (1º A) incluye a la trasladada además de los matriculados', resumen(), (en1A + 1) + ' personas · ' + (en1A + 1) + ' etiquetas');
+const sobre = await pagina.evaluate(() => {
+  const E = EtiquetasPantallaNucleo.E, a = E.antiguos.filter((p) => p.id === '2100050')[0];
+  const v = EtiquetasDatos.valores(a, 'alumnado', {});
+  return { unidad: v.unidad, direccion: JSON.stringify(v).indexOf('Calle Demo') !== -1, estado: /trasladad|anulad/i.test(JSON.stringify(v)) };
+});
+await comprobar('5c. los datos de su etiqueta llevan su unidad y su dirección, y ningún estado', sobre, { unidad: '1º A', direccion: true, estado: false });
+await pagina.click('#et-empezar');
+await pagina.waitForTimeout(300);
+await marcarAntiguos(false);
+await comprobar('5c. con la casilla sin marcar vuelve todo a como estaba', buscar('Zurit'), []);
 
 console.log('--- 6. el reparto no cambia ---');
 const reparto = await pagina.evaluate(async () => {
