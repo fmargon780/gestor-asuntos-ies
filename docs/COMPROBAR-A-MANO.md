@@ -454,3 +454,5 @@ Después de los pasos de `docs/TE-TOCA.md` (fila 411):
       En un asunto de grupo con certificados puestos a la firma, guarda en la carpeta un PDF que vuelva de la
       bandeja de firmas de Séneca (firmado y registrado a la vez): debe subir «llegados N de M» y, a la vez, quedar
       registrada esa persona. El revisor no pudo simular el sello real de Séneca. [SOLO FRANCISCO]
+      (15-dic-2026: Claude lo simuló con datos inventados. Con la casilla «Estos documentos se registran en Séneca» marcada
+      funciona; sin ella el PDF no se coloca: idea 973 de la cola. Queda sin ver solo un PDF real de la bandeja de firmas.)
