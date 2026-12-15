@@ -76,3 +76,7 @@ Idea 967 (dejada aparte por Francisco al diseñar el tema 946, 14-dic-2026): «Q
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- 15-dic-2026: hecho en la rama `fila-971`. Revisor (agente aparte, servidor local): APROBADA a la primera, todos los puntos BIEN y consola sin errores.
+- Una diferencia con lo acordado: en un asunto con hitos, tras pulsar el tercer botón la ventana **no se cierra sola** si el rastro ofrece «Dejar el asunto esperando a…» (hay que elegir o cerrar); en los demás asuntos se cierra.
+- Observaciones del revisor sin consecuencia: en la demostración «Avisar por correo» de la tarea de Jefatura propone como destinatario a una persona sin relación con el asunto (datos de demostración y «Va a: Tutor/a del grupo»); los tipos de demostración «AVISO POR SENECA…» no salen en la lista de tipos de Ajustes (son de prueba).
+- No he podido ver: el Séneca real (solo en el instituto), como pide «Qué mirar al terminar».
