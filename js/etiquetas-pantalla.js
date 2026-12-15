@@ -173,8 +173,10 @@ var EtiquetasPantalla = (function () {
   async function cargarDatos(op) {
     var fuenteAl = await Datos.cargar(App.E.datos, 'ALUMNADO');
     E.matriculados = (fuenteAl.lista || []).filter(function (p) { return p.matriculado; });
-    /* Fila 950: el alumnado antiguo, como copias con los datos de su última matrícula; solo se ve con «Incluir antiguos». */
-    E.antiguos = (fuenteAl.lista || []).filter(function (p) { return !p.matriculado && p.anoUltima; }).map(I.paraEtiquetas);
+    /* Fila 950: el alumnado antiguo, como copias con los datos de su última matrícula; solo se ve con «Incluir antiguos».
+       Fila 974: es antiguo todo el que no está matriculado este curso (también con la matrícula trasladada o anulada), menos los solicitantes. */
+    E.antiguos = (fuenteAl.lista || []).filter(function (p) { return !p.matriculado && !p.solicitante; })
+      .map(function (p) { return I.paraEtiquetas(p, fuenteAl.curso); });
     E.indice = PersonasFamilias.indice(E.matriculados.concat(E.antiguos));   /* las familias solo agrupan a quien está elegido */
     E.tutoresIdx = EtiquetasTutores.indice(E.matriculados);   /* fila 870 */
     E.filtro = null;

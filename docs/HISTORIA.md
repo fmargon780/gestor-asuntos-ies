@@ -5,6 +5,12 @@ nuevas arriba, de lo más nuevo a lo más viejo.
 
 ---
 
+## 15-dic-2026 — Fila 974: Etiquetas del alumnado trasladado o con la matrícula anulada
+
+Con «Incluir antiguos», Etiquetas ya incluye a todo el alumnado del listado de Séneca que no está matriculado este curso, también si su única matrícula es la de este curso y está trasladada o anulada. Su «última matrícula» es la más reciente del listado sea cual sea su estado (nuevos datos `anoReciente`, `unidadReciente`, `cursoReciente` y `estadoReciente` en `js/datos-alumnado.js`; las demás pantallas siguen con la última normal). La nota gris añade «(trasladada)» o «(anulada)». De paso se arregló la prueba `etiquetas-antiguos` (el «hermano» de la demostración no tenía tutor con nombre y no formaba familia).
+
+---
+
 ## 12-dic-2026 — Fila 943: cobrar con la lista de precios
 
 Se puede cobrar desde la tarea de la guía con el precio vigente del concepto (lista «Precios de lo que se cobra» en Ajustes, con la historia de cada precio). Revisor aprobada a la primera; la confirmación de borrar un concepto quedaba tapada y se arregló.
