@@ -22,7 +22,9 @@
      renombrar y avisar) vive en js/registro-sellado.js; aquí solo se
      pinta y se engancha. */
 
+  var turnoSellos = 0;   /* fila 986: solo vale la última pintada; una más lenta no tapa lo que ya se ha quitado */
   async function pintarSellos(a) {
+    var mio = ++turnoSellos;
     var caja = $('ficha-sellos');
     if (!caja || !window.RegistroSellado) return;
     if (N.modoActual !== 'abierto') { caja.innerHTML = ''; return; }
@@ -30,23 +32,23 @@
     var detectados;
     try { detectados = await RegistroSellado.detectar(a); }
     catch (e) { detectados = []; }
-    if (N.actual !== a) return;   /* se ha cambiado de ficha mientras se leía */
+    if (N.actual !== a || mio !== turnoSellos) return;   /* se ha cambiado de ficha mientras se leía */
     /* Fila 826: lo que devuelve la Ventanilla (la comunicación y el documento con el mismo registro de salida) se coloca solo. */
     if (window.VentanillaComunicacion) detectados = await VentanillaComunicacion.alDetectar(a, detectados);
-    if (N.actual !== a) return;
+    if (N.actual !== a || mio !== turnoSellos) return;
     /* Fila 285: con un hito esperando su PDF sellado, se coloca solo sin preguntar (si no hay dudas). */
     if (window.HacerEsteHitoSello) detectados = await HacerEsteHitoSello.alDetectar(a, detectados);
-    if (N.actual !== a) return;
+    if (N.actual !== a || mio !== turnoSellos) return;
     /* Fila 294: en un asunto con «Estos documentos se registran en Séneca», esos PDF van a la lista de la tarjeta. */
     if (window.GrupoRegistro) detectados = await GrupoRegistro.filtrarAviso(a, detectados);
-    if (N.actual !== a) return;
+    if (N.actual !== a || mio !== turnoSellos) return;
 
     if (!detectados.length) { caja.innerHTML = ''; return; }
 
     var lista;
     try { lista = await Carpetas.ficheros(a.handle); }
     catch (e) { lista = []; }
-    if (N.actual !== a) return;
+    if (N.actual !== a || mio !== turnoSellos) return;
 
     var elegibles = lista
       .filter(function (f) { return Documentos.pareceDeLaAplicacion(f.nombre); })

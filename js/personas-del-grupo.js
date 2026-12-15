@@ -220,7 +220,11 @@ var PersonasDelGrupo = (function () {
     var mem = memoria[a.nombre] || (memoria[a.nombre] = { trabajo: '', texto: '', solo: false });
     /* Fila 294: con «Estos documentos se registran en Séneca», se miran antes los PDF sellados de la carpeta. */
     var conRegistro = !!(window.GrupoRegistro && GrupoRegistro.activo(a)), sinColocar = [];
-    if (conRegistro && GrupoRegistro.hayPendientes(a)) sinColocar = (await GrupoRegistro.revisar(a)).sinColocar;
+    if (window.GrupoRegistro && GrupoRegistro.hayPendientes(a)) {   /* fila 986: sin la casilla también se colocan los que traen su referencia */
+      var visto = await GrupoRegistro.revisar(a);
+      if (conRegistro) sinColocar = visto.sinColocar;
+
+    }
     var ficheros = [];
     try { ficheros = (await Carpetas.ficheros(a.handle)).map(function (f) { return f.nombre; }); } catch (e) { ficheros = []; }
     var plantillas = null;

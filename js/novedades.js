@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '986', fecha: '2026-12-15', texto: 'Asuntos de grupo: un PDF que vuelve de Séneca firmado y sellado se coloca solo en su persona, aunque no esté marcada «Estos documentos se registran en Séneca»; sube «llegados N de M» y no sale el aviso ámbar.' },
   { id: '985', fecha: '2026-12-15', texto: 'Guía del asunto: «+ Acción» abre y cierra la lista de acciones, «Cerrar» está arriba, y una acción elegida se cambia con «Cambiar de acción».' },
   { id: '974', fecha: '2026-12-15', texto: 'Etiquetas: con «Incluir antiguos» sale también el alumnado que se trasladó o cuya matrícula se anuló este curso. En la nota gris se ve «(trasladada)» o «(anulada)» y la etiqueta lleva su unidad y su dirección de siempre.' },
   { id: '972', fecha: '2026-12-15', texto: 'En un asunto de grupo, «Poner a la firma» se hace una sola vez para todos los documentos de la plantilla, sin preguntar cuál, y bajo la tarea sale «llegados N de M»: «Faltan» enseña a quién le falta la firma («falta 1 de 2 firmas»). Los PDF firmados que vuelven de Séneca se colocan solos en su persona y suben la cuenta; al llegar todos, la tarea queda hecha y el asunto deja de esperar, y si aparece un documento nuevo vuelve a esperar.' },
