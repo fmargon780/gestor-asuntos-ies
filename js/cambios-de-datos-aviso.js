@@ -19,8 +19,8 @@ var CambiosDeDatosAviso = (function () {
   function sinPermiso() { return !!(window.SoloConsulta && SoloConsulta.activo()); }
 
   function textoAviso(p) {
-    var quien = p.categoria === 'ALUMNADO' ? 'un alumno' : (p.categoria === 'PERSONAL' ? 'una persona del personal' : 'una persona');
-    var num = p.categoria === 'ALUMNADO' && p.numero ? ' (Nº ' + p.numero + ')' : '';
+    var quien = p.categoria === 'ALUMNADO' ? 'un alumno' : (p.categoria === 'PERSONAL' ? 'una persona del personal' : (p.categoria === 'TUTORES LEGALES' ? (p.sexo === 'M' ? 'una tutora legal' : 'un tutor legal') : 'una persona'));   /* fila 1003: tutores */
+    var num = p.categoria === 'ALUMNADO' && p.numero ? ' (Nº ' + p.numero + ')' : (p.categoria === 'TUTORES LEGALES' && p.numero ? ' (DNI ' + p.numero + ')' : '');
     var antes = (p.cambios || []).map(function (c) { return c.dato === 'sexo' ? CambiosDeDatos.textoDelSexo(c.antes) : c.antes; }).join(', ');
     return 'Han cambiado los datos de ' + quien + ': ' + (p.nombreDespues || p.textoDespues) + num + '. Antes: ' + antes + '.' +
       (p.faltan ? ' Faltan ' + p.faltan + (p.faltan === 1 ? ' carpeta' : ' carpetas') + '.' : '');
