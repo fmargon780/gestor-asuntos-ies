@@ -94,3 +94,6 @@ Lo que no cambia: las llamadas (botón, ventana, bloque, sueltas y su buscador d
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (16-dic-2026) Revisor, vuelta 1: RECHAZADA por un solo fallo: con la lista de asuntos abierta, el primer clic en una persona de «Quién vino» se perdía (la lista se cerraba al pulsar y movía la ventana). Arreglado (la lista se cierra al soltar el clic) con prueba nueva a 1280x560. Vuelta 2 con revisor nuevo: APROBADA (96 de 96 clics bien).
+- No he podido ver: el perfil directivo (el revisor no sabe cambiar de perfil en la demostración; lo cubre la prueba 14).
+- Observaciones del revisor sin tocar: con una persona elegida, pulsar «¿De qué asunto es?» no abre la lista hasta escribir (en «Apuntar llamada» sí); el «⋮» de una línea puede cerrarse solo justo tras apuntar una petición (refresco de datos); en la ficha a 1400 px la cabecera va apretada.
