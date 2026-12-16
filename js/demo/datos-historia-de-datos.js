@@ -11,8 +11,35 @@
   'use strict';
   function modo() { var m = /(?:^|[?&])cambios=([a-z0-9]+)(?:&|$)/.exec(location.search); return m ? m[1] : ''; }
 
+  /* Fila 999 (`?cambios=anteriores`, solo esto): un alumno con dos carpetas del ARCHIVO con otro nombre y su mismo número,
+     una empresa con un cambio anterior apuntado a mano con documento, y una línea corregida (Aguilar Ponce, Marina). */
+  async function construirAnteriores() {
+    var lista = ((await Datos.cargar(App.E.datos, 'ALUMNADO')).lista || []).filter(function (p) { return p.id && p.id !== '2100001' && p.id !== '2100004' && p.nombre.indexOf(',') !== -1; });
+    var alumno = lista[0];
+    if (alumno) {
+      var cat = await App.E.archivo.getDirectoryHandle('ALUMNADO', { create: true }), ap = alumno.nombre.split(',')[0].trim();
+      await Carpetas.crear(cat, Nombres.terceroAlumno({ nombre: ap + ', Quirino', id: alumno.id }));
+      await Carpetas.crear(cat, Nombres.terceroAlumno({ nombre: ap + ', Quirina', id: alumno.id }));
+    }
+    var dir = await App.E.gestor.getDirectoryHandle(CambiosDocumento.CARPETA, { create: true });
+    var nombreDoc = CambiosDocumento.nombreDe({ id: 'demo-sur-antes', fecha: '2025-03-12' }, 'txt');
+    var w = await (await dir.getFileHandle(nombreDoc, { create: true })).createWritable();
+    await w.write('Escritura de cambio de razón social (documento de demostración).');
+    await w.close();
+    var quien = 'Francisco', cuando = '2026-12-01T10:00:00.000Z';
+    await CambiosDeDatos.cambiar(async function (d) {
+      d.lineas.push(
+        { id: 'demo-sur-antes', clave: 'EMPRESAS:A87654321', categoria: 'EMPRESAS', fecha: '2025-03-12', nombreAntes: 'Mantenimientos Sur, S.A.', nombreDespues: 'Mantenimientos del Sur, S.A.',
+          cambios: [{ dato: 'razon', antes: 'Mantenimientos Sur, S.A.', despues: 'Mantenimientos del Sur, S.A.' }], origen: 'anterior', como: 'escritura notarial', quien: quien, cuando: cuando, documento: nombreDoc },
+        { id: 'demo-marina', clave: 'ALUMNADO:2100001', categoria: 'ALUMNADO', fecha: '2024-09-01', nombreAntes: 'Aguilar Ponce, Mariana', nombreDespues: 'Aguilar Ponce, Marina',
+          cambios: [{ dato: 'nombre', antes: 'Mariana', despues: 'Marina' }], origen: 'anterior', como: 'cambio en el Registro Civil', quien: quien, cuando: cuando,
+          correcciones: [{ quien: 'Elena', cuando: '2026-12-02T09:00:00.000Z', antes: '01-sep-2023 · nombre: Mariana → Marina' }] });
+    });
+  }
+
   async function construir(o) {
     var m = modo();
+    if (m === 'anteriores') return construirAnteriores();
     if (!m || !o || !o.tipo) return;
     var viejo = Nombres.terceroAlumno({ nombre: 'Castro Reina, Nora', id: '2100004' });
     var nuevo = Nombres.terceroAlumno({ nombre: 'Castro Reina, Noa', id: '2100004' });

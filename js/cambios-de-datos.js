@@ -106,8 +106,8 @@ var CambiosDeDatos = (function () {
 
   function nuevaLinea(c, origen) {
     return {
-      id: U.nuevoId('c'), clave: c.clave, categoria: c.categoria, fecha: U.hoyIso(), cambios: c.cambios,
-      nombreAntes: c.nombreAntes || '', nombreDespues: c.nombreDespues || '', origen: origen, quien: origen === 'a-mano' ? usuario() : '', cuando: U.ahora()
+      id: U.nuevoId('c'), clave: c.clave, categoria: c.categoria, fecha: c.fecha || U.hoyIso(), cambios: c.cambios,
+      nombreAntes: c.nombreAntes || '', nombreDespues: c.nombreDespues || '', origen: origen, quien: origen === 'seneca' ? '' : usuario(), cuando: U.ahora(), como: c.como || ''
     };
   }
 
@@ -138,12 +138,28 @@ var CambiosDeDatos = (function () {
     return cambiar(async function (d) { d.lineas.push(nuevaLinea(c, 'a-mano')); });
   }
 
+  /* Fila 999: una línea de cambio anterior (`origen` 'anterior' o 'huella'). `c`: { clave, categoria, fecha, cambios,
+     nombreAntes, nombreDespues, como }. Devuelve la línea. */
+  async function apuntarLinea(c, origen) {
+    var linea = null;
+    await cambiar(async function (d) { linea = nuevaLinea(c, origen); d.lineas.push(linea); });
+    return linea;
+  }
+
+  /* Cambiar o borrar una línea por su id (fila 999). `fn(linea)` la cambia en su sitio. */
+  async function editarLinea(id, fn) {
+    return cambiar(async function (d) { var l = d.lineas.filter(function (x) { return x.id === id; })[0]; if (l) fn(l); });
+  }
+  async function borrarLinea(id) {
+    return cambiar(async function (d) { d.lineas = d.lineas.filter(function (x) { return x.id !== id; }); });
+  }
+
   /* ---------- leer la historia ---------- */
 
   function lineasDe(d, persona) {
     var clave = claveDe(persona);
     return (d.lineas || []).filter(function (l) { return l.clave === clave; })
-      .sort(function (a, b) { return (a.cuando || a.fecha) < (b.cuando || b.fecha) ? 1 : -1; });
+      .sort(function (a, b) { return a.fecha === b.fecha ? ((a.cuando || '') < (b.cuando || '') ? 1 : -1) : (a.fecha < b.fecha ? 1 : -1); });
   }
 
   function textoDelSexo(s) { return NOMBRE_DE_SEXO[s] || s; }
@@ -158,7 +174,7 @@ var CambiosDeDatos = (function () {
   }
 
   return {
-    leer: leer, cambiar: cambiar, comparar: comparar, apuntarDeSeneca: apuntarDeSeneca, apuntarAMano: apuntarAMano,
+    leer: leer, cambiar: cambiar, comparar: comparar, apuntarDeSeneca: apuntarDeSeneca, apuntarAMano: apuntarAMano, apuntarLinea: apuntarLinea, editarLinea: editarLinea, borrarLinea: borrarLinea,
     claveDe: claveDe, numeroDe: numeroDe, lineasDe: lineasDe, textoDeCambios: textoDeCambios, textoDelSexo: textoDelSexo,
     enMemoria: function () { return cache; }, FICHERO: FICHERO, _diferencias: diferencias, _partes: partes
   };

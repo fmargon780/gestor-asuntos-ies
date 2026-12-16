@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '999', fecha: '2026-12-16', texto: 'En la ficha de una persona puedes apuntar un cambio de nombre, apellidos o sexo anterior, corregirlo o borrarlo, y colgar el documento que lo justifica. En Herramientas, «Buscar cambios de nombre anteriores» encuentra carpetas con el nombre antiguo y las junta.' },
   { id: '998', fecha: '2026-12-16', texto: 'Cuando Séneca trae a alguien con otro nombre, otros apellidos u otro sexo, sale un aviso en Inicio; al pulsarlo se ven las carpetas que cambian de nombre. Cada persona tiene en su ficha «Cambios de sus datos», y en Personas y empresas se la encuentra también por su nombre anterior.' },
   { id: '995', fecha: '2026-12-16', texto: 'En «Plaza para el curso» los botones dicen solo el año académico («este curso», «curso siguiente»), sin el procedimiento de admisión.' },
   { id: '994', fecha: '2026-12-16', texto: 'Al dar de alta un solicitante ya se puede elegir una plaza de un curso anterior («Un curso anterior»), para registrar solicitudes de años pasados.' },

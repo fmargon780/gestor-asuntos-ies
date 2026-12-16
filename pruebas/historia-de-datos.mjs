@@ -79,8 +79,8 @@ await comprobar('3b. la ventana enseña qué cambió, las carpetas y la frase de
     botones: [document.getElementById('cuadro-aceptar').textContent, document.getElementById('cuadro-cancelar').textContent] })).then((r) => ({
       titulo: r.titulo, botones: r.botones, nombre: /nombre: Nora → Noa/.test(r.cuerpo), sexo: /sexo: mujer → hombre/.test(r.cuerpo),
       abierto: /Castro Reina, Nora 2100004/.test(r.cuerpo), archivo: /ARCHIVO › ALUMNADO › Castro Reina, Nora 2100004/.test(r.cuerpo),
-      frase: /El cambio ya queda apuntado en su ficha, pulses lo que pulses\./.test(r.cuerpo) })),
-  { titulo: 'Cambian los datos de Castro Reina, Noa', botones: ['Adelante', 'Ahora no'], nombre: true, sexo: true, abierto: true, archivo: true, frase: true });
+      frase: /El cambio ya queda apuntado en su ficha, pulses lo que pulses\./.test(r.cuerpo), colgar: /Colgar el documento…/.test(r.cuerpo) })),
+  { titulo: 'Cambian los datos de Castro Reina, Noa', botones: ['Adelante', 'Ahora no'], nombre: true, sexo: true, abierto: true, archivo: true, frase: true, colgar: true });
 await pagina.click('#cuadro-cancelar');
 await pagina.waitForSelector('#capa', { state: 'hidden' });
 await comprobar('3c. «Ahora no»: nada cambia y el aviso sigue',
@@ -109,7 +109,7 @@ await comprobar('4a. la tarjeta «Cambios de sus datos» de Noa (y no la de otra
     FichaPersona.pintar(caja, noa, {}); await CambiosDeDatosFicha.pintar(noa, caja);
     FichaPersona.pintar(caja2, otra, {}); await CambiosDeDatosFicha.pintar(otra, caja2);
     const t = caja.querySelector('[data-tarjeta="cambios"]');
-    return { texto: t ? t.innerText.replace(/\s+/g, ' ').trim() : null, otra: !!caja2.querySelector('[data-tarjeta="cambios"]') };
+    return { texto: t ? (t.querySelector('summary').innerText + Array.from(t.querySelectorAll('.cambio-de-datos > span')).map((e) => e.textContent).join('')).replace(/\s+/g, ' ').trim() : null, otra: !!caja2.querySelector('[data-tarjeta="cambios"]') };
   }), { texto: 'Cambios de sus datos1 cambio' + await pagina.evaluate(() => CambiosDeDatosFicha._textoDeLinea({ fecha: U.hoyIso(), cambios: [{ dato: 'nombre', antes: 'Nora', despues: 'Noa' }, { dato: 'sexo', antes: 'M', despues: 'H' }], origen: 'seneca' })), otra: false });
 await pagina.evaluate(() => App.ir('personas'));
 await pagina.waitForSelector('#buscar-personas');
