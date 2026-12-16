@@ -72,8 +72,12 @@ summary.ll-cuenta { cursor: pointer; }
 .ll-asunto-caja { display: flex; gap: 6px; align-items: center; }
 .ll-asunto-caja .campo { flex: 1 1 auto; }
 .ll-asunto-op { display: block; width: 100%; text-align: left; padding: 6px 8px; }
-#zona-llamadas { margin: 0 0 14px; }
+#zona-llamadas, #zona-peticiones { margin: 0 0 14px; }   /* fila 991: #zona-peticiones */
 .ll-pc-titulo { margin: 0 0 8px; font-size: 1em; }
+.pc-titulo { margin: 0 0 8px; font-size: 1em; }   /* fila 991: las peticiones de palabra, con sus propias clases */
+.pc-linea { border: 1px solid var(--linea); border-radius: 6px; padding: 8px 10px; margin: 0 0 6px; background: var(--fondo-tarjeta, #fff); }
+.pc-acciones { margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pc-acciones .registro-menu { margin-left: auto; position: relative; }
 .ll-pc-linea { border: 1px solid var(--linea); border-radius: 6px; padding: 8px 10px; margin: 0 0 6px; background: var(--fondo-tarjeta, #fff); }
 .ll-pc-acciones { margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .ll-pc-acciones .registro-menu { margin-left: auto; position: relative; }

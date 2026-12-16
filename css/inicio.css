@@ -77,7 +77,7 @@
 }
 
 .inicio-ha-llegado-linea {
-  flex: 1 1 auto;
+  flex: 1 1 22em;   /* fila 991: con cuatro clases de cosas por clasificar el texto no cabe en una línea: se parte dentro de su caja y «N avisos» no baja de renglón */
   min-width: 0;
   font-size: 13.5px;
 }
@@ -175,6 +175,20 @@
 #zona-clasificar.solo-correos #zona-llamadas,
 #zona-clasificar.solo-documentos #zona-llamadas,
 #zona-clasificar.solo-encargos #zona-llamadas {
+  display: none;
+}
+
+/* Fila 991: la quinta clase, las peticiones de palabra apuntadas sin asunto (js/peticiones-sin-asunto-pantalla.js). */
+#zona-clasificar.solo-peticiones #correos-sin-clasificar,
+#zona-clasificar.solo-peticiones #lista-sueltos,
+#zona-clasificar.solo-peticiones #nuevos-sueltos,
+#zona-clasificar.solo-peticiones #btn-sueltos-visto,
+#zona-clasificar.solo-peticiones #zona-encargos,
+#zona-clasificar.solo-peticiones #zona-llamadas,
+#zona-clasificar.solo-llamadas #zona-peticiones,
+#zona-clasificar.solo-correos #zona-peticiones,
+#zona-clasificar.solo-documentos #zona-peticiones,
+#zona-clasificar.solo-encargos #zona-peticiones {
   display: none;
 }
 

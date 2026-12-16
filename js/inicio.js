@@ -90,6 +90,12 @@
     return LlamadasSinAsunto.porClasificar().filter(function (l) { return coincideTexto(texto, [l.llamada.con, l.llamada.comentario]); }).length;
   }
 
+  /* Fila 991: las peticiones de palabra apuntadas desde Inicio que aún no están en ningún asunto. */
+  function contarPeticiones(texto) {
+    if (!window.PeticionesSinAsunto || PeticionesSinAsunto.directivo()) return 0;
+    return PeticionesSinAsunto.porClasificar().filter(function (p) { return coincideTexto(texto, [p.peticion.persona, p.peticion.nota]); }).length;
+  }
+
   function trozoHaLlegado(n, singular, plural, soloQue, resaltar) {
     if (!n) return null;
     var b = document.createElement('button');
@@ -108,10 +114,11 @@
     var nSueltos = contarSueltos(texto);
     var nEncargos = contarEncargos(texto);
     var nLlamadas = contarLlamadas(texto);
+    var nPeticiones = contarPeticiones(texto);   /* fila 991 */
     var hayNuevos = Object.keys(App.E.reciales || {}).length > 0;
 
     caja.innerHTML = '';
-    if (!nCorreos && !nSueltos && !nEncargos && !nLlamadas) {
+    if (!nCorreos && !nSueltos && !nEncargos && !nLlamadas && !nPeticiones) {
       caja.innerHTML = '<span class="inicio-ha-llegado-vacio">No ha llegado nada.</span>';
       /* Si #zona-clasificar está a la vista con un filtro puesto (se ha
          llegado desde uno de los dos enlaces y, mientras tanto, ha
@@ -129,7 +136,8 @@
       trozoHaLlegado(nCorreos, 'correo', 'correos', 'correos', false),
       trozoHaLlegado(nSueltos, 'documento por clasificar', 'documentos por clasificar', 'documentos', hayNuevos),
       trozoHaLlegado(nEncargos, 'encargo', 'encargos', 'encargos', true),   /* fila 289: resaltado, solo cuenta los sin atender */
-      trozoHaLlegado(nLlamadas, 'llamada por clasificar', 'llamadas por clasificar', 'llamadas', false)   /* fila 843 */
+      trozoHaLlegado(nLlamadas, 'llamada por clasificar', 'llamadas por clasificar', 'llamadas', false),   /* fila 843 */
+      trozoHaLlegado(nPeticiones, 'petición de palabra por clasificar', 'peticiones de palabra por clasificar', 'peticiones', false)   /* fila 991 */
     ].filter(Boolean);
 
     trozos.forEach(function (trozo, i) {
