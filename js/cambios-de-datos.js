@@ -117,7 +117,7 @@ var CambiosDeDatos = (function () {
     var d = null;
     if (g) { try { d = await Carpetas.leerJson(g, FICHERO); } catch (e) { d = null; } }
     d = d || {};
-    cache = { lineas: Array.isArray(d.lineas) ? d.lineas : [], pendientes: Array.isArray(d.pendientes) ? d.pendientes : [] };
+    cache = { lineas: Array.isArray(d.lineas) ? d.lineas : [], pendientes: Array.isArray(d.pendientes) ? d.pendientes : [], distintas: Array.isArray(d.distintas) ? d.distintas : [] };   /* fila 1004: `distintas` */
     return cache;
   }
 

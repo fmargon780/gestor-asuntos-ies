@@ -16,6 +16,7 @@ var CambiosDeDatosAviso = (function () {
   function usuario() { return (window.Gestor && Gestor.usuario && Gestor.usuario()) || (window.App && App.E && App.E.usuario) || ''; }
   function esc(t) { return U.escapar(String(t)); }
   function ocupadaPor(p) { return p.aplicando && Date.now() - Number(p.aplicando.desde || 0) < CADUCA_MS ? p.aplicando.quien || 'otro ordenador' : ''; }
+  function deNombre(p) { return p.tipo !== 'documento'; }   /* fila 1004: las de documento son de js/documento-nuevo-aviso.js */
   function sinPermiso() { return !!(window.SoloConsulta && SoloConsulta.activo()); }
 
   function textoAviso(p) {
@@ -43,7 +44,7 @@ var CambiosDeDatosAviso = (function () {
     if (!forzar && Date.now() - ultima < CADA_MS) return;
     ultima = Date.now();
     var d = await CambiosDeDatos.leer();
-    registrarAvisos(d.pendientes);
+    registrarAvisos(d.pendientes.filter(deNombre));
   }
 
   /* ---------- la ventana de una persona ---------- */
@@ -112,7 +113,7 @@ var CambiosDeDatosAviso = (function () {
 
   async function abrirMuchas() {
     var d = await CambiosDeDatos.leer();
-    var lista = d.pendientes.slice();
+    var lista = d.pendientes.filter(deNombre);
     if (!lista.length) { await recalcular(true); return; }
     var sinBotones = sinPermiso();
     var filas = lista.map(function (p) {

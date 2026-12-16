@@ -459,6 +459,8 @@
     'js/cambios-de-datos-detectar.js',
     'js/cambios-de-datos-aviso.js',
     'js/cambios-de-datos-ficha.js',
+    'js/documento-nuevo.js',
+    'js/documento-nuevo-aviso.js',
     'js/cambios-documento.js',
     'js/cambios-anteriores-ventana.js',
     'js/cambios-anteriores.js',

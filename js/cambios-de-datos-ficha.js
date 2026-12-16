@@ -16,7 +16,7 @@ var CambiosDeDatosFicha = (function () {
     if (l.origen === 'seneca') t = f + ' · ' + cambios + ' · lo trajo Séneca';
     else if (l.origen === 'huella') t = 'antes del ' + f + ' · ' + cambios + ' · encontrado en sus carpetas';
     else if (l.origen === 'anterior') t = f + ' · ' + cambios + (l.como ? ' · ' + l.como : '') + ' · apuntado a mano por ' + (l.quien || 'alguien') + ' el ' + fechaLarga(l.cuando);
-    else t = f + ' · ' + cambios + ' · cambiado a mano' + (l.quien ? ' por ' + l.quien : '');
+    else t = f + ' · ' + cambios + (l.como === 'unido' ? ' · unido a mano' : ' · cambiado a mano') + (l.quien ? ' por ' + l.quien : '');   /* fila 1004: «unido a mano» */
     var c = (l.correcciones || [])[(l.correcciones || []).length - 1];
     if (c) t += ' · corregido por ' + (c.quien || 'alguien') + ' el ' + fechaLarga(c.cuando);
     return t + (l.documento ? ' · con documento' : '');
