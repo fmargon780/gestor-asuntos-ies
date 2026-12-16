@@ -54,3 +54,4 @@ En la ventana de un solicitante (la misma para «Dar de alta un solicitante» y 
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- 16-dic-2026, revisor (agente aparte): APROBADA a la primera. Los 6 puntos y las 3 fijas, BIEN. Observaciones: el aviso de edad también sale con los dos botones de siempre (ya era así); tras un primer Guardar fallido hay que elegir el curso en la lista (no se rellena solo, como pide el texto).
