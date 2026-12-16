@@ -69,6 +69,12 @@ await comprobar('2c. la ficha del tercero también',
     const r = await FichaTercero.datosBasicos(a);
     return r.persona ? r.persona.nombre : null;
   }), 'Aguilar Ponce, Marina');
+await comprobar('2c2. el documento lleva el nombre de ahora, no el de la carpeta',
+  pagina.evaluate(async () => {
+    const a = (App.E.listaAbiertos || []).filter((x) => /Aguilar Ponce, Luc/.test(((x.ficha && x.ficha.tercero) || '') + ' ' + ((x.leido && x.leido.resto) || '')))[0];
+    const v = await Plantillas.valoresDeAsunto(a);
+    return [v.nombre, v.nombreNatural];
+  }), ['Aguilar Ponce, Marina', 'Marina Aguilar Ponce']);
 await comprobar('2d. con el nombre sin número se busca por el nombre, como antes',
   pagina.evaluate(async () => (await Plantillas.personaDelAsunto('ALUMNADO', 'Aguilar Ponce, Marina') || {}).nombre), 'Aguilar Ponce, Marina');
 await comprobar('2e. nombre antiguo y número que no existe: nadie (no se elige por el nombre de pila)',

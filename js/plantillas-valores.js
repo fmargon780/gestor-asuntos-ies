@@ -266,10 +266,13 @@
     var fechaBase = /^\d{4}-\d{2}-\d{2}$/.test(op.fecha || '') ? op.fecha : '';
     var dateBase = fechaBase ? new Date(+fechaBase.slice(0, 4), +fechaBase.slice(5, 7) - 1, +fechaBase.slice(8, 10)) : null;
 
+    /* Fila 997: si la persona se ha encontrado por su número y su nombre ya no es el de la carpeta, el documento lleva el nombre de ahora. */
+    var textoNombre = terceroTexto;
+    if (persona && persona.nombre && U.normalizar(persona.nombre) !== U.normalizar(soloElNombreDe(terceroTexto)) && /\d/.test(String(terceroTexto).slice(-6))) textoNombre = persona.nombre;
     var delCentro = await telefonoYCorreoDelCentro();
     var valores = {
-      nombre: soloElNombreDe(terceroTexto),
-      nombreNatural: nombreNaturalDe(terceroTexto, categoria),
+      nombre: soloElNombreDe(textoNombre),
+      nombreNatural: nombreNaturalDe(textoNombre, categoria),
       /* Fila 525: sin grupo en la ficha ni en el nombre, el alumno aporta su unidad (la de este curso o la última). */
       grupo: p.grupo || ((categoria === 'ALUMNADO' && persona && (persona.unidad || persona.unidadUltima)) || ''),
       curso: p.curso,
