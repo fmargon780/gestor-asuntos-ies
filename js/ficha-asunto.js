@@ -279,6 +279,7 @@
     if (window.GenerarEnviarCabecera) GenerarEnviarCabecera.pintar($('ficha-generar-enviar'), a);   /* fila 695: sin tarea, siempre a la vista */
     var sitioLlamada = $('ficha-llamada');
     if (sitioLlamada && window.Llamadas && Llamadas.botonCabecera) sitioLlamada.appendChild(Llamadas.botonCabecera());   /* fila 639: «Apuntar llamada», antes de «Ruta» */
+    if (sitioLlamada && window.PeticionCabecera) sitioLlamada.appendChild(PeticionCabecera.boton());   /* fila 990: «Apuntar petición de palabra», a la derecha del teléfono */
     var sitioRuta = $('ficha-ruta');
     if (sitioRuta && window.RutaCarpetas) sitioRuta.appendChild(RutaCarpetas.boton(a, N.modoActual));   /* fila 637: a la vista, junto a «Archivar» */
     if (sitioRuta && window.RutaChromebook && RutaChromebook.activo()) sitioRuta.appendChild(RutaChromebook.botonDrive(a));   /* fila 770 */

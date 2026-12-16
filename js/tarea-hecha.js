@@ -163,7 +163,7 @@ var TareaHecha = (function () {
       if (r.donde) d.donde = r.donde;
       if (r.detalle) d.detalle = String(r.detalle).trim();
     }
-    var hechoCon = Object.assign({}, d, { texto: textoDe(g.accion, d, quien()) });
+    var hechoCon = Object.assign({}, d, { texto: textoDe(g.accion, d, (opciones && opciones.quien) || quien()) });   /* fila 990: `opciones.quien`, quien la apuntó entonces (petición llevada desde Inicio) */
     var h2 = await Hitos.marcarConDatos(a.nombre, h.id, g.id, hechoCon);
     await apuntarRegistro(a, hReg, registroDe(g, d));
     if (window.AvisosExposicion) AvisosExposicion.pintar();   /* fila 672: el aviso de «Expuesto hasta» se pone al día */

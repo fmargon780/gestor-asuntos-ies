@@ -9,6 +9,11 @@
    - «Día y hora»: el momento actual; se puede cambiar. «Qué pidió»: texto de varias líneas.
    Ningún dato es obligatorio. Devuelve una promesa de { fecha, hora, aQuien (el texto de quien vino), nota } o null si se cancela.
    Lo guarda y lo deja en el Registro js/tarea-hecha.js (aplicar), como las demás acciones sin documento.
+
+   Fila 990 (docs/990-PETICION-DESDE-LA-CABECERA.md): `abrir(a, h, g, o)` con `o.cabecera` es la ventana del botón de la cabecera del asunto:
+   título «Petición de palabra», arriba «¿Es de una tarea?» (js/peticion-tarea.js, solo si el asunto tiene tareas) y el botón «Apuntar».
+   Devuelve además `tarea` ({ h, g } o null). Con `o.guardar(r)` (función que escribe), la ventana lo espera: si el asunto se ha cerrado
+   (AsuntoCerrado) sale el aviso rojo y la ventana sigue abierta con lo escrito. Sin `o`, idéntica a la de la fila 988.
    ============================================================ */
 var PeticionVentana = (function () {
 
@@ -59,24 +64,28 @@ var PeticionVentana = (function () {
     return lista;
   }
 
-  async function abrir(a, h, g) {
-    var personas = await personasDe(a);
+  async function abrir(a, h, g, o) {
+    o = o || {};
+    var personas = o.personas || await personasDe(a);
+    var grupos = o.cabecera && window.PeticionTarea ? await PeticionTarea.gruposDe(a) : [];
     return new Promise(function (resolver) {
       var previo = document.activeElement;
       var capa = document.createElement('div');
       capa.className = 'capa th-capa';
       capa.innerHTML = '<div class="cuadro th-cuadro" role="dialog" aria-modal="true" aria-labelledby="th-titulo">' +
-        '<h3 id="th-titulo">' + esc('Petición de palabra · ' + g.texto) + '</h3><div class="th-cuerpo">' +
+        '<h3 id="th-titulo">' + esc(o.cabecera ? 'Petición de palabra' : 'Petición de palabra · ' + g.texto) + '</h3><div class="th-cuerpo">' +
+        (o.cabecera ? '<div id="th-tarea"' + (grupos.length ? '' : ' hidden') + '></div>' : '') +
         '<label class="th-rotulo" for="th-persona">Quién vino</label><select class="campo" id="th-persona"><option value="">Sin decir</option>' +
         personas.map(function (t, i) { return '<option value="' + i + '">' + esc(t) + '</option>'; }).join('') + '<option value="otra">Otra persona</option></select>' +
         '<input type="text" class="campo oculto" id="th-otra" placeholder="Nombre de la persona" autocomplete="off" aria-label="Nombre de la otra persona">' +
         '<label class="th-rotulo" for="th-fecha">Día y hora</label><input type="datetime-local" class="campo" id="th-fecha">' +
         '<label class="th-rotulo" for="th-nota">Qué pidió</label><textarea class="campo" id="th-nota" rows="4" placeholder="Opcional"></textarea>' +
-        '</div><div class="cuadro-botones"><button type="button" class="boton" id="th-no">Cancelar</button>' +
-        '<button type="button" class="boton boton-principal" id="th-ok">Guardar y marcar hecha</button></div></div>';
+        '<p class="ll-falta" id="th-falta" role="alert" hidden></p></div><div class="cuadro-botones"><button type="button" class="boton" id="th-no">Cancelar</button>' +
+        '<button type="button" class="boton boton-principal" id="th-ok">' + (o.cabecera ? 'Apuntar' : 'Guardar y marcar hecha') + '</button></div></div>';
       document.body.appendChild(capa);
       function $(id) { return capa.querySelector('#' + id); }
       $('th-fecha').value = ahoraLocal();
+      var tarea = o.cabecera && window.PeticionTarea ? PeticionTarea.montar($('th-tarea'), grupos) : null;
       $('th-persona').onchange = function () {
         var otra = this.value === 'otra';
         $('th-otra').classList.toggle('oculto', !otra);
@@ -97,10 +106,20 @@ var PeticionVentana = (function () {
         cerrar(null);
       }
       document.addEventListener('keydown', alTeclear, true);
-      function aceptar() {
+      var guardando = false;
+      async function aceptar() {
+        if (guardando) return;
         var v = $('th-persona').value, quien = v === 'otra' ? $('th-otra').value.trim() : (v !== '' ? personas[+v] : '');
         var momento = $('th-fecha').value || '';
-        cerrar({ fecha: momento.slice(0, 10), hora: momento.slice(11, 16), aQuien: quien, nota: $('th-nota').value.trim() });
+        var r = { fecha: momento.slice(0, 10), hora: momento.slice(11, 16), aQuien: quien, nota: $('th-nota').value.trim() };
+        if (tarea) r.tarea = tarea.elegida();
+        if (!o.guardar) { cerrar(r); return; }
+        guardando = true; $('th-ok').disabled = true; $('th-falta').hidden = true;
+        try { await o.guardar(r); cerrar(r); }
+        catch (e) {
+          if (e && e.name === 'AsuntoCerrado') U.aviso('Este asunto ya está cerrado. No he apuntado la petición.', 'malo');
+          else U.fallo('No he podido apuntar la petición de palabra', e);
+        } finally { guardando = false; if (!cerrado) $('th-ok').disabled = false; }
       }
       capa.addEventListener('click', function (ev) {
         var b = ev.target.closest('button');

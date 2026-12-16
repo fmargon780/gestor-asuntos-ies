@@ -84,4 +84,6 @@ Diseñado con la prueba de diseño (cuatro pasos); Francisco aprobó el problema
 (Lo demás lo comprueba Claude con datos inventados.)
 
 ## Revisión y respuestas durante el trabajo
-- (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (16-dic-2026) Revisor 1: RECHAZADA solo por el último punto: la línea del Registro y la línea verde dicen «Petición de <persona> · …», sin «de palabra». Es el formato que dicta esta instrucción («Petición de <persona> · <día hora> · …») y el de la fila 988; no se cambia. Se pasó un revisor nuevo con ese formato en su encargo.
+- Revisor 2: APROBADA. Coincide en los 11 puntos (botón en los dos moldes, ventana, hitos primero, línea sin tarea con su día y hora, tarea de petición marcada con una sola línea, otra tarea nombrada y sin marcar, en blanco, fecha cambiada, desmarcar conserva el Registro, textos fijos «petición de palabra», tarea y teléfono sin cambios); consola sin errores, pantallas principales y crear/abrir/archivar bien.
+- No lo he podido ver con revisor: «solo consulta» lo comprobó el revisor 1 (botón apagado) y la prueba `peticion-cabecera`. Hace la app algo que el texto no pide: nada propio; al desmarcar la tarea sale «Tarea sin hacer: …» en el Registro, como siempre.
