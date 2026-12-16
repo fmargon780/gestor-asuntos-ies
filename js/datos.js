@@ -195,6 +195,27 @@ var Datos = (function () {
     return salida;
   }
 
+  /* Fila 997: la persona de un texto de tercero («Cordero Navas, Lucía 1139877») por el número
+     que lleva al final, que no cambia aunque cambie el nombre: el Nº de identificación escolar
+     (alumnado), los cuatro últimos caracteres del documento (personal y tutores legales) o el NIF
+     (empresas). Solo vale si sale exactamente una persona; con cero o con dos devuelve [] y quien
+     llama sigue buscando por el nombre, como antes. */
+  function claveNumerica(p) {
+    var limpio = function (x) { return String(x || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); };
+    if (p.categoria === 'ALUMNADO') return limpio(p.id);
+    if (p.categoria === 'PERSONAL' || p.categoria === 'TUTORES LEGALES') return limpio(p.documento).slice(-4);
+    if (p.categoria === 'EMPRESAS') return limpio(p.nif);
+    return '';
+  }
+
+  function porNumeroDelTexto(lista, texto) {
+    var trozos = String(texto || '').trim().split(/\s+/);
+    var num = (trozos[trozos.length - 1] || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (num.length < 3 || !/\d/.test(num) || trozos.length < 2) return [];
+    var hallados = (lista || []).filter(function (p) { return claveNumerica(p) === num; });
+    return hallados.length === 1 ? hallados : [];
+  }
+
   function olvidar(categoria) {
     /* Se vacía el mismo objeto (no uno nuevo): js/datos-listas.js lo tiene cogido (fila 130). */
     if (!categoria) { Object.keys(CACHE).forEach(function (k) { delete CACHE[k]; }); return; }
@@ -231,7 +252,7 @@ var Datos = (function () {
 
   return {
     aTabla: aTabla, aCsv: aCsv, cargar: cargar,
-    buscar: buscar, olvidar: olvidar, LISTAS: LISTAS, registrarFuente: registrarFuente,
+    buscar: buscar, porNumeroDelTexto: porNumeroDelTexto, olvidar: olvidar, LISTAS: LISTAS, registrarFuente: registrarFuente,
     contarSolicitantesAnteriores: contarSolicitantesAnteriores,
     /* Lo que necesitan los demás ficheros de Datos (filas 130 y 133). */
     _interno: I

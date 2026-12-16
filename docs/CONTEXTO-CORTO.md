@@ -83,7 +83,7 @@ existir ya.** Lo principal, en una línea cada cosa:
 - Guía propuesta por Claude (filas 858 y 899): retirada de la pantalla en la fila 926; quedan `js/guia-propuesta*.js` y sus datos de demostración porque los usan los encargos (fila 901).
 - Tarea «Copiar a otra carpeta» (fila 552): al llegar el registrado a su hito copia el documento a una carpeta de fuera del asunto (recordada por ordenador), con nombre de campos, sin pisar nunca (« (2)») y con «Dar permiso» si falta el permiso (`js/tarea-copiar*.js`).
 - «Importante» (867), alta de solicitante (868), factura repetida y asunto igual (810, 811, 869) y comunicación de la Ventanilla (826): el detalle está en `docs/contexto/QUE-ESTA-HECHO.md`.
-- Medidas, «Qué hay de nuevo» y el botón «Soporte» común. Llamadas (`js/llamadas*.js`): tarea «Llamar» (fila 639) y «Apuntar llamada» sin asunto desde Inicio (fila 843, `_GESTOR/llamadas.json`). En la cabecera del asunto, «Generar documento ▾» y «Enviar ▾» siempre a la vista, sin tarea ni hito (filas 695 y 697, `js/generar-enviar-cabecera.js`). El hito abierto lleva Tareas, Campos, Documentos y Registro en recuadros; «Subir»/«Bajar» y «+ Añadir hito» con «Va detrás de» (fila 553, `js/hitos-guion-orden.js`).
+- Medidas, «Qué hay de nuevo» y «Soporte». Llamadas (`js/llamadas*.js`): tarea «Llamar» (fila 639) y «Apuntar llamada» sin asunto desde Inicio (fila 843, `_GESTOR/llamadas.json`). En la cabecera del asunto, «Generar documento ▾» y «Enviar ▾» siempre a la vista, sin tarea ni hito (filas 695 y 697, `js/generar-enviar-cabecera.js`). El hito abierto lleva Tareas, Campos, Documentos y Registro en recuadros; «Subir»/«Bajar» y «+ Añadir hito» con «Va detrás de» (fila 553, `js/hitos-guion-orden.js`).
 - Material de oficina (fila 750, tema 583, `docs/583-COMPRAS-DE-MATERIAL.md`): «Material» en el menú: «Lo que falta», «Pedidos» (fila 752: «Pedir lo marcado» crea un asunto COMPRA con su PDF por proveedor; 754: «Pedido y factura»; 755: «Devuelto» da la rectificativa), «Catálogo» y «Proveedores» (`js/material-*.js`, `_GESTOR/material-*.json`).
 
 ## 6. Reglas de código que no se pueden olvidar
@@ -103,7 +103,8 @@ existir ya.** Lo principal, en una línea cada cosa:
 - **Permiso permanente de Francisco**: una petición de cambios hacia `main` tras la aprobación del revisor la fusiona Claude Code solo (`CLAUDE.md`).
 - **Una fila es HECHA solo con las dos cosas** (fila 242): su commit está en `main` (`git merge-base --is-ancestor`) y la dirección nueva sirve esa versión (`curl` a `js/version.js` o la ejecución de `publicar-github.yml`).
 - `vercel.json` lleva `git.deploymentEnabled: false`, nunca `ignoreCommand`, y solo sirve `mudada/`.
-- Antes de colgar una función de `App`, mirar que el nombre esté libre. Un solo cuadro (`U.preguntar`) a la vez.
+- La persona de un asunto se busca primero por su número (`Datos.porNumeroDelTexto`, fila 997) y luego por el nombre; sin copias.
+- Antes de colgar una función de `App`, mira que el nombre esté libre. Un solo cuadro (`U.preguntar`) a la vez.
 - Ojo con `p.campos`: solo trae columnas con datos; para saber si existe, mirar la cabecera del CSV. Todos los campos de las plantillas se reúnen en `CamposLista.reunir` (fila 528: Ajustes → El centro → «Campos» y la ventana de «Campo variable», `js/campos-elegir.js`); las marcas no cambian. Fila 838: nueve grupos (`CamposLista.GRUPOS`); crear un campo siempre por `CamposCrearPasos`; el panel derecho se amplía con `CamposListaDetalle.alAnadir`. Filas 859 y 840 («Cambiar»/«Unir»; «Datos del asunto» del tipo, sin «Obligatorio»): `docs/contexto/CAMPOS-Y-TIPOS.md`. `campos.json` conserva claves ajenas.
 - Un módulo nuevo **no envuelve**: se engancha por un punto previsto (`window.Gestor.alRefrescar`) o uno nuevo. Sin remedio, con `U.envolver`, apuntado en `js/envolturas-esperadas.js`.
 - Principal y accesorio por separado: rojo si falla lo principal (`U.fallo`), verde si sale, ámbar si falla algo de después (`U.accesorio`); siempre `U.mensajeDeError`. `U.mientrasGuarda` solo alrededor de la escritura.
@@ -130,8 +131,8 @@ existir ya.** Lo principal, en una línea cada cosa:
 
 - Abrir la carpeta del asunto en el explorador de archivos, o una hoja de Google Sheets como interfaz.
 - Enlazar un correo con `#all/<id de hilo>` (es `#search/rfc822msgid:<id>`), o meter Gmail en un marco (Google no lo permite).
-- (Fila 372) Las notas del tablón pueden llevar hora y antelación: a su hora sale la ventana «Aviso del tablón» con sonido (`js/tablon-avisos.js`); «Entendido» es de cada persona y va en la propia nota.
-- Esconder el tablón del todo (desde la fila 353 solo se **pliega** a una línea con su número y la nota más reciente; nunca desaparece), sacar el DNI de la columna del tutor, o el nombre comercial en la carpeta de una empresa.
+- (Fila 372) Las notas del tablón pueden llevar hora y antelación: a su hora sale la ventana «Aviso del tablón» (`js/tablon-avisos.js`).
+- Esconder el tablón del todo (desde la fila 353 solo se **pliega**; nunca desaparece), sacar el DNI de la columna del tutor, o el nombre comercial en la carpeta de una empresa.
 - Reescribir módulos y envolturas, o meter los campos del tipo en el nombre de los documentos (son del asunto).
 - Rellenar los datos de la PERSONA en un impreso (a propósito: para ver si algo cambió).
 - Corregir en el Gestor datos del Centro de datos pulsando sobre el dato (tema 503, descartado por Francisco el 11-nov-2026).

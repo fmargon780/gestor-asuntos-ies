@@ -677,3 +677,5 @@ El cuadro (`Relacionados.elegirVarios` / `agregarVarios` y los miembros de un gr
 
 Está en el centro quien sale en el dato más reciente de SU clase de personal (docente, no docente o todo junto; la clase sale del nombre del listado, `Datos.claseDeFichero`, o del `tipoPersonal` de la parte) y no tiene fecha de cese, o la tiene hoy o más adelante (`U.yaPaso`). Una parte del Centro de datos solo descarta los listados de las clases que trae. Quien se fue sigue saliendo en ámbar con «Ya no está en el centro (cesó el … / su último curso aquí: …)» (`App.motivoFuera`, en el buscador y en la cabecera de la ficha) y se le puede crear el asunto igual: solo avisa, nunca bloquea.
 
+
+- (Fila 997) La persona de un asunto se encuentra primero por el número que lleva su texto de tercero (`Datos.porNumeroDelTexto`: Nº escolar, cuatro últimos del documento, NIF; solo si sale una), y luego por el nombre. «Cambiar los datos» mueve la casilla Hombre/Mujer a la clave nueva (`Genero.moverClave`).

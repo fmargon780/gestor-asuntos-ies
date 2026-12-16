@@ -40,7 +40,8 @@
     if (App.E.datos) {
       try {
         var fuente = await Datos.cargar(App.E.datos, categoria);
-        var encontrados = Datos.buscar(fuente.lista, quien, 1);
+        var encontrados = Datos.porNumeroDelTexto(fuente.lista, quien);   /* fila 997 */
+        if (!encontrados.length) encontrados = Datos.buscar(fuente.lista, quien, 1);
         if (!encontrados.length) {
           encontrados = Datos.buscar(fuente.lista, quien.replace(/[\s\d]+$/, ''), 1);
         }

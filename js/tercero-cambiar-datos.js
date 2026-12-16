@@ -74,6 +74,12 @@ App.cambiarDatosDelTercero = async function (p, boton) {
     return U.normalizar(x.nombre) === U.normalizar(nombreNuevo);
   })[0] || null;
 
+  /* Fila 997: la casilla Hombre/Mujer sigue con la persona aunque su clave (el nombre) cambie. */
+  if (window.Genero && Genero.moverClave) {
+    try { await Genero.moverClave(p, info.personaNueva || { nombre: nombreNuevo, categoria: p.categoria, documento: puestos['Documento'] || '' }, p.categoria); }
+    catch (eg) { U.accesorio('No he podido pasar la casilla Hombre/Mujer al nombre nuevo', eg); }
+  }
+
   var resultado = { renombrados: 0, saltados: [], fallos: [], nombres: {} };
   if (cambiaElTexto) {
     try { await U.mientrasGuarda(boton || null, async function () { resultado = await TerceroRenombrar.aplicar(info, plan); }); }
