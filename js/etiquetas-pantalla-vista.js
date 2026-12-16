@@ -90,7 +90,7 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
 
   function itemsLista() {
     return candidatas().map(function (p) {
-      return { clave: clave(p), texto: p.antiguo ? p.nombre : p.nombre + (p.unidad ? ' · ' + p.unidad : ''), nota: I.notaAntiguo(p), anadida: !!E.anadidas[clave(p)] };
+      return { clave: clave(p), texto: p.antiguo || p.solicitante ? p.nombre : p.nombre + (p.unidad ? ' · ' + p.unidad : ''), nota: I.notaDe(p), anadida: !!E.anadidas[clave(p)] };
     }).concat(itemsTutores());   /* fila 870: los tutores elegidos solos, una línea más */
   }
 

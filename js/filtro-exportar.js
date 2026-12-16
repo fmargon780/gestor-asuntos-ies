@@ -28,6 +28,7 @@ var FiltroExportar = (function () {
     if (c.tipo === 'unidad') return 'Unidad: ' + c.valor;
     if (c.tipo === 'nivel') return 'Nivel: ' + c.valor;
     if (c.tipo === 'ensenanza') return 'Enseñanza: ' + c.valor;
+    if (c.tipo === 'plaza') return 'Solicitantes de plaza para el curso: ' + c.valor;   /* fila 992 */
     var campos = f.datos ? AlumnadoBD.porClave(f.datos) : {};
     return AlumnadoBDVer.etiqueta(campos[c.clave] || { clave: c.clave }) + ': ' + c.valor;
   }
@@ -39,7 +40,7 @@ var FiltroExportar = (function () {
     /* Una columna por cada criterio usado (el mismo no sale dos veces): nivel, enseñanza o un dato del alumnado. */
     var vistos = {}, usados = f.conds.filter(function (c) {
       var k = c.tipo === 'dato' ? 'dato:' + c.clave : c.tipo;
-      if (c.tipo === 'unidad' || vistos[k]) return false;   /* la unidad ya tiene su columna fija */
+      if (c.tipo === 'unidad' || c.tipo === 'plaza' || vistos[k]) return false;   /* la unidad ya tiene su columna fija */
       vistos[k] = true; return true;
     });
     function valorDe(c, p, al) {

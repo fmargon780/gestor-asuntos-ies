@@ -19,6 +19,8 @@
      todas marcadas (js/lista-con-casillas.js). f.todas() son las que cumplen los criterios; f.personas()
      (y f.nombres(), f.entra) solo las marcadas: son las que cuentan en repartos, «Señalar los N» y exportar.
      `opciones.sinLista`: sin esa lista (Etiquetas pinta la suya, con las personas que suma el buscador).
+   - Fila 992: `opciones.solicitantes` (solo Etiquetas) añade el criterio «Solicitantes de plaza para el curso» (tipo `plaza`),
+     que es el único que mete a los solicitantes en el filtro; sin la opción, el reparto no cambia.
    - html(f) y enganchar(f, raiz, alCambiar): la zona.
    - nombresParaElegir, avisoDeLectura: las listas y lo que lee la app.
    - cuentasHTML y enganchar de cuentas: la línea de abajo.
@@ -31,7 +33,8 @@ var RepartirFiltro = (function () {
     opciones = opciones || {};
     var lista = (fuente && fuente.lista) || [];
     var antiguos = opciones.antiguos || [];   /* fila 950: solo Etiquetas los pasa; el reparto no */
-    if (!lista.length && !antiguos.length) return null;
+    var solicitantes = opciones.solicitantes || [];   /* fila 992: lo mismo, solo Etiquetas */
+    if (!lista.length && !antiguos.length && !solicitantes.length) return null;
     var datos = null;
     try { datos = window.AlumnadoBD ? await AlumnadoBD.leer() : null; } catch (e) { datos = null; }
     var unidades = Datos.unidadesDistintas(lista);
@@ -42,7 +45,7 @@ var RepartirFiltro = (function () {
     /* Los relacionados que no están en el alumnado también se pueden leer. */
     (relacionados || []).forEach(function (p) { if (!vistos[p.tercero]) { vistos[p.tercero] = true; todos.push(p); } });
     var f = {
-      lista: lista, listaAntiguos: antiguos, cursos: [], datos: datos, unidades: unidades, niveles: ne.niveles, ensenanzas: ne.ensenanzas, candidatos: todos,
+      lista: lista, listaAntiguos: antiguos, cursos: [], listaSolicitantes: solicitantes, cursosPlaza: [], datos: datos, unidades: unidades, niveles: ne.niveles, ensenanzas: ne.ensenanzas, candidatos: todos,
       conds: [], antiguos: false, abierto: !!opciones.abierto, usado: false, cache: null, cacheMarcadas: null, memo: {},
       desmarcadas: {}, sinLista: !!opciones.sinLista,
       alSenalar: opciones.alSenalar || null   /* fila 345: con función, sale «Señalar los N» */
@@ -78,12 +81,16 @@ var RepartirFiltro = (function () {
     var cursos = {};
     f.listaAntiguos.forEach(function (p) { if (p.cursoUltimo) cursos[p.cursoUltimo] = true; });
     f.cursos = Object.keys(cursos).sort().reverse();
+    f.cursosPlaza = f.listaSolicitantes.length ? EtiquetasSolicitantes.cursos(f.listaSolicitantes) : [];   /* fila 992 */
   }
 
   /* Las personas del RegAlum que cumplen todos los criterios. */
   function calcular(f) {
     var lista = f.universo();
+    /* Fila 992: los solicitantes solo entran con el criterio «Solicitantes de plaza para el curso»; los demás criterios los dejan fuera. */
+    if (f.listaSolicitantes.length && f.conds.some(function (c) { return c.tipo === 'plaza'; })) lista = lista.concat(f.listaSolicitantes);
     f.conds.forEach(function (c) {
+      if (c.tipo === 'plaza') lista = lista.filter(function (p) { return p.solicitante && EtiquetasSolicitantes.cursoPlaza(p) === c.valor; });
       if (c.tipo === 'curso') lista = lista.filter(function (p) { return p.antiguo && p.cursoUltimo === c.valor; });
       if (c.tipo === 'unidad') lista = Relacionados.filtrarPorUnidad(lista, c.valor);
       else if (c.tipo === 'nivel') lista = Relacionados.filtrarPorNivel(lista, c.valor);
@@ -120,6 +127,7 @@ var RepartirFiltro = (function () {
     if (c.tipo === 'nivel') return 'Nivel = ' + c.valor;
     if (c.tipo === 'ensenanza') return 'Enseñanza = ' + c.valor;
     if (c.tipo === 'curso') return 'Curso de su última matrícula = ' + c.valor;
+    if (c.tipo === 'plaza') return 'Solicitantes de plaza para el curso = ' + c.valor;
     var campos = f.datos ? AlumnadoBD.porClave(f.datos) : {};
     return AlumnadoBDVer.etiqueta(campos[c.clave] || { clave: c.clave }) + ' = ' + c.valor;
   }
@@ -139,6 +147,7 @@ var RepartirFiltro = (function () {
           '<div class="atajo-fila"><span>Todo un nivel</span>' + CajaConSugerencias.html('rf-nivel', { placeholder: 'Escribe el nivel…' }) + '</div>' +
           '<div class="atajo-fila"><span>Toda una enseñanza</span>' + CajaConSugerencias.html('rf-ensenanza', { placeholder: 'Escribe la enseñanza…' }) + '</div>' : '') +
       (f.antiguos && f.cursos.length ? '<div class="atajo-fila"><span>Curso de su última matrícula</span>' + CajaConSugerencias.html('rf-curso', { placeholder: 'Escribe el curso…' }) + '</div>' : '') +
+      (f.cursosPlaza.length ? '<div class="atajo-fila"><span>Solicitantes de plaza para el curso</span>' + CajaConSugerencias.html('rf-plaza', { placeholder: 'Escribe el curso…' }) + '</div>' : '') +
       (sueltos.length || f.listaAntiguos.length ? '<div class="atajo-fila"><label><input type="checkbox" id="rf-antiguos"' + (f.antiguos ? ' checked' : '') + '> Incluir antiguos</label></div>' : '') +
       '<div class="bd-grupo-conds repartir-pastillas">' + f.conds.map(function (c, i) {
         return '<span class="bd-grupo-cond">' + esc(textoCond(f, c)) +
@@ -188,7 +197,8 @@ var RepartirFiltro = (function () {
     [['rf-unidad', 'unidad', function () { return f.unidades.map(function (u) { return { valor: u.unidad, texto: u.unidad + ' (' + u.cuantos + ')' }; }); }],
      ['rf-nivel', 'nivel', function () { return f.niveles.map(function (v) { return { valor: v, texto: v }; }); }],
      ['rf-ensenanza', 'ensenanza', function () { return f.ensenanzas.map(function (v) { return { valor: v, texto: v }; }); }],
-     ['rf-curso', 'curso', function () { return f.cursos.map(function (v) { return { valor: v, texto: v }; }); }]].forEach(function (par) {
+     ['rf-curso', 'curso', function () { return f.cursos.map(function (v) { return { valor: v, texto: v }; }); }],
+     ['rf-plaza', 'plaza', function () { return f.cursosPlaza.map(function (v) { return { valor: v, texto: v }; }); }]].forEach(function (par) {
       if (!q(par[0])) return;
       CajaConSugerencias.enganchar(det, par[0], {
         fuente: CajaConSugerencias.deLista(par[2]()),

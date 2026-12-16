@@ -102,7 +102,7 @@ var EtiquetasPantalla = (function () {
     CLASES.forEach(function (c) {
       var s = t[c], P = E.pest[c];
       if (!s) return;
-      var lista = c === 'alumnado' ? (E.matriculados || []).concat(E.antiguos || []) : (E.personal.lista || []), por = {};
+      var lista = c === 'alumnado' ? (E.matriculados || []).concat(E.solicitantes || [], E.antiguos || []) : (E.personal.lista || []), por = {};
       lista.forEach(function (p) { por[clave(p)] = p; });
       (Array.isArray(s.anadidas) ? s.anadidas : []).forEach(function (k) { if (por[k]) P.anadidas[k] = por[k]; });
       (Array.isArray(s.quitadas) ? s.quitadas : []).forEach(function (k) { P.quitadas[k] = true; });
@@ -120,7 +120,7 @@ var EtiquetasPantalla = (function () {
     }
     if (Array.isArray(a.base)) {
       var por2 = {};
-      (E.matriculados || []).concat(E.antiguos || []).forEach(function (p) { por2[clave(p)] = p; });
+      (E.matriculados || []).concat(E.solicitantes || [], E.antiguos || []).forEach(function (p) { por2[clave(p)] = p; });
       var base = a.base.map(function (k) { return por2[k]; }).filter(Boolean);
       if (base.length) E.base = base;
     }
@@ -177,10 +177,12 @@ var EtiquetasPantalla = (function () {
        Fila 974: es antiguo todo el que no está matriculado este curso (también con la matrícula trasladada o anulada), menos los solicitantes. */
     E.antiguos = (fuenteAl.lista || []).filter(function (p) { return !p.matriculado && !p.solicitante; })
       .map(function (p) { return I.paraEtiquetas(p, fuenteAl.curso); });
+    /* Fila 992: los solicitantes de plaza (dados de alta a mano y aún sin matricular): se buscan siempre y entran en el filtro con su criterio. */
+    E.solicitantes = (fuenteAl.lista || []).filter(function (p) { return p.solicitante; });
     E.indice = PersonasFamilias.indice(E.matriculados.concat(E.antiguos));   /* las familias solo agrupan a quien está elegido */
     E.tutoresIdx = EtiquetasTutores.indice(E.matriculados);   /* fila 870 */
     E.filtro = null;
-    try { E.filtro = await RepartirFiltro.crear({ lista: E.matriculados }, [], { sinLista: true, antiguos: E.antiguos }); } catch (e) { E.filtro = null; }
+    try { E.filtro = await RepartirFiltro.crear({ lista: E.matriculados }, [], { sinLista: true, antiguos: E.antiguos, solicitantes: E.solicitantes }); } catch (e) { E.filtro = null; }
     if (E.filtro) { E.filtro.clave = clave; E.filtro.desmarcadas = E.quitadas; }   /* fila 350: lo desmarcado en la lista vale también para exportar */
     var fuentePe = null;
     try { fuentePe = await Datos.cargar(App.E.datos, 'PERSONAL'); } catch (e) { fuentePe = null; }

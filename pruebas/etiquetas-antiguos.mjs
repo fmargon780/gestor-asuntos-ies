@@ -1,12 +1,13 @@
 /* Prueba de la fila 950 (14-dic-2026, docs/950-ETIQUETAS-DEL-ALUMNADO-ANTIGUO.md): Etiquetas con «Incluir antiguos».
    Chromium real con la copia de pruebas (datos inventados; no toca los reales).
 
-   1. Sin la casilla, un antiguo no sale en el buscador ni en la lista pegada.
+   1. Sin la casilla, un antiguo no sale en la lista pegada; el buscador sí lo encuentra (fila 992), con su nota gris.
    2. Con la casilla, el buscador lo encuentra con su nota gris «antiguo · última matrícula …»; la lista pegada lo reconoce.
    3. Con la casilla, «Toda una unidad» (la de su última matrícula) lo incluye y «Curso de su última matrícula» deja solo a
       los de ese curso; sin la casilla ese criterio no existe.
    4. La etiqueta de un antiguo lleva la unidad de su última matrícula; con un hermano actual sale una sola de familia.
    5. Desmarcar la casilla lo quita de la lista y del contador sin perder a los demás; volver a marcarla lo devuelve; se recuerda.
+      (Fila 992: un antiguo elegido con el buscador no desaparece al desmarcarla.)
    6. El reparto entre terceros sigue igual. */
 import { chromium } from 'playwright';
 import { tarjetasSolas } from './apoyo/etiquetas-tarjetas.mjs';
@@ -74,7 +75,7 @@ console.log('--- 1. sin la casilla ---');
 await abrirEtiquetas();
 await abrirFiltro();
 await comprobar('1. la casilla «Incluir antiguos» está sin marcar', casilla(), false);
-await comprobar('1. el buscador no encuentra al antiguo', buscar(datos.apellido.slice(0, 5)), []);
+await comprobar('1. el buscador sí lo encuentra, con su nota (fila 992: el buscador busca siempre en todo el alumnado)', buscar(datos.apellido.slice(0, 5)).then((h) => [h.length, h[0].indexOf(nota) !== -1]), [1, true]);
 await comprobar('1. la lista pegada no lo reconoce (0 de 1)', pegarLista(datos.id), '0 de 1 línea encontrada.');
 await comprobar('1. no hay criterio «Curso de su última matrícula»', pagina.locator('#rf-curso').count(), 0);
 await quitarLista();
@@ -145,9 +146,9 @@ await buscar(datos.apellido.slice(0, 5));
 await pagina.press('#et-buscar-persona', 'Enter');
 await comprobar('5b. elegido en el buscador, sale', resumen(), '1 persona · 1 etiqueta');
 await marcarAntiguos(false);
-await comprobar('5b. con la casilla desmarcada deja de verse en la lista y en el contador', [await resumen(), await pagina.locator('#et-lista .cc-lista li').count()], ['0 personas · 0 etiquetas', 0]);
+await comprobar('5b. fila 992: con la casilla desmarcada sigue en la lista y en el contador (lo elegido con el buscador no se pierde)', [await resumen(), await pagina.locator('#et-lista .cc-lista li').count()], ['1 persona · 1 etiqueta', 1]);
 await marcarAntiguos(true);
-await comprobar('5b. al volver a marcarla vuelve, sin haber perdido la selección', resumen(), '1 persona · 1 etiqueta');
+await comprobar('5b. al volver a marcarla sigue, sin haber perdido la selección', resumen(), '1 persona · 1 etiqueta');
 
 console.log('--- 5c. fila 974: trasladadas y anuladas ---');
 const hoy = await pagina.evaluate(() => (EtiquetasPantallaNucleo.E.antiguos.length ? EtiquetasPantallaNucleo.E.antiguos : []).filter((p) => p.id === '2100050')[0].cursoUltimo);
@@ -157,7 +158,7 @@ const notaX = 'antiguo · última matrícula ' + hoy + ' (trasladada) · 3º A';
 await pagina.click('#et-empezar');
 await pagina.waitForTimeout(300);
 await marcarAntiguos(false);
-await comprobar('5c. sin la casilla no salen ni la trasladada, ni la anulada, ni la de dos matrículas', Promise.all([buscar('Zurit'), buscar('Yañez'), buscar('Xifr')]), [[], [], []]);
+await comprobar('5c. sin la casilla no entran en la lista ni en el contador (el buscador sí los encuentra, fila 992)', (async () => { const n = []; for (const t of ['Zurit', 'Yañez', 'Xifr']) n.push((await buscar(t)).length); return [n, await resumen()]; })(), [[1, 1, 1], '0 personas · 0 etiquetas']);
 await marcarAntiguos(true);
 const t5 = await buscar('Zurit'), a5 = await buscar('Yañez'), x5 = await buscar('Xifr');
 await comprobar('5c. con la casilla, la trasladada sale con «(trasladada)» y la unidad de su matrícula', [t5.length, t5[0].indexOf('Zurita Campos, Alba') !== -1, t5[0].indexOf(notaT) !== -1], [1, true, true]);
@@ -188,7 +189,7 @@ await comprobar('5c. los datos de su etiqueta llevan su unidad y su dirección, 
 await pagina.click('#et-empezar');
 await pagina.waitForTimeout(300);
 await marcarAntiguos(false);
-await comprobar('5c. con la casilla sin marcar vuelve todo a como estaba', buscar('Zurit'), []);
+await comprobar('5c. con la casilla sin marcar vuelve todo a como estaba (el buscador la encuentra, la lista queda vacía)', buscar('Zurit').then(async (h) => [h.length, await resumen()]), [1, '0 personas · 0 etiquetas']);
 
 console.log('--- 6. el reparto no cambia ---');
 const reparto = await pagina.evaluate(async () => {

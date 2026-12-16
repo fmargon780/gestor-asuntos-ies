@@ -330,6 +330,7 @@
     'js/etiquetas-datos.js',
     'js/etiquetas-disenos.js',
     'js/etiquetas-tutores.js',   // fila 721
+    'js/etiquetas-solicitantes.js',   // fila 992
     'js/etiquetas-hoja.js',
     'js/etiquetas-pdf.js',
     'js/etiquetas-guardado.js',

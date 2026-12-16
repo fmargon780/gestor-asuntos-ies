@@ -95,9 +95,15 @@
 
     /* Fila 868: un solicitante dado de alta con un curso escrito a mano en «Curso de alta» («1º ESO», que no es un año académico),
        con Nº de identificación y DNI (letra buena) para probar los avisos de «repetido». */
+    /* Fila 992 (Etiquetas): «Plaza para el curso» y «Curso solicitado». Paula se queda con la plaza vacía (dada de alta antes de la fila 868: cuenta en su «Curso de alta»);
+       Rosa (con Nº) y Pablo (sin Nº) tienen plaza para este curso; Irene, para el siguiente. Rosa comparte «san» con Moreno Sanz, Hugo (matriculado) y Moya Santana, Elena (antigua). */
+    var plazaSiguiente = AltaSolicitante.cursoDeAno(AltaSolicitante.anoDeCurso(curso) + 1);
     await Carpetas.escribirTexto(d, 'solicitantes.csv', csv([
-      ['Nombre', 'Documento de identidad', 'Nº Id. Escolar', 'Fecha de nacimiento', 'Teléfono de contacto', 'Correo de contacto', 'Curso de alta'],
-      ['Aspirante Escrito, Paula', '12345678Z', '3000001', '04/05/2013', '600999000', '', '1º ESO']
+      ['Nombre', 'Documento de identidad', 'Nº Id. Escolar', 'Fecha de nacimiento', 'Teléfono de contacto', 'Correo de contacto', 'Curso de alta', 'Plaza para el curso', 'Curso solicitado'],
+      ['Aspirante Escrito, Paula', '12345678Z', '3000001', '04/05/2013', '600999000', '', '1º ESO', '', ''],
+      ['Sánchez Pelayo, Rosa', '', '3000002', '03/02/2013', '', '', curso, curso, '1º ESO'],
+      ['Tejada Orduña, Pablo', '', '', '21/08/2012', '', '', curso, curso, '2º ESO'],
+      ['Uribe Cantero, Irene', '', '3000004', '17/11/2013', '', '', curso, plazaSiguiente, '1º ESO']
     ]));
 
     /* RelPerCen: profesorado de este curso (Vidal Cano, el ordenanza, va en el listado de no docentes: fila 352). */

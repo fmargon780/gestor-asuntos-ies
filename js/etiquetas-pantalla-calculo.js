@@ -67,9 +67,12 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
   function notaAntiguo(p) {
     return p.antiguo ? 'antiguo · última matrícula ' + (p.cursoUltimo || '—') + (p.estadoUltimo ? ' (' + p.estadoUltimo + ')' : '') + (p.unidad ? ' · ' + p.unidad : '') : '';
   }
+  /* Fila 992: la nota gris de cada resultado y de cada línea de la lista: la del antiguo, la del solicitante o nada. */
+  function notaDe(p) { return p.antiguo ? notaAntiguo(p) : (p.solicitante ? EtiquetasSolicitantes.nota(p) : ''); }
   function conAntiguos() { return !!(E.filtro && E.filtro.antiguos); }
-  /* Quien está en la lista de partida de esta pestaña: los matriculados y, con la casilla marcada, los antiguos. */
-  function alumnadoElegible() { return conAntiguos() ? (E.matriculados || []).concat(E.antiguos || []) : (E.matriculados || []); }
+  /* Quien está en la lista de partida de esta pestaña: los matriculados, los solicitantes (fila 992: el filtro solo los deja
+     pasar con su criterio) y, con la casilla marcada, los antiguos. */
+  function alumnadoElegible() { return (E.matriculados || []).concat(E.solicitantes || [], conAntiguos() ? (E.antiguos || []) : []); }
   function visible(p) { return !p.antiguo || conAntiguos(); }
 
   function sinSalir(lista) { return lista.filter(function (p) { return !E.quitadas[clave(p)]; }); }
@@ -121,7 +124,8 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
     var salida = porPegado(lista);
     var vistos = {};
     salida.forEach(function (p) { vistos[clave(p)] = true; });
-    extra.forEach(function (p) { if (visible(p) && !vistos[clave(p)]) { vistos[clave(p)] = true; salida.push(p); } });
+    /* Fila 992: quien se elige con el buscador se ve siempre, aunque sea antiguo y «Incluir antiguos» esté sin marcar. */
+    extra.forEach(function (p) { if (!vistos[clave(p)]) { vistos[clave(p)] = true; salida.push(p); } });
     return salida;
   }
 
@@ -197,7 +201,8 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
   function buscarPersonas(texto) {
     var palabras = nor(texto).split(/\s+/).filter(Boolean);
     var alumnado = E.clase === 'alumnado';
-    var pool = alumnado ? alumnadoElegible() : (E.personal.lista || []);
+    /* Fila 992: el buscador encuentra siempre a todo el alumnado (matriculado, solicitante y antiguo), sin casillas. */
+    var pool = alumnado ? (E.matriculados || []).concat(E.solicitantes || [], E.antiguos || []) : (E.personal.lista || []);
     var salida = [];
     if (E.tutores) EtiquetasTutores.buscar(E.tutoresIdx, palabras).forEach(function (t) {
       salida.push({ valor: t.clave, texto: t.nombre, detalle: EtiquetasTutores.deQuien(t), tutor: t });
@@ -207,10 +212,13 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
       var documento = v ? String(v.dni || '') : '';
       var pajar = nor(p.nombre) + ' ' + (alumnado ? nor(p.id) : nor(documento.slice(-4)));
       if (palabras.every(function (w) { return pajar.indexOf(w) !== -1; })) {
-        salida.push({ valor: clave(p), texto: p.nombre, detalle: alumnado ? (p.antiguo ? notaAntiguo(p) : (p.unidad || '')) : (v.departamento || ''), persona: p });
+        salida.push({ valor: clave(p), texto: p.nombre, detalle: alumnado ? (notaDe(p) || p.unidad || '') : (v.departamento || ''), persona: p, puesto: alumnado ? EtiquetasSolicitantes.puesto(p) : 0 });
       }
     });
-    salida.sort(function (a, b) { return nor(a.texto) < nor(b.texto) ? -1 : (nor(a.texto) > nor(b.texto) ? 1 : 0); });
+    /* Fila 992: primero los matriculados, luego los solicitantes y al final los antiguos; dentro de cada grupo, por apellidos. */
+    salida.sort(function (a, b) {
+      return ((a.puesto || 0) - (b.puesto || 0)) || (nor(a.texto) < nor(b.texto) ? -1 : (nor(a.texto) > nor(b.texto) ? 1 : 0));
+    });
     return salida.slice(0, 10);
   }
 
@@ -280,6 +288,7 @@ var EtiquetasPantallaNucleo = EtiquetasPantallaNucleo || {};
   I.candidatas = candidatas;
   I.paraEtiquetas = paraEtiquetas;
   I.notaAntiguo = notaAntiguo;
+  I.notaDe = notaDe;
   I.alumnadoElegible = alumnadoElegible;
   I.itemsTutores = itemsTutores;
   I.listaDePersonal = listaDePersonal;
