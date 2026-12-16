@@ -35,7 +35,8 @@ await pagina.addInitScript(() => {
   window.__llamadasWeb = 0;
   const original = window.fetch;
   window.fetch = function (url) {
-    if (/script\.google/.test(String(url))) window.__llamadasWeb++;
+    /* La dirección «PRUEBAS» es la del programa de correo que pone navegador.mjs: no es del alumnado. */
+    if (/script\.google/.test(String(url)) && String(url).indexOf('/macros/s/PRUEBAS/') === -1) window.__llamadasWeb++;
     return original.apply(this, arguments);
   };
 });
