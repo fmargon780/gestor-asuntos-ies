@@ -18,7 +18,7 @@ sustituido: `HISTORIA.md`.
 - **Quién tiene la custodia se ve junto al tutor** en toda la app, sacado de la columna «Custodia» del listado de Séneca; la ven también los directivos. Elegirla a mano en el asunto queda solo para cuando Séneca no la dice (10-nov-2026, fila 578).
 - **Al dar de alta o cambiar un solicitante, la app comprueba los datos:** no deja guardar un DNI o NIE con la letra mal (otro documento, como un pasaporte, solo avisa), ni un Nº de identificación escolar o un DNI que ya son de otro alumno o solicitante, y ofrece «Es esa persona: elegirla». La fecha de nacimiento va con calendario y avisa, sin impedir, del curso que le toca por edad (4-dic-2026, tema 851).
 - **«Curso solicitado» se elige de una lista** con los cursos como los escribe Séneca; **«Curso de alta» no se ve** (es el año del alta y lo pone la app) (4-dic-2026, tema 851).
-- **«Plaza para el curso» distingue el procedimiento:** el curso actual (extraordinario) o el siguiente (ordinario); de marzo a agosto hay que elegirlo, porque los dos conviven (4-dic-2026, tema 851, fila 868).
+- **«Plaza para el curso» distingue el procedimiento:** el curso actual (extraordinario) o el siguiente (ordinario); de marzo a agosto hay que elegirlo, porque los dos conviven (4-dic-2026, tema 851, fila 868). **También se puede elegir uno de los diez cursos anteriores** («Un curso anterior»), sin «ordinario» ni «extraordinario», para registrar solicitantes históricos (16-dic-2026, fila 994; Francisco: «debería dejarme también elegir cursos pasados»).
 
 ## Tipos de asunto
 
