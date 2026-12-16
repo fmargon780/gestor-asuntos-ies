@@ -1,0 +1,166 @@
+/* ============================================================
+   cambios-de-datos.js — la historia de cambios de nombre, apellidos, razón social y sexo de cada
+   persona (fila 998, docs/998-HISTORIA-DE-CAMBIOS-DE-DATOS.md).
+
+   Se guarda en `_GESTOR/cambios-de-datos.json`, siempre por `ColaGuardado`:
+     { lineas:     [{ id, clave, categoria, fecha, cambios: [{ dato, antes, despues }],
+                      nombreAntes, nombreDespues, origen: 'seneca'|'a-mano', quien, cuando }],
+       pendientes: [{ id, clave, categoria, numero, textoAntes, textoDespues, cambios,
+                      faltan, aplicando: { quien, desde } | null }] }
+   La clave es la categoría y el número que no cambia (Nº escolar, documento, NIF); sin número, el
+   nombre normalizado. `dato` es 'nombre', 'apellidos', 'razon' o 'sexo'.
+
+   Aquí: la comparación de dos listados (pura), apuntar las líneas (de Séneca y a mano) y leer la
+   historia. El aviso de Inicio y la ventana: js/cambios-de-datos-aviso.js; la tarjeta de la ficha y
+   la búsqueda por el nombre anterior: js/cambios-de-datos-ficha.js.
+   ============================================================ */
+var CambiosDeDatos = (function () {
+  var FICHERO = 'cambios-de-datos.json';
+  var NOMBRE_DE_SEXO = { H: 'hombre', M: 'mujer' };
+  var cache = null;
+
+  function usuario() { return (window.Gestor && Gestor.usuario && Gestor.usuario()) || (window.App && App.E && App.E.usuario) || ''; }
+  function limpio(x) { return String(x || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); }
+  /* Lo mismo aunque cambien mayúsculas, tildes o espacios: eso no es un cambio. */
+  function igual(a, b) { return U.normalizar(a).replace(/\s+/g, '') === U.normalizar(b).replace(/\s+/g, ''); }
+
+  /* El número que no cambia de una persona (el de su carpeta). */
+  function numeroDe(p, categoria) {
+    if (!p) return '';
+    if (categoria === 'ALUMNADO') return String(p.id || '').trim();
+    if (categoria === 'PERSONAL' || categoria === 'TUTORES LEGALES') return limpio(p.documento);
+    if (categoria === 'EMPRESAS') return limpio(p.nif);
+    return '';
+  }
+
+  function claveDe(p, categoria) {
+    categoria = categoria || (p && p.categoria) || '';
+    var n = numeroDe(p, categoria);
+    return categoria + ':' + (n || U.normalizar((p && p.nombre) || ''));
+  }
+
+  /* «Cordero Navas, Lucía» -> { apellidos, nombre }. Sin coma, todo es nombre. */
+  function partes(nombre) {
+    var t = String(nombre || '').trim(), coma = t.indexOf(',');
+    return coma === -1 ? { apellidos: '', nombre: t } : { apellidos: t.slice(0, coma).trim(), nombre: t.slice(coma + 1).trim() };
+  }
+
+  /* Los cambios de identidad entre dos versiones de una persona (`antes`, `despues`: { nombre, sexo }). */
+  function diferencias(categoria, antes, despues) {
+    var salida = [];
+    if (categoria === 'EMPRESAS' || categoria === 'OTROS' || categoria === 'ADMINISTRACIONES') {
+      if (!igual(antes.nombre, despues.nombre)) salida.push({ dato: 'razon', antes: antes.nombre, despues: despues.nombre });
+    } else {
+      var a = partes(antes.nombre), d = partes(despues.nombre);
+      if (!igual(a.apellidos, d.apellidos)) salida.push({ dato: 'apellidos', antes: a.apellidos, despues: d.apellidos });
+      if (!igual(a.nombre, d.nombre)) salida.push({ dato: 'nombre', antes: a.nombre, despues: d.nombre });
+    }
+    if (antes.sexo && despues.sexo && antes.sexo !== despues.sexo) salida.push({ dato: 'sexo', antes: antes.sexo, despues: despues.sexo });
+    return salida;
+  }
+
+  function sexoDe(p) { return window.Genero && Genero.sexoDelFichero ? Genero.sexoDelFichero(p) : ''; }
+
+  /* Pura. Dos listados de una misma clase, emparejados por número. Solo se miran las personas que
+     están en los dos: las altas y las bajas no son cambios. */
+  function comparar(listaAntes, listaDespues, categoria) {
+    var porNumero = {};
+    (listaAntes || []).forEach(function (p) { var n = numeroDe(p, categoria); if (n) porNumero[n] = p; });
+    var salida = [];
+    (listaDespues || []).forEach(function (p) {
+      var n = numeroDe(p, categoria), v = n && porNumero[n];
+      if (!v) return;
+      var cambios = diferencias(categoria, { nombre: v.nombre, sexo: sexoDe(v) }, { nombre: p.nombre, sexo: sexoDe(p) });
+      if (!cambios.length) return;
+      salida.push({
+        clave: claveDe(p, categoria), categoria: categoria, numero: n, cambios: cambios,
+        nombreAntes: v.nombre, nombreDespues: p.nombre,
+        textoAntes: App.textoTercero(Object.assign({ categoria: categoria }, v)), textoDespues: App.textoTercero(Object.assign({ categoria: categoria }, p))
+      });
+    });
+    return salida;
+  }
+
+  /* ---------- el fichero ---------- */
+
+  async function leer() {
+    var g = window.App && App.E && App.E.gestor;
+    var d = null;
+    if (g) { try { d = await Carpetas.leerJson(g, FICHERO); } catch (e) { d = null; } }
+    d = d || {};
+    cache = { lineas: Array.isArray(d.lineas) ? d.lineas : [], pendientes: Array.isArray(d.pendientes) ? d.pendientes : [] };
+    return cache;
+  }
+
+  /* Leer, cambiar y escribir, de uno en uno. En «solo consulta» no se escribe nada. */
+  function cambiar(fn) {
+    if (window.SoloConsulta && SoloConsulta.activo()) return Promise.resolve(null);
+    return ColaGuardado.poner(FICHERO, async function () {
+      var d = await leer();
+      await fn(d);
+      await Copias.guardar(App.E.gestor, FICHERO, d);
+      cache = d;
+      return d;
+    });
+  }
+
+  function nuevaLinea(c, origen) {
+    return {
+      id: U.nuevoId('c'), clave: c.clave, categoria: c.categoria, fecha: U.hoyIso(), cambios: c.cambios,
+      nombreAntes: c.nombreAntes || '', nombreDespues: c.nombreDespues || '', origen: origen, quien: origen === 'a-mano' ? usuario() : '', cuando: U.ahora()
+    };
+  }
+
+  /* Lo que trae Séneca: una línea y una pendiente (el aviso de Inicio) por persona. Una persona que ya tenía
+     una pendiente sin aplicar sigue con ella: se suma lo nuevo y no se duplica. */
+  async function apuntarDeSeneca(cambios) {
+    if (!cambios || !cambios.length) return null;
+    return cambiar(async function (d) {
+      cambios.forEach(function (c) {
+        var linea = nuevaLinea(c, 'seneca');
+        var previa = d.pendientes.filter(function (p) { return p.clave === c.clave; })[0];
+        if (previa && previa.textoDespues === c.textoDespues) return;
+        d.lineas.push(linea);
+        if (previa) { previa.textoDespues = c.textoDespues; previa.cambios = previa.cambios.concat(c.cambios); return; }
+        d.pendientes.push({ id: linea.id, clave: c.clave, categoria: c.categoria, numero: c.numero, textoAntes: c.textoAntes,
+          textoDespues: c.textoDespues, nombreDespues: c.nombreDespues, cambios: c.cambios, faltan: 0, aplicando: null });
+      });
+    });
+  }
+
+  /* Un cambio hecho a mano («Cambiar los datos», la casilla Hombre/Mujer). `antes` y `despues`: { nombre, sexo, … }
+     con lo que haga falta para la clave (documento, nif, id). */
+  async function apuntarAMano(categoria, antes, despues) {
+    var cambios = diferencias(categoria, { nombre: antes.nombre, sexo: antes.sexo || '' }, { nombre: despues.nombre, sexo: despues.sexo || '' });
+    if (!cambios.length) return null;
+    var c = { clave: claveDe(Object.assign({ categoria: categoria }, despues), categoria), categoria: categoria, cambios: cambios,
+      nombreAntes: antes.nombre, nombreDespues: despues.nombre };
+    return cambiar(async function (d) { d.lineas.push(nuevaLinea(c, 'a-mano')); });
+  }
+
+  /* ---------- leer la historia ---------- */
+
+  function lineasDe(d, persona) {
+    var clave = claveDe(persona);
+    return (d.lineas || []).filter(function (l) { return l.clave === clave; })
+      .sort(function (a, b) { return (a.cuando || a.fecha) < (b.cuando || b.fecha) ? 1 : -1; });
+  }
+
+  function textoDelSexo(s) { return NOMBRE_DE_SEXO[s] || s; }
+
+  /* «nombre: Lucía → Leo · sexo: mujer → hombre» */
+  function textoDeCambios(cambios) {
+    var etiqueta = { nombre: 'nombre', apellidos: 'apellidos', razon: 'razón social', sexo: 'sexo' };
+    return (cambios || []).map(function (c) {
+      var a = c.dato === 'sexo' ? textoDelSexo(c.antes) : c.antes, d = c.dato === 'sexo' ? textoDelSexo(c.despues) : c.despues;
+      return etiqueta[c.dato] + ': ' + a + ' → ' + d;
+    }).join(' · ');
+  }
+
+  return {
+    leer: leer, cambiar: cambiar, comparar: comparar, apuntarDeSeneca: apuntarDeSeneca, apuntarAMano: apuntarAMano,
+    claveDe: claveDe, numeroDe: numeroDe, lineasDe: lineasDe, textoDeCambios: textoDeCambios, textoDelSexo: textoDelSexo,
+    enMemoria: function () { return cache; }, FICHERO: FICHERO, _diferencias: diferencias, _partes: partes
+  };
+})();
+window.CambiosDeDatos = CambiosDeDatos;

@@ -72,7 +72,8 @@
   }
 
   function idsActivos() {
-    return ORDEN.filter(function (id) { return !!piezas[id]; });
+    /* Fila 998: «cambio-datos» y «cambio-datos-<id>» (uno por persona) van al final, en el orden en que se registraron. */
+    return ORDEN.filter(function (id) { return !!piezas[id]; }).concat(Object.keys(piezas).filter(function (id) { return id.indexOf('cambio-datos') === 0; }));
   }
 
   function leerOculto() {

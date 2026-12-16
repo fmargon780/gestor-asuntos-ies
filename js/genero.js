@@ -182,9 +182,15 @@ var Genero = (function () {
     var datos = {};
     try { datos = (await Carpetas.leerJson(g, FICHERO)) || {}; } catch (e) { datos = {}; }
     var k = claveDe(persona, categoria);
+    var antes = datos[k] || '';
     if (sexo === 'M' || sexo === 'H') datos[k] = sexo; else delete datos[k];
     await Copias.guardar(g, FICHERO, datos);
     cache = datos;
+    /* Fila 998: pasar de un sexo a otro queda en la historia de la persona (poner el primero no es un cambio). */
+    if (antes && sexo && antes !== sexo && window.CambiosDeDatos) {
+      try { await CambiosDeDatos.apuntarAMano(categoria || persona.categoria, { nombre: persona.nombre, sexo: antes }, Object.assign({}, persona, { sexo: sexo })); }
+      catch (e) { /* la casilla ya está guardada; sin la línea de historia */ }
+    }
     return datos;
   }
 

@@ -251,6 +251,7 @@ App.pintarPersonas = async function () {
   var fuente = await Datos.cargar(App.E.datos, categoria);
   if (turno !== App.turnoPersonas) return;
   App.personasCargadas = fuente;
+  if (window.CambiosDeDatosFicha) { try { await CambiosDeDatosFicha.anotarEn(fuente.lista); } catch (e) { /* sin nombres anteriores */ } }   /* fila 998 */
   App.buscarPersonas();
 };
 
@@ -266,6 +267,8 @@ App.buscarPersonas = function () {
     if (p.id) d.dataset.nie = p.id;
     d.innerHTML = '<div>' + U.escapar(p.nombre) + '</div>' +
                   '<div class="resultado-pie">' + U.escapar(App.pieDe(p)) + '</div>';
+    var antes = window.CambiosDeDatosFicha ? CambiosDeDatosFicha.lineaAntes(p, texto) : '';   /* fila 998 */
+    if (antes) { var l = document.createElement('div'); l.className = 'resultado-pie'; l.textContent = antes; d.appendChild(l); }
     d.onclick = function () { App.verFicha(p); };
     return d;
   }
