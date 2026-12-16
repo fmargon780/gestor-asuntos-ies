@@ -82,3 +82,5 @@ Después de esta tarea, en Etiquetas › A quién (pestañas «Alumnado» y «Tu
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- Revisor (16-dic-2026): APROBADA, los 11 puntos y las tres fijas BIEN. No lo ha podido ver: el reparto de un PDF en trozos. Observación suya: en «Añadir varios» de Nuevo asunto, la lista pegada manda al solicitante a «ya no matriculado este curso»; no es parte de esta fila (`js/lista-pegada.js` no se ha tocado).
+- «Plaza para el curso» vacía cuenta por «Curso de alta». La copia de pruebas tiene además a «Quintana Vega, Elena» (de `datos-problemas.js`) como solicitante sin plaza.
