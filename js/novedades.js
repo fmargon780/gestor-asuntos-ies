@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '991', fecha: '2026-12-16', texto: 'Inicio: nuevo botón del bocadillo, junto al teléfono, para apuntar una petición de palabra aunque no haya asunto; espera en «Por clasificar» (aparece en «Ha llegado») y después se lleva a su asunto o se deja suelta.' },
   { id: '990', fecha: '2026-12-16', texto: 'Cabecera del asunto: nuevo botón del bocadillo, a la derecha del teléfono, para apuntar una petición de palabra de cualquier asunto: quién vino, cuándo y qué pidió, con la tarea si es de una; queda en el Registro.' },
   { id: '988', fecha: '2026-12-15', texto: 'Guía del asunto: nueva acción «Recibir una petición de palabra» para apuntar quién vino, cuándo y qué pidió en persona; la tarea queda hecha y la petición se ve en su línea verde y en el Registro.' },
   { id: '986', fecha: '2026-12-15', texto: 'Asuntos de grupo: un PDF que vuelve de Séneca firmado y sellado se coloca solo en su persona, aunque no esté marcada «Estos documentos se registran en Séneca»; sube «llegados N de M» y no sale el aviso ámbar.' },

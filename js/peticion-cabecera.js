@@ -10,7 +10,7 @@
      · En cualquier otro caso (sin tarea, otra tarea, o esa misma ya hecha): una sola línea en el Registro del asunto,
        «Petición de <persona> · <día hora> · <quién la apunta> · <lo que pidió> [· tarea: <frase>]», con el día y la hora escritos en la
        ventana (`cuando` de la nota), sin marcar nada.
-     `o` ({ cuando (ISO), quien }) pone el momento y la persona que la apuntó cuando se lleva a un asunto una petición de Inicio (fila 991).
+     `o` ({ cuando (ISO), quien, id }) pone el momento y la persona que la apuntó cuando se lleva a un asunto una petición de Inicio (fila 991).
      Si el asunto se ha cerrado, lanza AsuntoCerrado antes de escribir nada.
    Una petición apuntada no se corrige ni se borra desde aquí.
    ============================================================ */
@@ -63,7 +63,7 @@ var PeticionCabecera = (function () {
     }
     var cuando = o.cuando || (window.Llamadas && Llamadas.isoDe(r.fecha, r.hora)) || new Date().toISOString();
     var nota = { texto: textoDe(r, quien, tarea ? tarea.g.texto : ''), quien: quien, cuando: cuando, auto: true,
-      peticion: { persona: r.aQuien || '', nota: r.nota || '', tarea: tarea ? tarea.g.id : '' } };
+      peticion: { persona: r.aQuien || '', nota: r.nota || '', tarea: tarea ? tarea.g.id : '', id: o.id || '' } };
     await window.Gestor.anotarLista(a.nombre, 'notas', { anadir: [nota], extra: { notaEl: U.ahora(), notaPor: quien } });
     return { marcada: false };
   }

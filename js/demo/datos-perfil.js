@@ -49,6 +49,8 @@
     if (window.Demo.notas) await Demo.notas.construir(o);
     /* 6. Las llamadas apuntadas desde Inicio sin asunto (fila 843). */
     if (window.Demo.llamadasSinAsunto) await Demo.llamadasSinAsunto.construir(o);
+    /* 7. Las peticiones de palabra apuntadas desde Inicio sin asunto (fila 991). */
+    if (window.Demo.peticionesSinAsunto) await Demo.peticionesSinAsunto.construir(o);
     /* 7. Los nombres repetidos, unidos y sin unir (fila 814). */
     if (window.Demo.nombresUnidos) await Demo.nombresUnidos.construir(o);
   }

@@ -215,6 +215,8 @@ document.write(`<div id="aplicacion" class="oculto">
         <div id="zona-encargos" class="oculto"></div>
         <!-- Fila 843: las llamadas apuntadas desde Inicio sin asunto (js/llamadas-sin-asunto-pantalla.js). -->
         <div id="zona-llamadas" class="oculto"></div>
+        <!-- Fila 991: las peticiones de palabra apuntadas desde Inicio sin asunto (js/peticiones-sin-asunto-pantalla.js). -->
+        <div id="zona-peticiones" class="oculto"></div>
 
         <div id="correos-sin-clasificar" class="oculto">
           <button type="button" id="btn-correos-sin-clasificar" class="boton" aria-expanded="false">
