@@ -30,3 +30,7 @@ la franja «Importante» y ver un documento. Índice: `docs/REGLAS-NEGOCIO.md`. 
 - Las llamadas de una tarea salen plegadas en una línea con su cuenta (13-nov-2026, tema 565).
 - El día y la hora de la llamada se pueden cambiar al apuntarla; quién la apunta, no (13-nov-2026, tema 565).
 - Una llamada apuntada se puede corregir y el Registro guarda cómo estaba antes. No se borra (13-nov-2026, tema 565).
+
+## Peticiones de palabra
+
+- **Una petición de palabra se apunta desde la cabecera de cualquier asunto**, con un bocadillo junto al teléfono («Apuntar petición de palabra»), tenga o no su guía una tarea para ello: quién vino, día y hora, qué pidió y, si se quiere, de qué tarea es. Siempre deja su línea en el Registro, con el día y la hora en que vino la persona; solo marca la tarea si es de «Recibir una petición de palabra». Ya en un asunto, no se corrige ni se borra. En los textos se escribe siempre «petición de palabra», nunca «petición» sola (en Material, «Petición de precios» es otra cosa). Francisco: «1» a cada paso de la prueba de diseño (16-dic-2026, idea 989, fila 990). Sin asunto, desde Inicio: `inicio-tablon-etiquetas.md`.

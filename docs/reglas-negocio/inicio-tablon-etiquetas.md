@@ -13,6 +13,10 @@ cada usuario al entrar. Índice: `docs/REGLAS-NEGOCIO.md`. Lo sustituido: `HISTO
 
 - **Una llamada se puede apuntar desde Inicio sin asunto**, con el botón del teléfono junto al tablón; «¿De qué asunto es?» se puede dejar vacío. Sin asunto queda «por clasificar», con su trozo en «Ha llegado», y desde ahí se lleva a un asunto o se deja suelta; las sueltas quedan en «Llamadas sueltas», con buscador, y se pueden llevar a un asunto después. Solo Administración. Ninguna se borra (3-dic-2026, tema 644, fila 843).
 
+## Peticiones de palabra sin asunto
+
+- **Una petición de palabra se apunta desde Inicio sin asunto**, con el bocadillo junto al teléfono, y sigue el mismo recorrido que las llamadas sin asunto, en su propio bloque «Peticiones de palabra por clasificar» (no mezclado con las llamadas), con su trozo en «Ha llegado» y sus «Peticiones de palabra sueltas» con buscador. «Quién vino» encuentra a todas las personas y empresas que la app conoce, tengan teléfono o no, una vez cada una. Al llevarla a un asunto conserva el día y la hora en que vino y quién la apuntó. Solo Administración. Ninguna se borra. Francisco: «1» a cada paso de la prueba de diseño (16-dic-2026, idea 989, fila 991).
+
 ## Etiquetas
 
 - En Etiquetas, «A quién» tiene una pestaña **«Tutores legales»** entre Alumnado y Personal: se elige al alumnado y la etiqueta va a sus tutores, **una por familia** (los hermanos con los mismos tutores y dirección, juntos), con los nombres de los dos tutores, «Tutores de…» y la dirección de casa del alumno (20-nov-2026, tema 624).
