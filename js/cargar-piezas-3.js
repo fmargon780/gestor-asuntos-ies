@@ -454,6 +454,11 @@
     'js/base.js',
     'js/base-poner-al-dia.js',
     'js/base-pantalla.js',
+    // Fila 998: la historia de cambios de nombre, apellidos, razón social y sexo (docs/998-HISTORIA-DE-CAMBIOS-DE-DATOS.md).
+    'js/cambios-de-datos.js',
+    'js/cambios-de-datos-detectar.js',
+    'js/cambios-de-datos-aviso.js',
+    'js/cambios-de-datos-ficha.js',
     'js/medidas-enganches.js',
     'js/envolturas-esperadas.js',
     // Fila 740: la línea y el cuadro rojo de «Entrar» (docs/740-ENTRAR-DICE-DONDE-SE-QUEDA.md). Lo llama js/nucleo.js.

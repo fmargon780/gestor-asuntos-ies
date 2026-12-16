@@ -9,6 +9,7 @@ Esto es solo para lo que se **ve**. Los nombres internos (variables, funciones, 
 
 | Cosa | Palabra | No usar |
 |---|---|---|
+| La historia de cambios de nombre, apellidos, razón social o sexo de una persona (fila 998) | **Cambios de sus datos** | «auditoría», «histórico», «log» |
 | El modelo de tramitación de un tipo de asunto | **guía** | «pasos del trámite» |
 | Cada paso de la guía, y de un asunto concreto | **hito** («Hito 3 de 7», «Hito actual») | paso, «Paso N de M», «Paso actual» |
 | Cada línea dentro de un hito | **tarea** | paso del guion, guion, receta, «qué hay que hacer», «cosas por reunir» |

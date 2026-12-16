@@ -1,0 +1,49 @@
+/* ============================================================
+   demo/datos-historia-de-datos.js — los casos de la fila 998 (docs/998-HISTORIA-DE-CAMBIOS-DE-DATOS.md) en la
+   copia de pruebas, solo con `?demo=1&auto=1&cambios=1` (y `cambios=muchos`, que añade doce más). Todo inventado:
+     - «Castro Reina, Noa» (Nº 2100004): Séneca la trae con otro nombre que en su carpeta («Nora»). Un asunto abierto
+       de CERTIFICADO DE NOTAS y su carpeta del ARCHIVO llevan el nombre antiguo; hay una pendiente (aviso de Inicio) y
+       su línea de historia (nombre y sexo, «lo trajo Séneca»).
+     - «Mantenimientos del Sur, S.A.»: una línea «cambiado a mano por Francisco» (antes «Mantenimientos Sur, S.A.»).
+   Sin el parámetro no hace nada (no mueve los recuentos de otras pruebas). `Demo.historiaDeDatos.construir({ tipo, crearAsunto, hace })`.
+   ============================================================ */
+(function () {
+  'use strict';
+  function modo() { var m = /(?:^|[?&])cambios=([a-z0-9]+)(?:&|$)/.exec(location.search); return m ? m[1] : ''; }
+
+  async function construir(o) {
+    var m = modo();
+    if (!m || !o || !o.tipo) return;
+    var viejo = Nombres.terceroAlumno({ nombre: 'Castro Reina, Nora', id: '2100004' });
+    var nuevo = Nombres.terceroAlumno({ nombre: 'Castro Reina, Noa', id: '2100004' });
+    await o.crearAsunto(o.tipo, 'ALUMNADO', viejo, o.hace(6), { abiertoEl: o.hace(6) + 'T09:00:00.000Z' });
+    var cat = await App.E.archivo.getDirectoryHandle('ALUMNADO', { create: true });
+    await Carpetas.crear(cat, viejo);
+
+    var hoy = U.hoyIso();
+    var linea = { id: 'demo-noa', clave: 'ALUMNADO:2100004', categoria: 'ALUMNADO', fecha: hoy, nombreAntes: 'Castro Reina, Nora', nombreDespues: 'Castro Reina, Noa',
+      cambios: [{ dato: 'nombre', antes: 'Nora', despues: 'Noa' }, { dato: 'sexo', antes: 'M', despues: 'H' }], origen: 'seneca', quien: '', cuando: U.ahora() };
+    var pendiente = { id: 'demo-noa', clave: 'ALUMNADO:2100004', categoria: 'ALUMNADO', numero: '2100004', textoAntes: viejo, textoDespues: nuevo,
+      nombreDespues: 'Castro Reina, Noa', cambios: linea.cambios, faltan: 0, aplicando: null };
+    var manual = { id: 'demo-sur', clave: 'EMPRESAS:A87654321', categoria: 'EMPRESAS', fecha: hoy, nombreAntes: 'Mantenimientos Sur, S.A.', nombreDespues: 'Mantenimientos del Sur, S.A.',
+      cambios: [{ dato: 'razon', antes: 'Mantenimientos Sur, S.A.', despues: 'Mantenimientos del Sur, S.A.' }], origen: 'a-mano', quien: 'Francisco', cuando: U.ahora() };
+
+    var lista = [];
+    if (m === 'muchos') {
+      try { lista = ((await Datos.cargar(App.E.datos, 'ALUMNADO')).lista || []).filter(function (p) { return p.id && p.id !== '2100004'; }).slice(0, 12); } catch (e) { lista = []; }
+    }
+    await CambiosDeDatos.cambiar(async function (d) {
+      d.lineas.push(linea, manual);
+      d.pendientes.push(pendiente);
+      lista.forEach(function (p, i) {
+        var previo = Nombres.terceroAlumno({ nombre: p.nombre.replace(/,\s*/, ', X'), id: p.id });
+        var c = [{ dato: 'nombre', antes: 'X' + p.nombre.split(',').slice(1).join(',').trim(), despues: p.nombre.split(',').slice(1).join(',').trim() }];
+        d.pendientes.push({ id: 'demo-m' + i, clave: 'ALUMNADO:' + p.id, categoria: 'ALUMNADO', numero: p.id, textoAntes: previo,
+          textoDespues: Nombres.terceroAlumno({ nombre: p.nombre, id: p.id }), nombreDespues: p.nombre, cambios: c, faltan: 0, aplicando: null });
+      });
+    });
+  }
+
+  window.Demo = window.Demo || {};
+  window.Demo.historiaDeDatos = { construir: construir };
+})();

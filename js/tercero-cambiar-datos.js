@@ -74,6 +74,14 @@ App.cambiarDatosDelTercero = async function (p, boton) {
     return U.normalizar(x.nombre) === U.normalizar(nombreNuevo);
   })[0] || null;
 
+  /* Fila 998: el cambio de nombre o de razón social queda en la historia de la persona. */
+  if (window.CambiosDeDatos) {
+    try {
+      var despuesP = info.personaNueva || { nombre: nombreNuevo, categoria: p.categoria, documento: puestos['Documento'] || '', nif: puestos['NIF'] || '', id: puestos['Nº Id. Escolar'] || '' };
+      await CambiosDeDatos.apuntarAMano(p.categoria, { nombre: nombreAntes }, { nombre: nombreNuevo, documento: despuesP.documento, nif: despuesP.nif, id: despuesP.id });
+    } catch (ec) { U.accesorio('No he podido apuntar el cambio en su historia', ec); }
+  }
+
   /* Fila 997: la casilla Hombre/Mujer sigue con la persona aunque su clave (el nombre) cambie. */
   if (window.Genero && Genero.moverClave) {
     try { await Genero.moverClave(p, info.personaNueva || { nombre: nombreNuevo, categoria: p.categoria, documento: puestos['Documento'] || '' }, p.categoria); }

@@ -679,3 +679,5 @@ Está en el centro quien sale en el dato más reciente de SU clase de personal (
 
 
 - (Fila 997) La persona de un asunto se encuentra primero por el número que lleva su texto de tercero (`Datos.porNumeroDelTexto`: Nº escolar, cuatro últimos del documento, NIF; solo si sale una), y luego por el nombre. «Cambiar los datos» mueve la casilla Hombre/Mujer a la clave nueva (`Genero.moverClave`).
+
+- (Fila 998) Historia de cambios de identidad: `_GESTOR/cambios-de-datos.json` (`js/cambios-de-datos.js`: `lineas` y `pendientes`, por `ColaGuardado`). Séneca: `TraerDatos.copiarUno` llama a `CambiosDeDatosDetectar.antes/despues` (`js/cambios-de-datos-detectar.js`), que compara por número y apunta; el aviso de Inicio (`js/cambios-de-datos-aviso.js`, ids `cambio-datos…` al final de la franja) abre la ventana y «Adelante» usa `TerceroRenombrar.preparar/aplicar`; con más de diez, un solo aviso. A mano: `App.cambiarDatosDelTercero` y `Genero.guardar` (solo de un sexo a otro) llaman a `CambiosDeDatos.apuntarAMano`. La tarjeta de la ficha y el «antes: …» del buscador: `js/cambios-de-datos-ficha.js`.

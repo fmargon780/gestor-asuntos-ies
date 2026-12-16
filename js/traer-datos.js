@@ -110,7 +110,11 @@
     clase = clase || claseDe(h.name);
     if (!clase) throw new Error(h.name + ' no tiene nombre de fichero de Séneca');
     var destino = nombreDestino || clase.nombre(h.name);   /* fila 317: el Centro de datos puede decidir el nombre */
+    /* Fila 998: antes de sustituir el fichero se guarda cómo eran las personas, para ver qué cambia. */
+    var antes = null;
+    try { antes = window.CambiosDeDatosDetectar ? await CambiosDeDatosDetectar.antes(clase.clave) : null; } catch (e0) { antes = null; }
     await Carpetas.copiarFicheroEn(App.E.datos, h, destino);
+    if (antes) { try { await CambiosDeDatosDetectar.despues(antes); } catch (e1) { U.accesorio('No he podido mirar si han cambiado los datos de alguna persona', e1); } }
     /* Fila 319: se apunta por dónde llegó. Sin `origen`, a mano, con la fecha del fichero elegido (cuándo se bajó de Séneca). */
     if (window.DatosQueTengo) {
       var o = origen;
