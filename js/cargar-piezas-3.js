@@ -405,6 +405,8 @@
     'js/acciones-datos.js',   // fila 944: Rellenar datos del asunto y Comprobar, en el asunto
     'js/acciones-sin-documento.js',   // fila 942: Grabado, Entregado, Recogido, Publicado, Pagado y Archivado desde la tarea de la guía (usa TareaHecha, que se carga después)
     'js/peticion-ventana.js',   // fila 988: la ventana de «Recibir una petición de palabra» (usa LlamadasPersonas)
+    'js/peticion-tarea.js',   // fila 990: «¿Es de una tarea?» de la ventana de petición de palabra (usa Llamadas.hitosParaElegir)
+    'js/peticion-cabecera.js',   // fila 990: el botón 💬 de la cabecera del asunto y su escritura (usa PeticionVentana, TareaHecha y Llamadas)
     'js/avisar-por-correo.js',
     'js/avisar-por-seneca.js',   // fila 971: Avisar por Séneca y el tercer botón de la ventana de Séneca (usa CorreoNucleo, AvisarPorCorreo, TareaGrupo y GrupoAvisos)   // fila 963: Avisar por correo desde la tarea de la guía (usa Plantillas, CorreoNucleo, EsperaDespues y TareaHecha)
     'js/tarea-de-grupo.js',   // fila 966: las tareas de un asunto de grupo, persona a persona: la cuenta, las marcas y «No le toca» (usa AsuntoDeGrupo, PersonasDelGrupo y GrupoEnviar)
