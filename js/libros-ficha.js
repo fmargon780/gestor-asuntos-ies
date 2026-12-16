@@ -127,7 +127,8 @@ var LibrosFicha = (function () {
     if (categoria !== 'ALUMNADO' || !quien || !window.App || !App.E || !App.E.datos) return null;
     try {
       var lista = (await Datos.cargar(App.E.datos, 'ALUMNADO')).lista;
-      var e = Datos.buscar(lista, quien, 1);
+      var e = Datos.porNumeroDelTexto(lista, quien);   /* fila 997 */
+      if (!e.length) e = Datos.buscar(lista, quien, 1);
       if (!e.length) e = Datos.buscar(lista, quien.replace(/[\s\d]+$/, ''), 1);
       return e[0] || null;
     } catch (x) { return null; }

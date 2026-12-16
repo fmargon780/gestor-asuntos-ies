@@ -118,7 +118,8 @@ var AbrirAsunto = (function () {
     var f = fichaDe(a), categoria = f.categoria || (a.leido && a.leido.categoria) || '', quien = f.tercero || (a.leido && a.leido.resto && Nombres.terceroDeResto(a.leido.resto)) || '';
     if (!categoria || !quien || !App.E.datos || esGrupo(a)) return null;
     var fuente = await Datos.cargar(App.E.datos, categoria);
-    var lista = Datos.buscar(fuente.lista, quien, 1);
+    var lista = Datos.porNumeroDelTexto(fuente.lista, quien);   /* fila 997 */
+    if (!lista.length) lista = Datos.buscar(fuente.lista, quien, 1);
     if (!lista.length) lista = Datos.buscar(fuente.lista, quien.replace(/[\s\d]+$/, ''), 1);
     if (!lista.length) lista = Datos.buscar(fuente.lista, String(quien).replace(/\s+\S*\d\S*\s*$/, '').trim(), 1);
     return lista.length ? Object.assign({}, lista[0], { categoria: lista[0].categoria || categoria }) : null;

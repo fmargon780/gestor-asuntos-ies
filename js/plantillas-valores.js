@@ -219,7 +219,8 @@
     if (!categoria || !terceroTexto || !window.Datos || !window.App || !App.E || !App.E.datos) return null;
     try {
       var fuente = await Datos.cargar(App.E.datos, categoria);
-      var lista = Datos.buscar(fuente.lista, terceroTexto, 1);
+      var lista = Datos.porNumeroDelTexto(fuente.lista, terceroTexto);   /* fila 997: primero por el número */
+      if (!lista.length) lista = Datos.buscar(fuente.lista, terceroTexto, 1);
       if (!lista.length) lista = Datos.buscar(fuente.lista, terceroTexto.replace(/[\s\d]+$/, ''), 1);
       if (!lista.length) lista = Datos.buscar(fuente.lista, soloElNombreDe(terceroTexto), 1);
       return lista.length ? lista[0] : null;

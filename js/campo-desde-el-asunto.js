@@ -77,7 +77,8 @@ window.CampoDesdeElAsunto = (function () {
       var quien = ((a.ficha && a.ficha.tercero) || '').trim();
       if (!quien || !App.E.datos) return '';
       var fuente = await Datos.cargar(App.E.datos, categoria);
-      var lista = Datos.buscar(fuente.lista, quien, 1);
+      var lista = Datos.porNumeroDelTexto(fuente.lista, quien);   /* fila 997 */
+      if (!lista.length) lista = Datos.buscar(fuente.lista, quien, 1);
       if (!lista.length) lista = Datos.buscar(fuente.lista, quien.replace(/[\s\d]+$/, ''), 1);
       return lista.length ? (Campos.valorInicial(cfg, lista[0], App.E.campos) || '') : '';
     } catch (e) { return ''; }

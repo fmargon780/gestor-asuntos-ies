@@ -188,6 +188,21 @@ var Genero = (function () {
     return datos;
   }
 
+  /* Fila 997: si cambia la clave de una persona (su nombre, cuando no tiene documento), su casilla
+     Hombre/Mujer pasa a la clave nueva y no se pierde. */
+  async function moverClave(antes, despues, categoria) {
+    var ka = claveDe(antes, categoria), kb = claveDe(despues, categoria);
+    if (!ka || !kb || ka === kb) return false;
+    var g = App.E.gestor, datos = {};
+    try { datos = (await Carpetas.leerJson(g, FICHERO)) || {}; } catch (e) { datos = {}; }
+    if (!datos[ka]) return false;
+    if (!datos[kb]) datos[kb] = datos[ka];
+    delete datos[ka];
+    await Copias.guardar(g, FICHERO, datos);
+    cache = datos;
+    return true;
+  }
+
   /* El sexo que trae el propio fichero (el RegAlum del alumno: columna «Sexo»). */
   function sexoDelFichero(persona) {
     var campos = (persona && persona.campos) || {};
@@ -257,7 +272,7 @@ var Genero = (function () {
 
   return {
     pintarEnFicha: pintarEnFicha, resolver: resolver, formas: formas, QUIENES: QUIENES,
-    leer: leer, guardar: guardar, sexoDe: sexoDe, claveDe: claveDe, sexoDelFichero: sexoDelFichero,
+    leer: leer, guardar: guardar, moverClave: moverClave, sexoDe: sexoDe, claveDe: claveDe, sexoDelFichero: sexoDelFichero,
     sexoDeTratamiento: sexoDeTratamiento, sexosDeAsunto: sexosDeAsunto, dondePonerlo: dondePonerlo
   };
 })();

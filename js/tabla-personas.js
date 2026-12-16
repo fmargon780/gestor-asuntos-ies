@@ -153,7 +153,8 @@
       try {
         if (rel.categoria && window.Datos && window.App && App.E && App.E.datos) {
           listas[rel.categoria] = listas[rel.categoria] || (await Datos.cargar(App.E.datos, rel.categoria)).lista;
-          var h = Datos.buscar(listas[rel.categoria], rel.nombre, 1);
+          var h = Datos.porNumeroDelTexto(listas[rel.categoria], rel.nombre);   /* fila 997 */
+          if (!h.length) h = Datos.buscar(listas[rel.categoria], rel.nombre, 1);
           if (!h.length) h = Datos.buscar(listas[rel.categoria], rel.nombre.replace(/[\s\d]+$/, ''), 1);
           e = h[0] || null;
         }
