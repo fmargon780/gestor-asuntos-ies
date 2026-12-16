@@ -45,8 +45,8 @@ await abrirAlta();
 await comprobar('1. no sale «Curso de alta»', hay('.alta-campo[data-campo="Curso de alta"]'), false);
 await comprobar('1. sale «Plaza para el curso» con dos botones y el tercero «Un curso anterior»', pagina.locator('#alta-plaza input[type=radio]').count(), 3);
 const plazas = await pagina.locator('#alta-plaza label').allTextContents();
-await comprobar('1. el primero es el curso de hoy (extraordinario) y el segundo el siguiente (ordinario)',
-  [/^\s*\d{4}-\d{4} \(extraordinario\)$/.test(plazas[0]), /^\s*\d{4}-\d{4} \(ordinario\)$/.test(plazas[1])], [true, true]);
+await comprobar('1. el primero es el curso de hoy (este curso) y el segundo el siguiente (curso siguiente)',
+  [/^\s*\d{4}-\d{4} \(este curso\)$/.test(plazas[0]), /^\s*\d{4}-\d{4} \(curso siguiente\)$/.test(plazas[1])], [true, true]);
 const y0 = parseInt(plazas[0].trim(), 10);
 const mes = new Date().getMonth() + 1;
 await comprobar('1. de septiembre a febrero sale marcado el de hoy; de marzo a agosto, ninguno',
@@ -152,7 +152,7 @@ await comprobar('6. letra del DNI y del NIE', pagina.evaluate(() => ['12345678Z'
 await comprobar('6. plaza marcada: septiembre a febrero la de hoy; marzo a agosto ninguna', pagina.evaluate(() =>
   ['2026-12-06', '2027-02-28', '2027-03-01', '2027-08-31', '2026-09-01'].map((d) => AltaSolicitante.plazas(d).marcada)), ['26-27', '26-27', '', '', '26-27']);
 await comprobar('6. las dos plazas de marzo de 2027', pagina.evaluate(() => AltaSolicitante.plazas('2027-03-10').opciones), [
-  { valor: '26-27', texto: '2026-2027 (extraordinario)' }, { valor: '27-28', texto: '2027-2028 (ordinario)' }]);
+  { valor: '26-27', texto: '2026-2027 (este curso)' }, { valor: '27-28', texto: '2027-2028 (curso siguiente)' }]);
 await comprobar('6. curso por edad: 2014 en 26-27 = 1º ESO, en 27-28 = 2º ESO; 2009 en 26-27 = 1º Bach; 2020 = Primaria; 2005 = terminado', pagina.evaluate(() =>
   [['2014-01-01', '26-27'], ['2014-01-01', '27-28'], ['2010-01-01', '26-27'], ['2020-01-01', '26-27'], ['2005-01-01', '26-27']].map((a) => AltaSolicitante.cursoPorEdad(a[0], a[1]).texto.replace(/^.*?: en \S+ /, ''))),
   ['le toca 1º de E.S.O.', 'le toca 2º de E.S.O.', 'le toca 1º de Bachillerato.', 'aún le toca Primaria.', 'por edad ya habría terminado 2º de Bachillerato.']);
