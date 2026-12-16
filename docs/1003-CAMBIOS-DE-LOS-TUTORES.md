@@ -56,4 +56,7 @@ En el debate eligió «1»: que la historia del alumno guarde también la línea
 - La próxima vez que Séneca traiga un cambio de nombre o de sexo de un tutor con asuntos, el aviso de Inicio y la tarjeta de su ficha.
 
 ## Revisión y respuestas durante el trabajo
-- (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (16-dic-2026) Revisor independiente en local: APROBADA, los 8 puntos y las 3 fijas BIEN. Solo consulta lo montó pausando la protección mientras traía el listado (`&consulta=1` no existe); el resto, tal cual.
+- Hecho: línea de historia de tutores (por documento, una por persona aunque sea de dos hermanos), aviso solo con carpetas (asunto abierto o ARCHIVO › TUTORES LEGALES), línea de documento del alumno sin aviso. El aviso lleva el DNI entero (las notas técnicas), no «…456K» como en el ejemplo.
+- Dudas para Claude: (1) tras «Adelante» el aviso verde dice «1 carpeta» aunque se renombran dos (el asunto abierto y la del ARCHIVO): es de la fila 998 (cuenta solo las abiertas), no se ha tocado. (2) «Colgar el documento…» (fila 999) está en «No usar» de VOCABULARIO: anterior a esta fila.
+- La prueba `tutores-legales.mjs` fallaba en `main` desde las filas 998 y 999 (dos ficheros que listan solo alumnado y personal salían como «lista de todas las categorías»); se añadieron a su excepción, como en la fila 584.
