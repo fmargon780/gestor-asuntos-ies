@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '995', fecha: '2026-12-16', texto: 'En «Plaza para el curso» los botones dicen solo el año académico («este curso», «curso siguiente»), sin el procedimiento de admisión.' },
   { id: '994', fecha: '2026-12-16', texto: 'Al dar de alta un solicitante ya se puede elegir una plaza de un curso anterior («Un curso anterior»), para registrar solicitudes de años pasados.' },
   { id: '992', fecha: '2026-12-16', texto: 'Etiquetas: el buscador encuentra ya a todo el alumnado (matriculado, solicitante de plaza y antiguo) sin marcar nada, y dice en gris la situación de cada uno. Nuevo criterio «Solicitantes de plaza para el curso» en el filtro, para imprimir de una vez las etiquetas de quienes no llegaron a matricularse y archivar su solicitud.' },
   { id: '991', fecha: '2026-12-16', texto: 'Inicio: nuevo botón del bocadillo, junto al teléfono, para apuntar una petición de palabra aunque no haya asunto; espera en «Por clasificar» (aparece en «Ha llegado») y después se lleva a su asunto o se deja suelta.' },
