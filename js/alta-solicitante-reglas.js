@@ -43,13 +43,16 @@ window.AltaSolicitante = (function () {
   }
   function textoDeCurso(c) { var a = anoDeCurso(c); return a ? a + '-' + (a + 1) : String(c || ''); }
 
-  /* Las dos plazas posibles: el curso de hoy (extraordinario) y el siguiente (ordinario).
+  /* Las dos plazas posibles: el curso de hoy (extraordinario) y el siguiente (ordinario); y `anteriores`, los diez cursos anteriores (fila 994).
      `marcada`: de septiembre a febrero el de hoy; de marzo a agosto, ninguna. */
   function plazas(hoyIso) {
     var iso = hoyIso || U.hoyIso();
     var actual = U.cursoDeFecha(iso), siguiente = cursoDeAno(anoDeCurso(actual) + 1);
     var mes = parseInt(String(iso).split('-')[1], 10);
+    var anteriores = [];
+    for (var k = 1; k <= 10; k++) { var cv = cursoDeAno(anoDeCurso(actual) - k); anteriores.push({ valor: cv, texto: textoDeCurso(cv) }); }
     return {
+      anteriores: anteriores,
       opciones: [{ valor: actual, texto: textoDeCurso(actual) + ' (extraordinario)' },
                  { valor: siguiente, texto: textoDeCurso(siguiente) + ' (ordinario)' }],
       marcada: (mes >= 9 || mes <= 2) ? actual : ''

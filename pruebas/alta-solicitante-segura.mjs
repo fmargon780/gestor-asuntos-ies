@@ -43,14 +43,14 @@ async function quedaAbierto() { await pagina.waitForTimeout(250); return pagina.
 console.log('--- 1. las casillas ---');
 await abrirAlta();
 await comprobar('1. no sale «Curso de alta»', hay('.alta-campo[data-campo="Curso de alta"]'), false);
-await comprobar('1. sale «Plaza para el curso» con dos botones', pagina.locator('#alta-plaza input[type=radio]').count(), 2);
+await comprobar('1. sale «Plaza para el curso» con dos botones y el tercero «Un curso anterior»', pagina.locator('#alta-plaza input[type=radio]').count(), 3);
 const plazas = await pagina.locator('#alta-plaza label').allTextContents();
 await comprobar('1. el primero es el curso de hoy (extraordinario) y el segundo el siguiente (ordinario)',
   [/^\s*\d{4}-\d{4} \(extraordinario\)$/.test(plazas[0]), /^\s*\d{4}-\d{4} \(ordinario\)$/.test(plazas[1])], [true, true]);
 const y0 = parseInt(plazas[0].trim(), 10);
 const mes = new Date().getMonth() + 1;
 await comprobar('1. de septiembre a febrero sale marcado el de hoy; de marzo a agosto, ninguno',
-  pagina.evaluate(() => [...document.querySelectorAll('#alta-plaza input')].map((i) => i.checked)), (mes >= 9 || mes <= 2) ? [true, false] : [false, false]);
+  pagina.evaluate(() => [...document.querySelectorAll('#alta-plaza input')].map((i) => i.checked)), (mes >= 9 || mes <= 2) ? [true, false, false] : [false, false, false]);
 await comprobar('1. «Curso solicitado» es una lista (no un texto) con los cursos de la demo',
   pagina.evaluate(() => { const s = document.getElementById('alta-curso-solicitado'); return [s.tagName, [...s.options].map((o) => o.textContent)]; }),
   ['SELECT', ['(sin elegir)', '1º de E.S.O.', '2º de E.S.O.', '3º de E.S.O.', '4º de E.S.O.', '1º de Bachillerato', '2º de Bachillerato']]);
@@ -104,6 +104,8 @@ await comprobar('4. y no se ha guardado a nadie nuevo', pagina.evaluate(async ()
 console.log('--- 5. un alta buena, y cambiar los datos ---');
 await abrirAlta();
 await pagina.fill('#alta-apellidos', 'Prueba Nueva, Ana');
+await pagina.press('#alta-apellidos', 'Tab');   /* al salir de la casilla el cuadro baja unos píxeles: se espera antes de pulsar el botón */
+await pagina.waitForTimeout(300);
 await pagina.check('#alta-plaza-1');
 await pagina.fill('.alta-campo[data-campo="Fecha de nacimiento"]', '2013-02-02');
 await pagina.selectOption('#alta-curso-solicitado', '2º de E.S.O.');
