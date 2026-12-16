@@ -5,6 +5,10 @@
        de CERTIFICADO DE NOTAS y su carpeta del ARCHIVO llevan el nombre antiguo; hay una pendiente (aviso de Inicio) y
        su línea de historia (nombre y sexo, «lo trajo Séneca»).
      - «Mantenimientos del Sur, S.A.»: una línea «cambiado a mano por Francisco» (antes «Mantenimientos Sur, S.A.»).
+   `?cambios=tutores` (fila 1003) hace todo eso y además deja en el RegAlum tres casos para el siguiente listado: «Ruiz Benítez, Mari»
+   (tutora de Bermúdez Ortiz, Álvaro; DNI 45123456K) con un asunto abierto y su carpeta de TUTORES LEGALES, «Cano Mora, Pedro»
+   (tutor de Delgado Prieto, Iker; DNI 30111222B) sin ninguna carpeta, Fuentes Calvo, Rubén con NIE (Y1234567X), Ponce Duarte, Rocío
+   (tutora de los hermanos Aguilar) y Soto Mora, Elena (tutora de Klein Soto, Ana), también con documento.
    Sin el parámetro no hace nada (no mueve los recuentos de otras pruebas). `Demo.historiaDeDatos.construir({ tipo, crearAsunto, hace })`.
    ============================================================ */
 (function () {
@@ -35,6 +39,31 @@
           cambios: [{ dato: 'nombre', antes: 'Mariana', despues: 'Marina' }], origen: 'anterior', como: 'cambio en el Registro Civil', quien: quien, cuando: cuando,
           correcciones: [{ quien: 'Elena', cuando: '2026-12-02T09:00:00.000Z', antes: '01-sep-2023 · nombre: Mariana → Marina' }] });
     });
+  }
+
+  /* Fila 1003 (`?cambios=tutores`): las columnas de documento y sexo de los tutores y el documento de un alumno, en el RegAlum; la tutora con
+     asunto abierto y carpeta en el ARCHIVO con su nombre de ahora («Mari»). Los cambios se hacen después, con otro listado. */
+  async function construirTutores(o) {
+    var texto = (await Carpetas.leerTexto(App.E.datos, 'RegAlum.csv')).replace(/(\r?\n)+$/, '');
+    var filas = texto.split(/\r?\n/).map(function (f) { return f.split(';'); });
+    var columnas = filas[0].concat(['Documento Primer tutor', 'Sexo Primer tutor', 'DNI/NIE del alumno']);
+    var casos = {
+      '2100003': { 'Nombre Primer tutor': 'Mari', 'Primer apellido Primer tutor': 'Ruiz', 'Segundo apellido Primer tutor': 'Benítez', 'Documento Primer tutor': '45123456K', 'Sexo Primer tutor': 'M' },
+      '2100005': { 'Nombre Primer tutor': 'Pedro', 'Primer apellido Primer tutor': 'Cano', 'Segundo apellido Primer tutor': 'Mora', 'Documento Primer tutor': '30111222B', 'Sexo Primer tutor': 'H' },
+      '2100007': { 'DNI/NIE del alumno': 'Y1234567X' },
+      '2100001': { 'Documento Primer tutor': '99999999R' },   /* Ponce Duarte, Rocío: tutora de dos hermanos, sin carpetas */
+      '2100002': { 'Documento Primer tutor': '99999999R' },
+      '2100012': { 'Documento Primer tutor': '88888888Q' }    /* Soto Mora, Elena */
+    };
+    var salida = [columnas].concat(filas.slice(1).map(function (f) {
+      var v = casos[f[1]] || {}, resto = f.concat(['', '', '']);
+      return columnas.map(function (c, i) { return v[c] !== undefined ? v[c] : (resto[i] || ''); });
+    }));
+    await Carpetas.escribirTexto(App.E.datos, 'RegAlum.csv', salida.map(function (f) { return f.join(';'); }).join('\r\n') + '\r\n');
+    Datos.olvidar();
+    var tutora = Nombres.terceroTutor({ nombre: 'Ruiz Benítez, Mari', documento: '45123456K' });
+    await o.crearAsunto(o.tipo, 'TUTORES LEGALES', tutora, o.hace(5), { abiertoEl: o.hace(5) + 'T09:00:00.000Z' });
+    await Carpetas.crear(await App.E.archivo.getDirectoryHandle('TUTORES LEGALES', { create: true }), tutora);
   }
 
   async function construir(o) {
@@ -69,6 +98,7 @@
           textoDespues: Nombres.terceroAlumno({ nombre: p.nombre, id: p.id }), nombreDespues: p.nombre, cambios: c, faltan: 0, aplicando: null });
       });
     });
+    if (m === 'tutores') await construirTutores(o);
   }
 
   window.Demo = window.Demo || {};

@@ -56,8 +56,14 @@ var CambiosDeDatos = (function () {
       if (!igual(a.nombre, d.nombre)) salida.push({ dato: 'nombre', antes: a.nombre, despues: d.nombre });
     }
     if (antes.sexo && despues.sexo && antes.sexo !== despues.sexo) salida.push({ dato: 'sexo', antes: antes.sexo, despues: despues.sexo });
+    /* Fila 1003: el documento del alumno (de NIE a DNI). Solo si había uno y hay otro distinto: no tener y pasar a tener no es un cambio. */
+    if (antes.documento && despues.documento && limpio(antes.documento) !== limpio(despues.documento)) salida.push({ dato: 'documento', antes: antes.documento, despues: despues.documento });
     return salida;
   }
+
+  /* Fila 1003: un cambio que solo toca el documento deja su línea y no avisa (la carpeta del alumno va por su Nº escolar). */
+  function soloDocumento(cambios) { return cambios.every(function (c) { return c.dato === 'documento'; }); }
+  function sinDocumento(cambios) { return cambios.filter(function (c) { return c.dato !== 'documento'; }); }
 
   function sexoDe(p) { return window.Genero && Genero.sexoDelFichero ? Genero.sexoDelFichero(p) : ''; }
 
@@ -70,12 +76,35 @@ var CambiosDeDatos = (function () {
     (listaDespues || []).forEach(function (p) {
       var n = numeroDe(p, categoria), v = n && porNumero[n];
       if (!v) return;
-      var cambios = diferencias(categoria, { nombre: v.nombre, sexo: sexoDe(v) }, { nombre: p.nombre, sexo: sexoDe(p) });
+      var doc = categoria === 'ALUMNADO' && window.Dni ? { a: Dni.de(v), d: Dni.de(p) } : { a: '', d: '' };
+      var cambios = diferencias(categoria, { nombre: v.nombre, sexo: sexoDe(v), documento: doc.a }, { nombre: p.nombre, sexo: sexoDe(p), documento: doc.d });
       if (!cambios.length) return;
       salida.push({
-        clave: claveDe(p, categoria), categoria: categoria, numero: n, cambios: cambios,
-        nombreAntes: v.nombre, nombreDespues: p.nombre,
+        clave: claveDe(p, categoria), categoria: categoria, numero: n, cambios: cambios, sinAviso: soloDocumento(cambios),
+        nombreAntes: v.nombre, nombreDespues: p.nombre, sexo: sexoDe(p),
         textoAntes: App.textoTercero(Object.assign({ categoria: categoria }, v)), textoDespues: App.textoTercero(Object.assign({ categoria: categoria }, p))
+      });
+    });
+    return salida;
+  }
+
+  /* Fila 1003. Pura. Los tutores legales de dos listados de alumnado (`familias` de `PersonasFamilias.indice(lista, true)`:
+     cada tutor, una sola vez aunque sea de dos hermanos), emparejados por su documento. Los que no tienen documento no se
+     comparan; si falta el nombre en una de las dos, no se compara el nombre. Las altas y las bajas no son cambios. */
+  function compararTutores(familiasAntes, familiasDespues) {
+    var CAT = 'TUTORES LEGALES', porNumero = {}, salida = [];
+    var nombreDe = function (f) { return f.nombreApellidos || f.nombre || ''; };
+    (familiasAntes || []).forEach(function (f) { var n = limpio(f.documento); if (n) porNumero[n] = f; });
+    (familiasDespues || []).forEach(function (f) {
+      var n = limpio(f.documento), v = n && porNumero[n];
+      if (!v) return;
+      var a = nombreDe(v), d = nombreDe(f), hayNombres = !!(a && d);
+      var cambios = diferencias(CAT, { nombre: hayNombres ? a : '', sexo: v.sexo }, { nombre: hayNombres ? d : '', sexo: f.sexo });
+      if (!cambios.length) return;
+      salida.push({
+        clave: claveDe({ categoria: CAT, documento: f.documento }, CAT), categoria: CAT, numero: n, cambios: cambios, sexo: f.sexo || '',
+        nombreAntes: a, nombreDespues: d,
+        textoAntes: App.textoTercero({ categoria: CAT, nombre: a, documento: v.documento }), textoDespues: App.textoTercero({ categoria: CAT, nombre: d, documento: f.documento })
       });
     });
     return salida;
@@ -111,8 +140,9 @@ var CambiosDeDatos = (function () {
     };
   }
 
-  /* Lo que trae Séneca: una línea y una pendiente (el aviso de Inicio) por persona. Una persona que ya tenía
-     una pendiente sin aplicar sigue con ella: se suma lo nuevo y no se duplica. */
+  /* Lo que trae Séneca: una línea y, si toca avisar (`sinAviso` falso), una pendiente (el aviso de Inicio) por persona.
+     Una persona que ya tenía una pendiente sin aplicar sigue con ella: se suma lo nuevo y no se duplica.
+     El documento del alumno (fila 1003) queda en la línea y no en la pendiente. */
   async function apuntarDeSeneca(cambios) {
     if (!cambios || !cambios.length) return null;
     return cambiar(async function (d) {
@@ -121,9 +151,11 @@ var CambiosDeDatos = (function () {
         var previa = d.pendientes.filter(function (p) { return p.clave === c.clave; })[0];
         if (previa && previa.textoDespues === c.textoDespues) return;
         d.lineas.push(linea);
-        if (previa) { previa.textoDespues = c.textoDespues; previa.cambios = previa.cambios.concat(c.cambios); return; }
+        if (c.sinAviso) return;
+        var paraAviso = sinDocumento(c.cambios);
+        if (previa) { previa.textoDespues = c.textoDespues; previa.cambios = previa.cambios.concat(paraAviso); if (c.sexo) previa.sexo = c.sexo; return; }
         d.pendientes.push({ id: linea.id, clave: c.clave, categoria: c.categoria, numero: c.numero, textoAntes: c.textoAntes,
-          textoDespues: c.textoDespues, nombreDespues: c.nombreDespues, cambios: c.cambios, faltan: 0, aplicando: null });
+          textoDespues: c.textoDespues, nombreDespues: c.nombreDespues, sexo: c.sexo || '', cambios: paraAviso, faltan: 0, aplicando: null });
       });
     });
   }
@@ -166,7 +198,7 @@ var CambiosDeDatos = (function () {
 
   /* «nombre: Lucía → Leo · sexo: mujer → hombre» */
   function textoDeCambios(cambios) {
-    var etiqueta = { nombre: 'nombre', apellidos: 'apellidos', razon: 'razón social', sexo: 'sexo' };
+    var etiqueta = { nombre: 'nombre', apellidos: 'apellidos', razon: 'razón social', sexo: 'sexo', documento: 'documento' };
     return (cambios || []).map(function (c) {
       var a = c.dato === 'sexo' ? textoDelSexo(c.antes) : c.antes, d = c.dato === 'sexo' ? textoDelSexo(c.despues) : c.despues;
       return etiqueta[c.dato] + ': ' + a + ' → ' + d;
@@ -174,7 +206,7 @@ var CambiosDeDatos = (function () {
   }
 
   return {
-    leer: leer, cambiar: cambiar, comparar: comparar, apuntarDeSeneca: apuntarDeSeneca, apuntarAMano: apuntarAMano, apuntarLinea: apuntarLinea, editarLinea: editarLinea, borrarLinea: borrarLinea,
+    leer: leer, cambiar: cambiar, comparar: comparar, compararTutores: compararTutores, apuntarDeSeneca: apuntarDeSeneca, apuntarAMano: apuntarAMano, apuntarLinea: apuntarLinea, editarLinea: editarLinea, borrarLinea: borrarLinea,
     claveDe: claveDe, numeroDe: numeroDe, lineasDe: lineasDe, textoDeCambios: textoDeCambios, textoDelSexo: textoDelSexo,
     enMemoria: function () { return cache; }, FICHERO: FICHERO, _diferencias: diferencias, _partes: partes
   };

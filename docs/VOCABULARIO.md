@@ -28,6 +28,7 @@ Esto es solo para lo que se **ve**. Los nombres internos (variables, funciones, 
 | Traer a una guía un hito que ya tiene otro tipo (fila 417; la biblioteca es un buscador, no un almacén) | **«+ Traer un hito de otro tipo»**; los que ninguna guía usa, **«Sin tipo»** | hito de la biblioteca, modelo, hito modelo |
 | La persona o entidad de un asunto | **tercero** | interesado, «con quién es el asunto» |
 | Los tutores legales de un alumno, como grupo | **familia** | «la familia (tutores legales)», tutores (en general) |
+| Una persona de la familia, como tercero o en un aviso (categoría «Tutores legales» de Personas y empresas; aviso de la fila 1003) | **tutor legal** / **tutora legal** | tutor (a secas), padre o madre |
 | El profesor tutor de la unidad de un alumno (fila 299; no es la familia) | **tutor/a del grupo** («Tutor/a del grupo», «tutor o tutora del grupo») | «la tutoría» a solas, tutor (a secas) |
 | Los profesores que dan clase a un alumno (fila 572; papel de la plantilla de correo) | **Sus profesores** («Profesor/a de <materia>» en la lista del correo) | «Profesores del grupo» (nombre anterior del papel) |
 | Documento que genera la app (correo, Séneca, Word) | **plantilla** | modelo |
