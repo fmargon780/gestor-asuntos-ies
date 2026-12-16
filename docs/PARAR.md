@@ -1,1 +1,1 @@
-SEGUIR
+SEGUIR · filas 979, 980, 981, 982 y 995
