@@ -62,7 +62,7 @@ Las filas 1 a 142, de la 144 a la 146 y las movidas a `docs/HISTORIA.md` el 7-di
 | 989 | Apuntar una petición de palabra desde la cabecera del asunto y desde Inicio sin asunto, como las llamadas | SUSTITUIDA (16-dic-2026): diseñado en las filas 990 a 991 | dejada aparte por Francisco al diseñar el tema 984 · diseñada con la prueba de diseño el 16-dic-2026 |
 | 990 | [Petición de palabra desde la cabecera del asunto](990-PETICION-DESDE-LA-CABECERA.md) | PENDIENTE (16-dic-2026) | parte de 989 · «Apuntar una petición de palabra desde la cabecera de cualquier asunto» · grande: segundo revisor · aprobada por Francisco el 16-dic-2026 |
 | 991 | [Petición de palabra desde Inicio, sin asunto](991-PETICION-SIN-ASUNTO.md) | PENDIENTE (16-dic-2026) | parte de 989 · «Apuntar una petición de palabra desde Inicio, sin asunto» · grande: segundo revisor · aprobada por Francisco el 16-dic-2026 · Necesita la fila 990 |
-| 992 | Aviso de usuario: mejora en «Herramientas» | IDEA (16-dic-2026) | Enviada por un usuario desde el botón de soporte · aviso completo: https://drive.google.com/file/d/1A1CtPvN-cNg1cLBODHJOuyWY5LtwfYzA/view?usp=drivesdk |
+| 992 | Aviso de usuario: mejora en «Herramientas» | EN DISEÑO (16-dic-2026) | Enviada por un usuario desde el botón de soporte · aviso completo: https://drive.google.com/file/d/1A1CtPvN-cNg1cLBODHJOuyWY5LtwfYzA/view?usp=drivesdk · en conversación desde 16-dic-2026 09:55 |
 
 ## Lo que queda por hablar con Francisco (resumen; detalle completo en `docs/HISTORIA.md`)
 
