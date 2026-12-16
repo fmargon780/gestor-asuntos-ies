@@ -84,7 +84,9 @@ await comprobar('1. los pasos del guion no llevan botón «Comunicar»',
 await comunicarDelHito(pagina, 'seneca');
 await pagina.waitForSelector('#capa:not(.oculto) #seneca-copiar-texto');
 await pagina.click('#seneca-copiar-texto');
-await pagina.waitForTimeout(300);
+/* Desde la fila 971 «Copiar el texto» ya no apunta nada: marca la tarea el tercer botón. */
+await pagina.click('#seneca-ya-enviado');
+await pagina.waitForFunction(() => document.querySelector('.hito-en-mesa .guion-paso[data-id="g1"].hecho'), null, { timeout: 15000 });
 
 await comprobar('2. se marca el primer paso pendiente con acción de comunicar (g1)',
   pagina.evaluate(() => {
@@ -95,7 +97,8 @@ await comprobar('2. se marca el primer paso pendiente con acción de comunicar (
 
 /* Cerrar el cuadro de Séneca («Cerrar» es #cuadro-aceptar: se abre sin
    botón Cancelar, U.preguntar(..., 'Cerrar', true)). */
-await pagina.click('#cuadro-aceptar');
+/* Si la ventana sigue abierta (con el rastro del asunto), se cierra con «Aceptar». */
+if (await pagina.evaluate(() => !document.getElementById('capa').classList.contains('oculto'))) await pagina.click('#cuadro-aceptar');
 await pagina.waitForFunction(() => document.getElementById('capa').classList.contains('oculto'));
 
 /* 3. El «⋮» de la tarea g1 → «Abrir en la guía», desde la mesa. */
