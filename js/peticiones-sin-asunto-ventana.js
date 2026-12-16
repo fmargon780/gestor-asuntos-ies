@@ -133,8 +133,8 @@ var PeticionesSinAsuntoVentana = (function () {
         $('pa-asunto-x').addEventListener('click', function () { quitar(); q.focus(); });
         lista.addEventListener('click', function (ev) { var b = ev.target.closest('.ll-asunto-op'); if (b) elegir(b.dataset.nombre); });
         var fuera = function (ev) { return !ev.target.closest('.ll-asunto-caja') && !ev.target.closest('#pa-asunto-lista'); };
-        capa.addEventListener('mousedown', function (ev) { if (fuera(ev) && !ev.target.closest('button')) lista.hidden = true; });
-        capa.addEventListener('click', function (ev) { if (fuera(ev) && ev.target.closest('button')) lista.hidden = true; });
+        /* Se cierra al soltar el clic (no al pulsar): si se cerrase al pulsar, la lista de arriba se encoge, la persona se mueve y el primer clic se pierde. */
+        capa.addEventListener('click', function (ev) { if (fuera(ev)) lista.hidden = true; });
         alCambiarPersona = function () { if (!lista.hidden) pintarLista(); };
         if (llevar) q.focus();
       }

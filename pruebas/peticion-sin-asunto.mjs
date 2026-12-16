@@ -75,6 +75,13 @@ await comprobar('4. no hay botón de copiar ni teléfonos en la ventana', pagina
 
 console.log('--- sin asunto: queda «por clasificar» ---');
 await buscarPersona('aguilar');
+const alto0 = pagina.viewportSize();
+await pagina.setViewportSize({ width: 1280, height: 560 });
+await pagina.click('#pa-asunto-q');
+await pagina.locator('#pa-personas .ll-per', { hasText: 'Ponce Duarte, Rocío' }).first().click();
+await comprobar('4. con la lista de asuntos abierta, el primer clic en una persona la elige', pagina.evaluate(() => document.querySelectorAll('#pa-personas .ll-per.el').length), 1);
+await pagina.locator('#pa-personas .ll-per.el').first().click();
+await pagina.setViewportSize(alto0);
 await pagina.locator('#pa-personas .ll-per', { hasText: 'Ponce Duarte, Rocío' }).first().click();
 await pagina.click('#pa-asunto-q');
 const propios = await pagina.evaluate(() => [...document.querySelectorAll('.ll-asunto-op')].map((b) => b.dataset.nombre));
