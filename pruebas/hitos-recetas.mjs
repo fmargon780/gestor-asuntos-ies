@@ -125,7 +125,11 @@ await comprobar('se abre el cuadro de Séneca (la vía de la receta) con su plan
     document.getElementById('seneca-cuerpo-texto').value.indexOf('Texto para la familia') > -1]), ['pl-2', true]);
 await pagina.click('#seneca-copiar-texto');
 await pagina.waitForTimeout(400);
-await pagina.click('#cuadro-aceptar');
+/* Desde la fila 971 «Copiar el texto» ya no apunta nada: el que marca la tarea es el tercer botón, que además cierra la ventana. */
+await pagina.click('#seneca-ya-enviado');
+await pagina.waitForFunction(() => document.querySelector('#correo-rastro button') || document.getElementById('capa').classList.contains('oculto'));
+/* En un asunto con hitos la ventana se queda abierta con el rastro: se cierra con Aceptar. */
+if (await pagina.evaluate(() => !document.getElementById('capa').classList.contains('oculto'))) await pagina.click('#cuadro-aceptar');
 await pagina.waitForFunction(() => document.getElementById('capa').classList.contains('oculto'));
 await pagina.waitForTimeout(500);
 await comprobar('al terminar, se marca ESE paso (g2), no el primero pendiente (g1)',
