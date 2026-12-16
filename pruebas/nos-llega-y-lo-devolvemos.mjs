@@ -73,7 +73,8 @@ await comprobar('y el resumen en una frase', pagina.locator('#rt-resumen').textC
   'Nos llega y lo devolvemos resuelto · se registra de entrada · Firma: Dirección · se registra de salida · a Quien lo pide por Correo electrónico.');
 await pagina.locator('#cuadro-aceptar, .cuadro-aceptar, #capa .boton-principal').first().click();
 await pagina.waitForFunction(() => window.RecorridoTipo.de('COMUNICACION').devuelve === true, null, { timeout: 8000 });
-await comprobar('guardado, el recorrido queda en el disco', pagina.evaluate(async () => { await RecorridoTipo.cargar(); return RecorridoTipo.de('COMUNICACION'); }), COMPLETO);
+/* Al guardar entrada con registro, la ventana propone la clase del Libro de entrada que lleva el nombre del tipo («Comunicaciones»). */
+await comprobar('guardado, el recorrido queda en el disco', pagina.evaluate(async () => { await RecorridoTipo.cargar(); return RecorridoTipo.de('COMUNICACION'); }), Object.assign({}, COMPLETO, { claseSenecaEntrada: 'Comunicaciones' }));
 await pagina.evaluate(() => { window.__ventana = RecorridoTipoVentana.editar('COMUNICACION'); });
 await pagina.waitForSelector('#rt-cuerpo input[name="rt-entra"]');
 await comprobar('al volver a abrir, la tercera sigue marcada', pagina.locator('input[name="rt-entra"][value="devuelve"]').isChecked(), true);
