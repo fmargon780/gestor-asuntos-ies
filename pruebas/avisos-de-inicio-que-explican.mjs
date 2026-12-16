@@ -63,7 +63,7 @@ await pagina.waitForTimeout(800);
 await pagina.evaluate(() => { const b = document.getElementById('avisos-linea-plegado'); if (b) b.click(); });   /* fila 368: el cuadro de avisos abierto flota y se pliega al pulsar fuera */
 await pagina.waitForSelector('[data-aviso="aspirantes"]');
 await pagina.evaluate(() => { const b = document.getElementById('avisos-linea-plegado'); if (b) b.click(); });   /* fila 368: el cuadro de avisos abierto flota y se pliega al pulsar fuera */
-await comprobar('2. el aviso lo dice', pagina.locator('[data-aviso="aspirantes"]').textContent(), '1 aspirante sin Nº de identificación escolar');
+await comprobar('2. el aviso lo dice', pagina.locator('[data-aviso="aspirantes"]').textContent(), '2 aspirantes sin Nº de identificación escolar');   /* desde la fila 992 la demostración trae dos solicitantes sin número */
 await comprobar('2. antes de pulsar, la línea no se ve', pagina.locator('#personas-aviso-aspirantes').isHidden(), true);
 await pagina.evaluate(() => { const b = document.getElementById('avisos-linea-plegado'); if (b) b.click(); });   /* fila 368: el cuadro de avisos abierto flota y se pliega al pulsar fuera */
 await pagina.click('[data-aviso="aspirantes"]');

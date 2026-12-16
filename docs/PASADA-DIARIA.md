@@ -1,1 +1,1 @@
-Última pasada completa: 15-dic-2026 09:41 Madrid · 60 min · con fallos (`alumnado-desde-la-bd`, `hitos-recetas`, `nos-llega-y-lo-devolvemos`, `mesa-comunicar-del-paso-y-guion`, también en main, filas 979 a 982) · commit 883be55
+Última pasada completa: 16-dic-2026 14:07 Madrid · 48 min · con fallos (`avisos-de-inicio-que-explican`, fila 996, arreglada en la misma sesión) · commit f77e2e02
