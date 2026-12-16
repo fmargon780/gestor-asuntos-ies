@@ -66,7 +66,8 @@ var CambiosDeDatosAviso = (function () {
       '<label class="etiqueta">Carpetas que toman el nombre nuevo</label>' +
       (carpetas.length ? '<ul class="lista-carpetas" style="margin:4px 0 10px;padding-left:20px">' + carpetas.join('') + '</ul>' : '<p class="explica">No tiene carpetas que cambien.</p>') +
       (ocupada ? '<p class="explica"><b>Lo está aplicando ' + esc(ocupada) + '.</b></p>' : '') +
-      '<p class="explica">El cambio ya queda apuntado en su ficha, pulses lo que pulses.</p>';
+      '<p class="explica">El cambio ya queda apuntado en su ficha, pulses lo que pulses.</p>' +
+      (window.CambiosDocumento && !ocupada && !sinPermiso() ? '<button type="button" class="boton" id="cd-colgar">Colgar el documento…</button> <span id="cd-colgado" class="explica"></span>' : '');
   }
 
   /* Renombrar las carpetas de una pendiente. Devuelve cuántas se cambiaron. */
@@ -93,8 +94,17 @@ var CambiosDeDatosAviso = (function () {
     if (!p) { await recalcular(true); return; }
     var plan = await planDe(infoDe(p));
     var otro = ocupadaPor(p), sinBotones = sinPermiso() || !!otro;
-    var ok = await U.preguntar('Cambian los datos de ' + (p.nombreDespues || p.textoDespues), cuerpoDe(p, plan, otro),
+    var promesa = U.preguntar('Cambian los datos de ' + (p.nombreDespues || p.textoDespues), cuerpoDe(p, plan, otro),
       sinBotones ? 'Cerrar' : 'Adelante', sinBotones, 'Ahora no');
+    var colgar = document.getElementById('cd-colgar');
+    if (colgar) colgar.onclick = async function () {
+      /* Fila 999: el documento cuelga de la línea de historia de este cambio (la que tiene el mismo id). */
+      var linea = (await CambiosDeDatos.leer()).lineas.filter(function (l) { return l.id === p.id; })[0];
+      if (!linea) return;
+      try { if (await CambiosDocumento.colgar(linea)) document.getElementById('cd-colgado').textContent = 'Documento colgado.'; }
+      catch (e) { U.fallo('No he podido colgar el documento', e); }
+    };
+    var ok = await promesa;
     if (ok && !sinBotones) await aplicar(p, plan);
   }
 

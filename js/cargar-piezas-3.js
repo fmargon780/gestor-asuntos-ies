@@ -459,6 +459,9 @@
     'js/cambios-de-datos-detectar.js',
     'js/cambios-de-datos-aviso.js',
     'js/cambios-de-datos-ficha.js',
+    'js/cambios-documento.js',
+    'js/cambios-anteriores-ventana.js',
+    'js/cambios-anteriores.js',
     'js/medidas-enganches.js',
     'js/envolturas-esperadas.js',
     // Fila 740: la línea y el cuadro rojo de «Entrar» (docs/740-ENTRAR-DICE-DONDE-SE-QUEDA.md). Lo llama js/nucleo.js.

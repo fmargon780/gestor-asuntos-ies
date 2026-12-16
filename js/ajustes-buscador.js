@@ -25,6 +25,7 @@ var AjustesBuscador = (function () {
     { titulo: 'Papelera', sel: '#bloque-papelera', otras: 'borrados, recuperar' },
     { titulo: 'Traer el alumnado', sel: '#bloque-traer-alumnado', otras: 'alumnado, Séneca, RegAlum, base de datos' },
     { titulo: 'Tablas de datos', sel: '#bloque-tablas-datos', otras: 'tablas, datos, CSV' },
+    { titulo: 'Buscar cambios de nombre anteriores', sel: '#bloque-cambios-anteriores', otras: 'nombre antiguo, apellidos, cambio de nombre, carpetas, historia, persona' },
     { titulo: 'Restaurar una copia de seguridad', sel: '#bloque-restaurar-copia', otras: 'copia, restaurar, recuperar' }
   ];
 
