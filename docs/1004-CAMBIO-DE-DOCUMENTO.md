@@ -77,4 +77,6 @@ Tema 1002 (reflexión del 16-dic-2026):
 - La próxima vez que Séneca traiga a alguien del personal o a un tutor con asuntos con otro documento, el aviso de Inicio y la línea de su ficha.
 
 ## Revisión y respuestas durante el trabajo
-- (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (16-dic-2026) Revisor independiente en local: APROBADA, 9 puntos BIEN y 1 NO COMPROBADO (dos ordenadores a la vez, «Lo está aplicando …»). «Son personas distintas» se probó en la misma página, no recargando con el estado guardado (la prueba `documento-nuevo.mjs` sí comprueba que `distintas` impide volver a proponerla).
+- Hecho: parejas de personal (nombre exacto, solo si hay una) y de tutores (mismo alumno y puesto), unión sola del tutor sin carpetas, aviso ámbar y ventana con tres botones, botón «Es la misma persona que…» a mano; la unión pasa carpetas, historia, casilla Hombre/Mujer y la fila de `tutores.csv`.
+- Dudas para Claude: al unir sale un aviso verde con el recuento de carpetas aunque sea 0 («0 carpetas con el número nuevo» en el personal sin carpetas): no se pedía exactamente. «Tutor/a de Álvaro» en la lista de tutores no es de esta fila.
