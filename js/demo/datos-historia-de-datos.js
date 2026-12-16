@@ -66,6 +66,37 @@
     await Carpetas.crear(await App.E.archivo.getDirectoryHandle('TUTORES LEGALES', { create: true }), tutora);
   }
 
+  /* Fila 1004 (`?cambios=documento`): en el RegAlum, la tutora «Ruiz Benítez, María» (NIE Y1234567X, de Bermúdez Ortiz, Álvaro) con asunto
+     abierto y carpeta del ARCHIVO, y el tutor «Cano Mora, Pedro» (NIE X7654321L, de Delgado Prieto, Iker) sin carpetas; en el personal, «Lozano Vera,
+     Carmen» (NIE X1234567L) con asunto abierto y carpeta, y dos personas distintas con el mismo nombre de pila para unir a mano
+     («Aranda Gil, Irene» 66554433F y «Aranda Gil, Irene María» 12312312Z). Los cambios se hacen después, con otro listado. */
+  async function construirDocumentos(o) {
+    var texto = (await Carpetas.leerTexto(App.E.datos, 'RegAlum.csv')).replace(/(\r?\n)+$/, '');
+    var filas = texto.split(/\r?\n/).map(function (f) { return f.split(';'); });
+    var columnas = filas[0].concat(['Documento Primer tutor', 'Sexo Primer tutor']);
+    var casos = {
+      '2100003': { 'Nombre Primer tutor': 'María', 'Primer apellido Primer tutor': 'Ruiz', 'Segundo apellido Primer tutor': 'Benítez', 'Documento Primer tutor': 'Y1234567X', 'Sexo Primer tutor': 'M' },
+      '2100005': { 'Nombre Primer tutor': 'Pedro', 'Primer apellido Primer tutor': 'Cano', 'Segundo apellido Primer tutor': 'Mora', 'Documento Primer tutor': 'X7654321L', 'Sexo Primer tutor': 'H' }
+    };
+    var salida = [columnas].concat(filas.slice(1).map(function (f) {
+      var v = casos[f[1]] || {}, resto = f.concat(['', '']);
+      return columnas.map(function (c, i) { return v[c] !== undefined ? v[c] : (resto[i] || ''); });
+    }));
+    await Carpetas.escribirTexto(App.E.datos, 'RegAlum.csv', salida.map(function (f) { return f.join(';'); }).join('\r\n') + '\r\n');
+    var fichero = 'RelPerCen ' + U.cursoActual() + '.csv', rel = (await Carpetas.leerTexto(App.E.datos, fichero)).replace(/(\r?\n)+$/, '');
+    rel += '\r\n' + [['Lozano Vera, Carmen', 'X1234567L', 'Música P.E.S.', '01/09/2019', '', '650777888', 'clozano@correo-demo.es', 'Música'],
+      ['Aranda Gil, Irene', '66554433F', 'Dibujo P.E.S.', '01/09/2014', '', '650888999', 'iaranda@correo-demo.es', 'Dibujo'],
+      ['Aranda Gil, Irene María', '12312312Z', 'Dibujo P.E.S.', '01/09/2021', '', '650999000', 'imaria@correo-demo.es', 'Dibujo']].map(function (f) { return f.join(';'); }).join('\r\n') + '\r\n';
+    await Carpetas.escribirTexto(App.E.datos, fichero, rel);
+    Datos.olvidar();
+    var tutora = Nombres.terceroTutor({ nombre: 'Ruiz Benítez, María', documento: 'Y1234567X' });
+    await o.crearAsunto(o.tipo, 'TUTORES LEGALES', tutora, o.hace(5), { abiertoEl: o.hace(5) + 'T09:00:00.000Z' });
+    await Carpetas.crear(await App.E.archivo.getDirectoryHandle('TUTORES LEGALES', { create: true }), tutora);
+    var carmen = Nombres.terceroPersonal({ nombre: 'Lozano Vera, Carmen', documento: 'X1234567L' });
+    await o.crearAsunto(o.tipo, 'PERSONAL', carmen, o.hace(4), { abiertoEl: o.hace(4) + 'T09:00:00.000Z' });
+    await Carpetas.crear(await App.E.archivo.getDirectoryHandle('PERSONAL', { create: true }), carmen);
+  }
+
   async function construir(o) {
     var m = modo();
     if (m === 'anteriores') return construirAnteriores();
@@ -99,6 +130,7 @@
       });
     });
     if (m === 'tutores') await construirTutores(o);
+    if (m === 'documento') await construirDocumentos(o);
   }
 
   window.Demo = window.Demo || {};

@@ -44,9 +44,15 @@ var CambiosDeDatosDetectar = (function () {
     var nueva = await foto(previa.clase);
     var cambios = CambiosDeDatos.comparar(previa.lista, nueva, previa.clase);
     if (previa.clase === 'ALUMNADO') cambios = cambios.concat(await tutores(previa.lista, nueva));
-    if (!cambios.length) return 0;
-    await CambiosDeDatos.apuntarDeSeneca(cambios);
-    if (window.CambiosDeDatosAviso) await CambiosDeDatosAviso.recalcular(true);
+    if (cambios.length) {
+      await CambiosDeDatos.apuntarDeSeneca(cambios);
+      if (window.CambiosDeDatosAviso) await CambiosDeDatosAviso.recalcular(true);
+    }
+    /* Fila 1004: quien cambia de documento (NIE a DNI) es la misma persona. */
+    if (window.DocumentoNuevo) {
+      try { await DocumentoNuevo.detectar(previa.clase, previa.lista, nueva); }
+      catch (e) { U.accesorio('No he podido mirar si ha cambiado el documento de alguien', e); }
+    }
     return cambios.length;
   }
 
