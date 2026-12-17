@@ -697,3 +697,10 @@ Está en el centro quien sale en el dato más reciente de SU clase de personal (
 - La ficha hecha a mano no se borra: `personal.csv` lleva la columna «Unida a» (texto del tercero elegido) y `cargarPersonal` la deja fuera de `lista` (queda en `Datos.cargar(…,'PERSONAL').unidas`; `Datos.unidasA(texto)`). `Datos.marcarUnida` la escribe.
 - Otro ordenador con la lista vieja: `App.fijarTercero` llama a `PersonalUnir.siSeUnio` y, si la ficha elegida ya se unió, avisa y usa la buena.
 
+### Pasar a Administraciones una ficha del personal hecha a mano (fila 1008)
+
+- Botón «Pasar a Administraciones…» (`#pasar-a-administraciones`, `js/personal-a-administraciones-ventana.js`, por `App.trasPintarFicha`): solo en PERSONAL a mano (`deSeneca === false`) y fuera de «solo consulta» (`PersonalAAdministraciones.sePuede`). Nunca en Séneca ni en alumnado.
+- Ventana «¿A qué Administración pasa «…»?»: «A una que ya existe» (`AdministracionesDestino.pintar`, `js/administraciones-destino.js`: dos casillas que se buscan escribiendo, organismo y departamento, que puede quedar sin él) o «A una nueva» (nombre corto, clase, código). Dice cuántos asuntos pasan y, si algo lo impide, el botón «Pasar» queda apagado y dice qué.
+- `PersonalAAdministraciones` (`js/personal-a-administraciones.js`): `planear` mira antes de mover nada (asunto abierto en otro ordenador, carpeta que chocaría en el abierto o en el archivo, una Administración que ya existe con ese nombre); `pasar` da de alta la nueva (`Administraciones.alta`), pasa los abiertos por `TerceroRenombrar.aplicar` con `categoriaNueva: 'ADMINISTRACIONES'` y `departamento` (a la ficha de cada asunto, como «Nuevo asunto»; también cambia relacionados, grupos y recurrentes), pasa las carpetas archivadas a `ARCHIVO/ADMINISTRACIONES/<ella>` (con su `_ficha.json` y el índice) y quita la fila de `personal.csv` por nombre y documento. Si algo falla antes del final, la ficha del personal se conserva.
+- `AdministracionesTraer.pasarUno(c, { existente: { org, dep } })`: Ajustes › Mantenimiento también pasa a una que ya existe (botón «A una que ya existe…» en cada fila).
+

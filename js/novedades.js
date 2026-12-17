@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '1008', fecha: '2026-12-17', texto: 'En la ficha del personal hecha a mano, «Pasar a Administraciones…» lleva un organismo o un centro dado de alta por error a una Administración que ya existe (con su departamento) o a una nueva, con sus asuntos abiertos y cerrados. En Herramientas, «Pasar a Administraciones» también deja elegir «A una que ya existe…».' },
   { id: '1007', fecha: '2026-12-17', texto: 'En la ficha del personal hecha a mano, «Es la misma persona que…» la une a la persona buena (por ejemplo, la que trajo Séneca): sus asuntos y sus carpetas pasan a ella, su teléfono y su correo se ven en su ficha («De la ficha hecha a mano») y la ficha hecha a mano deja de salir en las listas.' },
   { id: '1006', fecha: '2026-12-17', texto: 'La ficha del personal dada de alta a mano dice «Dada de alta a mano» y, en «Cambiar los datos», tiene una casilla «Fecha de cese»: con una fecha ya pasada deja de salir como personal actual (también en las etiquetas). Si tiene el mismo nombre que una persona de Séneca, ya no se esconde: sale con «Repetida con Séneca».' },
   { id: '1004', fecha: '2026-12-16', texto: 'Si una persona del personal o un tutor legal pasa de NIE a DNI, Inicio avisa «Ha cambiado el documento de …» y, al decir que es la misma persona, sus carpetas toman el número nuevo y su historia la sigue. En su ficha, «Es la misma persona que…» lo hace a mano.' },

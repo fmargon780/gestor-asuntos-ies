@@ -108,6 +108,8 @@ var TerceroRenombrar = (function () {
           catch (eR) { delete App.E.recienRenombrados[viejo]; throw eR; }
           var extra = { tercero: info.textoDespues, editadoEl: U.ahora(), editadoPor: App.E.usuario };
           if (info.personaNueva) extra.contacto = Datos.fotoDeContacto(info.personaNueva, info.categoria);
+          if (info.categoriaNueva) extra.categoria = info.categoriaNueva;   /* fila 1008: pasa a otra categoría */
+          if (info.departamento !== undefined) extra.departamento = info.departamento;   /* fila 1008: el departamento de la Administración (o null) */
           await AsuntoRenombrar.mover(viejo, nuevo, extra);
         });
         resultado.renombrados++;
@@ -137,7 +139,7 @@ var TerceroRenombrar = (function () {
   /* ---------- paso 5: los demás sitios con el texto viejo ---------- */
 
   async function ponerAlDia(info, resultado) {
-    var viejo = info.textoAntes, nuevo = info.textoDespues, cat = info.categoria;
+    var viejo = info.textoAntes, nuevo = info.textoDespues, cat = info.categoria, catNueva = info.categoriaNueva || cat;   /* fila 1008: la categoría puede cambiar */
 
     /* Relacionados de los asuntos abiertos. */
     try {
@@ -147,13 +149,13 @@ var TerceroRenombrar = (function () {
         var rel = ficha && Array.isArray(ficha.relacionados) ? ficha.relacionados : [];
         if (!rel.some(function (r) { return r && r.categoria === cat && r.nombre === viejo; })) continue;
         await App.anotarLista(abiertas[i], 'relacionados',
-          { quitar: [{ categoria: cat, nombre: viejo }], anadir: [{ categoria: cat, nombre: nuevo }] });
+          { quitar: [{ categoria: cat, nombre: viejo }], anadir: [{ categoria: catNueva, nombre: nuevo }] });
         /* Fila 293: lo que se le hizo (`generadoDe` de sus documentos) sigue siendo suyo. */
-        if (window.PersonasDelGrupo) await PersonasDelGrupo.alRenombrar(abiertas[i], cat, viejo, nuevo);
-        if (window.DatosDeLista) await DatosDeLista.alRenombrarPersona(abiertas[i], cat, viejo, nuevo);   /* fila 722: sus datos de la lista */
+        if (catNueva === cat && window.PersonasDelGrupo) await PersonasDelGrupo.alRenombrar(abiertas[i], cat, viejo, nuevo);
+        if (catNueva === cat && window.DatosDeLista) await DatosDeLista.alRenombrarPersona(abiertas[i], cat, viejo, nuevo);   /* fila 722: sus datos de la lista */
       }
     } catch (e) { resultado.fallos.push('los relacionados de otros asuntos: ' + U.mensajeDeError(e)); }
-    if (window.Actividades) await Actividades.alRenombrarPersona(cat, viejo, nuevo);   /* fila 306: su nombre en el profesorado de las actividades */
+    if (catNueva === cat && window.Actividades) await Actividades.alRenombrarPersona(cat, viejo, nuevo);   /* fila 306: su nombre en el profesorado de las actividades */
 
     /* Grupos. */
     try {
@@ -165,7 +167,7 @@ var TerceroRenombrar = (function () {
           if (!miembros.some(function (m) { return m && m.categoria === cat && m.nombre === viejo; })) continue;
           var nuevos = [], vistos = {};
           miembros.forEach(function (m) {
-            var m2 = (m && m.categoria === cat && m.nombre === viejo) ? Object.assign({}, m, { nombre: nuevo }) : m;
+            var m2 = (m && m.categoria === cat && m.nombre === viejo) ? Object.assign({}, m, { nombre: nuevo, categoria: catNueva }) : m;
             var k = (m2.categoria || '') + '|' + (m2.nombre || '');
             if (!vistos[k]) { vistos[k] = true; nuevos.push(m2); }
           });
@@ -181,7 +183,7 @@ var TerceroRenombrar = (function () {
         try { lista = await Carpetas.leerJson(App.E.gestor, 'recurrentes.json'); } catch (e) { lista = null; }
         if (!Array.isArray(lista)) return;
         var cambiados = 0;
-        lista.forEach(function (r) { if (r && r.tercero === viejo) { r.tercero = nuevo; cambiados++; } });
+        lista.forEach(function (r) { if (r && r.tercero === viejo && (!r.categoria || r.categoria === cat)) { r.tercero = nuevo; if (r.categoria) r.categoria = catNueva; cambiados++; } });
         if (!cambiados) return;
         await Copias.guardar(App.E.gestor, 'recurrentes.json', lista);
         if (window.Recurrentes && Recurrentes._cargar) { try { await Recurrentes._cargar(); } catch (e) { /* se relee al volver */ } }
