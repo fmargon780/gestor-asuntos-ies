@@ -199,6 +199,8 @@
     // Fila 868: lo que lleva de más la ventana de un solicitante (plaza, curso solicitado, DNI, repetidos). Van después de tercero-cuadro.js.
     'js/alta-solicitante-reglas.js',
     'js/alta-solicitante-cuadro.js',
+    // Fila 1006: la casilla «Fecha de cese» del personal hecho a mano.
+    'js/personal-fecha-cese.js',
     'js/solicitantes-curso-pasar.js',
     // Fila 489: el cursor salta solo al siguiente hueco de «Nuevo asunto».
     'js/nuevo-siguiente-hueco.js',

@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '1006', fecha: '2026-12-17', texto: 'La ficha del personal dada de alta a mano dice «Dada de alta a mano» y, en «Cambiar los datos», tiene una casilla «Fecha de cese»: con una fecha ya pasada deja de salir como personal actual (también en las etiquetas). Si tiene el mismo nombre que una persona de Séneca, ya no se esconde: sale con «Repetida con Séneca».' },
   { id: '1004', fecha: '2026-12-16', texto: 'Si una persona del personal o un tutor legal pasa de NIE a DNI, Inicio avisa «Ha cambiado el documento de …» y, al decir que es la misma persona, sus carpetas toman el número nuevo y su historia la sigue. En su ficha, «Es la misma persona que…» lo hace a mano.' },
   { id: '1003', fecha: '2026-12-16', texto: 'Cuando Séneca trae a una tutora o un tutor legal con otro nombre, otros apellidos u otro sexo, su ficha lo apunta en «Cambios de sus datos»; si tiene carpetas, sale además el aviso de Inicio. Si un alumno pasa de NIE a DNI, también queda apuntado en su ficha.' },
   { id: '999', fecha: '2026-12-16', texto: 'En la ficha de una persona puedes apuntar un cambio de nombre, apellidos o sexo anterior, corregirlo o borrarlo, y colgar el documento que lo justifica. En Herramientas, «Buscar cambios de nombre anteriores» encuentra carpetas con el nombre antiguo y las junta.' },

@@ -190,7 +190,7 @@ await poner('et-pclase', 'Todo el personal');   /* fila 450: sin criterio no hay
 await pagina.waitForTimeout(300);
 const prof = (await textos()).filter((x) => x.length);
 await comprobar('10. el diseño Profesor lleva apellidos, nombre y departamento (o puesto)', prof.map((x) => x.join(' | ')).sort(),
-  ['Cabello Ruiz, Esperanza | Inglés', 'Otero Campos, Marta | Matemáticas', 'Reyes Palma, Fernando | Lengua', 'Uceda Molina, Patricia | Jefatura de Estudios', 'Vidal Cano, Ramón | Ordenanza']);
+  ['Cabello Ruiz, Esperanza | Inglés', 'Navas Gil, Ernesto | Mantenimiento', 'Otero Campos, Marta | Matemáticas', 'Pardo Gil, Sofía | Limpieza', 'Reyes Palma, Fernando | Lengua', 'Ruiz Gómez, Ana | Auxiliar administrativa', 'Uceda Molina, Patricia | Jefatura de Estudios', 'Vidal Cano, Ramón | Ordenanza']);
 await poner('et-pdepto', 'Matemáticas');
 await comprobar('10. el filtro por departamento', pagina.locator('#et-resumen').textContent(), '1 persona · 1 etiqueta');
 

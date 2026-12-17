@@ -395,7 +395,7 @@
         try {
           await I.mandarDato('tercero', p.nombre, { categoria: p.categoria },
             { campos: Object.assign({}, p.campos) });
-          await Datos.quitarDeLista(App.E.datos, p.categoria, p.nombre);
+          await Datos.quitarDeLista(App.E.datos, p.categoria, p.nombre, p.documento || '');
           Datos.olvidar(p.categoria);
           U.aviso('Mandado a la papelera.', 'bueno');
           App.pintarPersonas();

@@ -109,6 +109,8 @@
       meter('Situación', persona.fechaCese
         ? 'En el centro hasta el ' + persona.fechaCese
         : 'En el centro');
+    } else if (persona.repetidaConSeneca && Datos.soloRepetida(persona)) {
+      meter('Situación', 'Repetida con Séneca (está también en el listado de Séneca)');
     } else if (persona.esteCurso) {
       meter('Situación', 'Ya no está en el centro' +
         (persona.fechaCese ? '  ·  cesó el ' + persona.fechaCese : ''));
@@ -220,6 +222,8 @@
       r.nombre = persona.nombre || '';
       if (persona.enElCentro) {
         r.grupo = { texto: persona.puesto || '', clase: '' };
+      } else if (persona.repetidaConSeneca && Datos.soloRepetida(persona)) {
+        r.grupo = { texto: 'REPETIDA CON SÉNECA', clase: 'ambar', detalle: '' };
       } else {
         var detallePersonal = persona.cursoUltimo ? 'último curso aquí: ' + persona.cursoUltimo : '';
         r.grupo = { texto: 'YA NO ESTÁ', clase: 'ambar', detalle: detallePersonal };

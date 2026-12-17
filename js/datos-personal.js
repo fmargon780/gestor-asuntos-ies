@@ -276,19 +276,26 @@
 
     /* Y encima, los que se han dado de alta a mano: conserjería,
        administración, limpieza… todo lo que Séneca no lista. Si alguien
-       está en las dos listas manda Séneca, que es el dato bueno. */
+       está en las dos listas manda Séneca, que es el dato bueno: la ficha
+       hecha a mano con el mismo nombre ya no se esconde (fila 1006), sale
+       marcada «repetida con Séneca» y no cuenta como persona en el centro. */
     var manual = await I.cargarLista(dirDatos, 'PERSONAL', 'PERSONAL_MANUAL');
     for (var m = 0; m < manual.lista.length; m++) {
       var p = manual.lista[m];
-      if (vistos[U.normalizar(p.nombre)]) continue;
+      if (vistos[U.normalizar(p.nombre)]) { p.repetidaConSeneca = true; p.enElCentro = false; }
       p.cursos = [];
       p.cursoUltimo = '';
       p.esteCurso = true;
       lista.push(p);
-      enElCentro++;
+      if (p.enElCentro) enElCentro++;
     }
 
-    lista.sort(function (a, b) { return U.normalizar(a.nombre) < U.normalizar(b.nombre) ? -1 : 1; });
+    /* Con el mismo nombre (fila 1006: la hecha a mano repetida), delante la de Séneca: quien busca por el nombre da con ella. */
+    lista.sort(function (a, b) {
+      var x = U.normalizar(a.nombre), y = U.normalizar(b.nombre);
+      if (x !== y) return x < y ? -1 : 1;
+      return a.deSeneca === b.deSeneca ? 0 : (a.deSeneca ? -1 : 1);
+    });
     I.CACHE.PERSONAL = {
       lista: lista,
       fichero: resumen.length ? resumen[resumen.length - 1].fichero : null,
@@ -298,7 +305,13 @@
     return I.CACHE.PERSONAL;
   }
 
+  /* Fila 1006: una ficha hecha a mano que solo está fuera por repetida con Séneca (no por su cese). */
+  function soloRepetida(p) {
+    return !!(p && p.repetidaConSeneca && !(p.fechaCese && U.yaPaso(p.fechaCese)));
+  }
+
   Object.assign(Datos, {
+    soloRepetida: soloRepetida,
     cursoDelFichero: cursoDelFichero, cursoEnElNombre: cursoEnElNombre, claseDeFichero: claseDeFichero,
     clavePersona: clavePersona
   });

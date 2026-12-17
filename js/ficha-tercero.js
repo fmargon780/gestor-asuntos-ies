@@ -244,6 +244,7 @@
       { titulo: 'Puesto', valor: persona.puesto },
       { titulo: 'Situación', valor: persona.enElCentro
           ? 'En el centro' + (persona.fechaCese ? ' hasta el ' + persona.fechaCese : '')
+          : persona.repetidaConSeneca && Datos.soloRepetida(persona) ? 'Repetida con Séneca'
           : ('Ya no está en el centro' + (persona.cursoUltimo ? ' · último curso aquí: ' + persona.cursoUltimo : '')) }
     ]);
     var contacto = filasHtml(dest.destacados.filter(function (f) {
