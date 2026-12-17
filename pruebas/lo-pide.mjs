@@ -201,6 +201,7 @@ comprobarQue('el módulo LoPide existe (si esto falla, falta js/lo-pide.js)', ty
   win.App.E.datos = 'CUALQUIERA';
   win.Datos = {
     cargar: async function () { return { lista: [personaSinTutor2] }; },
+    porNumeroDelTexto: function () { return []; },   /* fila 997: sin hallazgo por número, sigue el buscador */
     buscar: function (lista) { return lista; }
   };
   const asuntoConTutor = {
