@@ -132,6 +132,26 @@
     });
   }
 
+  /* Fila 1007: marca la ficha hecha a mano (por nombre y documento) como unida a otra: la columna «Unida a» lleva el texto de
+     la ficha elegida. La fila no se borra. Devuelve la persona marcada o null. */
+  function marcarUnida(dirDatos, persona, texto) {
+    var def = LISTAS.PERSONAL;
+    return enFila(def.fichero, async function () {
+      var actual = await releer(dirDatos, 'PERSONAL');
+      var marcada = null;
+      var filas = actual.lista.map(function (p) {
+        var esa = !marcada && U.normalizar(p.nombre) === U.normalizar(persona.nombre) && U.normalizar(p.documento || '') === U.normalizar(persona.documento || '');
+        if (esa) marcada = p;
+        return filaDe(def, esa ? Object.assign({}, p.campos, { 'Unida a': texto }) : p.campos);
+      });
+      if (!marcada) return null;
+      await Carpetas.escribirTexto(dirDatos, def.fichero, Datos.aCsv(def.cabecera, filas));
+      olvidar('PERSONAL');
+      avisarCambio('PERSONAL');
+      return marcada;
+    });
+  }
+
   /* `solicitantes.csv` no se limpia nunca solo: arrastraría a todos los
      aspirantes de todos los cursos. Se apartan (no se borran) a
      `solicitantes-anteriores.csv` los que se dieron de alta en un curso
@@ -162,6 +182,7 @@
 
   Datos.anadirALista = anadirALista;
   Datos.guardarEnLista = guardarEnLista;
+  Datos.marcarUnida = marcarUnida;
   Datos.quitarDeLista = quitarDeLista;
   Datos.apartarSolicitantesAnteriores = apartarSolicitantesAnteriores;
 })();

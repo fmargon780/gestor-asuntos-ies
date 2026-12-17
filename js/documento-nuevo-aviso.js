@@ -131,13 +131,14 @@ var DocumentoNuevoAviso = (function () {
   }
 
   function botonDeFicha(p) {
-    if ((p.categoria !== 'PERSONAL' && p.categoria !== 'TUTORES LEGALES') || sinPermiso() || !p.documento) return;
+    var hechaAMano = p.categoria === 'PERSONAL' && p.deSeneca === false;   /* fila 1007: la ficha hecha a mano se une aunque no tenga documento */
+    if ((p.categoria !== 'PERSONAL' && p.categoria !== 'TUTORES LEGALES') || sinPermiso() || (!p.documento && !hechaAMano)) return;
     var acciones = document.getElementById('ficha-persona-acciones');
     if (!acciones || acciones.querySelector('#es-la-misma-persona')) return;
     var b = document.createElement('button');
     b.type = 'button'; b.id = 'es-la-misma-persona'; b.className = 'boton'; b.style.marginLeft = '8px';
     b.textContent = 'Es la misma persona que…';
-    b.onclick = function () { aMano(p).catch(function (e) { U.fallo('No he podido mirar a las personas', e); }); };
+    b.onclick = function () { (hechaAMano && window.PersonalUnirVentana ? PersonalUnirVentana.abrir(p) : aMano(p)).catch(function (e) { U.fallo('No he podido mirar a las personas', e); }); };
     acciones.appendChild(b);
   }
 

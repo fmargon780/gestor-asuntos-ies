@@ -690,3 +690,10 @@ Está en el centro quien sale en el dato más reciente de SU clase de personal (
 - Cabecera de la ficha (`situacionDePersonal`, `js/ficha-persona.js`): «Dada de alta a mano», «Repetida con Séneca», «Ya no está en el centro desde el <fecha>».
 - `Datos.quitarDeLista(dir, categoria, nombre, documento)`: con documento, quita la del nombre **y** documento (la fila 1007 lo da por hecho).
 
+### Unir una ficha del personal hecha a mano a otra persona (fila 1007)
+
+- Botón «Es la misma persona que…» (`#es-la-misma-persona`, `js/documento-nuevo-aviso.js`): en el personal hecho a mano (`deSeneca === false`, aunque no tenga documento) abre `PersonalUnirVentana.abrir` (`js/personal-unir-ventana.js`); en una de Séneca con documento sigue siendo el cambio de documento (fila 1004).
+- `PersonalUnir` (`js/personal-unir.js`): `planear` mira antes de mover nada (carpetas que chocarían, asunto abierto en otro ordenador) y `unir` pasa los abiertos por `TerceroRenombrar.aplicar` y las carpetas archivadas una a una (`Carpetas.trasladar` + `_ficha.json`), reconstruye el índice del archivo, marca la ficha y apunta la línea de historia (`como: 'ficha-a-mano'`).
+- La ficha hecha a mano no se borra: `personal.csv` lleva la columna «Unida a» (texto del tercero elegido) y `cargarPersonal` la deja fuera de `lista` (queda en `Datos.cargar(…,'PERSONAL').unidas`; `Datos.unidasA(texto)`). `Datos.marcarUnida` la escribe.
+- Otro ordenador con la lista vieja: `App.fijarTercero` llama a `PersonalUnir.siSeUnio` y, si la ficha elegida ya se unió, avisa y usa la buena.
+

@@ -280,8 +280,11 @@
        hecha a mano con el mismo nombre ya no se esconde (fila 1006), sale
        marcada «repetida con Séneca» y no cuenta como persona en el centro. */
     var manual = await I.cargarLista(dirDatos, 'PERSONAL', 'PERSONAL_MANUAL');
-    for (var m = 0; m < manual.lista.length; m++) {
-      var p = manual.lista[m];
+    /* Fila 1007: la ficha hecha a mano que se unió a otra ya no sale en ninguna lista; queda en `unidas`. */
+    var unidas = manual.lista.filter(function (x) { return x.unidaA; });
+    var visibles = manual.lista.filter(function (x) { return !x.unidaA; });
+    for (var m = 0; m < visibles.length; m++) {
+      var p = visibles[m];
       if (vistos[U.normalizar(p.nombre)]) { p.repetidaConSeneca = true; p.enElCentro = false; }
       p.cursos = [];
       p.cursoUltimo = '';
@@ -300,7 +303,7 @@
       lista: lista,
       fichero: resumen.length ? resumen[resumen.length - 1].fichero : null,
       ficheros: resumen, curso: cursoMasAlto, avisos: avisos,
-      manuales: manual.lista.length, enElCentro: enElCentro
+      manuales: visibles.length, unidas: unidas, enElCentro: enElCentro
     };
     return I.CACHE.PERSONAL;
   }
@@ -310,8 +313,14 @@
     return !!(p && p.repetidaConSeneca && !(p.fechaCese && U.yaPaso(p.fechaCese)));
   }
 
+  /* Fila 1007: las fichas hechas a mano unidas a la persona con ese texto de tercero (`App.textoTercero`). */
+  async function unidasA(texto) {
+    var f = await I.cargarPersonal(App.E.datos);
+    return (f.unidas || []).filter(function (x) { return x.unidaA === texto; });
+  }
+
   Object.assign(Datos, {
-    soloRepetida: soloRepetida,
+    soloRepetida: soloRepetida, unidasA: unidasA,
     cursoDelFichero: cursoDelFichero, cursoEnElNombre: cursoEnElNombre, claseDeFichero: claseDeFichero,
     clavePersona: clavePersona
   });

@@ -198,7 +198,7 @@ var CambiosDeDatos = (function () {
 
   /* «nombre: Lucía → Leo · sexo: mujer → hombre» */
   function textoDeCambios(cambios) {
-    var etiqueta = { nombre: 'nombre', apellidos: 'apellidos', razon: 'razón social', sexo: 'sexo', documento: 'documento' };
+    var etiqueta = { nombre: 'nombre', apellidos: 'apellidos', razon: 'razón social', sexo: 'sexo', documento: 'documento', union: 'ficha unida' };
     return (cambios || []).map(function (c) {
       var a = c.dato === 'sexo' ? textoDelSexo(c.antes) : c.antes, d = c.dato === 'sexo' ? textoDelSexo(c.despues) : c.despues;
       return etiqueta[c.dato] + ': ' + a + ' → ' + d;
