@@ -1,1 +1,1 @@
-SEGUIR
+SEGUIR · filas 1006, 1007 y 1008
