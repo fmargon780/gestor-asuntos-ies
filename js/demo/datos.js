@@ -93,6 +93,7 @@
     if (window.Demo.numero) await Demo.numero.construir({ tipo: tipos['CERTIFICADO DE NOTAS'], crearAsunto: crearAsunto, hace: hace });   /* fila 997: ?numero=1 */
     if (window.Demo.historiaDeDatos) await Demo.historiaDeDatos.construir({ tipo: tipos['CERTIFICADO DE NOTAS'], crearAsunto: crearAsunto, hace: hace });   /* fila 998: ?cambios=1 */
     if (window.Demo.union) await Demo.union.construir({ tipo: tipos['CERTIFICADO DE NOTAS'], crearAsunto: crearAsunto, hace: hace });   /* fila 1007: ?union=1 */
+    if (window.Demo.pasarAdministraciones) await Demo.pasarAdministraciones.construir({ tipo: tipos['CERTIFICADO DE NOTAS'], crearAsunto: crearAsunto, hace: hace });   /* fila 1008: ?pasar=1 */
     if (window.Demo.actividades) await Demo.actividades.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 306 */
     if (window.Demo.biblioteca) await Demo.biblioteca.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 297 */
     if (window.Demo.tutor) await Demo.tutor.construir({ crearTipoConGuia: crearTipoConGuia, crearAsunto: crearAsunto, hace: hace });   /* fila 299 */

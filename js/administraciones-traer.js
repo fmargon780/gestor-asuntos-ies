@@ -95,12 +95,14 @@ var AdministracionesTraer = (function () {
 
   /* `c`, el candidato; `elegido`, { clase, corto, codigo }. Lanza si falla lo principal. */
   async function pasarUno(c, elegido) {
-    var o = await A.alta(App.E.datos, {
+    /* Fila 1008: `elegido.existente` = { org, dep }: una Administración que ya existe (y su departamento), sin dar de alta otra. */
+    var o = elegido.existente ? elegido.existente.org : await A.alta(App.E.datos, {
       clase: elegido.clase, corto: elegido.corto, codigoCentro: elegido.codigo,
       oficial: c.persona ? c.persona.nombre : propuesta(c.tercero).corto,
       correo: datoDe(c.persona, /correo|e-?mail/), telefono: datoDe(c.persona, /telefono|movil/)
     });
     var antes = c.tercero, despues = A.tercero(o);
+    var dep = elegido.existente && elegido.existente.dep ? A.departamentoParaFicha(o, elegido.existente.dep.id) : null;
 
     /* Los abiertos: carpeta y ficha (con hitos, notas y presencia). */
     var abiertos = (App.E.listaAbiertos || []).filter(function (a) {
@@ -112,7 +114,7 @@ var AdministracionesTraer = (function () {
         if (await Carpetas.existe(App.E.abiertos, nuevo)) throw new Error('Ya hay un asunto abierto que se llama «' + nuevo + '».');
         await Carpetas.renombrar(App.E.abiertos, viejo, nuevo);
       }
-      await AsuntoRenombrar.mover(viejo, nuevo, { categoria: CAT, tercero: despues });
+      await AsuntoRenombrar.mover(viejo, nuevo, elegido.existente ? { categoria: CAT, tercero: despues, departamento: dep } : { categoria: CAT, tercero: despues });
     }
 
     /* Los archivados: copiar, comprobar y borrar, como al archivar. */
@@ -195,6 +197,7 @@ var AdministracionesTraer = (function () {
     cuerpo.className = 'explica';
     cuerpo.textContent = 'Buscando…';
     vistos = await candidatos();
+    existentes = {};
     var tipos = App.E.tipos.filter(function (t) { return ORIGENES.indexOf(t.categoria) !== -1; });
     cuerpo.className = '';
     cuerpo.innerHTML =
@@ -212,6 +215,7 @@ var AdministracionesTraer = (function () {
           '<option value="centro"' + (pr.clase === 'centro' ? ' selected' : '') + '>Centro educativo</option></select>' +
           '<input class="campo adm-traer-corto" value="' + esc(pr.corto) + '" placeholder="Nombre corto">' +
           '<input class="campo adm-traer-codigo" value="' + esc(pr.codigo) + '" placeholder="Código de centro">' +
+          ' <button type="button" class="enlace adm-traer-existe">A una que ya existe…</button><span class="suave adm-traer-existe-dice"></span>' +
           '</div>';
       }).join('') + '</div>' : '<div class="vacio">No hay ningún tercero en OTROS ni en EMPRESAS.</div>') +
       (tipos.length ? '<p class="explica" style="margin-top:12px">Tipos de asunto que pasan también a ADMINISTRACIONES:</p>' +
@@ -222,12 +226,25 @@ var AdministracionesTraer = (function () {
       '<p><button type="button" class="boton boton-principal" id="pasar-adm-boton">Pasar los marcados</button></p>' +
       '<div id="pasar-adm-progreso" class="explica oculto"></div>';
     $('pasar-adm-boton').onclick = function () { lanzar(this); };
+    Array.prototype.forEach.call(document.querySelectorAll('.adm-traer-existe'), function (b) { b.onclick = function () { elegirExistente(b.closest('.adm-traer-fila')); }; });
+  }
+
+  /* Fila 1008: una fila puede ir a una Administración que ya existe (con su departamento) en vez de a una nueva. */
+  var existentes = {};
+  async function elegirExistente(fila) {
+    var i = fila.dataset.i, dice = fila.querySelector('.adm-traer-existe-dice');
+    var v = await AdministracionesDestino.elegir('¿A qué Administración pasa?', 'Elige la que ya existe y, si quieres, su departamento.');
+    if (!v) { delete existentes[i]; dice.textContent = ''; ['.adm-traer-clase', '.adm-traer-corto', '.adm-traer-codigo'].forEach(function (s) { fila.querySelector(s).disabled = false; }); return; }
+    existentes[i] = v;
+    dice.textContent = ' → ' + A.tercero(v.org) + (v.dep ? ' · ' + v.dep.nombre : '');
+    ['.adm-traer-clase', '.adm-traer-corto', '.adm-traer-codigo'].forEach(function (s) { fila.querySelector(s).disabled = true; });
   }
 
   async function lanzar(boton) {
     var marcados = [];
     Array.prototype.forEach.call(document.querySelectorAll('.adm-traer-fila'), function (f) {
       if (!f.querySelector('.adm-traer-marca').checked) return;
+      if (existentes[f.dataset.i]) { marcados.push({ candidato: vistos[parseInt(f.dataset.i, 10)], elegido: { existente: existentes[f.dataset.i] } }); return; }
       marcados.push({ candidato: vistos[parseInt(f.dataset.i, 10)], elegido: {
         clase: f.querySelector('.adm-traer-clase').value, corto: f.querySelector('.adm-traer-corto').value.trim(),
         codigo: f.querySelector('.adm-traer-codigo').value.trim() } });
