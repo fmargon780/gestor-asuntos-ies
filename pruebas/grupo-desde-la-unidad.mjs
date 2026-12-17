@@ -20,7 +20,8 @@ for (const f of ['util.js', 'util-parecidos.js', 'util-pantalla.js', 'nombres-ti
 }
 /* La persona que devuelve el buscador, tal como se monte cada caso. */
 let persona = null;
-win.Datos = { cargar: async () => ({ lista: [persona] }), buscar: (lista) => (lista[0] ? [lista[0]] : []) };
+/* `porNumeroDelTexto` (fila 997) no halla a nadie por el número: la persona sale del buscador, como antes. */
+win.Datos = { cargar: async () => ({ lista: [persona] }), porNumeroDelTexto: () => [], buscar: (lista) => (lista[0] ? [lista[0]] : []) };
 const { Plantillas } = win;
 
 function asunto(categoria, tercero, extraFicha) {
