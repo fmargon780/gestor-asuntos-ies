@@ -166,6 +166,19 @@ var FichaPersona = (function () {
     });
   }
 
+  /* Lo que se lee debajo del nombre del personal. Fila 1006: quien se dio de alta a mano lo dice, y con su fecha de cese
+     ya pasada dice desde cuándo no está; la ficha hecha a mano con el nombre de una de Séneca dice que está repetida. */
+  function situacionDePersonal(p) {
+    var amano = p.deSeneca === false;
+    var cese = amano && p.fechaCese && U.yaPaso(p.fechaCese) ? p.fechaCese : '';
+    var trozos = [p.puesto];
+    if (cese) trozos.push('Ya no está en el centro desde el ' + cese);
+    else if (!Datos.soloRepetida(p)) trozos.push(p.enElCentro ? 'En el centro' : 'Ya no está en el centro' + (window.App && App.motivoFuera ? App.motivoFuera(p) : ''));
+    if (amano) trozos.push('Dada de alta a mano');
+    if (p.repetidaConSeneca) trozos.push('Repetida con Séneca');
+    return trozos.filter(Boolean);
+  }
+
   function pintarPersonal(p, o, raiz, rejilla) {
     var dp = Datos.destacadosPersona(p);
     var dni = p.documento || '';
@@ -173,7 +186,7 @@ var FichaPersona = (function () {
     var puesto = dp.destacados.filter(function (f) { return ['DNI', 'Puesto', 'Situación'].indexOf(f.titulo) === -1; });
     var restoPersonal = dp.resto.filter(function (f) { return U.normalizar(f.valor) !== U.normalizar(p.nombre); });   /* el nombre ya está arriba */
     var cab = document.createElement('div');
-    cab.innerHTML = cabeceraSimple(p, [p.puesto, p.enElCentro ? 'En el centro' : 'Ya no está en el centro' + (window.App && App.motivoFuera ? App.motivoFuera(p) : '')].filter(Boolean).join(' · '), dni);
+    cab.innerHTML = cabeceraSimple(p, situacionDePersonal(p).join(' · '), dni);
     var cabecera = cab.firstChild;
     var ac = document.createElement('div'); ac.id = 'ficha-persona-acciones'; ac.className = 'fp-acciones';
     cabecera.appendChild(ac);

@@ -515,7 +515,11 @@ App.motivoFuera = function (p) {
 App.piePersona = function (p) {
   var trozos = [];
   if (p.puesto) trozos.push(p.puesto);
-  if (!p.enElCentro) trozos.push('Ya no está en el centro' + App.motivoFuera(p));
+  if (!p.enElCentro) {
+    /* Fila 1006: la hecha a mano repetida con Séneca no «ya no está»: está repetida; con cese pasado, desde cuándo. */
+    if (p.repetidaConSeneca && Datos.soloRepetida(p)) trozos.push('Repetida con Séneca');
+    else trozos.push('Ya no está en el centro' + App.motivoFuera(p));
+  }
   if (!p.deSeneca) trozos.push('alta a mano');
   var texto = trozos.join('  ·  ');
   if (p.documento) texto += (texto ? '  ·  ' : '') + 'DNI ' + p.documento;

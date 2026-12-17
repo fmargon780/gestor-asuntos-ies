@@ -122,7 +122,21 @@
 
     await Carpetas.escribirTexto(d, 'RelPerCenNodocente ' + curso + '.csv', csv([
       ['Empleado/a', 'DNI/Pasaporte', 'Puesto', 'Fecha de toma de posesión', 'Fecha de cese', 'Teléfono', 'Correo'],
-      ['Vidal Cano, Ramón', '44556677D', 'Ordenanza', '01/09/2012', '', '650444555', 'rvidal@correo-demo.es']
+      ['Vidal Cano, Ramón', '44556677D', 'Ordenanza', '01/09/2012', '', '650444555', 'rvidal@correo-demo.es'],
+      /* Fila 1006: la buena de «Ruiz Gómez, Ana», que también está dada de alta a mano (personal.csv). */
+      ['Ruiz Gómez, Ana', '88776655P', 'Auxiliar administrativa', '01/09/2019', '', '650777888', 'aruiz@correo-demo.es']
+    ]));
+
+    /* personal.csv: el personal dado de alta a mano (fila 1006): uno con cese ya pasado, uno con cese por llegar,
+       uno sin cese y uno repetido con Séneca («Ruiz Gómez, Ana»). */
+    var ceseHecho = hace(40).split('-').reverse().join('/');
+    var ceseFuturo = hace(-60).split('-').reverse().join('/');
+    await Carpetas.escribirTexto(d, 'personal.csv', csv([
+      ['Nombre', 'Documento', 'Puesto', 'Teléfono', 'Correo', 'Fecha de cese'],
+      ['Mora Cuesta, Jacinto', '31415926T', 'Conserje', '', '', ceseHecho],
+      ['Pardo Gil, Sofía', '27182818K', 'Limpieza', '', '', ceseFuturo],
+      ['Navas Gil, Ernesto', '14142135M', 'Mantenimiento', '', '', ''],
+      ['Ruiz Gómez, Ana', '99887766Q', 'Administrativa', '', '', '']
     ]));
 
     /* empresas.csv: alta manual (CONTEXTO.md: Razón social · Nombre

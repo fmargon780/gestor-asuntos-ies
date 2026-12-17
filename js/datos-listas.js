@@ -111,7 +111,7 @@
      Solo tiene sentido para quien se dio de alta a mano: quitar a
      alguien de Séneca de aquí no tendría ningún efecto, porque el
      fichero de Séneca no lo escribe la aplicación. */
-  function quitarDeLista(dirDatos, categoria, nombre) {
+  function quitarDeLista(dirDatos, categoria, nombre, documento) {
     var def = LISTAS[categoria];
     return enFila(def.fichero, async function () {
       var actual = await releer(dirDatos, categoria);
@@ -119,7 +119,9 @@
       var quitado = null;
       var filas = [];
       actual.lista.forEach(function (p) {
-        if (!quitado && U.normalizar(p.nombre) === buscado) { quitado = p; return; }
+        /* Fila 1006: con dos fichas del mismo nombre (una hecha a mano y repetida), se quita la del documento que se pase. */
+        var mismoDoc = documento === undefined || U.normalizar(p.documento || '') === U.normalizar(documento || '');
+        if (!quitado && U.normalizar(p.nombre) === buscado && mismoDoc) { quitado = p; return; }
         filas.push(filaDe(def, p.campos));
       });
       if (!quitado) return null;
