@@ -461,6 +461,9 @@
     'js/cambios-de-datos-ficha.js',
     'js/documento-nuevo.js',
     'js/documento-nuevo-aviso.js',
+    // Fila 1007: unir una ficha del personal hecha a mano a otra persona.
+    'js/personal-unir.js',
+    'js/personal-unir-ventana.js',
     'js/cambios-documento.js',
     'js/cambios-anteriores-ventana.js',
     'js/cambios-anteriores.js',

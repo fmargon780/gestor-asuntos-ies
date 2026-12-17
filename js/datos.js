@@ -79,7 +79,7 @@ var Datos = (function () {
                            'Fecha de nacimiento', 'Teléfono de contacto', 'Correo de contacto',
                            'Curso de alta', 'Plaza para el curso', 'Curso solicitado'] },
     PERSONAL: { fichero: 'personal.csv',
-                cabecera: ['Nombre', 'Documento', 'Puesto', 'Teléfono', 'Correo', 'Fecha de cese'] },   /* fila 1006: la fecha de cese de quien se dio de alta a mano */
+                cabecera: ['Nombre', 'Documento', 'Puesto', 'Teléfono', 'Correo', 'Fecha de cese', 'Unida a'] },   /* fila 1006: la fecha de cese de quien se dio de alta a mano; fila 1007: a qué ficha se unió */
     /* El nombre comercial es el rótulo del negocio, que muchas veces no
        tiene nada que ver con la razón social: "Papelería La Pluma Azul"
        de un autónomo que se llama Antonio Prueba Inventado. Se busca por
@@ -157,6 +157,7 @@ var Datos = (function () {
         var comercial = porTitulo(cab, fila, 'Nombre comercial', -1);
         /* Fila 1006: quien se dio de alta a mano puede llevar fecha de cese; con ella ya pasada no está en el centro. */
         var cese = categoria === 'PERSONAL' ? porTitulo(cab, fila, 'Fecha de cese', -1) : '';
+        var unidaA = categoria === 'PERSONAL' ? porTitulo(cab, fila, 'Unida a', -1) : '';   /* fila 1007: el texto de la ficha a la que se unió */
         lista.push({
           nombre: nombre,
           documento: categoria === 'PERSONAL' ? doc : '',
@@ -164,7 +165,7 @@ var Datos = (function () {
           referencia: categoria === 'OTROS' ? ref : '',
           comercial: categoria === 'EMPRESAS' ? comercial : '',
           campos: campos, categoria: categoria, deSeneca: false,
-          enElCentro: !(cese && U.yaPaso(cese)), fechaCese: cese, puesto: campos['Puesto'] || '',
+          enElCentro: !(cese && U.yaPaso(cese)), fechaCese: cese, unidaA: unidaA, puesto: campos['Puesto'] || '',
           busca: U.normalizar([nombre, doc, nif, ref, comercial,
                                campos['Puesto'] || ''].join(' '))
         });

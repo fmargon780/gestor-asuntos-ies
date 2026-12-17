@@ -19,6 +19,7 @@
   App.GANCHOS_TERCERO = App.GANCHOS_TERCERO || {};
   App.GANCHOS_TERCERO.PERSONAL = {
     html: function (c, valores, opciones) {
+      if (c === 'Unida a') return '';   /* fila 1007: la marca de unión no se escribe a mano */
       if (c !== CESE) return null;
       if (!opciones || !opciones.propio) return '';   /* el alta no la pide */
       return '<label class="etiqueta" for="alta-fecha-cese">Fecha de cese</label>' +

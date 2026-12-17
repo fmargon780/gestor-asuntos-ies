@@ -13,6 +13,7 @@ var CambiosDeDatosFicha = (function () {
 
   function textoDeLinea(l) {
     var cambios = CambiosDeDatos.textoDeCambios(l.cambios), f = fechaLarga(l.fecha), t;
+    if (l.como === 'ficha-a-mano') return f + ' · se unió la ficha hecha a mano «' + l.nombreAntes + '» · a mano';   /* fila 1007 */
     if (l.origen === 'seneca') t = f + ' · ' + cambios + ' · lo trajo Séneca';
     else if (l.origen === 'huella') t = 'antes del ' + f + ' · ' + cambios + ' · encontrado en sus carpetas';
     else if (l.origen === 'anterior') t = f + ' · ' + cambios + (l.como ? ' · ' + l.como : '') + ' · apuntado a mano por ' + (l.quien || 'alguien') + ' el ' + fechaLarga(l.cuando);

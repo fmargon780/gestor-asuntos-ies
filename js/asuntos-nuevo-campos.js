@@ -153,6 +153,14 @@ App.alFijarTercero = [];
    partir de ahora solo enseña los de esa categoría. */
 App.fijarTercero = function (p) {
   App.E.nuevo.tercero = p;
+  /* Fila 1007: una ficha hecha a mano que otro ordenador ya unió a otra: se vuelve a mirar y el asunto se abre a nombre de la elegida. */
+  if (p.categoria === 'PERSONAL' && p.deSeneca === false && window.PersonalUnir) {
+    PersonalUnir.siSeUnio(p).then(function (elegida) {
+      if (!elegida || App.E.nuevo.tercero !== p) return;
+      U.aviso('Esta ficha se unió a ' + elegida.nombre + '; el asunto se abre a su nombre.', 'ambar');
+      App.fijarTercero(elegida);
+    }, function () { /* sin poder mirar, se sigue con la ficha elegida */ });
+  }
   App.elegirCategoria(p.categoria);
   /* Un tipo ya elegido de otra categoría (persona anterior, u otro
      camino) deja de valer para esta persona: se olvida, en vez de
