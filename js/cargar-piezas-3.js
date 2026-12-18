@@ -422,6 +422,7 @@
     'js/abrir-pagina-tarea.js',   // fila 965: «Dónde se hace»: llevar a la pantalla de Séneca o a la página de internet de la tarea (usa RobotSeneca y AsuntoGuiaEncendida)
     'js/abrir-asunto-siguiente.js',   // fila 964: Abrir otro asunto, unido al primero (usa App.nuevoAsuntoCon, Gestor.alCrearAsunto, Base y Hitos)
     'js/asunto-guia-cuando.js',   // fila 924: «Cuándo se hace» de cada tarea desde el asunto, con buscador de datos (usa AsuntoGuiaEncendida, SoloSi y ListaNuevoListas)
+    'js/asunto-guia-mas.js',   // fila 1021: «Cómo se hace», «Después se espera a» y los rótulos de la guía desde el asunto (usa AsuntoGuiaEncendida, GuiaEsperaA y GuiasGuion)
     'js/guia-sin-hitos-mapa.js',   // fila 737: el recorrido del papel bajo el papel de la tarea (fila 925: ya no lleva «Ver la guía para»)
     'js/guia-mapa-dibujo.js',   // fila 925: el dibujo del mapa de la guía (funciones puras; usa SoloSi y AyudasTarea)
     'js/asunto-guia-mapa.js',   // fila 925: el mapa a la derecha del asunto con «Guía» encendida (usa AsuntoGuiaEncendida)

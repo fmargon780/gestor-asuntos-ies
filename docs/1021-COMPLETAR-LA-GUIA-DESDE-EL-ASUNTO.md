@@ -44,11 +44,13 @@
 - Abrir la guía de ese tipo desde Ajustes: tiene el «Cómo se hace», el «Después se espera a» y los rótulos puestos desde el asunto.
 - Apagar «Guía»: no sale ninguno de los botones nuevos; la ⓘ junto a la frase despliega el «Cómo se hace» sin dejar escribirlo.
 - Marcar hecha la tarea con «Después se espera a: Familia»: queda esperando a la familia.
-- Bajo las tareas no sale «Papel» ni «Copia a otra carpeta».
+- Con «Guía» encendida, ni bajo las tareas ni junto a «+ Añadir tarea» sale «Papel» ni «Copia a otra carpeta». (Con «Guía» apagada sigue saliendo, junto a «+ Añadir tarea», el desplegable «Sin papel / Papel: …» de la fila 703: es lo de siempre y no se toca.)
+- La demostración de esta fila se abre en `?demo=1&auto=1&completar=1` (asunto de lista de tareas).
 
 ## Qué mirar al terminar
 - Lo mira Claude en la copia de demostración: lo de la lista del revisor.
 - Francisco: nada obligado; la próxima vez que complete una guía desde un asunto, usarlo.
 
 ## Revisión y respuestas durante el trabajo
-(Lo escribe la sesión que programe la fila.)
+- 18-dic-2026, Claude (chat), al desatascar: el segundo rechazo del revisor fue solo por «no sale Papel» mirado con «Guía» apagada, donde el desplegable de la fila 703 sale como siempre (`js/asunto-sin-hitos.js`, solo si la guía no está encendida). La línea de la lista no decía «con Guía encendida»; se aclara arriba y se pasa un revisor nuevo, desde cero.
+- 18-dic-2026, Claude (chat): pasada completa en verde (537 de 537; cinco al segundo intento, ninguna de esta fila). Revisor nuevo: APROBADA. Vio dos cosas de aspecto fuera de la lista, que no se arreglan en esta fila: el bloque «Dónde se hace» de cada tarea sale con letra grande y sin el estilo del resto, y si la ⓘ estaba desplegada al encender «Guía», el «Cómo se hace» se ve dos veces (en el cuadro y debajo).

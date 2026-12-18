@@ -143,3 +143,13 @@
 .ay-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--borde, #ccc); border-radius: 12px; }
 /* Fila 943: las ventanas de «Precios de lo que se cobra» quedan por debajo del cuadro de preguntar (.capa, 50), para que «Borrar el concepto» se vea. */
 .capa.precios-capa { z-index: 49; }
+
+/* Fila 1021: «Cómo se hace», «Después se espera a» y los rótulos desde el asunto (js/asunto-guia-mas.js). */
+.agm-boton { border: 1px solid #c9d3df; background: #f3f6fa; color: #455; border-radius: 999px; padding: 1px 10px; font-size: 12px; cursor: pointer; margin-left: 6px; }
+.agm-boton.con { background: #e3eefb; border-color: #a9c6e8; color: #1f5fa8; font-weight: 600; }
+.agm-panel { margin: 6px 0 0 28px; }
+.agm-como-texto { width: min(100%, 560px); }
+.agm-espera-panel label { margin-right: 8px; }
+.ash-rotulo.agr { display: flex; align-items: center; gap: 8px; }
+.agr-texto { flex: 1; min-width: 160px; font-weight: 700; color: #1f3d5f; border-color: transparent; background: transparent; }
+.agr-texto:focus { border-color: #a9c6e8; background: #fff; }

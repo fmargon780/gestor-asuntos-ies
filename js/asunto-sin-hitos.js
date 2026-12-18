@@ -171,7 +171,7 @@ var AsuntoSinHitos = (function () {
     if (!abierto || soloLectura()) return '';
     return '<div class="ash-anadir"><input class="campo ash-anadir-texto" data-clave="ash-anadir" placeholder="+ Añadir tarea: escribe qué hay que hacer" aria-label="Tarea nueva">' +
       (window.TareaPapelPintar && !aLaGuia ? TareaPapelPintar.selectorHTML('ash-anadir-papel', '') : '') +   /* fila 703 */
-      '<button type="button" class="boton boton-chico ash-anadir-boton">Añadir</button></div>';
+      '<button type="button" class="boton boton-chico ash-anadir-boton">Añadir</button>' + (aLaGuia && window.AsuntoGuiaMas ? AsuntoGuiaMas.anadirRotuloHTML() : '') + '</div>';
   }
 
   /* ---------- pintar y enganchar ---------- */
@@ -202,13 +202,15 @@ var AsuntoSinHitos = (function () {
       var previoGrupo = { v: '' };
       var GE = window.AsuntoGuiaEncendida;   /* fila 922: el interruptor «Guía» */
       var filas = (GE && GE.filas(a, lista, abierto)) || lista;
+      var rot = window.AsuntoGuiaMas && GE ? AsuntoGuiaMas.rotulosAntes(a, filas, abierto) : null;   /* fila 1021: con «Guía» encendida los rótulos se escriben en su franja */
       caja.innerHTML = '<div class="ash">' + (GE ? GE.conInterruptor(panelHTML(lista, abierto, a), a, abierto) + GE.notaHTML(a, abierto) : panelHTML(lista, abierto, a)) +
-        '<div class="ash-lista">' + filas.map(function (g) { return rotuloHTML(g, previoGrupo) + tareaHTML(g, a, abierto, g === siguiente); }).join('') + '</div>' +
+        '<div class="ash-lista">' + filas.map(function (g) { return (rot ? rot[g.id] || '' : rotuloHTML(g, previoGrupo)) + tareaHTML(g, a, abierto, g === siguiente); }).join('') + (rot ? rot.__fin : '') + '</div>' +
         anadirHTML(abierto, filas !== lista) + (GE ? GE.pieHTML(a, abierto) : '') + '</div>';
       enganchar(caja, a, h, filas, abierto);
       if (GE) GE.enganchar(caja, a, abierto);
       if (window.AyudasTareaAsunto) AyudasTareaAsunto.agrupar(caja, filas);   /* fila 923 */
       if (GE && window.AsuntoGuiaCuando) AsuntoGuiaCuando.enganchar(caja, a, abierto);   /* fila 924 */
+      if (GE && window.AsuntoGuiaMas) AsuntoGuiaMas.enganchar(caja, a, abierto);   /* fila 1021 */
       if (window.AsuntoGuiaMapa) AsuntoGuiaMapa.pintar(a, abierto, filas !== lista ? filas : null);   /* fila 925: el mapa de la guía, a la derecha */
       if (window.SoltarDocumento && abierto) Array.prototype.forEach.call(caja.querySelectorAll('.ash-tarea'), function (el) { SoltarDocumento.enganchar(el, a); });   /* fila 686 */
     });

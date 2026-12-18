@@ -13,7 +13,7 @@
    La condición se guarda en la guía del tipo y se pone al día en este asunto (AsuntoGuiaEncendida.cambiarGuia). Con «Guía» apagado
    se ve la condición, sin botón, solo si no es «Siempre». «＋» de cada tarea escribe una debajo: nace con la condición de las dos de
    su lado si es la misma; al final de la lista, en «Siempre». Condiciones con dos datos a la vez: las que ya hay se enseñan y se
-   respetan; ponerlas sigue en la pantalla grande de la guía.
+   respetan; ponerlas no se puede en ningún sitio.
    ============================================================ */
 var AsuntoGuiaCuando = (function () {
 
@@ -130,8 +130,10 @@ var AsuntoGuiaCuando = (function () {
     if (!g || !g.guiaFila || !g.guiaFila.id || !puedeEscribir(a, abierto)) return '';
     var id = g.guiaFila.id, k = clave(a, id), c = condDe(g), st = panel[k];
     var h = '<div class="agc" data-guia="' + esc(id) + '"><button type="button" class="agc-boton' + (c ? ' con' : '') + '" aria-expanded="' + !!st + '" title="¿Cuándo se hace esta tarea?">' +
-      esc(c && window.SoloSi ? SoloSi.etiqueta(c) : 'Siempre') + '</button></div>';
+      esc(c && window.SoloSi ? SoloSi.etiqueta(c) : 'Siempre') + '</button>' +
+      (window.AsuntoGuiaMas ? AsuntoGuiaMas.botonesHTML(g, a) : '') + '</div>';   /* fila 1021: «Cómo se hace» y «Después se espera a», en la misma línea */
     if (st) h += panelHTML(a, g, st, c);
+    if (window.AsuntoGuiaMas) h += AsuntoGuiaMas.panelesHTML(g, a);
     if (debajo[k]) {
       var lineas = GE().lineas(a);
       var her = heredada(lineas, lineas.map(function (l) { return l.id; }).indexOf(id));
