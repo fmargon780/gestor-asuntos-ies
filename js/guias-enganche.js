@@ -208,6 +208,7 @@
   /* `opciones.irA` (fila 113): abrir el cuadro ya en ese hito (desde el mapa). */
   async function escribirGuia(nombreTipo, opciones) {
     if (!nombreTipo) return false;
+    opciones = Object.assign({}, opciones, { llevar: false });   /* fila 1020: «Guardar y llevar a los asuntos abiertos» lo pone a true (js/guia-sin-hitos.js) */
     try {
       await cargar();
       yaLeido = true;
@@ -244,20 +245,27 @@
       return false;
     }
     var res = await llevarAAbiertos(nombreTipo, pasos, pasosAntes), avisoLista = window.AsuntoSinHitosGuia ? await AsuntoSinHitosGuia.alGuardar(nombreTipo, pasos) : '';   /* fila 701 */
+    var llevar = !!opciones.llevar;   /* fila 1020: tras guardar, se pone al día lo demás de los asuntos abiertos (la pieza de la fila 1018) */
     try {
       pintarTabla();
       pintarGuiaNuevo();
       await window.Gestor.recargar();
       /* Fila 416: a cuántos asuntos ha llegado cada cosa y en cuántos no se ha tocado por tener ya trabajo. */
-      U.aviso(avisoLista || (pasos.length
+      if (!llevar) U.aviso(avisoLista || (pasos.length
         ? 'Guía de ' + nombreTipo + ' guardada: ' + pasos.filter(function (p) { return !p.listaDeTareas; }).length + ' hitos.' +
           (textoDelReparto(res) ? ' ' + textoDelReparto(res) : '')
         : nombreTipo + ' se queda sin guía.'), 'bueno');
-      return true;
     } catch (e) {
       U.accesorio('Guía guardada, pero no he podido repintar la pantalla', e);
-      return true;
     }
+    if (llevar) await llevarGuardada(nombreTipo);
+    return true;
+  }
+
+  /* Fila 1020: la guía ya está guardada; ahora se lleva a los asuntos abiertos del tipo. Si falla, ámbar, nunca rojo. */
+  async function llevarGuardada(nombreTipo) {
+    try { await AsuntoGuiaEncendida.llevarALosAbiertos(GuiaSinHitosAccion.asuntoDe(nombreTipo), { sinPreguntar: true }); }
+    catch (e) { U.accesorio('Guía guardada, pero no he podido llevarla a los asuntos abiertos', e); }
   }
 
   /* Guarda una lista de pasos ya decidida, sin abrir el cuadro de

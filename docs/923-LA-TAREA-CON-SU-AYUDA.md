@@ -35,7 +35,7 @@ Eligió «1» a que firma, registro y envío se decidan en la guía.
 
 ## Qué NO se hace en esta tarea
 - La ayuda «Verificar la identidad de quien lo pide»: fila 927. Las demás ayudas previstas: filas 928 a 939.
-- Poner la ayuda desde la pantalla grande de la guía: no se toca; allí una tarea con ayuda sale solo con su frase.
+- Poner la ayuda desde la pantalla grande de la guía: no se toca; allí una tarea con ayuda sale solo con su frase. Desde el 18-dic-2026 (fila 1020) sí se pone; ver `docs/1020-ACCION-DESDE-AJUSTES.md`.
 - Cambiar el recorrido de los tipos de documento o las tareas con papel que ya existen.
 - Preguntas con fórmulas o condiciones dentro de una ayuda.
 

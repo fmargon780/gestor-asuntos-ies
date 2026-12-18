@@ -58,3 +58,7 @@ En la conversación, al saber que la pantalla grande se dejó sin acciones a pro
 
 ## Revisión y respuestas durante el trabajo
 (Lo escribe la sesión que programe la fila.)
+- 18-dic-2026, revisor independiente en local (`?demo=1&auto=1&aula=1`): APROBADA a la primera. Puntos 1 a 8 y las tres fijas: coincide. Punto 9 («solo consultar» sin el botón): no lo he podido ver (con la casilla de Ajustes la demostración se recarga en blanco; lo cubre la prueba `accion-desde-ajustes`, que fuerza «solo consultar»).
+- Decisión técnica: la pantalla grande es una ventana; abrir otra encima la cierra y se perdería lo escrito. Por eso la confirmación de «Guardar y llevar» es una capa dentro de la propia pantalla, y en la pantalla grande crear un dato nuevo o un concepto de precios que no existe da un aviso ámbar («créalo desde un asunto con «Guía» encendida»). Nada de eso lo pedía el texto: si Francisco lo quiere de otra forma, es una idea nueva.
+- Diferencias vistas: la cabecera enseña el aviso amarillo «Cambios hechos en los asuntos» (ya existía, fila 824). Soto Lara de la demostración es un asunto con hitos y no entra en la cuenta.
+

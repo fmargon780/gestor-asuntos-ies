@@ -86,8 +86,6 @@ await pagina.selectOption('#gsh-der .gsh-papel', 'JUSTIFICANTE DE ENTREGA');
 await comprobar('6. un papel sin recorrido avisa y dice dónde se pone', pagina.locator('#gsh-recorrido').innerText(), 'Este tipo de documento todavía no tiene recorrido.\nSe pone en Ajustes › El centro › Tipos de documento › «Recorrido».');
 await pagina.selectOption('#gsh-der .gsh-papel', 'SOLICITUD DE CREDENCIAL');
 await comprobar('6. cambia al elegir otro papel', pagina.locator('#gsh-recorrido').innerText(), 'Así saldrá en la tarea: Recibido › Registrado de entrada\nNos llega · se registra de entrada');
-await pagina.selectOption('#gsh-der .gsh-papel', '');
-await comprobar('6. sin papel no sale nada', pagina.locator('#gsh-recorrido').innerHTML(), '');
 await pagina.selectOption('#gsh-der .gsh-papel', 'CREDENCIAL IPASEN');
 
 console.log('--- el mapa de la guía (fila 925; ya no hay «Ver la guía para») ---');
@@ -112,6 +110,9 @@ await pagina.selectOption('#gsh-der .cuando-campo', '');
 await fila(4).click();
 await pagina.selectOption('#gsh-der .cuando-campo', '');
 await comprobar('7. si ninguna tarea tiene «Solo si», el mapa es una sola columna', pagina.evaluate(() => [document.querySelectorAll('#gsh-mapa .gmd-rama').length, document.querySelectorAll('#gsh-mapa .gmd-caja').length]), [0, 6]);
+await fila(2).click();
+await pagina.selectOption('#gsh-der .gsh-papel', '');   /* fila 1020: sin papel, ya no hay recorrido ni desplegable: sale «+ Acción» */
+await comprobar('6. sin papel no sale ningún recorrido, ni «Papel», y sale «+ Acción»', pagina.evaluate(() => [document.querySelectorAll('#gsh-recorrido').length, document.querySelectorAll('#gsh-der .gsh-papel').length, document.querySelectorAll('#gsh-mas-accion').length]), [0, 0, 1]);
 await pagina.click('#gsh-cancelar');
 await pagina.waitForFunction(() => document.getElementById('capa').classList.contains('oculto'));
 await comprobar('8. «Cancelar» no guarda nada', guardada(), ['Comprobar quién la pide', 'Guardar la solicitud firmada', 'Guardar aquí la credencial', 'Entregar la credencial en mano', 'Enviar la credencial']);

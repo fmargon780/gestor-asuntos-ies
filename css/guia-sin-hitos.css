@@ -123,3 +123,15 @@ textarea.gsh-como { min-height: 40vh; resize: vertical; line-height: 1.45; displ
 .preparado-lista { list-style: none; margin: 6px 0 0; padding: 0; }
 .preparado-linea { display: flex; align-items: center; gap: 10px; padding: 3px 0; }
 .preparado-texto { flex: 1 1 auto; }
+
+/* Fila 1020 (docs/1020-ACCION-DESDE-AJUSTES.md): la acción de la tarea elegida y «Guardar y llevar a los asuntos abiertos». */
+.gsh-marca-accion { background: #e3f1e6; }
+.gsh-accion .ay-panel { margin: 0; }
+.gsh-accion .ay-mas { padding: 4px 0; }
+.gsh-llevar-nota { align-self: center; font-size: 13px; color: #6a7683; }
+.cuadro.cuadro-gsh { position: relative; }
+.gsh-confirma { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(20, 35, 50, .45); border-radius: 12px; padding: 16px; }
+.gsh-confirma-caja { background: #fff; border-radius: 10px; padding: 18px 20px; max-width: 520px; box-shadow: 0 12px 40px rgba(10, 25, 45, .35); }
+.gsh-confirma-caja h4 { margin: 0 0 8px; font-size: 17px; }
+.gsh-confirma-caja p { margin: 0 0 14px; line-height: 1.45; }
+.gsh-confirma-botones { display: flex; justify-content: flex-end; gap: 8px; }

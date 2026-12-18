@@ -63,11 +63,7 @@ const fila = (n) => pagina.locator('#gsh-lista .gsh-fila').nth(n);
 const der = pagina.locator('#gsh-der');   /* fila 737: la tarea elegida, a la derecha */
 await comprobar('3. «Cuándo se hace» ofrece «Siempre» y «Solo si el tercero es…»', fila(1).click().then(() => der.locator('.cuando-campo option').allTextContents()).then((l) => l.slice(0, 2)), ['Siempre', 'Solo si el tercero es…']);
 await der.locator('.cuando-campo').selectOption({ label: 'Solo si el tercero es…' });
-await der.locator('#gsh-d-copiar').check();
-await comprobar('3. «Copia a otra carpeta el papel de la tarea de encima» enseña la carpeta y el nombre', [await der.locator('#gsh-copiar-form .tcp-elegir').count(), await der.locator('#gsh-copiar-form .tcp-patron').count(), /papel de la tarea de encima/.test(await der.locator('#gsh-copiar-form').innerText())], [1, 1, true]);
-await comprobar('3. y la lista marca que encima no hay una tarea de papel', pagina.locator('#gsh-lista .gsh-fila').nth(1).locator('.gsh-marca-aviso').count(), 1);
-await der.locator('#gsh-d-copiar').uncheck();
-await comprobar('3. al desmarcarla, el formulario se va', der.locator('#gsh-copiar-form .tcp-form').count(), 0);
+await comprobar('3. una tarea nueva no ofrece «Papel» ni la casilla de copiar, sino «+ Acción» (fila 1020; la casilla se prueba en guia-a-toda-la-pantalla y accion-desde-ajustes)', [await der.locator('#gsh-d-copiar').count(), await der.locator('.gsh-papel').count(), await der.locator('#gsh-mas-accion').count()], [0, 0, 1]);
 await comprobar('3. salen las clases de tercero del tipo', der.locator('.cuando-valor').evaluateAll((l) => l.map((x) => x.value)), await pagina.evaluate((t) => SoloSi.clasesDelTipo(t), TIPO));
 await der.locator('.cuando-campo').selectOption({ label: 'Solo si el alumno es de…' });
 await comprobar('3. «Solo si el alumno es de…» ofrece las tres enseñanzas y su nota', [await der.locator('.cuando-valor').evaluateAll((l) => l.map((x) => x.value)), await der.locator('.cuando-nota').first().innerText()],
