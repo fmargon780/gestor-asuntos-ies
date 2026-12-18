@@ -1,1 +1,1 @@
-SEGUIR · filas 1015, 1016 y 1017
+SEGUIR
