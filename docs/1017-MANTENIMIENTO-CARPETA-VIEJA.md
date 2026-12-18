@@ -31,3 +31,9 @@ No lo pidió. Claude lo propuso al diseñar el tema 1013 («esa herramienta tien
 - Lo mira Claude en la copia de demostración: pasar una empresa con un asunto cerrado desde Ajustes › Mantenimiento no deja su carpeta vieja en ARCHIVO › EMPRESAS.
 
 ## Revisión y respuestas durante el trabajo
+Tarea pequeña, sin segundo revisor: la sesión compara lo hecho con la instrucción (18-dic-2026).
+- La carpeta vieja del ARCHIVO desaparece al pasar desde Mantenimiento, también con solo ficheros ocultos de sincronización: coincide (prueba 5c de `pasar-a-administraciones`, con un `desktop.ini` dentro).
+- Si no se puede quitar o aún tiene cosas de verdad, aviso ámbar con su nombre; los asuntos pasados no se deshacen: coincide (misma pieza que la 1015, `CarpetaVieja`; no se programó otra).
+- Ya no se espera a reconstruir el índice entero: coincide; solo se ponen al día las entradas movidas (la prueba cuenta 0 llamadas a `IndiceArchivo.construir`).
+- No lo he podido ver: la herramienta con empresas reales en el Drive; el aviso ámbar desde la pantalla de Mantenimiento (lo cubre la pieza común probada en la 1015).
+- Qué hace la app que el texto no pide: nada.

@@ -188,6 +188,7 @@ const r4 = await pagina.evaluate(async (d) => {
   const vistos = c ? [c.categoria, c.abiertos, c.archivados, !!c.persona] : null;
   const propuesta = T.propuesta(d.t);
   const r = await T.pasar([{ candidato: c, elegido: { clase: 'organismo', corto: 'Ayuntamiento Villaprueba', codigo: '' } }]);
+  await r.despues();   /* fila 1017: la carpeta vieja y el índice van después */
   const nuevoAbierto = '260920 CORRESPONDENCIA Ayuntamiento Villaprueba';
   const g = await window.__disco.abiertos.getDirectoryHandle('_GESTOR');
   const asuntos = JSON.parse(await (await g._hijos.get('asuntos.json').getFile()).text()).asuntos;
