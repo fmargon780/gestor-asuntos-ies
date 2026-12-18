@@ -40,33 +40,70 @@ const archivoDe = () => pagina.evaluate(async (id) => { const c = await App.E.ar
 const lineasDe = (id) => pagina.evaluate(async (id) => (await CambiosDeDatos.leer()).lineas.filter((l) => l.clave === 'ALUMNADO:' + id).map((l) => l.origen + '|' + CambiosDeDatos.textoDeCambios(l.cambios)), id);
 const esperar = async (fn, ...args) => { for (let i = 0; i < 40; i++) { if (await pagina.evaluate(fn, ...args)) return; await pagina.waitForTimeout(250); } };
 
-console.log('--- 1. buscar en las carpetas ---');
+console.log('--- 1. buscar en las carpetas (fila 1024: tres botones) ---');
+const E = await pagina.evaluate(async () => { const l = (await Datos.cargar(App.E.datos, 'ALUMNADO')).lista.filter((p) => p.id && p.id !== '2100001' && p.id !== '2100004' && p.nombre.indexOf(',') !== -1); return { errata: l[3], apartada: l[4], antiguo: l[5] }; });
+const sal = (js) => pagina.evaluate(js);
+const lisBoton = (texto) => pagina.evaluate((v) => { const li = Array.from(document.querySelectorAll('#cambios-anteriores-salida li[data-fila]')).filter((x) => x.textContent.indexOf(v) !== -1)[0]; return li ? Array.from(li.querySelectorAll('button')).map((b) => b.textContent) : null; }, texto);
+const pulsar = async (v, atributo) => {
+  const antes = await pagina.evaluate(() => document.querySelectorAll('#cambios-anteriores-salida li[data-fila]').length);
+  await pagina.evaluate(([v, at]) => { Array.from(document.querySelectorAll('#cambios-anteriores-salida li[data-fila]')).filter((li) => li.textContent.indexOf(v) !== -1)[0].querySelector('[' + at + ']').click(); }, [v, atributo]);
+  await esperar((n) => document.querySelectorAll('#cambios-anteriores-salida li[data-fila]').length < n || /No he encontrado/.test(document.getElementById('cambios-anteriores-salida').textContent), antes);
+  await pagina.waitForTimeout(500);
+};
+const TRES = ['Está mal escrito: poner el nombre de hoy', 'Es un cambio de nombre: apuntarlo y poner el nombre de hoy', 'Dejarla como está'];
 await comprobar('1a. el bloque de Herramientas existe', pagina.evaluate(async () => { App.ir('herramientas'); await new Promise((r) => setTimeout(r, 800)); return !!document.getElementById('bloque-cambios-anteriores'); }), true);
 await comprobar('1b. dos filas: Quirino y Quirina → el nombre de hoy',
   pagina.evaluate(async (id) => (await CambiosAnteriores.buscar()).filter((f) => f.persona.id === id).map((f) => f.nombreAntes.split(', ')[1]).sort(), a.id), ['Quirina', 'Quirino']);
+await comprobar('1b2. el asunto abierto con «ESO E» delante del nombre de hoy no sale',
+  pagina.evaluate(async (id) => (await CambiosAnteriores.buscar()).filter((f) => f.persona.id === id).length, E.antiguo.id), 0);
+await comprobar('1b3. la carpeta ya apartada de la demostración no sale',
+  pagina.evaluate(async (id) => (await CambiosAnteriores.buscar()).filter((f) => f.persona.id === id).length, E.apartada.id), 0);
 await pagina.evaluate(() => { document.getElementById('bloque-cambios-anteriores').open = true; });
 await pagina.waitForSelector('#cambios-anteriores-salida [data-juntar]', { state: 'attached' });
-await comprobar('1c. la lista enseña un botón por fila (las dos del alumno y la del asunto abierto de la demostración)',
-  pagina.evaluate(() => Array.from(document.querySelectorAll('#cambios-anteriores-salida [data-juntar]')).map((b) => b.textContent)),
-  ['Apuntar el cambio y juntar las carpetas', 'Apuntar el cambio y juntar las carpetas', 'Apuntar el cambio y juntar las carpetas']);
+await comprobar('1c. cada fila (Quirino, Quirina, Pilar y la errata) tiene los tres botones en orden; el botón antiguo ya no está',
+  pagina.evaluate((TRES) => { const filas = Array.from(document.querySelectorAll('#cambios-anteriores-salida li[data-fila]')); return [filas.length, filas.every((li) => JSON.stringify(Array.from(li.querySelectorAll('button')).map((b) => b.textContent)) === JSON.stringify(TRES)), document.getElementById('cambios-anteriores-salida').textContent.indexOf('Apuntar el cambio y juntar') === -1]; }, TRES), [4, true, true]);
+await comprobar('1c2. el texto de arriba', sal(() => document.querySelector('#cambios-anteriores-salida .explica').textContent),
+  'Estas carpetas llevan el número de una persona, pero con otro nombre. Di de cada una qué es; nada cambia hasta que pulses.');
+await comprobar('1c3. abajo, el enlace con la apartada de la demostración', sal(() => document.querySelector('#cambios-anteriores-salida summary').textContent), 'Ver las que dejé como están (1)');
 await comprobar('1d. antes de pulsar, nada ha cambiado', Promise.all([archivoDe(), lineasDe(a.id)]).then(([c, l]) => [c.length, l.length]), [2, 0]);
-for (const viejo of ['Quirino', 'Quirina', 'Pilar']) {
-  const antes = await pagina.evaluate(() => document.querySelectorAll('#cambios-anteriores-salida [data-juntar]').length);
-  await pagina.evaluate((v) => { Array.from(document.querySelectorAll('#cambios-anteriores-salida li[data-fila]')).filter((li) => li.textContent.indexOf(v) !== -1)[0].querySelector('[data-juntar]').click(); }, viejo);
-  await esperar((n) => document.querySelectorAll('#cambios-anteriores-salida [data-juntar]').length < n || /No he encontrado/.test(document.getElementById('cambios-anteriores-salida').textContent), antes);
-  await pagina.waitForTimeout(500);
-}
+
+console.log('--- 1bis. «Está mal escrito» ---');
+const carpetasDe = (id) => pagina.evaluate(async (id) => { const c = await App.E.archivo.getDirectoryHandle('ALUMNADO'); return (await Carpetas.subcarpetas(c)).map((x) => x.nombre).filter((n) => n.endsWith(' ' + id)).sort(); }, id);
+const apellido = E.errata.nombre.split(',')[0];
+await comprobar('1e0. antes: la persona tiene dos carpetas (la buena y la de la errata)', carpetasDe(E.errata.id).then((c) => c.length), 2);
+await pulsar(E.errata.nombre.slice(0, 3), 'data-mal');
+const hayAviso = (t) => sal(`Array.from(document.querySelectorAll('#mensajes .mensaje.bueno')).some((m) => m.textContent.indexOf(${JSON.stringify(t)}) !== -1)`);
+await comprobar('1e1. aviso verde', hayAviso('Las carpetas de ' + E.errata.nombre + ' tienen ya el nombre de hoy.'), true);
+await comprobar('1e2. la carpeta tiene el nombre de hoy y la fila se fue', Promise.all([carpetasDe(E.errata.id), lisBoton(E.errata.nombre.slice(0, 3))]).then(([c, b]) => [c.length === 1 && c[0].indexOf(apellido) === 0, b]), [true, null]);
+await comprobar('1e3. sin ninguna línea nueva en su historia', lineasDe(E.errata.id), []);
+
+console.log('--- 1ter. «Dejarla como está» y «Volver a enseñarla» ---');
+await pulsar('Pilar', 'data-dejar');
+await comprobar('1f1. aviso verde', hayAviso('No volverá a salir en esta lista.'), true);
+await comprobar('1f2. Pilar ya no está en la lista y el enlace cuenta dos', Promise.all([lisBoton('Pilar'), sal(() => document.querySelector('#cambios-anteriores-salida summary').textContent)]), [null, 'Ver las que dejé como están (2)']);
+await comprobar('1f3. cerrar y volver a abrir el bloque: lo apartado sigue sin salir',
+  pagina.evaluate(async () => { const d = document.getElementById('bloque-cambios-anteriores'); d.open = false; await new Promise((r) => setTimeout(r, 300)); d.open = true; await new Promise((r) => setTimeout(r, 1500)); return Array.from(document.querySelectorAll('#cambios-anteriores-salida li[data-fila]')).filter((li) => li.textContent.indexOf('Pilar') !== -1).length; }), 0);
+await comprobar('1f4. la lista de apartadas: la de la demostración y Pilar, con «Volver a enseñarla»',
+  sal(() => { const d = document.querySelector('#cambios-anteriores-salida details'); d.open = true; return Array.from(d.querySelectorAll('li[data-apartada]')).map((li) => li.querySelector('button').textContent); }), ['Volver a enseñarla', 'Volver a enseñarla']);
+await sal(() => { const li = Array.from(document.querySelectorAll('#cambios-anteriores-salida li[data-apartada]')).filter((x) => x.textContent.indexOf('Pilar') !== -1)[0]; li.querySelector('[data-volver]').click(); });
+await esperar(() => Array.from(document.querySelectorAll('#cambios-anteriores-salida li[data-fila]')).some((li) => li.textContent.indexOf('Pilar') !== -1));
+await comprobar('1f5. «Volver a enseñarla»: Pilar vuelve a la lista con sus tres botones', lisBoton('Pilar'), TRES);
+
+console.log('--- 1cuarto. «Es un cambio de nombre» (como hasta ahora) ---');
+for (const viejo of ['Quirino', 'Quirina', 'Pilar']) await pulsar(viejo, 'data-juntar');
 await esperar(() => /No he encontrado/.test(document.getElementById('cambios-anteriores-salida').textContent));
 await comprobar('1e. las dos carpetas quedaron en una sola, con el nombre de hoy', archivoDe().then((c) => c.map((n) => n.indexOf('Quirin') === -1 && n.indexOf(a.nombre.split(',')[1].trim()) !== -1)), [true]);
 await comprobar('1f. dos líneas «huella» apuntadas',
   lineasDe(a.id).then((l) => l.map((x) => x.split('|')[0])), ['huella', 'huella']);
-await comprobar('1g. y ahora no encuentra nada', pagina.evaluate(() => document.getElementById('cambios-anteriores-salida').textContent.trim()),
-  'No he encontrado ninguna carpeta con un nombre distinto del de hoy.');
+await comprobar('1g. y ahora no encuentra nada, y debajo queda el enlace de la apartada de la demostración', pagina.evaluate(() => [document.querySelector('#cambios-anteriores-salida p').textContent.trim(), document.querySelector('#cambios-anteriores-salida summary').textContent]),
+  ['No he encontrado ninguna carpeta con un nombre distinto del de hoy.', 'Ver las que dejé como están (1)']);
 await comprobar('1h. el texto de la línea', pagina.evaluate(async (id) => {
   const d = await CambiosDeDatos.leer(); const l = d.lineas.filter((x) => x.clave === 'ALUMNADO:' + id)[0];
   return CambiosDatosFichaTexto(l);
   function CambiosDatosFichaTexto(l) { return CambiosDeDatosFicha._textoDeLinea(l).replace(/^antes del \d\d-\w+-\d{4}/, 'antes del HOY').replace(/Quirin[oa]/, 'Q'); }
 }, a.id), pagina.evaluate((n) => 'antes del HOY · nombre: Q → ' + n + ' · encontrado en sus carpetas', a.nombre.split(',')[1].trim()));
+await comprobar('1i. lo apartado sigue guardado en el fichero, con sus datos',
+  pagina.evaluate(async () => (await CambiosDeDatos.leer()).noEsCambio.map((x) => Object.keys(x).sort().join(',')).filter((k, i, v) => v.indexOf(k) === i).every((k) => /clave/.test(k) && /texto/.test(k) && /quien/.test(k) && /cuando/.test(k))), true);
 
 console.log('--- 2. apuntar un cambio anterior ---');
 const persona = () => pagina.evaluate(async (id) => (await Datos.cargar(App.E.datos, 'ALUMNADO')).lista.filter((p) => p.id === id)[0] && { id }, a.id);
@@ -162,6 +199,17 @@ await comprobar('6. una línea de Séneca: documento sí, corregir y borrar no',
     const caja = document.createElement('div'); FichaPersona.pintar(caja, p, {}); await CambiosDeDatosFicha.pintar(p, caja);
     return Array.from(caja.querySelectorAll('[data-tarjeta="cambios"] .fila-menu button')).map((b) => b.textContent);
   }, C), ['Colgar el documento…']);
+
+console.log('--- 7. Herramientas en solo consulta ---');
+await pagina.evaluate(async () => {
+  const d = await CambiosDeDatos.leer(); const x = d.noEsCambio[0]; await CambiosAnteriores.volverAEnsenar(x.clave, x.texto);   /* la apartada de la demostración vuelve a la lista */
+  window.__consultaAntes = SoloConsulta.activo; SoloConsulta.activo = () => true;
+  const s = document.getElementById('cambios-anteriores-salida'); delete s.dataset.mirando; await CambiosAnteriores.mirar();
+});
+await comprobar('7a. en solo consulta se ve la fila y ningún botón', pagina.evaluate(() => { const s = document.getElementById('cambios-anteriores-salida'); return [s.querySelectorAll('li[data-fila]').length, s.querySelectorAll('button').length]; }), [1, 0]);
+await pagina.evaluate(async () => { SoloConsulta.activo = window.__consultaAntes; const x = (await CambiosDeDatos.leer()); await CambiosAnteriores.apartar({ clave: 'ALUMNADO:' + 'x', items: [{ texto: 'Prueba 1º Z, A 9999999', donde: 'ARCHIVO › ALUMNADO' }] }); SoloConsulta.activo = () => true; const s = document.getElementById('cambios-anteriores-salida'); delete s.dataset.mirando; await CambiosAnteriores.mirar(); });
+await comprobar('7b. en solo consulta: el enlace de las apartadas se ve, desplegado no tiene «Volver a enseñarla»', pagina.evaluate(() => { const s = document.getElementById('cambios-anteriores-salida'); const d = s.querySelector('details'); d.open = true; return [!!d, d.querySelectorAll('li[data-apartada]').length, d.querySelectorAll('button').length]; }), [true, 1, 0]);
+await pagina.evaluate(() => { SoloConsulta.activo = window.__consultaAntes; });
 
 await comprobar('sin errores en la consola', errores, []);
 await navegador.close();

@@ -117,7 +117,9 @@ var CambiosDeDatos = (function () {
     var d = null;
     if (g) { try { d = await Carpetas.leerJson(g, FICHERO); } catch (e) { d = null; } }
     d = d || {};
-    cache = { lineas: Array.isArray(d.lineas) ? d.lineas : [], pendientes: Array.isArray(d.pendientes) ? d.pendientes : [], distintas: Array.isArray(d.distintas) ? d.distintas : [] };   /* fila 1004: `distintas` */
+    /* Se conservan las claves que aquí no se conocen. Fila 1004: `distintas`. Fila 1024: `noEsCambio` (carpetas apartadas de «Buscar cambios de nombre anteriores»). */
+    cache = Object.assign({}, d, { lineas: Array.isArray(d.lineas) ? d.lineas : [], pendientes: Array.isArray(d.pendientes) ? d.pendientes : [],
+      distintas: Array.isArray(d.distintas) ? d.distintas : [], noEsCambio: Array.isArray(d.noEsCambio) ? d.noEsCambio : [] });
     return cache;
   }
 

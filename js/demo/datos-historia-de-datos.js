@@ -16,8 +16,10 @@
   function modo() { var m = /(?:^|[?&])cambios=([a-z0-9]+)(?:&|$)/.exec(location.search); return m ? m[1] : ''; }
 
   /* Fila 999 (`?cambios=anteriores`, solo esto): un alumno con dos carpetas del ARCHIVO con otro nombre y su mismo número,
-     una empresa con un cambio anterior apuntado a mano con documento, y una línea corregida (Aguilar Ponce, Marina). */
-  async function construirAnteriores() {
+     una empresa con un cambio anterior apuntado a mano con documento, y una línea corregida (Aguilar Ponce, Marina).
+     Fila 1024: una carpeta del ARCHIVO con una errata en el apellido de otro alumno, un asunto abierto del formato antiguo con «ESO E»
+     delante del nombre de hoy (no debe salir) y una carpeta ya apartada en `noEsCambio` (sale solo en «Ver las que dejé como están»). */
+  async function construirAnteriores(o) {
     var lista = ((await Datos.cargar(App.E.datos, 'ALUMNADO')).lista || []).filter(function (p) { return p.id && p.id !== '2100001' && p.id !== '2100004' && p.nombre.indexOf(',') !== -1; });
     var alumno = lista[0];
     if (alumno) {
@@ -25,6 +27,14 @@
       await Carpetas.crear(cat, Nombres.terceroAlumno({ nombre: ap + ', Quirino', id: alumno.id }));
       await Carpetas.crear(cat, Nombres.terceroAlumno({ nombre: ap + ', Quirina', id: alumno.id }));
     }
+    var errata = lista[3], apartada = lista[4], antiguo = lista[5];
+    var cat2 = await App.E.archivo.getDirectoryHandle('ALUMNADO', { create: true }), textoApartada = '';
+    if (errata) await Carpetas.crear(cat2, Nombres.terceroAlumno({ nombre: errata.nombre.replace(/^(\S)/, '$1$1'), id: errata.id }));
+    if (apartada) {
+      textoApartada = Nombres.terceroAlumno({ nombre: 'Música 1º ' + apartada.nombre, id: apartada.id });
+      await Carpetas.crear(cat2, textoApartada);
+    }
+    if (antiguo && o && o.tipo && o.crearAsunto) await o.crearAsunto(o.tipo, 'ALUMNADO', Nombres.terceroAlumno({ nombre: antiguo.nombre, id: antiguo.id }), o.hace(2), { descripcion: 'ESO E' });
     var dir = await App.E.gestor.getDirectoryHandle(CambiosDocumento.CARPETA, { create: true });
     var nombreDoc = CambiosDocumento.nombreDe({ id: 'demo-sur-antes', fecha: '2025-03-12' }, 'txt');
     var w = await (await dir.getFileHandle(nombreDoc, { create: true })).createWritable();
@@ -32,6 +42,7 @@
     await w.close();
     var quien = 'Francisco', cuando = '2026-12-01T10:00:00.000Z';
     await CambiosDeDatos.cambiar(async function (d) {
+      if (apartada) d.noEsCambio = [{ clave: CambiosDeDatos.claveDe(apartada, 'ALUMNADO'), texto: textoApartada, donde: 'ARCHIVO › ALUMNADO', quien: quien, cuando: cuando }];
       d.lineas.push(
         { id: 'demo-sur-antes', clave: 'EMPRESAS:A87654321', categoria: 'EMPRESAS', fecha: '2025-03-12', nombreAntes: 'Mantenimientos Sur, S.A.', nombreDespues: 'Mantenimientos del Sur, S.A.',
           cambios: [{ dato: 'razon', antes: 'Mantenimientos Sur, S.A.', despues: 'Mantenimientos del Sur, S.A.' }], origen: 'anterior', como: 'escritura notarial', quien: quien, cuando: cuando, documento: nombreDoc },
@@ -99,7 +110,7 @@
 
   async function construir(o) {
     var m = modo();
-    if (m === 'anteriores') return construirAnteriores();
+    if (m === 'anteriores') return construirAnteriores(o);
     if (!m || !o || !o.tipo) return;
     var viejo = Nombres.terceroAlumno({ nombre: 'Castro Reina, Nora', id: '2100004' });
     var nuevo = Nombres.terceroAlumno({ nombre: 'Castro Reina, Noa', id: '2100004' });
