@@ -88,24 +88,30 @@ var AsuntoSinHitosGuia = (function () {
     return (a.leido && a.leido.tipo) || (a.ficha && a.ficha.tipo) || '';
   }
 
-  /* Al guardar la guía: las tareas nuevas llegan a los asuntos abiertos de ese tipo que son una lista de tareas.
-     Devuelve a cuántos asuntos ha llegado algo. */
-  async function llevar(tipo, pasos) {
-    var tareas = tareasDe(pasos);
-    if (!tareas.length || !tipo || !window.Gestor || typeof Gestor.asuntos !== 'function' || !window.AsuntoSinHitos) return 0;
+  /* Fila 1022: apunta como ya conocidas (sin darlas) las tareas `ids` en el hito oculto `h`: guardar la guía no lleva nada a un asunto
+     abierto; solo el botón de llevar la guía lo hace (`ponerAlDia` las quita de aquí al llevarlas). Devuelve true si cambió algo. */
+  function apuntarConocidas(h, ids) {
+    var conocidas = h.tareasConocidas || [], nuevas = (ids || []).filter(function (id) { return conocidas.indexOf(id) === -1; });
+    if (!nuevas.length) return false;
+    h.tareasConocidas = conocidas.concat(nuevas);
+    return true;
+  }
+
+  /* Al guardar la guía: las tareas que no estaban en la guía de antes se apuntan como conocidas en los asuntos abiertos de ese tipo
+     que son una lista de tareas (no les llega nada). Un asunto que nazca después recibe la guía entera. */
+  async function apuntarEnAbiertos(tipo, pasos, pasosAntes) {
+    var antes = tareasDe(pasosAntes || []).map(function (g) { return g.id; });
+    var ids = tareasDe(pasos).map(function (g) { return g.id; }).filter(function (id) { return antes.indexOf(id) === -1; });
+    if (!ids.length || !tipo || !window.Gestor || typeof Gestor.asuntos !== 'function' || !window.AsuntoSinHitos) return;
     var claves = Gestor.asuntos().filter(function (a) { return tipoDeAsunto(a) === tipo; }).map(function (a) { return a.nombre; });
-    if (!claves.length) return 0;
-    var llegados = 0;
+    if (!claves.length) return;
     await Hitos.cambiar(function (d) {
-      llegados = 0;
       claves.forEach(function (clave) {
-        var e = d.porAsunto[clave];
-        var h = e && AsuntoSinHitos.hitoDe(e.hitos);
-        if (h && darTareas(h, tareas)) llegados++;
+        var e = d.porAsunto[clave], h = e && AsuntoSinHitos.hitoDe(e.hitos);
+        if (h) apuntarConocidas(h, ids);
       });
       return d;
     });
-    return llegados;
   }
 
   /* Después de guardar la guía de un tipo «sin hitos»: reparte las tareas nuevas y devuelve la frase verde de después. */
@@ -124,16 +130,14 @@ var AsuntoSinHitosGuia = (function () {
 
   function esLista(tipo) { return !!(window.AsuntoSinHitos && window.GuiaSinHitos && AsuntoSinHitos.tipoSinHitos(tipo)); }
 
-  async function alGuardar(tipo, pasos) {
+  async function alGuardar(tipo, pasos, pasosAntes) {
     if (!esLista(tipo)) return '';
     if (window.CambiosAsuntosPasar) { try { await CambiosAsuntosPasar.aplicar(tipo); } catch (e) { U.accesorio('Guía guardada, pero no he podido terminar de repasar los cambios de los asuntos', e); } }   /* fila 824 */
-    var llegadas = 0;
-    try { llegadas = await llevar(tipo, pasos); }
-    catch (e) { U.accesorio('Guía guardada, pero no he podido llevar las tareas nuevas a los asuntos abiertos', e); }
+    try { await apuntarEnAbiertos(tipo, pasos, pasosAntes); }   /* fila 1022: guardar no lleva nada a los asuntos abiertos */
+    catch (e) { U.accesorio('Guía guardada, pero no he podido apuntar las tareas nuevas en los asuntos abiertos', e); }
     var n = tareasDe(pasos).length;
     if (!n) return tipo + ' se queda sin tareas en la guía.';
-    return 'Guía de ' + tipo + ' guardada: ' + (n === 1 ? '1 tarea.' : n + ' tareas.') +
-      (llegadas ? ' Las tareas nuevas han llegado a ' + (llegadas === 1 ? '1 asunto abierto.' : llegadas + ' asuntos abiertos.') : '');
+    return 'Guía de ' + tipo + ' guardada: ' + (n === 1 ? '1 tarea.' : n + ' tareas.');
   }
 
   /* La red de seguridad al abrir la ficha (Hitos.completarAsuntoConGuia): solo escribe si de verdad falta algo. */
@@ -166,6 +170,6 @@ var AsuntoSinHitosGuia = (function () {
       }).join('') + '</ol>';
   }
 
-  return { conservarLista: conservarLista, vistaHTML: vistaHTML, pasoLista: pasoLista, tareasDe: tareasDe, lineasDe: lineasDe, deLaGuia: deLaGuia, darTareas: darTareas, llevar: llevar, alGuardar: alGuardar, esLista: esLista, pasosVisibles: pasosVisibles, completar: completar };
+  return { conservarLista: conservarLista, vistaHTML: vistaHTML, pasoLista: pasoLista, tareasDe: tareasDe, lineasDe: lineasDe, deLaGuia: deLaGuia, darTareas: darTareas, apuntarConocidas: apuntarConocidas, alGuardar: alGuardar, esLista: esLista, pasosVisibles: pasosVisibles, completar: completar };
 })();
 window.AsuntoSinHitosGuia = AsuntoSinHitosGuia;

@@ -244,7 +244,7 @@
       U.aviso('No he podido guardarla: ' + U.mensajeDeError(e), 'malo');
       return false;
     }
-    var res = await llevarAAbiertos(nombreTipo, pasos, pasosAntes), avisoLista = window.AsuntoSinHitosGuia ? await AsuntoSinHitosGuia.alGuardar(nombreTipo, pasos) : '';   /* fila 701 */
+    var res = await llevarAAbiertos(nombreTipo, pasos, pasosAntes), avisoLista = window.AsuntoSinHitosGuia ? await AsuntoSinHitosGuia.alGuardar(nombreTipo, pasos, pasosAntes) : '';   /* fila 701 */
     var llevar = !!opciones.llevar;   /* fila 1020: tras guardar, se pone al día lo demás de los asuntos abiertos (la pieza de la fila 1018) */
     try {
       pintarTabla();
