@@ -22,6 +22,11 @@ await pagina.goto(DIRECCION);
 await pagina.waitForSelector('#aplicacion:not(.oculto)', { timeout: 20000 });
 await pagina.waitForSelector('#inicio-tabla-cuerpo tr[data-asunto]', { timeout: 20000 });
 
+/* Fila 1022: guardar ya no lleva tareas a los asuntos abiertos; para preparar un estado, se les dan como antes. */
+const darLaGuia = (t) => pagina.evaluate(async (tipo) => {
+  const claves = App.E.listaAbiertos.filter((a) => App.tipoDeAsunto(a) === tipo).map((a) => a.nombre);
+  await Hitos.cambiar((d) => { claves.forEach((k) => { const e = d.porAsunto[k], h = e && AsuntoSinHitos.hitoDe(e.hitos); if (h) AsuntoSinHitosGuia.darTareas(h, AsuntoSinHitosGuia.tareasDe(GuiasDelCentro.pasosDe(tipo))); }); return d; });
+}, t);
 const tareasPantalla = () => pagina.locator('#ficha-guia .ash-tarea .ash-texto-tarea').allTextContents();
 async function abrirFicha(clave) {
   await pagina.evaluate(() => App.ir('abiertos'));
@@ -107,20 +112,33 @@ await comprobar('6. avisa de que vale para todos los asuntos del tipo y abre la 
   document.querySelector('#cuadro-cuerpo .guia-aviso').textContent, document.getElementById('cuadro-titulo').textContent]),
   ['Vale para todos los asuntos de ' + TIPO + ', no solo para este.', 'Guía de ' + TIPO]);
 
-console.log('--- lo añadido llega, lo cambiado no ---');
+console.log('--- fila 1022: guardar no toca los asuntos abiertos; solo el botón de llevar ---');
 await pagina.locator('#gsh-lista .gsh-texto').first().fill('Pedir el certificado de notas');   /* un cambio de frase */
 await pagina.click('#gsh-anadir');
 await pagina.locator('#gsh-lista .gsh-texto').last().fill('Archivar la copia');
 await aceptarEditor();
-await pagina.waitForFunction(() => document.querySelectorAll('#ficha-guia .ash-tarea').length === 4, null, { timeout: 8000 });
-await comprobar('7. la tarea añadida sale en el asunto abierto y la frase cambiada en la guía no cambia la del asunto', tareasPantalla(), ['Pedir el certificado', 'Enviar la carta', 'Avisar al personal', 'Archivar la copia']);
+const conocidas = () => pagina.evaluate(async (k) => AsuntoSinHitos.hitoDe(await Hitos.hitosDe(k)).tareasConocidas.length, NUEVO);
+const n0 = await conocidas();
+await abrirFicha(NUEVO);
+await comprobar('7. guardar la guía: el asunto abierto no recibe la tarea añadida ni la frase cambiada', tareasPantalla(), ['Pedir el certificado', 'Enviar la carta', 'Avisar al personal']);
+await comprobar('7. y al volver a abrirlo tampoco llega (la tarea nueva queda apuntada como conocida)', pagina.evaluate(async (k) => {
+  const h = AsuntoSinHitos.hitoDe(await Hitos.hitosDe(k)), nueva = AsuntoSinHitosGuia.tareasDe(GuiasDelCentro.pasosDe(App.tipoDeAsunto(App.E.listaAbiertos.filter((a) => a.nombre === k)[0]))).filter((g) => g.texto === 'Archivar la copia')[0];
+  return [h.guionPropio.length, h.tareasConocidas.indexOf(nueva.id) !== -1];
+}, NUEVO), [3, true]);
+await comprobar('7. guardar de nuevo sin cambios no apunta nada más', (async () => { await pagina.evaluate((t) => GuiasDelCentro.guardarPasos(t, GuiasDelCentro.pasosDe(t)), TIPO); return (await conocidas()) === n0; })(), true);
+await pagina.evaluate((t) => AsuntoGuiaEncendida.llevarALosAbiertos(GuiaSinHitosAccion.asuntoDe(t), { sinPreguntar: true }), TIPO);   /* lo que hace «Guardar y llevar a los asuntos abiertos» */
+await abrirFicha(NUEVO);
+await comprobar('7. el botón de llevar sí la lleva, con la frase cambiada', tareasPantalla(), ['Pedir el certificado de notas', 'Enviar la carta', 'Avisar al personal', 'Archivar la copia']);
 await comprobar('7. la tarea nueva sin marca «solo aquí»', pagina.locator('#ficha-guia .ash-etq').count(), 0);
 await pagina.locator('#ficha-guia .ash-tarea').nth(3).locator('.ash-menu-boton').click();
 await pagina.click('.ficha-menu:not(.oculto) .ficha-menu-opcion >> text=Borrar');
 await pagina.waitForFunction(() => document.querySelectorAll('#ficha-guia .ash-tarea').length === 3);
-await pagina.evaluate((t) => AsuntoSinHitosGuia.llevar(t, GuiasDelCentro.pasosDe(t)), TIPO);
+await pagina.evaluate((t) => AsuntoGuiaEncendida.llevarALosAbiertos(GuiaSinHitosAccion.asuntoDe(t), { sinPreguntar: true }), TIPO);
 await pagina.waitForTimeout(300);
-await comprobar('7. una tarea borrada en el asunto no vuelve a llegar', pagina.evaluate(async (k) => (await Hitos.hitosDe(k)).filter((x) => x.listaDeTareas)[0].guionPropio.map((g) => g.texto), NUEVO), ['Pedir el certificado', 'Enviar la carta', 'Avisar al personal']);
+await comprobar('7. una tarea borrada en el asunto no vuelve a llegar', pagina.evaluate(async (k) => (await Hitos.hitosDe(k)).filter((x) => x.listaDeTareas)[0].guionPropio.map((g) => g.texto), NUEVO), ['Pedir el certificado de notas', 'Enviar la carta', 'Avisar al personal']);
+await comprobar('7. la cabecera de la guía dice la regla nueva', pagina.evaluate(async (t) => { GuiasDelCentro.escribir(t, {}); await new Promise((r) => setTimeout(r, 500)); const x = document.querySelector('.gsh-cab-nota').textContent; document.getElementById('gsh-cancelar').click(); return x; }, TIPO),
+  'Una frase por tarea, en el orden en que salen en el asunto. Un rótulo nombra el grupo de tareas que tiene debajo. Lo que guardes aquí vale para los asuntos que nazcan después. Para ponerlo también en los asuntos abiertos de este tipo, pulsa «Guardar y llevar a los asuntos abiertos».');
+await pagina.waitForFunction(() => document.getElementById('capa').classList.contains('oculto'));
 
 console.log('--- «Solo si»: la clase del tercero ---');
 await comprobar('8. con un tercero de otra clase la tarea no sale; con la suya, sí', pagina.evaluate(([c, otra]) => {
@@ -152,8 +170,8 @@ await pagina.evaluate(async (t) => {
   const pasos = GuiasDelCentro.pasosDe(t);
   pasos.filter((p) => p.listaDeTareas)[0].guion.push({ id: 'gx', texto: 'Pedir el traslado', soloSi: { campo: 'Motivo 701', valores: ['Traslado'] } });
   await GuiasDelCentro.guardarPasos(t, pasos);
-  await AsuntoSinHitosGuia.llevar(t, GuiasDelCentro.pasosDe(t));
 }, TIPO);
+await darLaGuia(TIPO);
 await abrirFicha(NUEVO);
 await comprobar('9. con el dato vacío la tarea sale en amarillo con «Falta: Motivo 701»', pagina.locator('#ficha-guia .ash-tarea.falta .ash-falta').allTextContents(), ['Falta: Motivo 701']);
 await comprobar('9. y cuenta en «N de M»', pagina.locator('#ficha-guia .ash-cuenta').textContent(), '0 de 4 tareas hechas');
@@ -161,10 +179,10 @@ await pagina.click('#ficha-guia .ash-falta');
 await pagina.selectOption('#ficha-guia .ash-rellenar-valor', 'Otro');
 await pagina.waitForFunction(() => !document.querySelector('#ficha-guia .ash-falta') && document.querySelectorAll('#ficha-guia .ash-tarea').length === 3, null, { timeout: 8000 });
 await comprobar('9. al elegir «Otro» la tarea que no toca desaparece y no cuenta', [await tareasPantalla(), await pagina.locator('#ficha-guia .ash-cuenta').textContent()],
-  [['Pedir el certificado', 'Enviar la carta', 'Avisar al personal'], '0 de 3 tareas hechas']);
+  [['Pedir el certificado de notas', 'Enviar la carta', 'Avisar al personal'], '0 de 3 tareas hechas']);
 await comprobar('9. el dato queda guardado en «Datos» del asunto', pagina.evaluate((k) => JSON.stringify(App.E.registro.asuntos[k].campos || {}).indexOf('Otro') !== -1, NUEVO), true);
 
-await comprobar('9. en Inicio tampoco cuentan las que no salen', pagina.evaluate((k) => Hitos.ladoDeAsunto(Gestor.asuntos().filter((x) => x.nombre === k)[0]).texto, NUEVO), 'Tarea 1 de 3 · Pedir el certificado');
+await comprobar('9. en Inicio tampoco cuentan las que no salen', pagina.evaluate((k) => Hitos.ladoDeAsunto(Gestor.asuntos().filter((x) => x.nombre === k)[0]).texto, NUEVO), 'Tarea 1 de 3 · Pedir el certificado de notas');
 
 console.log('--- Ajustes › Guía de un tipo sin hitos ---');
 await pagina.evaluate((t) => App.abrirTipoDeAsunto(App.E.tipos.filter((x) => x.tipo === t)[0]), TIPO);
@@ -233,7 +251,6 @@ const cop = await pagina.evaluate(async ([t, k]) => {
   const a = App.E.listaAbiertos.filter((x) => x.nombre === k)[0];
   await Hitos.cambiar((d) => { const e = d.porAsunto[k]; if (e) e.hitos = e.hitos.filter((h) => !h.listaDeTareas); return d; });
   await AsuntoSinHitos.crear(k, t);
-  await AsuntoSinHitosGuia.llevar(t, GuiasDelCentro.pasosDe(t));
   const destino = await App.E.archivo.getDirectoryHandle('Ausencias', { create: true });
   await TareaCopiar.recordar({ carpetaId: 'cp-783' }, destino);
   await Carpetas.escribirBytes(a.handle, '261105 OFICIO D26-95001.pdf', new Uint8Array([37, 80, 68, 70]), 'application/pdf');

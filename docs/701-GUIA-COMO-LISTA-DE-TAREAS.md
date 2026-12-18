@@ -22,6 +22,7 @@ Eligió «2»: «Cambiar la guía…» va en el menú «⋯» de la cabecera del
 
 **No estaba en la pantalla de prueba; lo propuso Claude y Francisco lo aprobó el 17-nov-2026 («1»):**
 - Una tarea que se añade a la guía llega también a los asuntos abiertos de ese tipo; cambiar o borrar una tarea de la guía no los toca (regla del 6-nov-2026, «añadir no es cambiar»).
+  Desde el 18-dic-2026 (fila 1022), en los tipos «sin hitos» guardar no lleva nada a los asuntos abiertos; se lleva con el botón.
 - Las tareas de la guía se ordenan con las flechas de subir y bajar, como hoy.
 - La lista común de tareas no se usa en estas guías: la frase se escribe.
 

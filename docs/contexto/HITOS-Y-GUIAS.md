@@ -403,6 +403,7 @@ responsable, notas y documentos apuntados. Ya no hay guía con casillas aparte (
   hito sin hacer no es el que está en curso, el de antes vuelve a pendiente (conserva todo) y el
   primero pasa a en curso, salvo que el actual lleve `cadena` (un «Hacer este hito» a medias). Desde la
   fila 416 todo guardado de la guía pasa `pasosAntes`, así que el orden llega siempre. Prueba: `pruebas/orden-de-la-guia-llega-a-los-asuntos.mjs`.
+- **Excepción, tipos «sin hitos» (fila 1022, 18-dic-2026):** guardar la guía (Ajustes o asunto) no lleva nada a los asuntos abiertos; `AsuntoSinHitosGuia.alGuardar` solo apunta las tareas nuevas como `tareasConocidas` en ellos, y las lleva el botón de llevar la guía (`AsuntoGuiaEncendida.llevarALosAbiertos`).
 - **Los pasos nuevos de la guía llegan a los asuntos abiertos** (fila 118, 24-sep-2026,
   `docs/GUIA-NUEVA-LLEGA-A-LOS-ASUNTOS.md`, `js/hitos-sincronizar.js`). Al guardar la guía de un
   tipo (`escribirGuia` y `guardarPasos` de `js/guias-enganche.js`, este también para «Traer el

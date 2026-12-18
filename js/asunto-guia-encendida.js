@@ -183,7 +183,7 @@ var AsuntoGuiaEncendida = (function () {
       if (hh) ponerAlDia(hh, tareas, a);
       otros.forEach(function (k) {
         var eo = d.porAsunto[k], ho = eo && AsuntoSinHitos.hitoDe(eo.hitos);
-        if (ho) ho.tareasConocidas = (ho.tareasConocidas || []).concat(nuevas.filter(function (id) { return (ho.tareasConocidas || []).indexOf(id) === -1; }));
+        if (ho) AsuntoSinHitosGuia.apuntarConocidas(ho, nuevas);   /* fila 1022: la misma pieza que al guardar desde Ajustes */
       });
       return d;
     });

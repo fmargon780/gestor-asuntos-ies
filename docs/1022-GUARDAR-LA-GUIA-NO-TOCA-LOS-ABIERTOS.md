@@ -38,4 +38,12 @@
 - Lo mira Claude en la copia de demostración: añadir una tarea desde Ajustes, «Guardar», abrir un asunto abierto del tipo y ver que no la tiene; volver a Ajustes, «Guardar y llevar a los asuntos abiertos» y ver que ahora sí; leer la frase nueva de la cabecera.
 
 ## Revisión y respuestas durante el trabajo
-(Lo escribe la sesión que programe la fila.)
+18-dic-2026, revisor local (agente aparte, Playwright): APROBADA a la primera.
+- Frase nueva de la cabecera en Ajustes: coincide.
+- «Guardar» (añadir, cambiar, quitar): los dos asuntos abiertos no cambian, ni al reabrirlos: coincide.
+- «Guardar y llevar a los asuntos abiertos»: los deja al día (añadido, cambiado y quitado): coincide.
+- Dentro del asunto: lo escrito vale para ese asunto; «Llevar la guía a los demás asuntos abiertos» lo lleva: coincide.
+- Asunto nuevo del tipo: nace con la guía entera: coincide.
+- Consola, pantallas y crear/abrir/archivar: coincide.
+- No lo he podido ver: que «llevar» no toca lo ya hecho (no se marcó ninguna tarea como hecha; lo cubre `llevar-guia-a-abiertos`).
+Pruebas: 60 de lo tocado en verde (`guia-como-lista-de-tareas` reescrita para la regla nueva).
