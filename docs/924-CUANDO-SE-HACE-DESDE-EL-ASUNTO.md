@@ -32,7 +32,7 @@ Eligió «1» a que la condición vaya en cada tarea, heredada de la de encima.
 - Una tarea de «Solo si Por qué vía: Teléfono» en un asunto que llegó en persona: no sale.
 
 ## Qué NO se hace en esta tarea
-- Condiciones sobre dos datos a la vez desde el asunto: las que ya existan se respetan y se enseñan; ponerlas sigue en la pantalla grande.
+- Condiciones sobre dos datos a la vez desde el asunto: las que ya existan se respetan y se enseñan; ponerlas no se puede en ningún sitio.
 - Condición en el rótulo: el rótulo solo nombra.
 - El mapa: fila 925.
 
