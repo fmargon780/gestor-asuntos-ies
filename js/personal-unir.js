@@ -68,11 +68,12 @@ var PersonalUnir = (function () {
     if (!a) return;
     var origen = await a.dirCategoria.getDirectoryHandle(a.viejo);
     var destino = await a.dirCategoria.getDirectoryHandle(a.nuevo, { create: true });
+    var movidas = [];
     for (var i = 0; i < plano.subs.length; i++) {
       var nombre = plano.subs[i], nuevo = cambiarFinal(nombre, plano.info.textoAntes, plano.info.textoDespues);
       try {
         await Carpetas.trasladar(origen, nombre, destino, nuevo);
-        resultado.archivadas++;
+        resultado.archivadas++; movidas.push({ viejo: nombre, nuevo: nuevo });
         try {
           var h = await destino.getDirectoryHandle(nuevo);
           var ficha = window.FichaArchivo ? await FichaArchivo.leer(h) : null;
@@ -80,12 +81,14 @@ var PersonalUnir = (function () {
         } catch (e2) { /* la carpeta ya está en su sitio; su ficha se completa al abrirla */ }
       } catch (e) { resultado.fallos.push(nombre + ': ' + U.mensajeDeError(e)); }
     }
-    if (a.viejo !== a.nuevo) resultado.carpetaVieja = Object.assign({ nombre: a.viejo }, await Carpetas.quitarSiVacia(a.dirCategoria, a.viejo));   /* fila 1015 */
-    try { if (window.IndiceArchivo && IndiceArchivo.construir) await IndiceArchivo.guardar(await IndiceArchivo.construir()); }
-    catch (e4) { resultado.fallos.push('el índice del archivo (Reconstruir el índice lo arregla): ' + U.mensajeDeError(e4)); }
+    /* Fila 1016: el índice y la carpeta vieja van después de enseñar el resultado: quien llama ejecuta `despues()` cuando quiera. */
+    resultado.despues = function () {
+      return CarpetaVieja.despues({ categoria: CAT, tercero: a.nuevo, dirDestino: destino, movidas: movidas,
+        padreViejo: a.viejo !== a.nuevo ? a.dirCategoria : null, nombreViejo: a.viejo });
+    };
   }
 
-  /* Une. Devuelve { abiertos, archivadas, fallos, saltados }. Nada se mueve sin haber mirado antes `planear`. */
+  /* Une. Devuelve { abiertos, archivadas, fallos, saltados, despues } (`despues()`: el índice del archivo y la carpeta vieja, fila 1016). Nada se mueve sin haber mirado antes `planear`. */
   async function unir(manual, elegida, plano) {
     var res = { abiertos: 0, archivadas: 0, fallos: [], saltados: [] };
     if (plano.problemas.length) throw new Error(plano.problemas[0]);

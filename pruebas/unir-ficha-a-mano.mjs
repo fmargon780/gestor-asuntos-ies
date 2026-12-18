@@ -72,14 +72,23 @@ await comprobar('2d. salen «Unir» y «Cancelar»', pagina.evaluate(() => [docu
 console.log('--- 3. unir ---');
 /* Fila 1015: la carpeta vieja lleva además un fichero oculto de sincronización; cuenta como vacía y se quita con él. */
 await pagina.evaluate(async () => { const c = await App.E.archivo.getDirectoryHandle('PERSONAL'); const d = await c.getDirectoryHandle('Blázquez Somorierra, Paula 212Q'); await Carpetas.escribirTexto(d, 'desktop.ini', '[.ShellClassInfo]'); });
+await pagina.evaluate(() => {
+  window.__construir = 0;
+  const c = IndiceArchivo.construir; IndiceArchivo.construir = function () { window.__construir++; return c.apply(this, arguments); };
+  const p = PersonalUnir.unir; PersonalUnir.unir = async function () { await new Promise((r) => setTimeout(r, 1500)); return p.apply(this, arguments); };
+});
 await pagina.click('#cuadro-aceptar');
+await pagina.waitForFunction(() => { const a = document.getElementById('cuadro-aceptar'); return a && a.textContent === 'Uniendo…' && a.disabled; }, null, { timeout: 5000 });
+await comprobar('3-. mientras une se ve «Uniendo…», con el botón apagado y sin «Cancelar»', pagina.evaluate(() => [document.getElementById('cuadro-titulo').textContent, document.getElementById('cuadro-cancelar').classList.contains('oculto')]), ['Uniendo…', true]);
 await pagina.waitForFunction(() => { const e = document.querySelector('.fp-cabecera .vt-nombre'); return e && e.textContent.indexOf('Somosierra') !== -1; }, null, { timeout: 30000 });
 await pagina.waitForTimeout(800);
 await comprobar('3a. se abre la ficha de la elegida', pagina.locator('.fp-cabecera .vt-nombre').textContent(), 'Blázquez Somosierra, Paula');
 await comprobar('3b. la hecha a mano ya no sale en la lista de personal', (await nombres()).filter((n) => /Somorierra/.test(n)), []);
+for (let i = 0; i < 40 && (await archivo('Blázquez Somorierra, Paula 212Q')) !== null; i++) await pagina.waitForTimeout(250);
 await comprobar('3c. su carpeta archivada desaparece y las dos pasan a la buena',
   [await archivo('Blázquez Somorierra, Paula 212Q'), (await archivo('Blázquez Somosierra, Paula 434W')).length], [null, 3]);
 const carpetasBuena = await archivo('Blázquez Somosierra, Paula 434W');
+await comprobar('3b2. salió el aviso verde y no se reconstruyó el índice entero', pagina.evaluate(() => [window.__construir, [...document.querySelectorAll('#mensajes .mensaje.bueno')].some((m) => /Fichas unidas/.test(m.textContent))]), [0, true]);
 await comprobar('3c2. ningún aviso ámbar sobre la carpeta vieja', pagina.evaluate(() => [...document.querySelectorAll('#mensajes .mensaje.ambar')].map((m) => m.textContent).filter((t) => /ARCHIVO/.test(t))), []);
 await comprobar('3d. la que llevaba el nombre toma el nombre bueno',
   carpetasBuena.some((c) => c === '250210 CERT. NOTAS Blázquez Somosierra, Paula 434W'), true);

@@ -74,7 +74,15 @@ await comprobar('2d. «Pasar» y «Cancelar» a la vista', pagina.evaluate(() =>
 
 console.log('--- 3. pasar ---');
 const orgsAntes = (await organismos()).length;
+/* Fila 1016: el traslado se alarga un poco y se cuentan las veces que se reconstruye el índice entero (no debe pasar nunca). */
+await pagina.evaluate(() => {
+  window.__construir = 0;
+  const c = IndiceArchivo.construir; IndiceArchivo.construir = function () { window.__construir++; return c.apply(this, arguments); };
+  const p = PersonalAAdministraciones.pasar; PersonalAAdministraciones.pasar = async function () { await new Promise((r) => setTimeout(r, 1500)); return p.apply(this, arguments); };
+});
 await pagina.click('#cuadro-aceptar');
+await pagina.waitForFunction(() => { const a = document.getElementById('cuadro-aceptar'); return a && a.textContent === 'Pasando…' && a.disabled; }, null, { timeout: 5000 });
+await comprobar('3-. mientras pasa se ve «Pasando…», con el botón apagado y sin «Cancelar»', pagina.evaluate(() => [document.getElementById('cuadro-titulo').textContent, document.getElementById('cuadro-cancelar').classList.contains('oculto')]), ['Pasando…', true]);
 await pagina.waitForFunction(() => { const e = document.querySelector('.fp-cabecera .vt-nombre'); return e && e.textContent.indexOf('Delegación de Mentira') !== -1; }, null, { timeout: 30000 });
 await comprobar('3a. se abre la ficha de la Delegación', pagina.locator('.fp-cabecera .vt-nombre').textContent(), 'Delegación de Mentira');
 await comprobar('3b. ya no sale en Personal', (await nombresPersonal()).filter((n) => /DTMa/.test(n)), []);
@@ -84,6 +92,8 @@ await comprobar('3d. su ficha lleva la categoría y el departamento', pagina.eva
   const f = App.E.registro.asuntos[n] || {};
   return [f.categoria, f.tercero, f.departamento && f.departamento.nombre];
 }), ['ADMINISTRACIONES', 'Delegación de Mentira', 'Recursos Humanos']);
+for (let i = 0; i < 40 && (await archivo('PERSONAL', 'DTMa EDU-SG RRHH')) !== null; i++) await pagina.waitForTimeout(250);
+await comprobar('3d2. salió el aviso verde y no se reconstruyó el índice entero', pagina.evaluate(() => [window.__construir, [...document.querySelectorAll('#mensajes .mensaje.bueno')].some((m) => /pasa a Administraciones/.test(m.textContent))]), [0, true]);
 await comprobar('3e. la vieja carpeta del archivo desaparece', await archivo('PERSONAL', 'DTMa EDU-SG RRHH'), null);
 await comprobar('3e2. el fichero oculto de sincronización no impidió quitarla y no sale aviso ámbar', pagina.evaluate(() => [...document.querySelectorAll('#mensajes .mensaje.ambar')].map((m) => m.textContent).filter((t) => /ARCHIVO/.test(t))), []);
 await comprobar('3f. la carpeta archivada de la Delegación no está vacía', (await archivo('ADMINISTRACIONES', 'Delegación de Mentira') || []).length >= 1, true);
@@ -98,6 +108,7 @@ await pagina.waitForFunction(() => /Pasan a/.test(document.getElementById('pa-re
 await comprobar('4a. propone el nombre corto sin el código', pagina.inputValue('#pa-corto'), 'Ayuntamiento Falso');
 await pagina.click('#cuadro-aceptar');
 await pagina.waitForFunction(() => !document.getElementById('pasar-a-administraciones') && Administraciones.enMemoria().organismos.some((o) => o.corto === 'Ayuntamiento Falso'), null, { timeout: 30000 });
+await comprobar('4a2. se abre la ficha de la nueva, con su botón de pasar ya fuera', pagina.evaluate(() => [document.querySelector('.fp-cabecera .vt-nombre').textContent, !document.getElementById('pasar-a-administraciones')]), ['Ayuntamiento Falso', true]);
 await pagina.waitForTimeout(1500);
 await comprobar('4b. queda dada de alta en Administraciones', (await organismos()).indexOf('Ayuntamiento Falso') !== -1, true);
 await comprobar('4c. su asunto abierto pasa a su nombre', [(await abiertos('Ayuntamiento Falso')).length, (await abiertos('P2900700D')).length], [1, 0]);
