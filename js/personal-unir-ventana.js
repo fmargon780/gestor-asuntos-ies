@@ -59,12 +59,14 @@ var PersonalUnirVentana = (function () {
     var bloqueada = plano.problemas.length > 0;
     var ok = await U.preguntar('Unir las dos fichas', cuerpoDe(manual, elegida, plano), bloqueada ? 'Cerrar' : 'Unir', bloqueada, 'Cancelar');
     if (!ok || bloqueada) return;
+    var res = null;
     try {
-      var res = await PersonalUnir.unir(manual, elegida, plano);
+      res = await CuadroTrabajando.mientras('Uniendo…', 'Estoy uniendo las dos fichas. Un momento.', 'Uniendo…',
+        function () { return PersonalUnir.unir(manual, elegida, plano); });
       if (res.saltados.length || res.fallos.length) U.accesorio('La unión no ha salido entera: ' + res.saltados.concat(res.fallos).join('; '));
       else U.aviso('Fichas unidas. ' + plural(res.abiertos, 'asunto abierto', 'asuntos abiertos') + ' y ' + plural(res.archivadas, 'carpeta archivada', 'carpetas archivadas') + ' pasan a ' + elegida.nombre + '.', 'bueno');
-      if (window.CarpetaVieja) CarpetaVieja.avisar(res.carpetaVieja);   /* fila 1015 */
     } catch (e2) { U.fallo('No he podido unir las dos fichas', e2); return; }
+    /* Fila 1016: primero se enseña el resultado (la ficha buena); el índice y la carpeta vieja van después. */
     try {
       Datos.olvidar();
       if (App.verAbiertos) await App.verAbiertos();
@@ -72,6 +74,11 @@ var PersonalUnirVentana = (function () {
       var l = (await Datos.cargar(App.E.datos, 'PERSONAL')).lista.filter(function (x) { return x.nombre === elegida.nombre && (x.documento || '') === (elegida.documento || ''); })[0];
       if (l && App.verFicha) App.verFicha(l);
     } catch (e3) { /* la ficha se repinta al volver */ }
+    if (res.despues) {
+      var d = await res.despues();
+      d.fallos.forEach(function (f) { U.accesorio('No he podido poner al día el archivo: ' + f); });
+      CarpetaVieja.avisar(d.carpetaVieja);
+    }
   }
 
   /* El recuadro «De la ficha hecha a mano» de la ficha buena (solo lo que tenga). */

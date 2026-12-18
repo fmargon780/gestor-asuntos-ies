@@ -75,13 +75,15 @@ var PersonalAAdministraciones = (function () {
 
   async function moverArchivadas(manual, plano, res) {
     if (!plano.subs.length) return;
-    var dirOrigen = await (await App.E.archivo.getDirectoryHandle(CAT)).getDirectoryHandle(plano.origen);
+    var padreViejo = await App.E.archivo.getDirectoryHandle(CAT);
+    var dirOrigen = await padreViejo.getDirectoryHandle(plano.origen);
     var destino = await Carpetas.bajar(App.E.archivo, [DEST, plano.destinoCarpeta], true);
+    var movidas = [];
     for (var i = 0; i < plano.subs.length; i++) {
       var nombre = plano.subs[i], nuevo = cambiarFinal(nombre, plano.antes, plano.despues);
       try {
         await Carpetas.trasladar(dirOrigen, nombre, destino, nuevo);
-        res.archivadas++;
+        res.archivadas++; movidas.push({ viejo: nombre, nuevo: nuevo });
         try {
           var h = await destino.getDirectoryHandle(nuevo);
           var ficha = window.FichaArchivo ? await FichaArchivo.leer(h) : null;
@@ -89,9 +91,11 @@ var PersonalAAdministraciones = (function () {
         } catch (e2) { /* la carpeta ya está en su sitio; su ficha se completa al abrirla */ }
       } catch (e) { res.fallos.push(nombre + ': ' + U.mensajeDeError(e)); }
     }
-    res.carpetaVieja = Object.assign({ nombre: plano.origen }, await Carpetas.quitarSiVacia(await App.E.archivo.getDirectoryHandle(CAT), plano.origen));   /* fila 1015 */
-    try { if (window.IndiceArchivo && IndiceArchivo.construir) await IndiceArchivo.guardar(await IndiceArchivo.construir()); }
-    catch (e4) { res.fallos.push('el índice del archivo (Reconstruir el índice lo arregla): ' + U.mensajeDeError(e4)); }
+    /* Fila 1016: el índice y la carpeta vieja van después de enseñar el resultado: quien llama ejecuta `despues()` cuando quiera. */
+    res.despues = function () {
+      return CarpetaVieja.despues({ categoria: DEST, tercero: plano.destinoCarpeta, dirDestino: destino, movidas: movidas,
+        padreViejo: padreViejo, nombreViejo: plano.origen });
+    };
   }
 
   /* Pasa. Devuelve { organismo, abiertos, archivadas, fallos, saltados }. Quien llama ha mirado antes `planear`. */

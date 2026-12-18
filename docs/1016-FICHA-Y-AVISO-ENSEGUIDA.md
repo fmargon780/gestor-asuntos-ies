@@ -37,3 +37,10 @@ Fila 1011: «Fallo (de la fila 1008): al pulsar «Pasar» en la ventana «¿A qu
 - Francisco, la próxima vez que pase o una una ficha en el instituto: que la ficha buena y el aviso salgan en pocos segundos. [solo en: el instituto]
 
 ## Revisión y respuestas durante el trabajo
+Tarea pequeña, sin segundo revisor: la sesión compara lo hecho con la instrucción (18-dic-2026).
+- Mientras dura el traslado se ve «Pasando…» / «Uniendo…», botón apagado, sin Cancelar: coincide (`CuadroTrabajando`; pruebas 3- de `pasar-a-administraciones` y `unir-ficha-a-mano`).
+- En cuanto los asuntos están movidos sale el aviso verde y se abre la ficha buena (Administración / persona buena), también en «A una nueva»: coincide (pruebas 3a, 4a2, 3b2).
+- El índice y la carpeta vieja van después, sin esperarlos: coincide; el índice ya no se reconstruye entero, solo se ponen al día las entradas movidas (`CarpetaVieja.despues`; la prueba cuenta 0 llamadas a `IndiceArchivo.construir`). Aviso ámbar si algo de eso falla: coincide.
+- Al pasar con `saltados` o `fallos`: aviso ámbar y la ficha se abre igual: coincide. Al unir, la ficha se abre como antes.
+- No lo he podido ver: la rapidez en el Drive real con cientos de carpetas.
+- Qué hace la app que el texto no pide: nada.

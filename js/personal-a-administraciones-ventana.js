@@ -66,18 +66,27 @@ var PersonalAAdministracionesVentana = (function () {
     aceptar.disabled = false;
     if (!ok || !plano || plano.problemas.length) return;
     var d2 = destino();
+    var res = null;
     try {
-      var res = await PersonalAAdministraciones.pasar(manual, d2, plano);
-      if (res.saltados.length || res.fallos.length) { U.accesorio('El paso no ha salido entero: ' + res.saltados.concat(res.fallos).join('; ')); return; }
-      U.aviso('«' + manual.nombre + '» pasa a Administraciones: ' + plural(res.abiertos, 'asunto abierto', 'asuntos abiertos') + ' y ' + plural(res.archivadas, 'asunto cerrado', 'asuntos cerrados') + '.', 'bueno');
-      if (window.CarpetaVieja) CarpetaVieja.avisar(res.carpetaVieja);   /* fila 1015 */
+      res = await CuadroTrabajando.mientras('Pasando…', 'Estoy pasando «' + esc(manual.nombre) + '» a Administraciones. Un momento.', 'Pasando…',
+        function () { return PersonalAAdministraciones.pasar(manual, d2, plano); });
+      if (res.saltados.length || res.fallos.length) U.accesorio('El paso no ha salido entero: ' + res.saltados.concat(res.fallos).join('; '));
+      else U.aviso('«' + manual.nombre + '» pasa a Administraciones: ' + plural(res.abiertos, 'asunto abierto', 'asuntos abiertos') + ' y ' + plural(res.archivadas, 'asunto cerrado', 'asuntos cerrados') + '.', 'bueno');
+    } catch (e2) { U.fallo('No he podido pasar la ficha a Administraciones', e2); return; }
+    /* Fila 1016: primero se enseña el resultado (la ficha buena); el índice y la carpeta vieja van después. */
+    try {
       Datos.olvidar();
       if (App.verAbiertos) await App.verAbiertos();
       if (App.pintarPersonas) await App.pintarPersonas();
       var lista = (await Datos.cargar(App.E.datos, 'ADMINISTRACIONES')).lista;
       var o = res.organismo && lista.filter(function (x) { return x.idOrganismo === res.organismo.id; })[0];
       if (o && App.verFicha) App.verFicha(o);
-    } catch (e2) { U.fallo('No he podido pasar la ficha a Administraciones', e2); }
+    } catch (e3) { /* la ficha se abre al volver a la lista */ }
+    if (res.despues) {
+      var d = await res.despues();
+      d.fallos.forEach(function (f) { U.accesorio('No he podido poner al día el archivo: ' + f); });
+      CarpetaVieja.avisar(d.carpetaVieja);
+    }
   }
 
   function botonDeFicha(p) {

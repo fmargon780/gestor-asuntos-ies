@@ -463,6 +463,7 @@
     'js/documento-nuevo-aviso.js',
     // Fila 1007: unir una ficha del personal hecha a mano a otra persona.
     'js/carpeta-vieja-aviso.js',
+    'js/cuadro-trabajando.js',
     'js/personal-unir.js',
     'js/personal-unir-ventana.js',
     'js/administraciones-destino.js',
