@@ -118,7 +118,7 @@ var AdministracionesTraer = (function () {
     }
 
     /* Los archivados: copiar, comprobar y borrar, como al archivar. */
-    var movidosArchivo = 0;
+    var movidosArchivo = 0, movidas = [];
     var dirCat = null, dirTer = null;
     try { dirCat = await App.E.archivo.getDirectoryHandle(c.categoria); dirTer = await dirCat.getDirectoryHandle(antes); }
     catch (e) { dirTer = null; }
@@ -128,24 +128,24 @@ var AdministracionesTraer = (function () {
       for (var j = 0; j < subs.length; j++) {
         var nombreNuevo = cambiarFinal(subs[j].nombre, antes, despues);
         await Carpetas.trasladar(dirTer, subs[j].nombre, destino, nombreNuevo);
-        movidosArchivo++;
+        movidosArchivo++; movidas.push({ viejo: subs[j].nombre, nuevo: nombreNuevo });
         try {
           var h = await destino.getDirectoryHandle(nombreNuevo);
           var ficha = window.FichaArchivo ? await FichaArchivo.leer(h) : null;
           if (ficha) await FichaArchivo.escribir(h, Object.assign(ficha, { categoria: CAT, tercero: despues }));
         } catch (e2) { /* la carpeta ya está en su sitio; la ficha se completa al abrirla */ }
       }
-      try {
-        var queda = await Carpetas.contenido(dirTer);
-        if (!queda.carpetas.length && !queda.ficheros.length) await dirCat.removeEntry(antes);
-      } catch (e3) { /* una carpeta vacía de más no estorba */ }
     }
 
     /* El alta vieja. */
     if (c.persona) await Datos.quitarDeLista(App.E.datos, c.categoria, c.persona.nombre);
     Datos.olvidar(c.categoria);
     Datos.olvidar(CAT);
-    return { organismo: o, abiertos: abiertos.length, archivados: movidosArchivo };
+    /* Fila 1017: el índice y la carpeta vieja van después (`despues()`), como al unir o pasar una ficha del Personal (filas 1015 y 1016). */
+    var despuesDe = dirTer ? function () {
+      return CarpetaVieja.despues({ categoria: CAT, tercero: despues, dirDestino: destino, movidas: movidas, padreViejo: dirCat, nombreViejo: antes });
+    } : null;
+    return { organismo: o, abiertos: abiertos.length, archivados: movidosArchivo, despues: despuesDe };
   }
 
   /* Pasa todos los marcados; uno que falle no para al resto. */
@@ -156,11 +156,18 @@ var AdministracionesTraer = (function () {
       try { hechos.push(await pasarUno(lista[i].candidato, lista[i].elegido)); }
       catch (e) { fallidos.push({ tercero: lista[i].candidato.tercero, motivo: U.mensajeDeError(e) }); }
     }
-    var archivados = hechos.reduce(function (n, h) { return n + h.archivados; }, 0);
-    if (archivados && window.IndiceArchivo) {
-      try { await IndiceArchivo.guardar(await IndiceArchivo.construir()); } catch (e) { /* se reconstruye a mano */ }
-    }
-    return { hechos: hechos, fallidos: fallidos };
+    /* Lo de después de cada uno, cuando quien llama lo pida: devuelve { fallos, carpetasViejas }. */
+    var despues = async function () {
+      var fallos = [], viejas = [];
+      for (var k = 0; k < hechos.length; k++) {
+        if (!hechos[k].despues) continue;
+        var d = await hechos[k].despues();
+        fallos = fallos.concat(d.fallos);
+        if (d.carpetaVieja) viejas.push(d.carpetaVieja);
+      }
+      return { fallos: fallos, carpetasViejas: viejas };
+    };
+    return { hechos: hechos, fallidos: fallidos, despues: despues };
   }
 
   /* Los tipos marcados pasan a la categoría nueva. */
@@ -271,6 +278,9 @@ var AdministracionesTraer = (function () {
         U.aviso(texto, 'bueno');
       }
       await pintar();
+      var d = await r.despues();
+      d.fallos.forEach(function (f) { U.accesorio('No he podido poner al día el archivo: ' + f); });
+      d.carpetasViejas.forEach(function (v) { CarpetaVieja.avisar(v); });
     });
   }
 

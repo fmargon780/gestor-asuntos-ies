@@ -9,6 +9,7 @@
       la ficha ya no sale en Personal; se abre la de la Delegación; no se crea un organismo repetido.
    4. «A una nueva»: queda dada de alta en Administraciones con su nombre corto y sus asuntos pasan.
    5. Ajustes › Mantenimiento: una fila gana «A una que ya existe…».
+   Fila 1017: lo mismo al pasar desde Mantenimiento (5c).
    Fila 1015: la carpeta vieja con solo un fichero oculto de sincronización se quita sin aviso; con un fichero de verdad se queda y avisa en ámbar. */
 import { chromium } from 'playwright';
 
@@ -134,6 +135,26 @@ await comprobar('5b. pasar uno de Empresas/Otros a una que ya existe: no se da d
   const nombres = (await Carpetas.subcarpetas(App.E.abiertos)).map((x) => x.nombre);
   return [Administraciones.enMemoria().organismos.length === antes, r.abiertos === c.abiertos, nombres.filter((n) => n.slice(-14) === 'Servicio de Prueba'.slice(-14) || /Servicio de Prueba/.test(n)).length >= c.abiertos];
 }), [true, true, true]);
+/* Fila 1017: lo mismo desde Mantenimiento: la carpeta vieja del ARCHIVO se quita (aunque lleve un fichero oculto de sincronización),
+   se avisa si no se puede, y el índice entero no se reconstruye. */
+await comprobar('5c. pasar desde Mantenimiento quita la carpeta vieja del ARCHIVO, sin reconstruir el índice entero', pagina.evaluate(async () => {
+  await App.verAbiertos();
+  const cs = (await AdministracionesTraer.candidatos()).filter((c) => c.abiertos);
+  if (!cs.length) return 'sin candidatos con asuntos';
+  const c = cs[0], o = Administraciones.enMemoria().organismos.filter((x) => x.id === 'org-demo1')[0];
+  const cat = await Carpetas.crear(App.E.archivo, c.categoria);
+  const ter = await Carpetas.crear(cat, c.tercero);
+  await Carpetas.crear(ter, '250101 A25-0900 CERT. NOTAS');
+  await Carpetas.escribirTexto(ter, 'desktop.ini', '[.ShellClassInfo]');
+  let construir = 0;
+  const original = IndiceArchivo.construir; IndiceArchivo.construir = function () { construir++; return original.apply(this, arguments); };
+  const r = await AdministracionesTraer.pasar([{ candidato: c, elegido: { existente: { org: o, dep: null } } }]);
+  const quedaAntes = await Carpetas.existe(cat, c.tercero);
+  const d = await r.despues();
+  IndiceArchivo.construir = original;
+  if (!r.hechos.length) return JSON.stringify(r.fallidos);
+  return [r.hechos.length, r.hechos[0].archivados, quedaAntes, await Carpetas.existe(cat, c.tercero), d.carpetasViejas.map((v) => v.quitada), d.fallos, construir];
+}), [1, 1, true, false, [true], [], 0]);
 await comprobar('sin errores en la consola', errores, []);
 await navegador.close();
 console.log(fallos ? '\n' + fallos + ' fallos' : '\nTodo bien');
