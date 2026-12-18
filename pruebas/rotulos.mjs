@@ -56,9 +56,9 @@ await comprobar('1. «+ Añadir rótulo» está junto a «+ Añadir una tarea»'
 const aDerecha = [];
 for (let i = 0; i < 5; i++) {   /* fila 737: lo de cada tarea está a la derecha, al elegirla */
   await pagina.locator('#gsh-lista .gsh-fila').nth(i).click();
-  aDerecha.push(await pagina.evaluate(() => [document.querySelector('#gsh-lista .gsh-fila.elegida').classList.contains('gsh-rotulo'), !!document.querySelector('#gsh-der .gsh-papel'), !!document.querySelector('#gsh-der .gsh-como'), !!document.querySelector('#gsh-der .cuando-bloque')]));
+  aDerecha.push(await pagina.evaluate(() => [document.querySelector('#gsh-lista .gsh-fila.elegida').classList.contains('gsh-rotulo'), !!document.querySelector('#gsh-der .gsh-accion'), !!document.querySelector('#gsh-der .gsh-como'), !!document.querySelector('#gsh-der .cuando-bloque')]));
 }
-await comprobar('2. un rótulo no lleva papel, «Cómo se hace» ni «Cuándo se hace»; una tarea sí', aDerecha, [[true, false, false, false], [false, true, true, true], [false, true, true, true], [true, false, false, false], [false, true, true, true]]);
+await comprobar('2. un rótulo no lleva acción, «Cómo se hace» ni «Cuándo se hace»; una tarea sí', aDerecha, [[true, false, false, false], [false, true, true, true], [false, true, true, true], [true, false, false, false], [false, true, true, true]]);
 await comprobar('3. las tareas se numeran sin contar los rótulos', pagina.locator('#gsh-lista .gsh-num').allTextContents(), ['', '1', '2', '', '3']);
 await pagina.locator('#gsh-lista .gsh-fila').nth(3).click();
 await pagina.click('#gsh-subir');

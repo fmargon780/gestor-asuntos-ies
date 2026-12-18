@@ -77,7 +77,8 @@ var AccionesDatosEditor = (function () {
   }
 
   /* Engancha las preguntas de datos del panel. `guardarCampo(a, gid, campo, valor)` es el del editor. */
-  function enganchar(panel, a, t, guardar, guardarCampo) {
+  function enganchar(panel, a, t, guardar, guardarCampo, repintar, sinVentanas) {
+    repintar = repintar || function () { AsuntoSinHitos.repintar(); };   /* fila 1020: en la pantalla grande de la guía, se repinta esa */
     Array.prototype.forEach.call(panel.querySelectorAll('[data-ay-datos-campo]'), function (caja) {
       var campo = caja.dataset.ayDatosCampo, actual = (t.ayuda && Array.isArray(t.ayuda[campo]) ? t.ayuda[campo] : []).slice();
       function poner(lista, control) { guardar(control, 'guardar la acción', function () { return guardarCampo(a, t.id, campo, lista); }); }
@@ -92,6 +93,11 @@ var AccionesDatosEditor = (function () {
         await leerCatalogo();
         var cat = campo === 'datos' ? datosParaRellenar(a) : catalogoLeido();
         var d = cat.filter(function (x) { return norm(x.nombre) === norm(texto); })[0];
+        if (!d && sinVentanas) {   /* fila 1020: la pantalla grande de la guía es una ventana; otra encima la cerraría y se perdería lo escrito */
+          U.aviso('Ese dato no está en la lista. Créalo desde un asunto con «Guía» encendida y aquí ya lo encontrarás.', 'ambar');
+          repintar();
+          return;
+        }
         if (!d) {   /* algo que se parece a lo escrito: se ofrece usarlo antes de crear uno nuevo */
           var par = parecidos(cat, texto);
           if (par.length && await U.preguntar('Ya hay un dato parecido', '<p>Has escrito «' + esc(texto) + '». ¿Es alguno de estos?</p><p><b>' + par.slice(0, 4).map(function (c) { return esc(c.nombre); }).join('</b>, <b>') + '</b></p>', 'Usar «' + par[0].nombre + '»', false, 'No, crear uno nuevo')) d = par[0];
@@ -100,17 +106,17 @@ var AccionesDatosEditor = (function () {
         if (!d && campo === 'datos' && window.ListaNuevoListas) {   /* crear ahí mismo, con el aviso de los parecidos del propio cuadro */
           var tipo = App.tipoDeAsunto(a), r = null;
           try { r = await ListaNuevoListas.pedirCampoDeLista(tipo, texto); } catch (err) { U.fallo('No he podido crear el dato', err); }
-          if (!r) { AsuntoSinHitos.repintar(); return; }
+          if (!r) { repintar(); return; }
           U.aviso(r.usado ? 'Dato «' + r.nombre + '» añadido a este tipo.' : 'Dato «' + r.nombre + '» creado.', 'bueno');
           nombre = r.nombre;
         } else if (!d) {
           U.aviso('Ese dato no está entre los que conoce la aplicación.', 'ambar');
-          AsuntoSinHitos.repintar();
+          repintar();
           return;
         } else if (campo === 'datos' && !d.enTipo && d.id && window.ListaNuevoListas) {   /* uno del centro que el tipo no tenía pasa a serlo */
           await ListaNuevoListas.escribirCampo(App.tipoDeAsunto(a), { nuevo: false, id: d.id, nombre: d.nombre });
         }
-        if (actual.some(function (x) { return norm(x) === norm(nombre); })) { AsuntoSinHitos.repintar(); return; }
+        if (actual.some(function (x) { return norm(x) === norm(nombre); })) { repintar(); return; }
         poner(actual.filter(function (x) { return x !== AyudasTarea.NINGUNO; }).concat([nombre]), nuevo);
       };
       var ning = panel.querySelector('[data-ay-ninguno]');

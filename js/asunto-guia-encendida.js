@@ -193,14 +193,23 @@ var AsuntoGuiaEncendida = (function () {
 
   /* Fila 1018 (docs/1018-LLEVAR-LA-GUIA-A-LOS-ASUNTOS-ABIERTOS.md): pone al día, con la guía de ahora, las tareas sin hacer de los demás
      asuntos abiertos del tipo que son una lista de tareas (la misma `ponerAlDia`; la tarea borrada a mano en un asunto no vuelve). Lo hecho, «No aplica» y «solo aquí» no se tocan. */
-  async function llevarALosAbiertos(a) {
+  /* Las claves de los asuntos abiertos del tipo que son una lista de tareas, menos `propia` (sin `propia`, todos: fila 1020, desde Ajustes). */
+  async function clavesAbiertas(tipo, propia) {
+    var claves = [];
+    for (var i = 0, otros = claveDeOtros(tipo, propia); i < otros.length; i++) if (AsuntoSinHitos.hitoDe(await Hitos.hitosDe(otros[i]))) claves.push(otros[i]);
+    return claves;
+  }
+
+  /* Fila 1020: `a` puede ser un asunto mínimo sin nombre (la pantalla de la guía de Ajustes: todos los abiertos del tipo) y `opciones.sinPreguntar`
+     salta la ventana de confirmación (esa pantalla ya la pidió dentro de sí misma). */
+  async function llevarALosAbiertos(a, opciones) {
+    opciones = opciones || {};
     var tipo = tipoDe(a);
     await GuiasDelCentro.ponerAlDia();
     var tareas = AsuntoSinHitosGuia.tareasDe(GuiasDelCentro.pasosDe(tipo));
-    var claves = [];
-    for (var i = 0, otros = claveDeOtros(tipo, a.nombre); i < otros.length; i++) if (AsuntoSinHitos.hitoDe(await Hitos.hitosDe(otros[i]))) claves.push(otros[i]);
-    if (!claves.length) { U.accesorio('No hay más asuntos abiertos de este tipo.'); return; }
-    var ok = await U.preguntar('Llevar la guía', '<p>Hay ' + plural(claves.length, 'asunto abierto', 'asuntos abiertos') + ' de ' + esc(tipo) + ' aparte de este. Se pondrán al día sus tareas sin hacer con la guía de ahora (la frase, la acción, el «Cuándo se hace» y el orden). Las tareas ya hechas no se tocan, ni las que son «solo aquí» de cada asunto. Se añaden las tareas que les falten.</p>', 'Llevar la guía', false, 'Ahora no');
+    var claves = await clavesAbiertas(tipo, a && a.nombre);
+    if (!claves.length) { U.accesorio('No hay ' + (a && a.nombre ? 'más ' : '') + 'asuntos abiertos de este tipo.'); return; }
+    var ok = opciones.sinPreguntar || await U.preguntar('Llevar la guía', '<p>Hay ' + plural(claves.length, 'asunto abierto', 'asuntos abiertos') + ' de ' + esc(tipo) + ' aparte de este. Se pondrán al día sus tareas sin hacer con la guía de ahora (la frase, la acción, el «Cuándo se hace» y el orden). Las tareas ya hechas no se tocan, ni las que son «solo aquí» de cada asunto. Se añaden las tareas que les falten.</p>', 'Llevar la guía', false, 'Ahora no');
     if (!ok) return;
     var tocados = 0, alDia = 0, fallos = [];
     await CuadroTrabajando.mientras('Poniendo al día…', 'Estoy llevando la guía a los demás asuntos. Un momento.', 'Poniendo al día…', function () {
@@ -290,6 +299,6 @@ var AsuntoGuiaEncendida = (function () {
 
   return { disponible: disponible, encendida: encendida, conInterruptor: conInterruptor, notaHTML: notaHTML, pieHTML: pieHTML, filas: filas, centroHTML: centroHTML,
            fraseAparteHTML: fraseAparteHTML, mandosHTML: mandosHTML, motivoHTML: motivoHTML, enganchar: enganchar, ponerAlDia: ponerAlDia,
-           cambiarGuia: cambiarGuia, llevarALosAbiertos: llevarALosAbiertos, indiceDe: indiceDe, lineas: lineas, tipoDe: tipoDe };
+           cambiarGuia: cambiarGuia, llevarALosAbiertos: llevarALosAbiertos, clavesAbiertas: clavesAbiertas, indiceDe: indiceDe, lineas: lineas, tipoDe: tipoDe };
 })();
 window.AsuntoGuiaEncendida = AsuntoGuiaEncendida;

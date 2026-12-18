@@ -37,7 +37,7 @@ var AvisarPorCorreo = (function () {
   function leer() {
     if (leidas() || leyendo || !window.Plantillas || !window.App || !App.E) return;
     leyendo = true;
-    Plantillas.cargarReciente(App.E.gestor).then(function () { leyendo = false; if (window.AsuntoSinHitos) AsuntoSinHitos.repintar(); }, function () { leyendo = false; });
+    Plantillas.cargarReciente(App.E.gestor).then(function () { leyendo = false; if (window.AyudasTareaEditor) AyudasTareaEditor.repintar(); else if (window.AsuntoSinHitos) AsuntoSinHitos.repintar(); }, function () { leyendo = false; });
   }
 
   function nombreDe(id) { var p = window.Plantillas && Plantillas.porId(id); return p ? p.nombre : ''; }

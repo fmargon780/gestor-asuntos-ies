@@ -435,6 +435,7 @@
     'js/encargos-claude.js',   // fila 901: los encargos de Claude (leer, lo que cambia, hacerlo o descartarlo). Después de js/tipos-unir.js, js/tipos-desactivar.js y js/guia-propuesta.js
     'js/encargos-claude-vista.js',   // fila 901: su ventana y el bloque «Preparado por Claude» de Ajustes
     'js/guia-sin-hitos.js',   // fila 701: el editor de la guía como lista de tareas (usa Guias, GuiasCuando y GuiasGuion)
+    'js/guia-sin-hitos-accion.js',   // fila 1020: «+ Acción» y «Guardar y llevar a los asuntos abiertos» en ese editor (usa AyudasTareaEditor y AsuntoGuiaEncendida)
     'js/generar-enviar-cabecera.js',   // fila 695: «Generar documento ▾» y «Enviar ▾» de la cabecera del asunto (después de js/ficha-menus.js)
     'js/tarea-hecha.js',   // fila 671
     'js/tarea-hecha-ventana.js',
