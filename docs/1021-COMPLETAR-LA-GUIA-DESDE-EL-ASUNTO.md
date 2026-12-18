@@ -53,3 +53,4 @@
 
 ## Revisión y respuestas durante el trabajo
 - 18-dic-2026, Claude (chat), al desatascar: el segundo rechazo del revisor fue solo por «no sale Papel» mirado con «Guía» apagada, donde el desplegable de la fila 703 sale como siempre (`js/asunto-sin-hitos.js`, solo si la guía no está encendida). La línea de la lista no decía «con Guía encendida»; se aclara arriba y se pasa un revisor nuevo, desde cero.
+- 18-dic-2026, Claude (chat): pasada completa en verde (537 de 537; cinco al segundo intento, ninguna de esta fila). Revisor nuevo: APROBADA. Vio dos cosas de aspecto fuera de la lista, que no se arreglan en esta fila: el bloque «Dónde se hace» de cada tarea sale con letra grande y sin el estilo del resto, y si la ⓘ estaba desplegada al encender «Guía», el «Cómo se hace» se ve dos veces (en el cuadro y debajo).
