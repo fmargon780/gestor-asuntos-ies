@@ -80,10 +80,7 @@ var PersonalUnir = (function () {
         } catch (e2) { /* la carpeta ya está en su sitio; su ficha se completa al abrirla */ }
       } catch (e) { resultado.fallos.push(nombre + ': ' + U.mensajeDeError(e)); }
     }
-    try {
-      var queda = await Carpetas.contenido(origen);
-      if (!queda.carpetas.length && !queda.ficheros.length && a.viejo !== a.nuevo) await a.dirCategoria.removeEntry(a.viejo);
-    } catch (e3) { /* una carpeta vacía de más no estorba */ }
+    if (a.viejo !== a.nuevo) resultado.carpetaVieja = Object.assign({ nombre: a.viejo }, await Carpetas.quitarSiVacia(a.dirCategoria, a.viejo));   /* fila 1015 */
     try { if (window.IndiceArchivo && IndiceArchivo.construir) await IndiceArchivo.guardar(await IndiceArchivo.construir()); }
     catch (e4) { resultado.fallos.push('el índice del archivo (Reconstruir el índice lo arregla): ' + U.mensajeDeError(e4)); }
   }

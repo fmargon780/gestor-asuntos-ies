@@ -63,6 +63,7 @@ var PersonalUnirVentana = (function () {
       var res = await PersonalUnir.unir(manual, elegida, plano);
       if (res.saltados.length || res.fallos.length) U.accesorio('La unión no ha salido entera: ' + res.saltados.concat(res.fallos).join('; '));
       else U.aviso('Fichas unidas. ' + plural(res.abiertos, 'asunto abierto', 'asuntos abiertos') + ' y ' + plural(res.archivadas, 'carpeta archivada', 'carpetas archivadas') + ' pasan a ' + elegida.nombre + '.', 'bueno');
+      if (window.CarpetaVieja) CarpetaVieja.avisar(res.carpetaVieja);   /* fila 1015 */
     } catch (e2) { U.fallo('No he podido unir las dos fichas', e2); return; }
     try {
       Datos.olvidar();

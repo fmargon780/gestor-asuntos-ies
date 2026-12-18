@@ -8,7 +8,8 @@
    3. Pasar: el asunto abierto lleva el nombre de la Delegación y su departamento; el archivado está en la carpeta de la Delegación;
       la ficha ya no sale en Personal; se abre la de la Delegación; no se crea un organismo repetido.
    4. «A una nueva»: queda dada de alta en Administraciones con su nombre corto y sus asuntos pasan.
-   5. Ajustes › Mantenimiento: una fila gana «A una que ya existe…». */
+   5. Ajustes › Mantenimiento: una fila gana «A una que ya existe…».
+   Fila 1015: la carpeta vieja con solo un fichero oculto de sincronización se quita sin aviso; con un fichero de verdad se queda y avisa en ámbar. */
 import { chromium } from 'playwright';
 
 const DIRECCION = (process.env.DIRECCION || 'http://localhost:8123/index.html') + '?demo=1&auto=1&pasar=1';
@@ -84,6 +85,7 @@ await comprobar('3d. su ficha lleva la categoría y el departamento', pagina.eva
   return [f.categoria, f.tercero, f.departamento && f.departamento.nombre];
 }), ['ADMINISTRACIONES', 'Delegación de Mentira', 'Recursos Humanos']);
 await comprobar('3e. la vieja carpeta del archivo desaparece', await archivo('PERSONAL', 'DTMa EDU-SG RRHH'), null);
+await comprobar('3e2. el fichero oculto de sincronización no impidió quitarla y no sale aviso ámbar', pagina.evaluate(() => [...document.querySelectorAll('#mensajes .mensaje.ambar')].map((m) => m.textContent).filter((t) => /ARCHIVO/.test(t))), []);
 await comprobar('3f. la carpeta archivada de la Delegación no está vacía', (await archivo('ADMINISTRACIONES', 'Delegación de Mentira') || []).length >= 1, true);
 await comprobar('3g. no se ha creado otro organismo', (await organismos()).length, orgsAntes);
 
@@ -99,6 +101,8 @@ await pagina.waitForFunction(() => !document.getElementById('pasar-a-administrac
 await pagina.waitForTimeout(1500);
 await comprobar('4b. queda dada de alta en Administraciones', (await organismos()).indexOf('Ayuntamiento Falso') !== -1, true);
 await comprobar('4c. su asunto abierto pasa a su nombre', [(await abiertos('Ayuntamiento Falso')).length, (await abiertos('P2900700D')).length], [1, 0]);
+await comprobar('4e. con un fichero de verdad dentro, la carpeta vieja se queda', (await archivo('PERSONAL', 'Ayuntamiento Falso P2900700D')) !== null, true);
+await comprobar('4f. y sale el aviso ámbar con su nombre', pagina.evaluate(() => [...document.querySelectorAll('#mensajes .mensaje.ambar')].map((m) => m.textContent)), ['La carpeta «Ayuntamiento Falso P2900700D» del ARCHIVO no se ha quitado porque aún tiene cosas dentro.']);
 await comprobar('4d. ya no sale en Personal', (await nombresPersonal()).filter((n) => /Ayuntamiento Falso/.test(n)), []);
 
 console.log('--- 5. Ajustes › Mantenimiento ---');

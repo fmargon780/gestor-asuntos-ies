@@ -4,7 +4,7 @@
      - «DTMa EDU-SG RRHH»: ficha del Personal hecha a mano que en realidad es un departamento («Recursos Humanos») de la
        «Delegación de Mentira», que ya existe en Administraciones. Tiene un asunto abierto y uno cerrado en el ARCHIVO.
      - «Ayuntamiento Falso P2900700D»: otra ficha hecha a mano que es un organismo que NO existe aún (para «A una nueva»),
-       con un asunto abierto.
+       con un asunto abierto (y, en el archivo, una carpeta con un fichero suelto de verdad: fila 1015).
    Sin el parámetro no hace nada. `Demo.pasarAdministraciones.construir({ tipo, crearAsunto, hace })`.
    ============================================================ */
 (function () {
@@ -33,6 +33,12 @@
     var cat = await App.E.archivo.getDirectoryHandle('PERSONAL', { create: true });
     var dir = await Carpetas.crear(cat, rrhh);
     await Carpetas.crear(dir, '250301 A25-0300 CERT. NOTAS');
+    /* Fila 1015: la carpeta vieja de «DTMa EDU-SG RRHH» lleva un fichero oculto de sincronización (cuenta como vacía y se quita);
+       la de «Ayuntamiento Falso» lleva un fichero de verdad (se queda y sale el aviso ámbar). */
+    await Carpetas.escribirTexto(dir, 'desktop.ini', '[.ShellClassInfo]');
+    var dirAyto = await Carpetas.crear(cat, ayto);
+    await Carpetas.crear(dirAyto, '250302 A25-0301 CERT. NOTAS');
+    await Carpetas.escribirTexto(dirAyto, 'nota suelta.txt', 'esto no es de sincronización');
   }
 
   window.Demo = window.Demo || {};

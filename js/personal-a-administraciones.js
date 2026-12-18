@@ -89,10 +89,7 @@ var PersonalAAdministraciones = (function () {
         } catch (e2) { /* la carpeta ya está en su sitio; su ficha se completa al abrirla */ }
       } catch (e) { res.fallos.push(nombre + ': ' + U.mensajeDeError(e)); }
     }
-    try {
-      var queda = await Carpetas.contenido(dirOrigen);
-      if (!queda.carpetas.length && !queda.ficheros.length) await (await App.E.archivo.getDirectoryHandle(CAT)).removeEntry(plano.origen);
-    } catch (e3) { /* una carpeta vacía de más no estorba */ }
+    res.carpetaVieja = Object.assign({ nombre: plano.origen }, await Carpetas.quitarSiVacia(await App.E.archivo.getDirectoryHandle(CAT), plano.origen));   /* fila 1015 */
     try { if (window.IndiceArchivo && IndiceArchivo.construir) await IndiceArchivo.guardar(await IndiceArchivo.construir()); }
     catch (e4) { res.fallos.push('el índice del archivo (Reconstruir el índice lo arregla): ' + U.mensajeDeError(e4)); }
   }

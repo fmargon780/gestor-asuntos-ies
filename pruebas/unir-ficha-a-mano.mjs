@@ -70,6 +70,8 @@ await comprobar('2c. dice lo del teléfono y que deja de salir', [t.indexOf('Su 
 await comprobar('2d. salen «Unir» y «Cancelar»', pagina.evaluate(() => [document.getElementById('cuadro-aceptar').textContent, !document.getElementById('cuadro-cancelar').classList.contains('oculto')]), ['Unir', true]);
 
 console.log('--- 3. unir ---');
+/* Fila 1015: la carpeta vieja lleva además un fichero oculto de sincronización; cuenta como vacía y se quita con él. */
+await pagina.evaluate(async () => { const c = await App.E.archivo.getDirectoryHandle('PERSONAL'); const d = await c.getDirectoryHandle('Blázquez Somorierra, Paula 212Q'); await Carpetas.escribirTexto(d, 'desktop.ini', '[.ShellClassInfo]'); });
 await pagina.click('#cuadro-aceptar');
 await pagina.waitForFunction(() => { const e = document.querySelector('.fp-cabecera .vt-nombre'); return e && e.textContent.indexOf('Somosierra') !== -1; }, null, { timeout: 30000 });
 await pagina.waitForTimeout(800);
@@ -78,6 +80,7 @@ await comprobar('3b. la hecha a mano ya no sale en la lista de personal', (await
 await comprobar('3c. su carpeta archivada desaparece y las dos pasan a la buena',
   [await archivo('Blázquez Somorierra, Paula 212Q'), (await archivo('Blázquez Somosierra, Paula 434W')).length], [null, 3]);
 const carpetasBuena = await archivo('Blázquez Somosierra, Paula 434W');
+await comprobar('3c2. ningún aviso ámbar sobre la carpeta vieja', pagina.evaluate(() => [...document.querySelectorAll('#mensajes .mensaje.ambar')].map((m) => m.textContent).filter((t) => /ARCHIVO/.test(t))), []);
 await comprobar('3d. la que llevaba el nombre toma el nombre bueno',
   carpetasBuena.some((c) => c === '250210 CERT. NOTAS Blázquez Somosierra, Paula 434W'), true);
 await comprobar('3e. el asunto abierto lleva el nombre de la buena', (await abiertos()).map((n) => /Somosierra/.test(n)), [true]);
