@@ -19,6 +19,7 @@ Este documento lo leen las cinco filas antes de su instrucción. Lo que cada una
 ## Lo acordado (decisiones de Francisco, todas del 11-dic-2026)
 - Firma, registro y envío se deciden en la tarea de la guía; lo del tipo de documento es solo el punto de partida.
 - Al guardar la guía entrando desde un asunto, ese asunto se pone al día con ella en sus tareas sin hacer. Los demás asuntos abiertos no cambian.
+  - Desde el 18-dic-2026 (fila 1018) hay un botón que los pone al día a petición; ver `docs/1018-LLEVAR-LA-GUIA-A-LOS-ASUNTOS-ABIERTOS.md`.
 - Una tarea es una frase y, si se quiere, **una ayuda**: una de las cosas que la aplicación sabe hacer. Sin ayuda se marca a mano. Con ayuda ofrece su botón y se marca sola.
 - La guía se escribe **en el propio asunto**, con el interruptor «Guía»: apagado, lo que se añade es de ese asunto; encendido, se ve la guía entera y todo lo que se escribe es guía. Un tipo sin guía abre sus asuntos con el interruptor encendido.
 - «Cuándo se hace» va en cada tarea; la tarea escrita entre dos con la misma condición la hereda; la escrita al final nace en «Siempre». El rótulo sigue solo nombrando.
