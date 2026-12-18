@@ -15,6 +15,7 @@ var Carpetas = (function () {
   function contenido() { return I.contenido.apply(this, arguments); }
   function esCarpetaTemporalDeSincronizacion() { return I.esCarpetaTemporalDeSincronizacion.apply(this, arguments); }
   function noSeCopia() { return I.noSeCopia.apply(this, arguments); }
+  function quitarSiVacia() { return I.quitarSiVacia.apply(this, arguments); }
   function existe() { return I.existe.apply(this, arguments); }
   function crear() { return I.crear.apply(this, arguments); }
   function bajar() { return I.bajar.apply(this, arguments); }
@@ -130,7 +131,7 @@ var Carpetas = (function () {
 
   return {
     soportado: soportado, elegir: elegir, permiso: permiso,
-    subcarpetas: subcarpetas, ficheros: ficheros, contenido: contenido, existe: existe,
+    subcarpetas: subcarpetas, ficheros: ficheros, contenido: contenido, existe: existe, quitarSiVacia: quitarSiVacia,
     esCarpetaTemporalDeSincronizacion: esCarpetaTemporalDeSincronizacion,
     marcar: marcar, noSeCopia: noSeCopia, crear: crear, bajar: bajar, mover: mover, renombrar: renombrar, trasladar: trasladar,
     fusionarEn: fusionarEnOcupado, contarFicheros: contarFicheros,

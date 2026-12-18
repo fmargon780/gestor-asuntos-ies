@@ -107,6 +107,30 @@
     return h.kind === 'file' ? esFicheroQueNoSeCopia(nombre) : esCarpetaTemporalDeSincronizacion(nombre);
   }
 
+  /* Quita una carpeta que ha quedado vacía (fila 1015). «Vacía» incluye los ficheros y carpetas de la sincronización de Drive
+     o Windows (`noSeCopia`): se quitan con ella. Si tiene algo de verdad dentro, no se toca. Si el disco la tiene ocupada,
+     se reintenta con las esperas dadas (por defecto 1, 2, 3 y 4 segundos). Nunca lanza: devuelve
+     { quitada: true } | { quitada: false, motivo: 'tiene cosas' | 'ocupada', error }. */
+  async function quitarSiVacia(dirPadre, nombre, esperas) {
+    var pausas = esperas || [1000, 2000, 3000, 4000];
+    var ultimo = null;
+    for (var i = 0; i <= pausas.length; i++) {
+      try {
+        var h = await dirPadre.getDirectoryHandle(nombre);
+        var dentro = await contenido(h);
+        var hay = dentro.carpetas.concat(dentro.ficheros).some(function (x) { return !noSeCopia(x.nombre, x.handle); });
+        if (hay) return { quitada: false, motivo: 'tiene cosas' };
+        await dirPadre.removeEntry(nombre, { recursive: true });
+        return { quitada: true };
+      } catch (e) {
+        if (e && e.name === 'NotFoundError') return { quitada: true };
+        ultimo = e;
+        if (i < pausas.length) await new Promise(function (ok) { setTimeout(ok, pausas[i]); });
+      }
+    }
+    return { quitada: false, motivo: 'ocupada', error: ultimo };
+  }
+
   async function existe(dir, nombre) {
     try { await dir.getDirectoryHandle(nombre); return true; }
     catch (e) { return false; }
@@ -137,6 +161,7 @@
   I.contenido = contenido;
   I.esCarpetaTemporalDeSincronizacion = esCarpetaTemporalDeSincronizacion;
   I.noSeCopia = noSeCopia;
+  I.quitarSiVacia = quitarSiVacia;
   I.existe = existe;
   I.crear = crear;
   I.bajar = bajar;

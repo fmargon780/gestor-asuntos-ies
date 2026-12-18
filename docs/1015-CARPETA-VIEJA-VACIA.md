@@ -38,3 +38,11 @@ Fila 1010: «Fallo (de la fila 1007): al unir la ficha hecha a mano de «Blázqu
 - Francisco, la próxima vez que una o pase una ficha en el instituto: que en ARCHIVO › Personal no quede la carpeta vieja. [solo en: el instituto]
 
 ## Revisión y respuestas durante el trabajo
+Tarea pequeña, sin segundo revisor: la sesión compara lo hecho con la instrucción (18-dic-2026).
+- Una carpeta que solo tiene ficheros o carpetas de sincronización cuenta como vacía y se quita con ellos: coincide (`Carpetas.quitarSiVacia`; pruebas `quitar-carpeta-si-vacia` 2, y `unir-ficha-a-mano` / `pasar-a-administraciones` con un `desktop.ini` dentro).
+- Si está ocupada, reintenta varias veces durante unos segundos (1, 2, 3 y 4 s): coincide (prueba 4a y 4b).
+- Si no puede quitarla, aviso ámbar «La carpeta «<nombre>» del ARCHIVO se ha quedado vacía y no he podido quitarla.», sin deshacer el traslado ni quitar el verde: coincide (`CarpetaVieja`; el caso «ocupada» está probado en la pieza, no en la pantalla: el disco de mentira no se ocupa).
+- Si tiene algo de verdad dentro, no se toca y el aviso lo dice: coincide (prueba 4e y 4f de `pasar-a-administraciones`; 3b y 3c de la pieza).
+- Vale para «Es la misma persona que…» y para «Pasar a Administraciones…»: coincide.
+- No lo he podido ver: el aviso ámbar de la carpeta ocupada en un Drive de verdad, y que los reintentos no retrasen la ficha (aún no hay ficha nueva enseguida: es la fila 1016; hoy la espera, si la hubiera, es de hasta 10 s tras el traslado).
+- Qué hace la app que el texto no pide: nada. Las dos carpetas vacías que ya hay en el ARCHIVO no se tocan.

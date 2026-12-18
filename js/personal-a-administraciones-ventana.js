@@ -70,6 +70,7 @@ var PersonalAAdministracionesVentana = (function () {
       var res = await PersonalAAdministraciones.pasar(manual, d2, plano);
       if (res.saltados.length || res.fallos.length) { U.accesorio('El paso no ha salido entero: ' + res.saltados.concat(res.fallos).join('; ')); return; }
       U.aviso('«' + manual.nombre + '» pasa a Administraciones: ' + plural(res.abiertos, 'asunto abierto', 'asuntos abiertos') + ' y ' + plural(res.archivadas, 'asunto cerrado', 'asuntos cerrados') + '.', 'bueno');
+      if (window.CarpetaVieja) CarpetaVieja.avisar(res.carpetaVieja);   /* fila 1015 */
       Datos.olvidar();
       if (App.verAbiertos) await App.verAbiertos();
       if (App.pintarPersonas) await App.pintarPersonas();
