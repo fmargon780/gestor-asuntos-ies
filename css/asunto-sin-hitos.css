@@ -79,6 +79,8 @@
 .agi-sw.on::after { left: 22px; }
 .agi-nota, .agi-pie { margin: 0 0 10px; font-size: 13px; color: #4a5560; }
 .agi-pie { margin-top: 6px; }
+.agi-llevar { margin: -4px 0 10px; }
+.agi-llevar-nota { margin-left: 8px; }
 .agi-linea { cursor: default; }
 .agi-frase { flex: 1; min-width: 160px; font-weight: 600; border-color: transparent; background: transparent; }
 .agi-frase:focus { border-color: #a9c6e8; background: #fff; }

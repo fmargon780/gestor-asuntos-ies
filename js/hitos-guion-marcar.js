@@ -206,6 +206,9 @@
      interesaba tal como estaba escrito). */
   function borrarGuionPropio(clave, idHito, idPropio) {
     return editarHito(clave, idHito, function (h) {
+      /* Fila 1018: si era una tarea de la guía, se apunta para que «Llevar la guía a los demás asuntos abiertos» no la devuelva. */
+      var quitada = (h.guionPropio || []).filter(function (g) { return g.id === idPropio; })[0];
+      if (quitada && quitada.origenGuia && (h.tareasBorradas || []).indexOf(quitada.origenGuia) === -1) h.tareasBorradas = (h.tareasBorradas || []).concat([quitada.origenGuia]);
       h.guionPropio = (h.guionPropio || []).filter(function (g) { return g.id !== idPropio; });
       if (h.guionHecho) delete h.guionHecho[idPropio];
       if (window.TareasConDocumento) TareasConDocumento.mover(h, idPropio, '');   /* fila 522 */

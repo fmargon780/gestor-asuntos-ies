@@ -9,7 +9,8 @@
        no se cumple) salen en gris y sin casilla. Cada tarea de la guía se escribe en su sitio, se mueve con ↑ y ↓
        y se quita con ✕; «+ Añadir tarea» la añade a la guía, al final, sin «Solo si». Lo escrito se guarda en la
        guía del tipo Y se pone al día en ESTE asunto (sus tareas sin hacer); los demás asuntos abiertos del tipo no
-       cambian (ni reciben las tareas nuevas: se apuntan como ya conocidas, js/asunto-sin-hitos-guia.js).
+       cambian (ni reciben las tareas nuevas: se apuntan como ya conocidas, js/asunto-sin-hitos-guia.js) salvo que la persona pulse
+       «Llevar la guía a los demás asuntos abiertos» (fila 1018: pone al día solo lo sin hacer de los demás).
    Un tipo sin tareas en su guía abre sus asuntos con «Guía» encendido; los demás, apagado. El estado vive mientras
    el asunto está abierto (se olvida al volver a entrar). En «solo consultar», para un directivo y en un asunto
    cerrado, el interruptor no sale.
@@ -61,7 +62,15 @@ var AsuntoGuiaEncendida = (function () {
     if (!disponible(a, abierto)) return '';
     return '<p class="nota agi-nota">' + (encendida(a, abierto)
       ? 'Guía encendida: ves la guía entera de ' + esc(tipoDe(a)) + ' y lo que escribas vale para este asunto y para los que nazcan después. Las tareas de otros casos salen en gris.'
-      : 'Guía apagada: ves solo las tareas de este asunto. Lo que añadas se queda en este asunto («solo aquí»).') + '</p>';
+      : 'Guía apagada: ves solo las tareas de este asunto. Lo que añadas se queda en este asunto («solo aquí»).') + '</p>' + llevarHTML(a, abierto);
+  }
+
+  /* Fila 1018: con la guía encendida, un botón que la lleva a los demás asuntos abiertos del tipo (solo a petición de la persona). */
+  function llevarHTML(a, abierto) {
+    if (!encendida(a, abierto)) return '';
+    var hay = claveDeOtros(tipoDe(a), a.nombre).length > 0;
+    return '<p class="nota agi-llevar"><button type="button" class="agi-llevar-btn"' + (hay ? '' : ' disabled') + '>Llevar la guía a los demás asuntos abiertos</button>' +
+      (hay ? '' : ' <span class="agi-llevar-nota">No hay más asuntos abiertos de este tipo</span>') + '</p>';
   }
 
   function pieHTML(a, abierto) {
@@ -121,7 +130,7 @@ var AsuntoGuiaEncendida = (function () {
 
   /* Pone la guía en este asunto como al nacer, conservando lo hecho: cambia la frase y el rótulo de las sin hacer, quita las
      que ya no están en la guía, añade las que faltan y las ordena como la guía. Lo de «solo aquí» queda detrás. */
-  function ponerAlDia(hh, tareas, a) {
+  function ponerAlDia(hh, tareas, a, respetarBorradas) {
     var porId = {}, estado = hh.guionHecho || {};
     tareas.forEach(function (g) { porId[g.id] = g; });
     function hecha(x) { var s = estado[x.id]; return !!(s && (s.hecho || s.noaplica)); }
@@ -136,7 +145,9 @@ var AsuntoGuiaEncendida = (function () {
       else if (x.ayuda) { delete x.ayuda; if (x.accion === 'llamar' || x.accion === 'copiar') delete x.accion; }
       if (g.soloSi) x.soloSi = JSON.parse(JSON.stringify(g.soloSi)); else delete x.soloSi;   /* fila 924: «Cuándo se hace» */
     });
-    var faltan = tareas.filter(function (g) { return !propio.some(function (x) { return x.origenGuia === g.id; }); });
+    /* Fila 1018: al llevar la guía a otros asuntos, la tarea de la guía que se borró a mano en ese asunto (`tareasBorradas`) no vuelve. */
+    var borradas = hh.tareasBorradas || [];
+    var faltan = tareas.filter(function (g) { return !propio.some(function (x) { return x.origenGuia === g.id; }) && !(respetarBorradas && borradas.indexOf(g.id) !== -1); });
     hh.guionPropio = propio;
     hh.tareasConocidas = (hh.tareasConocidas || []).filter(function (id) { return !faltan.some(function (g) { return g.id === id; }); });
     AsuntoSinHitosGuia.darTareas(hh, faltan);
@@ -178,6 +189,46 @@ var AsuntoGuiaEncendida = (function () {
     });
   }
 
+  function plural(n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); }
+
+  /* Fila 1018 (docs/1018-LLEVAR-LA-GUIA-A-LOS-ASUNTOS-ABIERTOS.md): pone al día, con la guía de ahora, las tareas sin hacer de los demás
+     asuntos abiertos del tipo que son una lista de tareas (la misma `ponerAlDia`; la tarea borrada a mano en un asunto no vuelve). Lo hecho, «No aplica» y «solo aquí» no se tocan. */
+  async function llevarALosAbiertos(a) {
+    var tipo = tipoDe(a);
+    await GuiasDelCentro.ponerAlDia();
+    var tareas = AsuntoSinHitosGuia.tareasDe(GuiasDelCentro.pasosDe(tipo));
+    var claves = [];
+    for (var i = 0, otros = claveDeOtros(tipo, a.nombre); i < otros.length; i++) if (AsuntoSinHitos.hitoDe(await Hitos.hitosDe(otros[i]))) claves.push(otros[i]);
+    if (!claves.length) { U.accesorio('No hay más asuntos abiertos de este tipo.'); return; }
+    var ok = await U.preguntar('Llevar la guía', '<p>Hay ' + plural(claves.length, 'asunto abierto', 'asuntos abiertos') + ' de ' + esc(tipo) + ' aparte de este. Se pondrán al día sus tareas sin hacer con la guía de ahora (la frase, la acción, el «Cuándo se hace» y el orden). Las tareas ya hechas no se tocan, ni las que son «solo aquí» de cada asunto. Se añaden las tareas que les falten.</p>', 'Llevar la guía', false, 'Ahora no');
+    if (!ok) return;
+    var tocados = 0, alDia = 0, fallos = [];
+    await CuadroTrabajando.mientras('Poniendo al día…', 'Estoy llevando la guía a los demás asuntos. Un momento.', 'Poniendo al día…', function () {
+      return Hitos.cambiar(function (d) {
+        tocados = 0; alDia = 0; fallos = [];
+        claves.forEach(function (k) {
+          var e = d.porAsunto[k], ho = e && AsuntoSinHitos.hitoDe(e.hitos);
+          if (!ho) return;
+          var antes = JSON.stringify(ho);
+          try {
+            ponerAlDia(ho, tareas, Gestor.asuntos().filter(function (x) { return x.nombre === k; })[0], true);   /* el asunto de cada uno, no el actual */
+            if (JSON.stringify(ho) === antes) alDia++; else tocados++;
+          } catch (err) {
+            var viejo = JSON.parse(antes);
+            Object.keys(ho).forEach(function (c) { delete ho[c]; });
+            Object.keys(viejo).forEach(function (c) { ho[c] = viejo[c]; });
+            fallos.push(k);
+          }
+        });
+        return d;
+      });
+    });
+    if (fallos.length) U.accesorio('No he podido poner al día: ' + fallos.join(', ') + '. El resto ha quedado hecho.');
+    else U.aviso(tocados ? 'La guía ha llegado a ' + plural(tocados, 'asunto abierto', 'asuntos abiertos') + '.' + (alDia ? ' En ' + alDia + ' ya estaba al día.' : '')
+                         : 'No ha cambiado nada: en ' + alDia + ' ya estaba al día.', 'bueno');
+    if (window.HitosPanel) HitosPanel.programarRepintado();
+  }
+
   function indiceDe(guion, id) { for (var k = 0; k < guion.length; k++) if (guion[k].id === id) return k; return -1; }
 
   function enganchar(caja, a, abierto) {
@@ -185,6 +236,8 @@ var AsuntoGuiaEncendida = (function () {
     var sw = caja.querySelector('.agi-sw');
     if (sw) sw.onclick = function () { mapa[a.nombre] = !encendida(a, abierto); AsuntoSinHitos.repintar(); };
     if (!encendida(a, abierto)) return;
+    var llevar = caja.querySelector('.agi-llevar-btn');
+    if (llevar) llevar.onclick = function () { AsuntoSinHitos.guardar(llevar, 'llevar la guía a los demás asuntos', function () { return llevarALosAbiertos(a); }); };
     var guardar = AsuntoSinHitos.guardar;
     Array.prototype.forEach.call(caja.querySelectorAll('.agi-frase'), function (campo) {
       campo.onchange = function () {
@@ -237,6 +290,6 @@ var AsuntoGuiaEncendida = (function () {
 
   return { disponible: disponible, encendida: encendida, conInterruptor: conInterruptor, notaHTML: notaHTML, pieHTML: pieHTML, filas: filas, centroHTML: centroHTML,
            fraseAparteHTML: fraseAparteHTML, mandosHTML: mandosHTML, motivoHTML: motivoHTML, enganchar: enganchar, ponerAlDia: ponerAlDia,
-           cambiarGuia: cambiarGuia, indiceDe: indiceDe, lineas: lineas, tipoDe: tipoDe };
+           cambiarGuia: cambiarGuia, llevarALosAbiertos: llevarALosAbiertos, indiceDe: indiceDe, lineas: lineas, tipoDe: tipoDe };
 })();
 window.AsuntoGuiaEncendida = AsuntoGuiaEncendida;
