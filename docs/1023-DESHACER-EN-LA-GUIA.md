@@ -52,3 +52,6 @@
 
 ## Revisión y respuestas durante el trabajo
 (Lo escribe la sesión que programe la fila.)
+
+(19-dic-2026) Revisor local, sin ver el código: APROBADA a la primera. Coincide: quitar con ✕ una tarea con acción y deshacer (vuelve con su acción y respuestas); cambiar una respuesta y deshacer; subir y deshacer; dos cambios seguidos (solo el último); el botón desaparece al minuto; en Ajustes, quitar y deshacer junto a «Cancelar»; «Guardar» → «Guía guardada.» con «Deshacer» → «He dejado la guía como estaba.»; «Llevar…» y «Guardar y llevar…» no dejan botón. No lo he podido ver: el aviso ámbar con otra persona real (lo cubre `pruebas/guia-deshacer.mjs`).
+Avisos del revisor, no cambian el texto acordado: tras deshacer el «Guardar» de Ajustes, la tarjeta «Guía» desplegada enseña el recuento viejo hasta volver a entrar; el «Deshacer» de un asunto sigue tras «Llevar la guía…» y solo deshace en ese asunto; el botón de Ajustes corta con «…» las frases largas (el texto entero está en su ayuda). Otra frase: el aviso de después de guardar, en un tipo de lista de tareas, ahora es «Guía guardada.» (antes «Guía de X guardada: N tareas.»).
