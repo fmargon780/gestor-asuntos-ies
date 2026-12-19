@@ -24,6 +24,8 @@
    Fila 1020 (docs/1020-ACCION-DESDE-AJUSTES.md, js/guia-sin-hitos-accion.js): la tarea elegida ofrece «+ Acción», como en el asunto con «Guía»
    encendida (ya no el desplegable «Papel» ni la casilla de copiar, salvo en una tarea que ya los tiene), y la cabecera lleva «Guardar y llevar a
    los asuntos abiertos» (pone `opciones.llevar` a true para quien guarda: js/guias-enganche.js).
+   Fila 1023 (docs/1023-DESHACER-EN-LA-GUIA.md, js/guia-deshacer.js): junto a «Cancelar», «Deshacer: …» deja la lista de tareas como estaba antes del
+   último cambio, durante un minuto (`cambio()` compara la lista con la última foto cada vez que se pinta o se sale de un campo).
    ============================================================ */
 var GuiaSinHitos = (function () {
 
@@ -39,6 +41,7 @@ var GuiaSinHitos = (function () {
     var resto = todos.filter(function (p) { return !p.listaDeTareas; });
     var tareas = ((paso && paso.guion) || []).filter(function (g) { return !g.pregunta; }).map(function (g) { return Object.assign({}, g); });
     var elegida = 0, arrastrada = null, mostrada = null;
+    var D = window.GuiaDeshacer, ambito = 'ajustes:' + nombreTipo, base = D ? D.copia(tareas) : null;   /* fila 1023: la última foto de la lista, para saber qué cambió */
     var A = window.GuiaSinHitosAccion, asunto = A ? A.asuntoDe(nombreTipo) : null;   /* fila 1020 */
     if (window.AyudasTareaEditor) { AyudasTareaEditor.olvidarEstado(); AyudasTareaEditor.alRepintar(function () { pintarTodo(); }); }
     if (window.GuiasCuando) GuiasCuando.ponerTipo(nombreTipo, { conClase: true });
@@ -55,7 +58,7 @@ var GuiaSinHitos = (function () {
       (opciones.aviso ? '<p class="nota guia-aviso">' + esc(opciones.aviso) + '</p>' : '') +
       '<div class="gsh-cab"><h3 class="gsh-cab-titulo">Guía de ' + esc(nombreTipo) + '</h3>' +
         '<p class="nota gsh-cab-nota">Una frase por tarea, en el orden en que salen en el asunto. Un rótulo nombra el grupo de tareas que tiene debajo. Lo que guardes aquí vale para los asuntos que nazcan después. Para ponerlo también en los asuntos abiertos de este tipo, pulsa «Guardar y llevar a los asuntos abiertos».</p>' +
-        '<div class="gsh-cab-herr"><button type="button" class="boton" id="gsh-cancelar">Cancelar</button>' +
+        '<div class="gsh-cab-herr"><span id="gsh-deshacer"></span><button type="button" class="boton" id="gsh-cancelar">Cancelar</button>' +
         '<button type="button" class="boton boton-principal" id="gsh-guardar">Guardar</button>' + (A ? A.botonHTML() : '') + '</div></div>' +
       '<div class="gsh-dos"><div class="gsh-izq">' +
         '<div class="gsh-cambios oculto" id="gsh-cambios"></div><div id="gsh-lista" class="gsh-lista"></div>' +
@@ -65,6 +68,30 @@ var GuiaSinHitos = (function () {
       'Guardar');
     if (cuadro) cuadro.classList.add('cuadro-gsh');
     if (A) A.prepararBoton(nombreTipo, cuadro, function () { opciones.llevar = true; $('cuadro-aceptar').click(); });   /* fila 1020 */
+
+    /* Fila 1023: si la lista ya no es como la última foto, eso es un cambio: se apunta con su frase y se enseña «Deshacer». */
+    function pintarDeshacer() {
+      var sitio = $('gsh-deshacer');
+      if (!sitio) return;
+      sitio.innerHTML = D.botonHTML(ambito, 'boton');
+      D.enganchar(sitio, ambito, function (ultimo) { deshacerAqui(ultimo); });
+    }
+    function cambio() {
+      if (!D || D.igual(tareas, base)) return;
+      var antes = base;
+      base = D.copia(tareas);
+      if (D.anotar(ambito, { antes: antes, despues: base })) pintarDeshacer();
+    }
+    function deshacerAqui(ultimo) {
+      if (!ultimo) return;
+      tareas.length = 0;
+      ultimo.antes.forEach(function (g) { tareas.push(D.copia(g)); });
+      base = D.copia(tareas);
+      D.quitar(ambito);
+      if (R) R.deja();
+      elegida = Math.max(0, Math.min(elegida, tareas.length - 1));
+      pintarTodo();
+    }
 
     function numeroDe(i) { var n = 0; for (var k = 0; k <= i; k++) if (!tareas[k].rotulo) n++; return n; }
 
@@ -105,12 +132,15 @@ var GuiaSinHitos = (function () {
     }
 
     function meter(pos, rotulo) {
+      cambio();
       tareas.splice(pos, 0, rotulo ? { id: GuiasGuion.nuevoId(), texto: '', rotulo: true } : { id: GuiasGuion.nuevoId(), texto: '' });
       elegida = pos;
       pintarTodo(pos);
     }
     function mover(desde, destino) {   /* `destino`: el sitio, contando la tarea aún en su lugar */
       if (desde < 0 || desde >= tareas.length) return;
+      cambio();
+      if (D && tareas[desde]) D.pista(tareas[desde].id);
       var g = tareas.splice(desde, 1)[0];
       if (destino > desde) destino--;
       destino = Math.max(0, Math.min(tareas.length, destino));
@@ -128,6 +158,7 @@ var GuiaSinHitos = (function () {
     }
 
     function pintarLista(foco) {
+      cambio();
       pintarMapa();
       var caja = $('gsh-lista');
       if (!caja) return;
@@ -148,9 +179,10 @@ var GuiaSinHitos = (function () {
         f.addEventListener('click', function (e) { if (!e.target.classList.contains('gsh-meter')) elegir(i); });
         caja2.addEventListener('focus', function () { elegir(i); });
         caja2.addEventListener('input', function () { g.texto = caja2.value; var d = $('gsh-d-frase'); if (d && elegida === i) d.value = caja2.value; pintarMapa(); });
+        caja2.addEventListener('change', cambio);   /* fila 1023: todo lo escrito hasta salir del campo es un solo cambio */
         caja2.addEventListener('keydown', function (e) {
           if (e.key === 'Enter') { e.preventDefault(); meter(i + 1, false); }
-          else if (e.key === 'Backspace' && !caja2.value && tareas.length > 1) { e.preventDefault(); tareas.splice(i, 1); elegida = Math.max(0, i - 1); pintarTodo(elegida); }
+          else if (e.key === 'Backspace' && !caja2.value && tareas.length > 1) { e.preventDefault(); cambio(); tareas.splice(i, 1); elegida = Math.max(0, i - 1); pintarTodo(elegida); }
         });
         f.querySelector('.gsh-meter').addEventListener('click', function (e) { e.stopPropagation(); meter(i + 1, false); });
         f.addEventListener('dragstart', function (e) { arrastrada = i; f.classList.add('arrastrando'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); });
@@ -182,6 +214,7 @@ var GuiaSinHitos = (function () {
 
     function pintarDetalle() {
       guardarCopiaMostrada();
+      cambio();
       var caja = $('gsh-der'), g = tareas[elegida];
       if (R && R.mostrando && caja) { mostrada = null; R.pintarDetalle(caja); return; }
       mostrada = g || null;
@@ -208,6 +241,7 @@ var GuiaSinHitos = (function () {
         if (c) c.value = this.value;
         pintarMapa();
       };
+      $('gsh-d-frase').addEventListener('change', cambio);   /* fila 1023 */
       if (!rot) {
         var papel = caja.querySelector('.gsh-papel');
         var pintarRecorrido = function () { var r = $('gsh-recorrido'); if (r) r.innerHTML = window.GuiaSinHitosMapa ? GuiaSinHitosMapa.recorridoHTML(g.papel) : ''; };
@@ -240,10 +274,11 @@ var GuiaSinHitos = (function () {
           };
         }
         $('gsh-d-como').oninput = function () { var tenia = !!String(g.comoSeHace || '').trim(); g.comoSeHace = this.value; if (tenia !== !!this.value.trim()) pintarLista(); };
+        $('gsh-d-como').addEventListener('change', cambio);   /* fila 1023 */
       }
       $('gsh-subir').onclick = function () { mover(pos, pos - 1); };
       $('gsh-bajar').onclick = function () { mover(pos, pos + 2); };
-      $('gsh-quitar').onclick = function () { tareas.splice(pos, 1); elegida = Math.max(0, Math.min(pos, tareas.length - 1)); pintarTodo(); };
+      $('gsh-quitar').onclick = function () { cambio(); tareas.splice(pos, 1); elegida = Math.max(0, Math.min(pos, tareas.length - 1)); pintarTodo(); };
     }
 
     function pintarTodo(foco) { pintarLista(foco); pintarDetalle(); }
@@ -273,6 +308,7 @@ var GuiaSinHitos = (function () {
 
     return esperar.then(function (ok) {
       if (cuadro) cuadro.classList.remove('cuadro-gsh');
+      if (D) D.quitar(ambito);   /* fila 1023: al cerrar la pantalla no queda nada que deshacer aquí */
       if (window.AyudasTareaEditor) { AyudasTareaEditor.alRepintar(null); AyudasTareaEditor.olvidarEstado(); }   /* fila 1020 */
       Array.prototype.forEach.call(document.querySelectorAll('#capa .gsh-confirma'), function (c) { c.remove(); });
       if (R) R.alTerminar(!!ok);

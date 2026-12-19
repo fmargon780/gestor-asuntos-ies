@@ -251,10 +251,12 @@
       pintarGuiaNuevo();
       await window.Gestor.recargar();
       /* Fila 416: a cuántos asuntos ha llegado cada cosa y en cuántos no se ha tocado por tener ya trabajo. */
-      if (!llevar) U.aviso(avisoLista || (pasos.length
+      var textoGuardada = avisoLista || (pasos.length
         ? 'Guía de ' + nombreTipo + ' guardada: ' + pasos.filter(function (p) { return !p.listaDeTareas; }).length + ' hitos.' +
           (textoDelReparto(res) ? ' ' + textoDelReparto(res) : '')
-        : nombreTipo + ' se queda sin guía.'), 'bueno');
+        : nombreTipo + ' se queda sin guía.');
+      if (!llevar && avisoLista && window.GuiaDeshacer) GuiaDeshacer.avisarGuardada(nombreTipo, pasosAntes, pasos, AsuntoSinHitosGuia.tareasDe(pasos).length ? 'Guía guardada.' : avisoLista);   /* fila 1023: «Deshacer» un minuto */
+      else if (!llevar) U.aviso(textoGuardada, 'bueno');
     } catch (e) {
       U.accesorio('Guía guardada, pero no he podido repintar la pantalla', e);
     }

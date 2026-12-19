@@ -162,6 +162,7 @@ var AsuntoGuiaMas = (function () {
     campo.onkeydown = function (ev) { if (ev.key === 'Escape') { ev.preventDefault(); repintar(); } };
     function mover(delta) {
       return function () {
+        if (window.GuiaDeshacer) GuiaDeshacer.pista(id);   /* fila 1023 */
         guardar(el.querySelector('.agi-mandos'), 'mover el rótulo', function () {
           return GE().cambiarGuia(a, function (guion) {   /* se mueve solo él: las tareas de debajo cambian de grupo, como en Ajustes */
             var k = GE().indiceDe(guion, id), j = k + delta;
