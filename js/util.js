@@ -239,7 +239,7 @@ var U = (function () {
       return;
     }
     caja.appendChild(d);
-    setTimeout(function () { d.remove(); }, clase === 'malo' ? 9000 : (accion ? 8000 : 4500));
+    setTimeout(function () { d.remove(); }, clase === 'malo' ? 9000 : (accion ? (accion.duracion || 8000) : 4500));   /* fila 1023: `duracion` (ms) para un aviso con botón que tiene que durar más */
   }
 
   /* Fila 449: quita los avisos que no se borran solos (solo hay uno a la vez, pero se quitan todos). */

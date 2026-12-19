@@ -62,7 +62,8 @@ var AsuntoGuiaEncendida = (function () {
     if (!disponible(a, abierto)) return '';
     return '<p class="nota agi-nota">' + (encendida(a, abierto)
       ? 'Guía encendida: ves la guía entera de ' + esc(tipoDe(a)) + ' y lo que escribas vale para este asunto y para los que nazcan después. Las tareas de otros casos salen en gris.'
-      : 'Guía apagada: ves solo las tareas de este asunto. Lo que añadas se queda en este asunto («solo aquí»).') + '</p>' + llevarHTML(a, abierto);
+      : 'Guía apagada: ves solo las tareas de este asunto. Lo que añadas se queda en este asunto («solo aquí»).') +
+      (encendida(a, abierto) && window.GuiaDeshacer ? ' ' + GuiaDeshacer.botonHTML(ambitoDe(a)) : '') + '</p>' + llevarHTML(a, abierto);   /* fila 1023: «Deshacer: …» un minuto */
   }
 
   /* Fila 1018: con la guía encendida, un botón que la lleva a los demás asuntos abiertos del tipo (solo a petición de la persona). */
@@ -164,16 +165,22 @@ var AsuntoGuiaEncendida = (function () {
     return Gestor.asuntos().filter(function (x) { return x.nombre !== propia && (App.tipoDeAsunto ? App.tipoDeAsunto(x) : tipoDe(x)) === tipo; }).map(function (x) { return x.nombre; });
   }
 
-  /* Cambia la guía del tipo con `mutar(guion)` (devuelve false para no guardar) y pone al día este asunto. Los demás no se tocan. */
-  async function cambiarGuia(a, mutar) {
-    var tipo = tipoDe(a), nuevas = [];
+  /* Fila 1023: el último cambio de la guía de cada asunto, para «Deshacer» (js/guia-deshacer.js). */
+  function ambitoDe(a) { return 'asunto:' + (a && a.nombre); }
+
+  /* Cambia la guía del tipo con `mutar(guion)` (devuelve false para no guardar) y pone al día este asunto. Los demás no se tocan.
+     `opciones.sinRegistrar`: es el propio «Deshacer», que no se puede deshacer. */
+  async function cambiarGuia(a, mutar, opciones) {
+    var tipo = tipoDe(a), nuevas = [], registro = null, D = window.GuiaDeshacer;
     var hecho = await GuiasDelCentro.cambiarPasos(tipo, function (lista) {
       var p = AsuntoSinHitosGuia.pasoLista(lista);
       if (!p) { p = { id: Guias.nuevoId(), titulo: 'Tareas', cuerpo: '', opciones: [], listaDeTareas: true, guion: [] }; lista.push(p); }
+      var antes = D ? D.copia(p.guion) : null;
       if (mutar(p.guion, nuevas) === false) return false;
       var norm = Guias.normalizar(lista);
       lista.length = 0;
       norm.forEach(function (x) { lista.push(x); });
+      if (antes) { var p2 = AsuntoSinHitosGuia.pasoLista(lista); registro = { antes: antes, despues: D.copia(p2 ? p2.guion : []) }; }
     }, { sinLlevar: true });
     if (!hecho) return;
     var tareas = AsuntoSinHitosGuia.tareasDe(GuiasDelCentro.pasosDe(tipo));
@@ -187,6 +194,22 @@ var AsuntoGuiaEncendida = (function () {
       });
       return d;
     });
+    if (registro && a && a.nombre && !(opciones && opciones.sinRegistrar)) D.anotar(ambitoDe(a), registro);   /* fila 1023 */
+  }
+
+  /* Fila 1023: «Deshacer»: la guía vuelve a como estaba antes del último cambio (solo las tareas que ese cambio tocó) y este asunto se pone al día.
+     Si otra persona ha cambiado esas tareas después, no se pisa: aviso ámbar. */
+  async function deshacerElUltimo(a, ultimo) {
+    var ambito = ambitoDe(a), D = window.GuiaDeshacer, conflicto = false;
+    if (!ultimo) { D.quitar(ambito); return; }
+    await cambiarGuia(a, function (guion) {
+      var nueva = D.aplicar(guion, ultimo);
+      if (!nueva) { conflicto = true; return false; }
+      guion.length = 0;
+      nueva.forEach(function (x) { guion.push(x); });
+    }, { sinRegistrar: true });
+    D.quitar(ambito);
+    if (conflicto) U.accesorio('No lo he deshecho: otra persona ha cambiado esa tarea después');
   }
 
   function plural(n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); }
@@ -248,6 +271,9 @@ var AsuntoGuiaEncendida = (function () {
     var llevar = caja.querySelector('.agi-llevar-btn');
     if (llevar) llevar.onclick = function () { AsuntoSinHitos.guardar(llevar, 'llevar la guía a los demás asuntos', function () { return llevarALosAbiertos(a); }); };
     var guardar = AsuntoSinHitos.guardar;
+    if (window.GuiaDeshacer) GuiaDeshacer.enganchar(caja, ambitoDe(a), function (ultimo) {   /* fila 1023 */
+      guardar(caja.querySelector('.gd-boton'), 'deshacer el cambio', function () { return deshacerElUltimo(a, ultimo); });
+    });
     Array.prototype.forEach.call(caja.querySelectorAll('.agi-frase'), function (campo) {
       campo.onchange = function () {
         var id = campo.dataset.guia, texto = campo.value.trim();
@@ -264,6 +290,7 @@ var AsuntoGuiaEncendida = (function () {
       var id = f.dataset.guia;
       function mover(delta) {
         return function () {
+          if (window.GuiaDeshacer) GuiaDeshacer.pista(id);   /* fila 1023: la frase del «Deshacer» dice cuál se movió */
           guardar(el.querySelector('.agi-mandos'), 'mover la tarea', function () {
             return cambiarGuia(a, function (guion) {
               var k = indiceDe(guion, id), j = k + delta;
