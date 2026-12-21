@@ -41,7 +41,7 @@ var PersonalUnir = (function () {
     var problemas = [], subs = [], destinoSubs = [];
     try { if (window.Presencia && Presencia.refrescarCache) await Presencia.refrescarCache(); } catch (e) { /* se usa la caché */ }
     for (var i = 0; i < plan.afectados.length; i++) {
-      var viejo = plan.afectados[i], nuevo = cambiarFinal(viejo, info.textoAntes, info.textoDespues);
+      var viejo = plan.afectados[i], nuevo = TerceroRenombrar._nuevoNombre(viejo, info.textoAntes, info.textoDespues);   /* fila 1040: entera o acortada */
       var quien = (App.E.ocupados && App.E.ocupados[viejo] && 'otro ordenador') || (window.Presencia && Presencia.ocupantePor(viejo)) || '';
       if (quien) problemas.push('El asunto «' + viejo + '» lo tiene abierto ' + (typeof quien === 'string' ? quien : 'otro ordenador') + '.');
       else if (nuevo !== viejo && await Carpetas.existe(App.E.abiertos, nuevo)) problemas.push('Ya hay un asunto abierto que se llama «' + nuevo + '».');
@@ -94,7 +94,7 @@ var PersonalUnir = (function () {
     if (plano.problemas.length) throw new Error(plano.problemas[0]);
     if (window.SoloConsulta && SoloConsulta.activo()) throw new Error('Estás en «solo consulta»: no se puede unir.');
     /* Los asuntos abiertos y todo lo que los nombra (relacionados, grupos, recurrentes). La carpeta del archivo va aparte. */
-    var r = await TerceroRenombrar.aplicar(plano.info, { afectados: plano.plan.afectados, archivo: null });
+    var r = await TerceroRenombrar.aplicar(plano.info, { afectados: plano.plan.afectados, soloFicha: plano.plan.soloFicha, archivo: null });
     res.abiertos = r.renombrados; res.saltados = r.saltados; res.fallos = res.fallos.concat(r.fallos);
     if (r.saltados.length) return res;
     await moverArchivadas(plano, res);
