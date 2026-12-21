@@ -13,6 +13,11 @@
    «Ya está en un listado» se decide SIEMPRE mirando `listadosPago` de los asuntos colectivos del curso (abiertos y cerrados),
    por nº de identificación escolar (por el número de asunto si falta), nunca por una marca en la ficha del alumno.
 
+   Fila 1034 (docs/1034-APUNTAR-LA-TRANSFERENCIA-AITE.md): cada fila del listado puede llevar `pagadoEl` (la fecha de la transferencia), o
+   `noPagado: 'no-se-pudo' | 'devuelto'` (con `noPagadoEl`; la que se devolvió guarda su fecha en `pagadoAntes`). Una fila con `noPagado` ya NO
+   cuenta como «en el listado»: su alumno vuelve a la tabla, sin marcar y con el aviso de qué pasó (`r.fallo`). Sin ninguno de los dos, la fila
+   espera (todavía no se sabe si se pagó). `escrito` y `desmarcado` apuntan lo que ya se hizo en el asunto del alumno (accesorio: se reintenta).
+
    Aquí: la parte pura (`construir`, `situacion`, `contar`, importes y fechas) y la lectura del registro (`leer`).
    La tabla está en js/listado-pago-tabla.js; el PDF, en js/listado-pago-pdf.js.
    ============================================================ */
@@ -66,15 +71,24 @@ var ListadoPagoDatos = (function () {
     return r;
   }
 
+  function esLaFila(f, r) { return (r.idEscolar && f.idEscolar === r.idEscolar) || (!r.idEscolar && ((f.clave && f.clave === r.clave) || (f.asunto && f.asunto === r.numero))); }
+
+  /* La fila viva de ese alumno (las que no se pagaron —`noPagado`— ya no cuentan). */
   function enListadoDe(listas, r) {
     for (var i = 0; i < listas.length; i++) {
       var filas = listas[i].filas || [];
-      for (var k = 0; k < filas.length; k++) {
-        var f = filas[k];
-        if ((r.idEscolar && f.idEscolar === r.idEscolar) || (!r.idEscolar && ((f.clave && f.clave === r.clave) || (f.asunto && f.asunto === r.numero)))) return { lista: listas[i], fila: f };
-      }
+      for (var k = 0; k < filas.length; k++) if (!filas[k].noPagado && esLaFila(filas[k], r)) return { lista: listas[i], fila: filas[k] };
     }
     return null;
+  }
+
+  /* Lo último que le pasó a ese alumno en un listado en que no se pagó: { tipo, fecha } (la del listado) o null. */
+  function falloDe(listas, r) {
+    var mejor = null;
+    listas.forEach(function (l) {
+      (l.filas || []).forEach(function (f) { if (f.noPagado && esLaFila(f, r) && (!mejor || String(l.fecha) >= String(mejor.fecha))) mejor = { tipo: f.noPagado, fecha: l.fecha }; });
+    });
+    return mejor;
   }
 
   /* Lo que dice la fila en «Situación»: [{ texto, tono }] (tono: '', 'verde' o 'rojo'). */
@@ -88,6 +102,7 @@ var ListadoPagoDatos = (function () {
     }
     if (r.faltan.length) s.push({ texto: 'Falta ' + r.faltan.join(' y '), tono: 'rojo' });
     if (r.motivoCuenta) s.push({ texto: r.motivoCuenta, tono: 'rojo' });
+    if (r.fallo) s.push({ texto: (r.fallo.tipo === 'devuelto' ? 'El banco devolvió el pago del listado del ' : 'No se pudo pagar en el listado del ') + fechaCorta(r.fallo.fecha) + '. Revisa la cuenta', tono: '' });
     if (r.cerrado) s.push({ texto: 'Su asunto está cerrado y no consta el pago', tono: 'rojo' });
     if (r.dos) s.push({ texto: 'Tiene dos asuntos de este curso', tono: 'rojo' });
     if (!s.length) s.push({ texto: 'Completo', tono: 'verde' });
@@ -114,10 +129,10 @@ var ListadoPagoDatos = (function () {
       if (imp == null) r.faltan.push('el importe');
       var en = enListadoDe(listas, r);
       if (en) {
-        r.enListado = { id: en.lista.id, fecha: en.lista.fecha, colectivo: en.lista.colectivo };
+        r.enListado = { id: en.lista.id, fecha: en.lista.fecha, colectivo: en.lista.colectivo, pagadoEl: en.fila.pagadoEl || '' };
         r.cambioCuenta = String(en.fila.cuenta || '') !== cuenta;
         r.cambioImporte = (en.fila.importe == null ? null : Number(en.fila.importe)) !== imp;
-      }
+      } else { r.fallo = falloDe(listas, r); }
       todos.push(r);
     });
     /* Dos asuntos de la misma persona en este curso (por su nº escolar). */
@@ -130,10 +145,20 @@ var ListadoPagoDatos = (function () {
       r.situacion = situacion(r);
     });
     /* Los pagados (con la fecha de la transferencia) no salen; el resto sí: también un asunto cerrado sin que conste el pago, sin casilla. */
-    var filas = todos.filter(function (r) { if (r.pagadoEl) { if (!r.enListado) pagados++; return false; } return true; });
+    var filas = todos.filter(function (r) { if (r.pagadoEl) { pagados++; return false; } return true; });
     var apellidos = function (a, b) { return String(a.nombre).localeCompare(String(b.nombre), 'es'); };
     filas.sort(apellidos);
     return { filas: filas, todos: todos, sinCurso: sinCurso, pagados: pagados };
+  }
+
+  /* PURA. Lo de la tarea «Apuntar la transferencia»: `pagados` (con la fecha escrita: la de su fila del listado; si no está en ninguno, la de su asunto),
+     `esperan` (en un listado, sin apuntar) y `apuntados` (en un listado, con su fecha). M es el de `contar`. */
+  function pagos(res) {
+    var m = res.todos.filter(function (r) { return !r.cerrado || r.enListado; });
+    var pagados = m.filter(function (r) { return r.enListado ? !!r.enListado.pagadoEl : !!r.pagadoEl; }).length;
+    var esperan = m.filter(function (r) { return r.enListado && !r.enListado.pagadoEl; }).length;
+    var apuntados = m.filter(function (r) { return r.enListado && r.enListado.pagadoEl; }).length;
+    return { pagados: pagados, esperan: esperan, apuntados: apuntados };
   }
 
   /* PURA. «N de M alumnos en un listado»: M, los asuntos abiertos del curso más los que estén en algún listado. */
@@ -192,7 +217,8 @@ var ListadoPagoDatos = (function () {
       if (f.tipo === cfg.tipoBeneficiario) asuntos.push({ clave: k, ficha: f });
       if (f.tipo === fc.tipo) colectivos.push({ clave: k, ficha: f });
     });
-    var c = contar(construir({ cfg: cfg, curso: valor(fc, cfg.curso), asuntos: asuntos, colectivos: colectivos, persona: null }));
+    var res = construir({ cfg: cfg, curso: valor(fc, cfg.curso), asuntos: asuntos, colectivos: colectivos, persona: null });
+    var c = Object.assign(contar(res), pagos(res));
     var sinEnviar = (fc.listadosPago || []).filter(function (l) { return !l.enviadoEl; });
     return Object.assign(c, { listados: (fc.listadosPago || []).length, sinEnviar: sinEnviar, ultimoEnviado: (fc.listadosPago || []).filter(function (l) { return l.enviadoEl; }).slice(-1)[0] || null });
   }
@@ -203,7 +229,7 @@ var ListadoPagoDatos = (function () {
     (listas || []).forEach(function (l) {
       (l.filas || []).forEach(function (f) {
         var k = f.idEscolar || f.asunto || f.clave;
-        if (!k) return;
+        if (!k || f.noPagado) return;   /* fila 1034: quien no se pudo pagar ya no está en ese listado */
         (visto[k] = visto[k] || { nombre: f.nombre, listas: [] }).listas.push(l.fecha);
       });
     });
@@ -211,7 +237,7 @@ var ListadoPagoDatos = (function () {
   }
 
   return { NOMBRES: NOMBRES, CLAVES: CLAVES, configDe: configDe, tiposConListado: tiposConListado, idsEnUso: idsEnUso, valor: valor, importeDe: importeDe, eur: eur, fechaCorta: fechaCorta,
-    idDe: idDe, nombreDe: nombreDe, numeroDe: numeroDe, plural: plural, construir: construir, contar: contar, situacion: situacion, totalDe: totalDe, leer: leer, contarDe: contarDe,
+    idDe: idDe, nombreDe: nombreDe, numeroDe: numeroDe, plural: plural, construir: construir, contar: contar, pagos: pagos, situacion: situacion, totalDe: totalDe, leer: leer, contarDe: contarDe,
     enListadoDe: enListadoDe, repetidos: repetidos, fichaDe: fichaDe, n: n };
 })();
 window.ListadoPagoDatos = ListadoPagoDatos;

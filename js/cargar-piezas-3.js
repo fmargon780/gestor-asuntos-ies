@@ -311,6 +311,8 @@
     'js/listado-pago-datos.js',
     'js/listado-pago-pdf.js',
     'js/listado-pago-hacer.js',
+    'js/listado-pago-transferencia.js',   // fila 1034: apuntar la transferencia
+    'js/listado-pago-transferencia-ventana.js',
     'js/listado-pago-tabla.js',
     'js/listado-pago-tarea.js',
     'js/listado-pago-protege.js',

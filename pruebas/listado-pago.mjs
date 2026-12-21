@@ -2,7 +2,7 @@
    Chromium real con los datos inventados de la copia de pruebas (?demo=1&auto=1&pago=1; js/demo/datos-listado-pago.js).
 
    0. La llegada al centro: el tipo cambia de nombre, la guía lleva «Pago» y «Justificación» (las cuatro de antes sin tocar), las guías viejas
-      se van, entra dos veces y la guía sigue igual; el asunto colectivo abierto recibe las dos tareas.
+      se van, entra dos veces y la guía sigue igual; el asunto colectivo abierto recibe las tareas de «Pago».
    1. Las funciones puras (js/listado-pago-datos.js).
    2. La tabla: columnas, filas, avisos, marcas, escribir la cuenta y el importe.
    3. Hacer el listado: el PDF, el asunto colectivo, la tarea del alumno; volver a abrir la tabla.
@@ -36,10 +36,10 @@ const C = (f, a) => pagina.evaluate(f, a);
 
 console.log('--- 0. la llegada al centro ---');
 await comprobar('0. el tipo se llama como ahora y su nombre de antes es alias (el nuevo no)', C((n) => { const t = App.E.tipos.find((x) => x.tipo === n); return [!!t, (t.alias || []).includes('AITE - JUSTIFICACIÓN'), (t.alias || []).includes(n)]; }, NUEVO), [true, true, false]);
-await comprobar('0. la guía: «Pago» con sus dos tareas, «Justificación» y las cuatro de antes sin tocar', C((n) => {
+await comprobar('0. la guía: «Pago» con sus tres tareas, «Justificación» y las cuatro de antes sin tocar', C((n) => {
   const p = GuiasDelCentro.pasosDe(n).find((x) => x.listaDeTareas);
   return p.guion.map((g) => (g.rotulo ? '# ' : '') + g.texto + (g.ayuda ? ' [' + g.ayuda.tipo + ']' : ''));
-}, NUEVO), ['# Pago', 'Preparar el listado para el pago [listadoPago]', 'Enviar el listado a Secretaría [enviarListado]', '# Justificación',
+}, NUEVO), ['# Pago', 'Preparar el listado para el pago [listadoPago]', 'Enviar el listado a Secretaría [enviarListado]', 'Apuntar la transferencia [apuntarTransferencia]', '# Justificación',
   'Unificar todos los Recibís y DNIs de los perceptores', 'Poner a la firma el documento unificado, el recibí colectivo, la justificación y el anexo',
   'Una vez firmados: hacer un zip con los recibís genéricos', 'Entregar a Secretaría']);
 await comprobar('0. las guías viejas se han ido (la del nombre de antes también) y la buena está bajo el nombre nuevo', C((n) => {
@@ -47,11 +47,11 @@ await comprobar('0. las guías viejas se han ido (la del nombre de antes tambié
 }, NUEVO), [[NUEVO, BENEF].sort(), true]);
 await comprobar('0. pide «Curso Abono AITE» al crear el colectivo', C((n) => { const id = ListadoPagoDatos.configDe(n).curso; return (App.E.campos.porTipo[n] || []).some((e) => e.origen === 'propio' && e.id === id && !e.sinPedirAlCrear); }, NUEVO), true);
 await comprobar('0. la ficha del tipo guarda los datos por id y la frase de «Pasar la documentación…»', C((n) => { const c = ListadoPagoDatos.configDe(n); return [c.tipoBeneficiario, ['curso', 'cuenta', 'importe', 'km', 'fecha'].every((k) => /^p/.test(c[k])), c.tareaPasar]; }, NUEVO), [BENEF, true, 'pb-1']);
-await comprobar('0. el asunto colectivo abierto recibe las dos tareas, delante', C(async (n) => {
+await comprobar('0. el asunto colectivo abierto recibe las tareas de «Pago», delante', C(async (n) => {
   const a = App.E.listaAbiertos.find((x) => x.leido.tipo === n);
   const h = AsuntoSinHitos.hitoDe(await Hitos.hitosDe(a.nombre));
   return Hitos.guionDe(a, h).map((g) => g.texto);
-}, NUEVO), ['Preparar el listado para el pago', 'Enviar el listado a Secretaría', 'Unificar todos los Recibís y DNIs de los perceptores', 'Poner a la firma el documento unificado, el recibí colectivo, la justificación y el anexo', 'Una vez firmados: hacer un zip con los recibís genéricos', 'Entregar a Secretaría']);
+}, NUEVO), ['Preparar el listado para el pago', 'Enviar el listado a Secretaría', 'Apuntar la transferencia', 'Unificar todos los Recibís y DNIs de los perceptores', 'Poner a la firma el documento unificado, el recibí colectivo, la justificación y el anexo', 'Una vez firmados: hacer un zip con los recibís genéricos', 'Entregar a Secretaría']);
 const guiaAntes = await C((n) => JSON.stringify(GuiasDelCentro.todas()[n]), NUEVO);
 await comprobar('0. entra otra vez: sin marca no hace nada, y a la fuerza la guía sigue igual', C(async (n) => {
   const sin = await ListadoPagoLlegada.pasada(); await ListadoPagoLlegada.pasada({ forzar: true });
@@ -150,10 +150,10 @@ await comprobar('3. al abrir otra vez la tabla, los incluidos salen «Ya está�
 await comprobar('3. su botón dice cuántos faltan', C(() => document.getElementById('cuadro-aceptar').textContent), 'Hacer el listado con 1 persona');
 await C(() => document.getElementById('cuadro-cancelar').click());
 await comprobar('3. «N de M alumnos en un listado», y la tarea sigue pendiente', C((n) => { const c = ListadoPagoDatos.contarDe(n); return [c.n, c.m]; }, colectivo), [10, 15]);
-await comprobar('3. la línea de las dos tareas del colectivo en el asunto', C(async (n) => {
+await comprobar('3. la línea de las tareas del colectivo en el asunto', C(async (n) => {
   const a = App.E.listaAbiertos.find((x) => x.nombre === n), h = AsuntoSinHitos.hitoDe(await Hitos.hitosDe(n));
   return Hitos.guionDe(a, h).filter((g) => g.ayuda).map((g) => [g.hecho, ListadoPagoTarea.lineaHTML(g, a).replace(/<[^>]+>/g, '')]);
-}, colectivo), [[false, '10 de 15 alumnos en un listado'], [false, 'Sin enviar: el listado del ' + HOY]]);
+}, colectivo), [[false, '10 de 15 alumnos en un listado'], [false, 'Sin enviar: el listado del ' + HOY], [false, '0 de 15 alumnos pagados · 10 en un listado, sin apuntar']]);
 
 console.log('--- 4. enviar ---');
 await comprobar('4. «Enviar» abre el correo con el listado sin enviar y la plantilla de Secretaría', C(async (n) => {

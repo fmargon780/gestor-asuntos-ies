@@ -24,7 +24,15 @@ datos que usa —`CamposLista` añade el uso «Listado para el pago»—, ni bor
 y `ListadoPagoLlegada` (la pasada, una vez, marca `listado-pago.json`: renombra el tipo con `App.aplicarNombreDeTipo`, guarda aparte la guía buena y borra las viejas con
 `GuiasDelCentro._guardarTipo(viejo, [])`, añade «Pago» y «Justificación» a la guía y las dos tareas a los asuntos abiertos). Un asunto reservado sale tapado en la tabla
 (`Reservados.tapar`) y con su nombre en el PDF. El correo de «Enviar» usa `extra.avisoListadoPago` (js/correo.js → js/correo-cuadro.js). Demostración: `?pago=1`
-(`js/demo/datos-listado-pago.js`). «Pagado», la fecha de la transferencia y «No se pudo pagar» son de la fila 1034 (`pagadoEl` y `noPagado` de cada fila de un listado).
+(`js/demo/datos-listado-pago.js`).
+**Apuntar la transferencia (fila 1034, `docs/1034-APUNTAR-LA-TRANSFERENCIA-AITE.md`)**: cada fila de un listado lleva `pagadoEl` (la fecha), o `noPagado: 'no-se-pudo' | 'devuelto'`
+(+ `noPagadoEl`, y `pagadoAntes` en la devuelta); sin ninguno, «Todavía no» (la fila espera y nadie la mete en otro listado). **Una fila con `noPagado` ya no cuenta como
+«en el listado»** (`enListadoDe` la salta; `r.fallo` dice qué pasó y la tabla lo enseña sin marcar; `repetidos` también). `ListadoPagoTransferencia`
+(`js/listado-pago-transferencia.js`: `apuntar`, `devolver`, `reintentar`): primero la ficha del colectivo (releyendo el disco), después la fecha en «AITE - Fecha Transferencia»
+del asunto de cada alumno con `DatosDelAsunto.guardar` (la fecha va en ISO, la clase `fecha`; un asunto cerrado no se toca) y `desmarcarAlumno`; `escrito` y `desmarcado` de la
+fila apuntan lo ya hecho y `reintentar` repite lo que falló al abrir la ventana (`ListadoPagoTransferenciaVentana`, `js/listado-pago-transferencia-ventana.js`). La acción
+`apuntarTransferencia` (`js/ayudas-tarea.js`, solo con `listadoPago`) se pone al día con `sincronizarTareas` (`ListadoPagoDatos.pagos` → `pagados`, `esperan`, `apuntados`).
+`ListadoPagoLlegada` (VERSION 2) da la tercera tarea a un centro que ya tenía las dos primeras con `AsuntoGuiaEncendida.ponerAlDia`. Demostración con transferencias: `?pago=2`.
 
 **Clases de un campo propio (fila 244, `docs/CAMPOS-IMPORTE-NUMERO-FECHA.md`, `js/campos-clases.js`,
 `CamposClases`, funciones puras)**: `texto`, `lista`, `importe`, `numero`, `fecha`, `iban` (fila 1032; `Campos.normalizarPropio` las

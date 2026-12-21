@@ -461,3 +461,8 @@ Después de los pasos de `docs/TE-TOCA.md` (fila 411):
 - «Enviar el listado a Secretaría»: que el correo salga a la dirección real de quien ocupa Secretaría (en la demo sale la del tercero del asunto) y con el PDF adjunto.
 - Abrir el PDF del listado en el visor del Chromebook y ver que cabe (apaisado, con membrete).
 - Con los datos reales, tras la primera entrada: el tipo «AITE - PAGO Y JUSTIFICACIÓN» con su guía («Pago» y «Justificación») y sin guías viejas; el asunto del curso con las dos tareas nuevas.
+
+## Fila 1034 · apuntar la transferencia de la AITE
+- Con los datos reales, tras la primera entrada: el asunto «AITE - PAGO Y JUSTIFICACIÓN» del curso tiene la tarea «Apuntar la transferencia» detrás de «Enviar el listado a Secretaría», sin tocar lo hecho.
+- Dos ordenadores a la vez (Francisco y Diego): que uno apunte la fecha de un listado mientras el otro tiene la ventana abierta; el segundo debe leer «ya tiene apuntado qué ha pasado con su pago» y no escribir nada.
+- Cuando Secretaría haga las primeras transferencias: apuntar la fecha y ver que sale en el recibí de un alumno.

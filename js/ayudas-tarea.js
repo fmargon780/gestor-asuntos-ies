@@ -163,6 +163,7 @@ var AyudasTarea = (function () {
     { id: 'pagar', bloque: 'sin', ventana: 'pagar', nombre: 'Pagar', linea: 'Apunta el importe pagado y cómo.', preguntas: [], boton: 'Pagado', paso: '' },
     { id: 'listadoPago', bloque: 'sin', soloTipo: 'listadoPago', nombre: 'Preparar el listado de pago', linea: 'Abre la tabla de los beneficiarios para hacer un listado en PDF; se marca al llegar a todos.', preguntas: [], boton: 'Preparar el listado', paso: '' },   /* fila 1033: solo en un tipo con `listadoPago` (js/listado-pago-datos.js) */
     { id: 'enviarListado', bloque: 'sin', soloTipo: 'listadoPago', nombre: 'Enviar el listado a Secretaría', linea: 'Abre el correo con el listado sin enviar; se marca al salir.', preguntas: [], boton: 'Enviar', paso: '' },   /* fila 1033 */
+    { id: 'apuntarTransferencia', bloque: 'sin', soloTipo: 'listadoPago', nombre: 'Apuntar la transferencia', linea: 'Abre la ventana para apuntar una sola vez la fecha de la transferencia a todos los alumnos de un listado; se marca al llegar a todos.', preguntas: [], boton: 'Apuntar la fecha', paso: '' },   /* fila 1034 */
     { id: 'archivar', bloque: 'sin', ventana: 'archivar', nombre: 'Archivar', linea: 'Apunta dónde queda el papel original.', preguntas: ['donde'], boton: 'Archivado', paso: '' }
   ];
 

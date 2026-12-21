@@ -14,7 +14,7 @@
    ============================================================ */
 var ListadoPagoLlegada = (function () {
 
-  var VERSION = 1;
+  var VERSION = 2;   /* 2: la tarea «Apuntar la transferencia» (fila 1034) */
   var MARCA = 'listado-pago.json';
   var NUEVO = 'AITE - PAGO Y JUSTIFICACIÓN';
   var ANTES = ['AITE - JUSTIFICACIÓN', 'AITE - JUSTIFICACION', 'AITE - PAGO Y JUSTIFICACION'];
@@ -22,8 +22,10 @@ var ListadoPagoLlegada = (function () {
   var GUIAS_VIEJAS = ['AITE - PAGO Y JUSTIFICACIÓN', 'AITE - PAGO BENEFICIARIOS', 'PAGO AYUDA TRANSPORTE'];
   var TAREAS = [
     { texto: 'Preparar el listado para el pago', ayuda: 'listadoPago' },
-    { texto: 'Enviar el listado a Secretaría', ayuda: 'enviarListado' }
+    { texto: 'Enviar el listado a Secretaría', ayuda: 'enviarListado' },
+    { texto: 'Apuntar la transferencia', ayuda: 'apuntarTransferencia' }   /* fila 1034 */
   ];
+  var AYUDAS_LISTADO = ['listadoPago', 'enviarListado', 'apuntarTransferencia'];
   var corriendo = false;
 
   function n(t) { return U.normalizar(String(t || '')).trim(); }
@@ -69,14 +71,25 @@ var ListadoPagoLlegada = (function () {
 
   function tareasDelListado(pasos) {
     var p = AsuntoSinHitosGuia.pasoLista(pasos);
-    return p ? (p.guion || []).filter(function (g) { return g && g.ayuda && (g.ayuda.tipo === 'listadoPago' || g.ayuda.tipo === 'enviarListado'); }) : [];
+    return p ? (p.guion || []).filter(function (g) { return g && g.ayuda && AYUDAS_LISTADO.indexOf(g.ayuda.tipo) !== -1; }) : [];
   }
 
   /* La guía del tipo con «Pago» (con sus dos tareas) delante y «Justificación» antes de las que ya había. Devuelve los pasos nuevos o null si ya está. */
   function pasosConListado(pasos) {
     var lista = copia(pasos || []), p = AsuntoSinHitosGuia.pasoLista(lista);
     if (!p) { p = { id: nuevoId(), titulo: 'Tareas', cuerpo: '', opciones: [], listaDeTareas: true, guion: [] }; lista.push(p); }
-    if (tareasDelListado(lista).length) return null;
+    var hay = tareasDelListado(lista);
+    if (hay.length) {   /* fila 1034: un centro que ya tenía las dos primeras recibe la tercera, detrás de «Enviar el listado a Secretaría» */
+      var faltan = TAREAS.filter(function (t) { return !hay.some(function (g) { return g.ayuda.tipo === t.ayuda; }); });
+      if (!faltan.length) return null;
+      faltan.forEach(function (t) {
+        var guion = p.guion || [], k = -1;
+        for (var i = 0; i < guion.length; i++) if (guion[i].ayuda && AYUDAS_LISTADO.indexOf(guion[i].ayuda.tipo) !== -1) k = i;
+        guion.splice(k + 1, 0, { id: nuevoId(), texto: t.texto, ayuda: { tipo: t.ayuda } });
+        p.guion = guion;
+      });
+      return lista;
+    }
     var antes = (p.guion || []).filter(function (g) { return g && !g.pregunta; });
     var nuevas = [{ id: nuevoId(), texto: 'Pago', rotulo: true }].concat(TAREAS.map(function (t) { return { id: nuevoId(), texto: t.texto, ayuda: { tipo: t.ayuda } }; }));
     var hayJustificacion = antes.some(function (g) { return g.rotulo && n(g.texto) === n('Justificación'); });
@@ -98,7 +111,8 @@ var ListadoPagoLlegada = (function () {
 
   /* Los asuntos abiertos del tipo reciben las dos tareas, delante, con su rótulo «Justificación» sobre las de antes. */
   async function darTareasEnAbiertos(tipoNombre, pasosNuevos) {
-    var nuevas = AsuntoSinHitosGuia.tareasDe(pasosNuevos).filter(function (g) { return g.ayuda && (g.ayuda.tipo === 'listadoPago' || g.ayuda.tipo === 'enviarListado'); });
+    var todas = AsuntoSinHitosGuia.tareasDe(pasosNuevos);
+    var nuevas = todas.filter(function (g) { return g.ayuda && AYUDAS_LISTADO.indexOf(g.ayuda.tipo) !== -1; });
     var claves = (App.E.listaAbiertos || []).filter(function (a) { return a.leido && a.leido.tipo === tipoNombre; }).map(function (a) { return a.nombre; });
     if (!claves.length || !nuevas.length) return 0;
     var tocados = 0;
@@ -106,6 +120,13 @@ var ListadoPagoLlegada = (function () {
       claves.forEach(function (clave) {
         var e = d.porAsunto[clave], h = e && AsuntoSinHitos.hitoDe(e.hitos);
         if (!h) return;
+        /* Fila 1034: si el asunto ya tenía alguna de las tareas del listado, solo falta la nueva: se pone al día con la guía (en su sitio, sin tocar lo hecho). */
+        if (nuevas.some(function (g) { return (h.tareasConocidas || []).indexOf(g.id) !== -1; })) {
+          var abierto = (App.E.listaAbiertos || []).filter(function (x) { return x.nombre === clave; })[0];
+          AsuntoGuiaEncendida.ponerAlDia(h, todas, abierto, true);
+          tocados++;
+          return;
+        }
         var previas = (h.guionPropio || []).length;
         var dadas = AsuntoSinHitosGuia.darTareas(h, nuevas);
         if (!dadas) return;
@@ -201,11 +222,12 @@ var ListadoPagoLlegada = (function () {
       setTimeout(async function () {
         if (window.ColaGuardado && ColaGuardado.hayGuardado() && ++intentos < 10) return turno();
         if (window.Demo && Demo.montando) return;
-        /* La copia de pruebas y los navegadores automáticos solo la llevan con ?pago=1 (su demostración hace su propia pasada al acabar de montar). */
-        if ((/[?&]demo=1/.test(location.search) || navigator.webdriver) && !/[?&]pago=1/.test(location.search)) return;
+        /* La copia de pruebas y los navegadores automáticos solo la llevan con ?pago=1 o ?pago=2 (su demostración hace su propia pasada al acabar de montar). */
+        if ((/[?&]demo=1/.test(location.search) || navigator.webdriver) && !/[?&]pago=[12]/.test(location.search)) return;
         try {
           var r = await pasada();
-          if (r && !r.nada) U.aviso('El tipo «' + NUEVO + '» ya tiene su listado para el pago.', 'bueno');
+          if (r && !r.nada && r.renombrado) U.aviso('El tipo «' + NUEVO + '» ya tiene su listado para el pago.', 'bueno');
+          else if (r && !r.nada && r.tareas) U.aviso('El tipo «' + NUEVO + '» ya tiene la tarea «Apuntar la transferencia».', 'bueno');   /* fila 1034 */
         } catch (e) { U.accesorio('No he podido poner al día el tipo «' + NUEVO + '»', e); }
       }, 6000);
     })();
