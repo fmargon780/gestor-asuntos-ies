@@ -78,8 +78,9 @@ await comprobar('1. el rótulo se ve como siempre, sin campo', franjas(), ['Al r
 console.log('--- encendida: los botones ---');
 await interruptor().click();
 await esperar(() => document.querySelector('#ficha-guia .agi-sw.on'));
-await comprobar('2. cada tarea lleva «Cómo se hace» y «Después se espera a: Nadie» en la línea de «Cuándo se hace»', pagina.evaluate(() => [...document.querySelectorAll('#ficha-guia .ash-tarea')].map((t) => [...t.querySelectorAll('.agc > button')].map((b) => b.textContent))),
-  [['Siempre', 'Cómo se hace', 'Después se espera a: Nadie'], ['Siempre', 'Cómo se hace', 'Después se espera a: Nadie'], ['Siempre', 'Cómo se hace', 'Después se espera a: Nadie'], ['Solo si Por qué vía: Teléfono', 'Cómo se hace', 'Después se espera a: Nadie']]);
+await comprobar('2. cada tarea lleva «Cómo se hace», «Después se espera a: Nadie» y «Dónde se hace: Ninguno» (menos la tarea en gris) en la línea de «Cuándo se hace»', pagina.evaluate(() => [...document.querySelectorAll('#ficha-guia .ash-tarea')].map((t) => [...t.querySelectorAll('.agc > button')].map((b) => b.textContent))),
+  [['Siempre', 'Cómo se hace', 'Después se espera a: Nadie', 'Dónde se hace: Ninguno'], ['Siempre', 'Cómo se hace', 'Después se espera a: Nadie', 'Dónde se hace: Ninguno'], ['Siempre', 'Cómo se hace', 'Después se espera a: Nadie', 'Dónde se hace: Ninguno'], ['Solo si Por qué vía: Teléfono', 'Cómo se hace', 'Después se espera a: Nadie']]);
+await comprobar('2. (fila 1038) con «Guía» encendida no queda la ⓘ ni el texto desplegado antes: «Cómo se hace» sale una sola vez', pagina.evaluate(() => [document.querySelectorAll('#ficha-guia .ash-como-boton').length, document.querySelectorAll('#ficha-guia .ash-como').length]), [0, 0]);
 await comprobar('2. el que ya tiene «Cómo se hace» sale resaltado y los demás no', pagina.evaluate(() => [...document.querySelectorAll('#ficha-guia .agm-como-boton')].map((b) => b.classList.contains('con'))), [true, false, false, false]);
 await comprobar('2. ni «Papel» ni «Copia a otra carpeta» bajo las tareas', pagina.evaluate(() => /Papel|Copia a otra carpeta/.test(document.querySelector('#ficha-guia .ash-lista').innerText)), false);
 

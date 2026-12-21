@@ -31,7 +31,8 @@ var AsuntoGuiaMas = (function () {
     var id = g.guiaFila.id, l = lineaDe(a, id), como = String(l.comoSeHace || '').trim(), quien = quienDe(l);
     return '<button type="button" class="agm-boton agm-como-boton' + (como ? ' con' : '') + '" aria-expanded="' + !!abiertos[clave(a, id, 'como')] + '" title="Cómo se hace esta tarea">Cómo se hace</button>' +
       (window.GuiaEsperaA ? '<button type="button" class="agm-boton agm-espera-boton' + (quien ? ' con' : '') + '" aria-expanded="' + !!abiertos[clave(a, id, 'espera')] +
-        '" title="A quién se espera después de hacerla">Después se espera a: ' + esc(quien || 'Nadie') + '</button>' : '');
+        '" title="A quién se espera después de hacerla">Después se espera a: ' + esc(quien || 'Nadie') + '</button>' : '') +
+      (window.AbrirPagina ? AbrirPagina.botonDondeHTML(g, a) : '');   /* fila 1038: «Dónde se hace», el último botón de la línea */
   }
 
   /* Los paneles que abren, debajo de la línea de botones (sin ventana). */
@@ -45,6 +46,7 @@ var AsuntoGuiaMas = (function () {
     if (window.GuiaEsperaA && abiertos[clave(a, id, 'espera')]) {
       h += '<div class="agm-panel agm-espera-panel" data-guia="' + esc(id) + '">' + GuiaEsperaA.selectorHTML(l).replace(/gsh-d-espera/g, 'agm-espera-' + esc(id)) + '</div>';
     }
+    if (window.AbrirPagina) h += AbrirPagina.panelDondeHTML(g, a);   /* fila 1038 */
     return h;
   }
 

@@ -153,3 +153,7 @@
 .ash-rotulo.agr { display: flex; align-items: center; gap: 8px; }
 .agr-texto { flex: 1; min-width: 160px; font-weight: 700; color: #1f3d5f; border-color: transparent; background: transparent; }
 .agr-texto:focus { border-color: #a9c6e8; background: #fff; }
+
+/* Fila 1038: el panel de «Dónde se hace» (js/abrir-pagina-tarea.js): las tres opciones en un renglón. */
+.ap-donde .ap-op { display: inline-flex; align-items: center; margin: 2px 14px 2px 0; }
+.ap-donde label .campo { width: min(100%, 420px); }

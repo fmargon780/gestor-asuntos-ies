@@ -157,13 +157,13 @@ var AsuntoSinHitos = (function () {
         ((g.papel && window.TareaPapelPintar) ? TareaPapelPintar.botonHTML(g, a, puede) : '') +
         (g.ayuda && window.AyudasTareaAsunto ? AyudasTareaAsunto.filaHTML(g, a, puede) : '') +   /* fila 923: el botón de la ayuda o «Falta: …» */
         (window.AbrirPagina ? AbrirPagina.botonHTML(g, a) : '') +   /* fila 965: «Abrir en Séneca» o «Abrir la página» */
-        (como ? '<button type="button" class="ash-como-boton" aria-expanded="' + comoAbierto + '" aria-label="Cómo se hace" title="Cómo se hace">ⓘ</button>' : '') +
+        (como && !(gf && gf.id) ? '<button type="button" class="ash-como-boton" aria-expanded="' + comoAbierto + '" aria-label="Cómo se hace" title="Cómo se hace">ⓘ</button>' : '') +
         (notas.length ? '<button type="button" class="ash-notas-boton">💬' + (notas.length > 1 ? ' ' + notas.length : '') + '</button>' : '') +
         (puede ? '<button type="button" class="ash-menu-boton" aria-label="Más de esta tarea">⋮</button>' : '') +
         (gf && gf.id ? AsuntoGuiaEncendida.motivoHTML(gf) + AsuntoGuiaEncendida.mandosHTML(gf) : '') +   /* fila 922 */
       '</div>' + (gf && gf.id && g.papel ? AsuntoGuiaEncendida.fraseAparteHTML(g) : '') +
       (window.AsuntoGuiaCuando ? (gf ? AsuntoGuiaCuando.debajoHTML(g, a, abierto && !soloLectura()) : AsuntoGuiaCuando.apagadaHTML(g)) : '') +   /* fila 924: «Cuándo se hace» */
-      (comoAbierto ? '<div class="ash-como">' + esc(como) + '</div>' : '') + debajoHTML(g, a) + (window.AyudasTareaAsunto ? AyudasTareaAsunto.debajoHTML(g, a, abierto) : '') + (window.AbrirPagina ? AbrirPagina.debajoHTML(g, a, abierto) : '') + (window.TareaGrupoPintar ? TareaGrupoPintar.debajoHTML(g, a, abierto) : '') +   /* fila 923; fila 965: «Dónde se hace»; fila 966: «N de M ▾» */
+      (comoAbierto && !(gf && gf.id) ? '<div class="ash-como">' + esc(como) + '</div>' : '') + debajoHTML(g, a) + (window.AyudasTareaAsunto ? AyudasTareaAsunto.debajoHTML(g, a, abierto) : '') + (window.AbrirPagina ? AbrirPagina.debajoHTML(g) : '') + (window.TareaGrupoPintar ? TareaGrupoPintar.debajoHTML(g, a, abierto) : '') +   /* fila 923; fila 965: «Dónde se hace»; fila 966: «N de M ▾» */
       (window.TareaEspera ? TareaEspera.debajoHTML(g, puede) : '') + '</div>';   /* fila 702: la espera de la tarea */
   }
 

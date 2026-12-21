@@ -132,10 +132,23 @@ console.log('--- con «Guía» encendido: «Dónde se hace» ---');
 await abrirFicha(app, DIEGO);
 await app.locator('#ficha-guia .agi-sw').click();
 await app.waitForSelector('#ficha-guia .agi-sw.on');
+await app.waitForSelector('#ficha-guia .ap-donde-boton');
+await comprobar('8. cada tarea lleva el botón «Dónde se hace: …» como último de su línea, y el panel cerrado', app.evaluate(() => [...document.querySelectorAll('#ficha-guia .ash-tarea')].map((t) => { var b = t.querySelectorAll('.agc > button'); return [b[b.length - 1].textContent, t.querySelectorAll('.ap-donde').length]; })),
+  [['Dónde se hace: Séneca', 0], ['Dónde se hace: Página de internet', 0], ['Dónde se hace: Séneca', 0], ['Dónde se hace: Ninguno', 0]]);
+await comprobar('8. solo los botones con algo puesto salen resaltados', app.evaluate(() => [...document.querySelectorAll('#ficha-guia .ap-donde-boton')].map((b) => b.classList.contains('con'))), [true, true, true, false]);
+await fila(app, 0).locator('.ap-donde-boton').click();
 await app.waitForSelector('#ficha-guia .ap-donde');
-await comprobar('8. cada tarea enseña «Dónde se hace» con sus tres respuestas', app.evaluate(() => [...document.querySelectorAll('#ficha-guia .ap-donde')].map((d) => d.querySelector('b').textContent + ' ' + [...d.querySelectorAll('.ap-op')].map((l) => l.textContent.trim()).join(' | '))),
-  Array(4).fill('Dónde se hace: Ninguno | Una pantalla de Séneca | Una página de internet'));
-await comprobar('8. Séneca pide «Ruta» (con la que tiene) y la página pide «Dirección»', app.evaluate(() => [document.querySelector('#ficha-guia .ap-ruta').value, document.querySelectorAll('#ficha-guia .ap-url').length, document.querySelector('#ficha-guia .ap-url').value]), ['Comunicaciones › Registro electrónico › Libro de salida', 1, 'https://example.org/instruccion']);
+await comprobar('8. al pulsarlo se abren las tres respuestas en un renglón, sin el rótulo «Dónde se hace:» dentro', app.evaluate(() => [...document.querySelectorAll('#ficha-guia .ap-donde')].map((d) => [...d.querySelectorAll('.ap-op')].map((l) => l.textContent.trim()).join(' | ') + '|' + d.querySelectorAll('b').length)),
+  ['Ninguno | Una pantalla de Séneca | Una página de internet|0']);
+await comprobar('8. Séneca pide «Ruta» (con la que tiene)', app.evaluate(() => document.querySelector('#ficha-guia .ap-ruta').value), 'Comunicaciones › Registro electrónico › Libro de salida');
+await fila(app, 0).locator('.ap-donde-boton').click();
+await comprobar('8. pulsarlo otra vez lo cierra', app.evaluate(() => document.querySelectorAll('#ficha-guia .ap-donde').length), 0);
+await fila(app, 1).locator('.ap-donde-boton').click();
+await app.waitForSelector('#ficha-guia .ap-url');
+await comprobar('8. la página pide «Dirección»', app.evaluate(() => document.querySelector('#ficha-guia .ap-url').value), 'https://example.org/instruccion');
+await fila(app, 1).locator('.ap-donde-boton').click();
+await fila(app, 3).locator('.ap-donde-boton').click();
+await app.waitForSelector('#ficha-guia .ap-donde');
 await comprobar('8. «Ninguno» es lo que traen las tareas sin «Dónde se hace»', app.evaluate(() => document.querySelectorAll('#ficha-guia .ash-tarea')[3].querySelector('[data-ap-tipo=""]').checked), true);
 await fila(app, 3).locator('[data-ap-tipo="seneca"]').check();
 await app.waitForSelector('#ficha-guia .ash-tarea:nth-child(4) .ap-ruta, #ficha-guia .ash-tarea:nth-of-type(4) .ap-ruta');

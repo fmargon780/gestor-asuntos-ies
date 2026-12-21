@@ -2,8 +2,8 @@
    abrir-pagina-tarea.js — «Dónde se hace»: llevar a la pantalla de Séneca o a la página de internet de una tarea (fila 965, docs/965-LLEVAR-A-LA-PAGINA-DONDE-SE-HACE.md; tema 946).
 
    No es una acción: cualquier tarea de la guía puede llevar, además de su acción, `abrir: { tipo: 'seneca', ruta: [nombres del menú] }` o `abrir: { tipo: 'web', url }`
-   (en la guía, fuera de `ayuda`, que ya usa `donde` para «¿Dónde queda el papel?»). Con «Guía» encendida, bajo la tarea sale la línea «Dónde se hace: Ninguno · Una
-   pantalla de Séneca · Una página de internet», con «Ruta» (los nombres del menú tal como salen en Séneca, separados por «›») o «Dirección».
+   (en la guía, fuera de `ayuda`, que ya usa `donde` para «¿Dónde queda el papel?»). Con «Guía» encendida, la línea de botones de la tarea (js/asunto-guia-mas.js) lleva el último, «Dónde se hace: Ninguno · Séneca · Página de internet» (fila 1038, docs/1038-DONDE-SE-HACE-EN-LA-LINEA-DE-BOTONES.md):
+   al pulsarlo se abre debajo «Ninguno · Una pantalla de Séneca · Una página de internet», con «Ruta» (los nombres del menú tal como salen en Séneca, separados por «›») o «Dirección».
    En el asunto, junto a la frase, un botón pequeño «Abrir en Séneca» o «Abrir la página» (también en las tareas hechas, para consultar). Abrir no marca la tarea.
    - «Abrir la página»: la dirección, en una pestaña nueva (solo http o https; sin dar acceso a la pestaña de origen).
    - «Abrir en Séneca»: el robot (RobotSeneca.ir) pasa la pestaña de Séneca al frente y pulsa los menús de la ruta. Sin Séneca abierto o sin sesión: «Abre Séneca y entra;
@@ -56,20 +56,29 @@ var AbrirPagina = (function () {
 
   /* ---------- lo que se ve bajo la tarea: lo que ha pasado al pulsar, y la línea de la guía ---------- */
 
-  function dondeEditableHTML(g, a, ab) {
-    var id = idGuia(g), n = 'ap-' + esc(g.id), t = ab ? ab.tipo : '';
+  /* Fila 1038: el botón «Dónde se hace: …» de la línea de botones y su panel (se pinta desde AsuntoGuiaMas, solo con «Guía» encendida; abierto o cerrado solo se ve, no se guarda). */
+  var abiertos = {};   /* clave del asunto y de la tarea de la guía → true mientras el panel está a la vista */
+  function claveDe(a, g) { return a.nombre + '|' + idGuia(g); }
+  function puedeEditar(g) { var gf = g && g.guiaFila; return !!(gf && gf.id && !gf.gris && !gf.resto && !soloLectura()); }
+
+  function botonDondeHTML(g, a) {
+    if (!puedeEditar(g)) return '';
+    var ab = deTarea(a, g), t = ab ? ab.tipo : '';
+    return '<button type="button" class="agm-boton ap-donde-boton' + (t ? ' con' : '') + '" aria-expanded="' + !!abiertos[claveDe(a, g)] + '" title="Dónde se hace esta tarea">Dónde se hace: ' +
+      (t === 'seneca' ? 'Séneca' : t === 'web' ? 'Página de internet' : 'Ninguno') + '</button>';
+  }
+
+  function panelDondeHTML(g, a) {
+    if (!puedeEditar(g) || !abiertos[claveDe(a, g)]) return '';
+    var id = idGuia(g), ab = deTarea(a, g), n = 'ap-' + esc(g.id), t = ab ? ab.tipo : '';
     function op(valor, texto) { return '<label class="ay-op ap-op"><input type="radio" name="' + n + '" data-ap-tipo="' + valor + '"' + (t === valor ? ' checked' : '') + '> ' + texto + '</label>'; }
-    return '<div class="ap-donde" data-ap-guia="' + esc(id) + '"><b>Dónde se hace:</b> ' + op('', 'Ninguno') + op('seneca', 'Una pantalla de Séneca') + op('web', 'Una página de internet') +
+    return '<div class="agm-panel ap-donde" data-ap-guia="' + esc(id) + '">' + op('', 'Ninguno') + op('seneca', 'Una pantalla de Séneca') + op('web', 'Una página de internet') +
       (t === 'seneca' ? ' <label>Ruta <input type="text" class="campo ap-ruta" value="' + esc(textoDeRuta(ab.ruta)) + '" placeholder="Los nombres del menú tal como salen en Séneca, separados por ›" aria-label="Ruta en Séneca"></label>' : '') +
       (t === 'web' ? ' <label>Dirección <input type="text" class="campo ap-url" value="' + esc(ab.url) + '" placeholder="https://…" aria-label="Dirección de la página"></label>' : '') + '</div>';
   }
 
-  function debajoHTML(g, a, abierto) {
-    var h = '', ge = window.AsuntoGuiaEncendida, gf = g.guiaFila;
-    if (mensajes[g.id]) h += '<div class="ap-mensaje suave">' + esc(mensajes[g.id]) + '</div>';
-    var editable = !!(ge && gf && gf.id && !gf.gris && !gf.resto && abierto && !soloLectura() && ge.encendida(a, abierto));
-    if (editable) h += dondeEditableHTML(g, a, deTarea(a, g));
-    return h;
+  function debajoHTML(g) {
+    return mensajes[g.id] ? '<div class="ap-mensaje suave">' + esc(mensajes[g.id]) + '</div>' : '';
   }
 
   function decir(g, texto) {
@@ -132,6 +141,12 @@ var AbrirPagina = (function () {
       if (!completo(ab)) return;
       if (ab.tipo === 'web') abrirWeb(ab.url); else abrirSeneca(g, ab);
     };
+    var botonDonde = el.querySelector('.ap-donde-boton');
+    if (botonDonde) botonDonde.onclick = function () {
+      var k = claveDe(a, g);
+      if (abiertos[k]) delete abiertos[k]; else abiertos[k] = true;
+      AsuntoSinHitos.repintar();
+    };
     var donde = el.querySelector('.ap-donde');
     if (!donde) return;
     var gid = donde.dataset.apGuia;
@@ -149,6 +164,6 @@ var AbrirPagina = (function () {
   }
 
   return { limpiar: limpiar, rutaDeTexto: rutaDeTexto, textoDeRuta: textoDeRuta, completo: completo, esWeb: esWeb, deTarea: deTarea, botonHTML: botonHTML,
-           debajoHTML: debajoHTML, enganchar: enganchar };
+           debajoHTML: debajoHTML, botonDondeHTML: botonDondeHTML, panelDondeHTML: panelDondeHTML, enganchar: enganchar };
 })();
 window.AbrirPagina = AbrirPagina;
