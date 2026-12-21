@@ -49,7 +49,10 @@ de convivencia, compras, ayuda de transporte, informes) y los documentos y corre
 
 - El tipo se llama **«EXPULSIÓN AULA CONVIVENCIA»**; «EXPULSIÓN AULA CONVICENCIA» y «EXPULSIÓN CASA» quedan como nombres antiguos del mismo tipo (3-dic-2026, tema 823, fila 835).
 - **La nota a la familia la prepara Administración con la app** (nota y compromiso en un Word); la firma el Jefe de Estudios, se registra de salida y se envía por correo a los tutores legales. La parte de abajo y el compromiso vuelven firmados a Jefatura de Estudios (20-nov-2026, tema 581).
-- **Cada alumno expulsado al aula de convivencia tiene su propio asunto** (no un asunto de grupo), creados todos de una vez pegando el aviso de la intranet. Los alumnos y las fechas salen del aviso de la intranet, no del correo que avisa (20-nov-2026, tema 581).
+- **Cada alumno expulsado al aula de convivencia tiene su propio asunto** (no un asunto de grupo), creados todos de una vez desde el correo de Jefatura o pegando el texto (20-nov-2026, tema 581; 21-dic-2026, tema 1030).
+- **La lectura no depende de la redacción:** se busca en el texto al alumnado matriculado y las fechas que lo acompañan; cada fila enseña su frase, lo dudoso sale en amarillo y nada se crea sin pulsar (21-dic-2026, tema 1030; Francisco: «no puedo asegurar que el siguiente tenga la misma estructura»).
+- **El correo que nombra a varios alumnos no se copia en ninguna carpeta:** en cada asunto queda quién lo comunicó, qué día, la frase de ese alumno y «Abrir en Gmail». Ese correo consta como repartido entre sus asuntos, no de uno solo (21-dic-2026, tema 1030; Francisco eligió «1» frente a copiarlo entero).
+- **Una corrección de Jefatura no crea otro asunto sin avisar:** si el alumno ya tiene uno del aula con el primer día a 14 días o menos, se elige entre cambiar sus fechas o crear otro (21-dic-2026, tema 1030).
 - **Grabar la medida en Séneca** es una tarea de la guía, a mano; Francisco averiguará qué hay que grabar (20-nov-2026, tema 581).
 - **En la nota, la parte para devolver firmada va en masculino o femenino según el tutor legal 1**, que es quien firma; el resto, según el alumno o la alumna (3-dic-2026, tema 823, fila 836).
 
