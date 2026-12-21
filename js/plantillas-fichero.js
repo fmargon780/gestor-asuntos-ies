@@ -6,6 +6,8 @@
 
    Los .docx viven en `_GESTOR/PLANTILLAS`. Aquí nunca se borra uno: al
    sustituir, el de antes se queda donde estaba (y «Deshacer» vuelve a él).
+   Fila 1042: también un .pdf (un formulario del centro, tal cual): el PDF se
+   comprueba por su cabecera `%PDF-` y «Sustituir el fichero…» admite uno u otro.
    Primero se escribe el fichero y después `plantillas.json`.
    ============================================================ */
 var PlantillasFichero = (function () {
@@ -14,26 +16,27 @@ var PlantillasFichero = (function () {
   function carpeta() { return PlantillasDocumento._interno.carpetaDePlantillas(); }
 
   /* Un nombre que no pise a ninguno de la carpeta: «Nombre.docx», «Nombre (2).docx»… */
-  async function ficheroLibre(dir, base) {
+  async function ficheroLibre(dir, base, extension) {
+    var ext = extension || '.docx';
     var existentes = (await Carpetas.ficheros(dir)).map(function (f) { return sin(f.nombre); });
-    var nombre = base + '.docx', n = 2;
-    while (existentes.indexOf(sin(nombre)) !== -1) { nombre = base + ' (' + n + ').docx'; n++; }
+    var nombre = base + ext, n = 2;
+    while (existentes.indexOf(sin(nombre)) !== -1) { nombre = base + ' (' + n + ')' + ext; n++; }
     return nombre;
   }
 
   /* De «Mi certificado (3).docx» a «Mi certificado (3)»: sin ruta ni extensión ni caracteres que Windows no admite. */
   function baseDe(nombre) {
-    var b = String(nombre || 'plantilla').replace(/^.*[\\/]/, '').replace(/\.docx$/i, '').replace(/[<>:"|?*]/g, ' ').replace(/\s+/g, ' ').trim();
+    var b = String(nombre || 'plantilla').replace(/^.*[\\/]/, '').replace(/\.(docx|pdf)$/i, '').replace(/[<>:"|?*]/g, ' ').replace(/\s+/g, ' ').trim();
     return b || 'plantilla';
   }
 
   /* Elige un .docx del ordenador. Devuelve el File, o null si se cierra el cuadro sin elegir. Un <input type="file">,
      para que las pruebas y el revisor puedan darle un fichero. */
-  function elegirWord() {
+  function elegirWord(admitePdf) {
     return new Promise(function (resolver) {
       var entrada = document.createElement('input');
       entrada.type = 'file';
-      entrada.accept = '.docx';
+      entrada.accept = admitePdf ? '.docx,.pdf' : '.docx';
       entrada.style.display = 'none';
       var hecho = false;
       function fin(valor) { if (hecho) return; hecho = true; if (entrada.parentNode) entrada.parentNode.removeChild(entrada); resolver(valor); }
@@ -54,22 +57,40 @@ var PlantillasFichero = (function () {
     } catch (e) { return { ok: false, motivo: 'no es un documento de Word' }; }
   }
 
+  /* ¿Es un PDF de verdad? Empieza por `%PDF-` (los escaneados también). */
+  async function comprobarPdf(file) {
+    try {
+      var cabecera = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+      var texto = String.fromCharCode.apply(null, Array.prototype.slice.call(cabecera));
+      return texto.indexOf('%PDF-') !== -1 ? { ok: true } : { ok: false, motivo: 'no es un PDF' };
+    } catch (e) { return { ok: false, motivo: 'no es un PDF' }; }
+  }
+
+  /* Un Word o un PDF, según su extensión (fila 1042). */
+  async function comprobarFichero(file) {
+    var nombre = String((file && file.name) || '');
+    if (/\.pdf$/i.test(nombre)) return comprobarPdf(file);
+    if (/\.docx$/i.test(nombre)) return comprobarWord(file);
+    return { ok: false, motivo: 'no es un documento de Word ni un PDF' };
+  }
+
   /* Elige, comprueba y guarda un .docx en `_GESTOR/PLANTILLAS` con un nombre libre.
      Devuelve el nombre guardado, o null (cerrado el cuadro, o avisado el problema). `antesDeEscribir(nombre)` puede
      devolver false para no escribir nada (la pregunta de «Sustituir el fichero»). */
-  async function traerWord(antesDeEscribir) {
-    var file = await elegirWord();
+  async function traerWord(antesDeEscribir, admitePdf) {
+    var file = await elegirWord(admitePdf);
     if (!file) return null;
-    var c = await comprobarWord(file);
+    var esPdf = /\.pdf$/i.test(file.name || '');
+    var c = admitePdf ? await comprobarFichero(file) : await comprobarWord(file);
     if (!c.ok) { U.aviso('No he podido usar «' + file.name + '»: ' + c.motivo + '.', 'malo'); return null; }
     try {
       var dir = await carpeta();
-      var nombre = await ficheroLibre(dir, baseDe(file.name));
+      var nombre = await ficheroLibre(dir, baseDe(file.name), esPdf ? '.pdf' : '.docx');
       if (antesDeEscribir && (await antesDeEscribir(nombre)) === false) return null;
       await PlantillasDocumento._interno.guardarBlobEnCarpeta(dir, nombre, file);
       return nombre;
     } catch (e) {
-      U.aviso('No he podido guardar el Word: ' + U.mensajeDeError(e), 'malo');
+      U.aviso('No he podido guardar el fichero: ' + U.mensajeDeError(e), 'malo');
       return null;
     }
   }
@@ -83,7 +104,7 @@ var PlantillasFichero = (function () {
   async function preguntarAlcance(otras, titulo) {
     if (!otras.length) return 'sola';
     var eleccion = '';
-    var cuerpo = '<p>Este Word lo usan también: ' + U.escapar(otras.map(function (x) { return x.nombre; }).join(', ')) + '.</p>' +
+    var cuerpo = '<p>Este fichero lo usan también: ' + U.escapar(otras.map(function (x) { return x.nombre; }).join(', ')) + '.</p>' +
       '<p><button type="button" class="boton" id="pf-solo-esta">Solo en esta</button></p>';
     var promesa = U.preguntar(titulo || 'Sustituir el fichero', cuerpo, 'En todas');
     var solo = document.getElementById('pf-solo-esta');
@@ -142,12 +163,12 @@ var PlantillasFichero = (function () {
       if (!a) return false;   /* Cancelar: no se escribe nada */
       alcance = a;
       return true;
-    });
+    }, true);   /* fila 1042: un Word por un PDF, un PDF por un Word, o uno por otro de su clase */
     if (!nuevo) return false;
     return apuntarAlNuevo(p, nuevo, alcance, alTerminar, { hecho: 'Fichero sustituido.', devuelto: 'Fichero devuelto al de antes.' });
   }
 
-  return { ficheroLibre: ficheroLibre, baseDe: baseDe, elegirWord: elegirWord, comprobarWord: comprobarWord, traerWord: traerWord,
+  return { ficheroLibre: ficheroLibre, baseDe: baseDe, elegirWord: elegirWord, comprobarWord: comprobarWord, comprobarPdf: comprobarPdf, comprobarFichero: comprobarFichero, traerWord: traerWord,
     otrasConElMismoFichero: otrasConElMismoFichero, preguntarAlcance: preguntarAlcance, guardarBytes: guardarBytes,
     apuntarAlNuevo: apuntarAlNuevo, sustituir: sustituir };
 })();

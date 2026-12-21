@@ -278,7 +278,7 @@ var HitoMesaDocumentos = (function () {
     if (!g || (!g.delPaso.length && !g.delTipo.length && !(abierto && window.PlantillaBuscar))) { caja.innerHTML = ''; return; }
     function filaP(p) {
       return '<div class="mesa-plantilla" data-id="' + U.escapar(p.id) + '"><span class="mesa-icono-doc">DOC</span>' +
-        '<span class="mesa-plantilla-nombre">' + U.escapar(p.nombre) + '</span>' +
+        '<span class="mesa-plantilla-nombre">' + U.escapar(Plantillas.conMarca(p)) + '</span>' +
         (abierto ? '<button type="button" class="boton boton-chico mesa-plantilla-generar">Generar documento</button>' : '') +
         /* Fila 171: «… para cada relacionado (N)», si el asunto los tiene. */
         (abierto && window.GenerarParaRelacionados ? GenerarParaRelacionados.botonHTML(a, p) : '') + '</div>';

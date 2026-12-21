@@ -68,6 +68,7 @@ var CorreoCuadro = (function () {
     if (!para) { U.aviso('Pon a alguien en «Para» para poder enviarlo (en un grupo, por ejemplo, la Secretaría).', 'malo'); return; }
 
     var marcadas = marcasDeAdjuntos();
+    var pend = window.CorreoAdjuntos && CorreoAdjuntos.pendiente ? CorreoAdjuntos.pendiente() : null;   /* fila 1042 */
     var totalBytes = (window.CorreoAdjuntos && CorreoAdjuntos.totalBytesDe) ? CorreoAdjuntos.totalBytesDe(marcadas) : 0;
     if (totalBytes > (window.CorreoAdjuntos ? CorreoAdjuntos.MAXIMO_BYTES : 20 * 1024 * 1024)) {
       var tl = window.CorreoAdjuntos ? CorreoAdjuntos.tamanoLegible(totalBytes) : (totalBytes + ' B');
@@ -77,7 +78,7 @@ var CorreoCuadro = (function () {
 
     /* Fila 524: lo que falta por firmar o registrar de los documentos que adjuntas; se avisa, no se impide. */
     var falta = [];
-    if (window.AvisosFalta && marcadas.length) { try { falta = await AvisosFalta.deLosAdjuntos(a, marcadas); } catch (e) { falta = []; } }
+    if (window.AvisosFalta && marcadas.length) { try { falta = await AvisosFalta.deLosAdjuntos(a, marcadas.filter(function (n) { return !pend || n !== pend.marca; })); } catch (e) { falta = []; } }
 
     pintarResumen(a, {
       para: para,
@@ -159,11 +160,19 @@ var CorreoCuadro = (function () {
     if (boton) { boton.disabled = true; boton.textContent = 'Enviando…'; }
     if (volver) volver.disabled = true;
 
+    var pend = window.CorreoAdjuntos && CorreoAdjuntos.pendiente ? CorreoAdjuntos.pendiente() : null;
+    var conPendiente = !!(pend && datos.adjuntos.indexOf(pend.marca) !== -1);
     try {
+      /* Fila 1042: el formulario en PDF aún sin guardar sale con su nombre definitivo (el número, reservado una sola vez). */
+      if (conPendiente) {
+        await CorreoAdjuntos.reservarPendiente();
+        datos = Object.assign({}, datos, { adjuntos: datos.adjuntos.map(function (n) { return n === pend.marca ? pend.nombre : n; }) });
+      }
       var adjuntosBase64 = [];
       for (var i = 0; i < datos.adjuntos.length; i++) {
-        var origen = await a.handle.getFileHandle(datos.adjuntos[i]);
-        var fichero = await origen.getFile();
+        var fichero;
+        if (conPendiente && datos.adjuntos[i] === pend.nombre) fichero = pend.blob;
+        else fichero = await (await a.handle.getFileHandle(datos.adjuntos[i])).getFile();
         var base64 = await CorreoAdjuntos.aBase64(fichero);
         adjuntosBase64.push({ nombre: datos.adjuntos[i], tipo: fichero.type || 'application/octet-stream', base64: base64 });
       }
@@ -186,6 +195,11 @@ var CorreoCuadro = (function () {
         throw fallo;
       }
 
+      /* Fila 1042: salió el correo: la copia del formulario queda en el asunto (si la copia falla, el correo ya ha salido). */
+      if (conPendiente) {
+        try { await CorreoAdjuntos.guardarPendiente(a); } catch (eCopia) { U.accesorio('El correo ha salido, pero no he podido guardar la copia del formulario', eCopia); }
+        if (pend.alEnviar) { try { await pend.alEnviar(); } catch (eT) { /* accesorio */ } }
+      }
       I.S.documentosAdjuntados = datos.adjuntos.slice();
       /* Fila 195 (docs/AVISOS-A-QUIEN-LO-PIDE.md): tras enviar de
          verdad, "Esta vez no" ya no pinta nada. */
@@ -211,6 +225,8 @@ var CorreoCuadro = (function () {
       }
       U.aviso('Correo enviado a ' + (datos.para || datos.cco || '') + '.', 'bueno');
     } catch (e) {
+      /* Fila 1042: si no se sabe si el correo salió, la copia se guarda igual (el mismo número). */
+      if (conPendiente && e && e.sinSaber) { try { await CorreoAdjuntos.guardarPendiente(a); } catch (eC) { /* accesorio */ } }
       if (avisoEl) {
         /* Fila 130: si venció el tiempo, no se sabe si ha salido: ámbar. */
         avisoEl.innerHTML = e && e.sinSaber

@@ -36,3 +36,9 @@
 .pfu-lista { margin: 4px 0 8px 18px; padding: 0; }
 .tarjeta-fuera-de-uso { opacity: .7; background: #f6f7f9; }
 .tarjeta-fuera-de-uso .nombre-tipo { color: var(--tinta-suave); }
+
+/* Fila 1042: la marca «PDF» de una plantilla y la tabla de «Traer varios PDF…». */
+.pt-etiqueta-pdf { background: #fdecc8; color: #7a4b00; }
+.pv-tabla input.campo { min-width: 150px; width: 100%; }
+.pv-tabla .pv-fichero { max-width: 220px; overflow-wrap: anywhere; }
+.pv-tabla tr.pv-mal td { background: #fff4f4; }

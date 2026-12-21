@@ -75,7 +75,7 @@ await comprobar('3. la línea en gris, al final, con la etiqueta y la fecha', p.
   const hoy = new Date(), f = String(hoy.getDate()).padStart(2, '0') + '/' + String(hoy.getMonth() + 1).padStart(2, '0') + '/' + hoy.getFullYear();
   return [ultima.classList.contains('pt-fuera'), ultima.textContent.indexOf('Certificado de notas') !== -1, ultima.textContent.indexOf('Fuera de uso desde el ' + f) !== -1];
 }), [true, true, true]);
-await comprobar('3. la pestaña cuenta las dos cosas', pestanas(p).then((t) => /^Word \(\d+ · 1 fuera de uso\)$/.test(t[0])), true);
+await comprobar('3. la pestaña cuenta las dos cosas', pestanas(p).then((t) => /^Documentos \(\d+ · 1 fuera de uso\)$/.test(t[0])), true);
 await comprobar('3. plantillas.json lleva la marca', marcaEnDisco(p, 'Certificado de notas'), true);
 await comprobar('3. el bloque de Herramientas la cuenta', (async () => { await p.click('#pt-volver'); await p.waitForTimeout(300); return p.evaluate(() => /· 1 fuera de uso$/.test(document.getElementById('plantillas-resumen').textContent)); })(), true);
 await p.click('#plantillas-abrir');

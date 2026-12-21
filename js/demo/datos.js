@@ -85,6 +85,7 @@
     if (window.Datos && Datos.olvidar) Datos.olvidar();
     var tipos = await crearTipos();
     await crearPlantillas();
+    if (window.Demo.plantillasPdf) await Demo.plantillasPdf.construir();   /* fila 1042: con `&pdf=1`, dos formularios en PDF */
     if (window.Demo.plantillasPantalla) await Demo.plantillasPantalla.construir();   /* fila 320: plantillas de Word para la pantalla «Plantillas» */
     await crearAsuntosAbiertos(tipos);
     await crearArchivados(tipos);

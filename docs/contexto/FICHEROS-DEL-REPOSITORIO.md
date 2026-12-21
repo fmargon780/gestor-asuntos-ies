@@ -417,7 +417,9 @@ de `App` va después del fichero que lo define.
 | `pruebas/plantillas-fuera-de-uso.mjs` | Fila 321: el cuadro, el gris, «Cambiar» conserva la marca, no se ofrece, la tarea que no genera, «Hacer este hito» se para, solo consultar |
 | `js/plantillas-uso.js` | Fila 320: puro; qué hitos (y avisos, y modelos de la biblioteca) usan cada plantilla |
 | `js/plantillas-pantalla.js` | Fila 320: la pantalla «Plantillas» de Herramientas (bloque, vista a todo el ancho, pestañas, filtros, acciones) |
-| `js/plantillas-fichero.js` | Fila 320: traer un `.docx` del ordenador, comprobarlo, nombre libre, «Sustituir el fichero» con «Deshacer» |
+| `js/plantillas-fichero.js` | Fila 320: traer un `.docx` del ordenador (fila 1042: o un `.pdf`), comprobarlo, nombre libre, «Sustituir el fichero» con «Deshacer» |
+| `js/plantilla-pdf.js` | Fila 1042: una plantilla en PDF tal cual: ventana grande con «Imprimir» y «Enviar por correo» (adjunto aún sin guardar, `CorreoAdjuntos.ponerPendiente`) |
+| `js/plantillas-pdf-varios.js` | Fila 1042: «Traer varios PDF…» (tabla de alta de varios PDF a la vez) |
 | `css/plantillas-pantalla.css` | Fila 320: los estilos de la pantalla «Plantillas» |
 | `js/plantilla-seleccion.js` | Fila 322: lo que comparten «Convertir en plantilla» y «Retocar» (pintar el Word con huecos, la selección y su menú, «Cambiar por otro texto»; fila 839: el clic sin señalar nada) |
 | `js/plantilla-insertar.js`, `js/plantilla-poner-campo.js`, `js/convertir-en-plantilla-campo.js` | Fila 839: poner un campo con un clic (el cambio `insertar` del párrafo; el menú y la ventana comunes; lo propio de «Convertir») |

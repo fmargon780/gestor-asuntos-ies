@@ -535,6 +535,9 @@ var Plantillas = (function () {
     documentoPorId: documentoPorId, enMemoria: function () { return cache; },
     deTipo: deTipo, idNuevo: idNuevo, rellenar: rellenar, tieneLoQueFalta: tieneLoQueFalta,
     documentosDeTipo: documentosDeTipo, idNuevoDocumento: idNuevoDocumento,
+    /* Fila 1042: una plantilla en PDF se entrega tal cual (su fichero acaba en .pdf; sin clave nueva en plantillas.json). */
+    conMarca: function (p) { return (p && p.nombre || '') + (p && /\.pdf$/i.test(String(p.fichero || '')) ? ' · PDF' : ''); },   /* fila 1042: el nombre con la marca «PDF» en los menús */
+    esPdf: function (p) { return !!(p && /\.pdf$/i.test(String((p && p.fichero) || ''))); },
     /* Fila 133: lo que usa js/plantillas-valores.js (valoresDeAsunto, que
        vive allí y se cuelga de este mismo objeto con su nombre de siempre). */
     _interno: {

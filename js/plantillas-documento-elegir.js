@@ -59,7 +59,7 @@
           var b = document.createElement('button');
           b.type = 'button';
           b.className = 'boton pd-elegir-opcion';
-          b.textContent = p.nombre;
+          b.textContent = Plantillas.conMarca(p);
           b.onclick = function () { cerrar(); resolverUnaVez(p); };
           $('pd-elegir-lista').appendChild(b);
         });

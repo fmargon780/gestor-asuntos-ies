@@ -22,6 +22,9 @@ var CorreoAdjuntos = (function () {
   var MAXIMO_BYTES = 20 * 1024 * 1024;
 
   var ultimaLista = [];   /* [{nombre, tam}], de lo último que se ha pintado */
+  /* Fila 1042: un formulario en PDF «aún sin guardar» (js/plantilla-pdf.js): sale marcado en la lista, cuenta en el peso
+     y solo se guarda en el asunto cuando el correo ha salido. { marca, blob, plantilla, nombre, numero, guardado, alEnviar } */
+  var pendiente = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -44,7 +47,7 @@ var CorreoAdjuntos = (function () {
     if (!a || !a.handle) return '';
     var ficheros;
     try { ficheros = await Carpetas.ficheros(a.handle); } catch (e) { return ''; }
-    if (!ficheros.length) return '';
+    if (!ficheros.length && !pendiente) return '';
 
     for (var i = 0; i < ficheros.length; i++) {
       var tam = 0;
@@ -52,6 +55,7 @@ var CorreoAdjuntos = (function () {
       ultimaLista.push({ nombre: ficheros[i].nombre, tam: tam });
     }
 
+    if (pendiente) ultimaLista.push({ nombre: pendiente.marca, tam: pendiente.blob.size, pendiente: true });
     var marcadosLista = marcados || [];
     var filas = ultimaLista.map(function (f) {
       var marcado = marcadosLista.indexOf(f.nombre) !== -1;
@@ -61,7 +65,7 @@ var CorreoAdjuntos = (function () {
         '<span><strong>' + U.escapar(f.nombre) + '</strong>' +
         '<span class="suave"> · ' + tamanoLegible(f.tam) + '</span>' +
         /* Fila 436: la línea de datos, para saber cuál es sin abrirlo. */
-        (window.DocumentosDatos ? DocumentosDatos.lineaHTML(a, f.nombre, null) : '') + '</span>' +
+        (window.DocumentosDatos && !f.pendiente ? DocumentosDatos.lineaHTML(a, f.nombre, null) : '') + '</span>' +
         '</label>';
     }).join('');
 
@@ -79,9 +83,47 @@ var CorreoAdjuntos = (function () {
   function totalBytesDe(nombres) {
     var porNombre = {};
     ultimaLista.forEach(function (f) { porNombre[f.nombre] = f.tam; });
+    if (pendiente) porNombre[pendiente.marca] = pendiente.blob.size;
     var total = 0;
     (nombres || []).forEach(function (n) { total += porNombre[n] || 0; });
     return total;
+  }
+
+  /* ---------- el formulario en PDF «aún sin guardar» (fila 1042) ---------- */
+
+  function ponerPendiente(p) { pendiente = p; }
+  function quitarPendiente() { pendiente = null; }
+  function pendienteActual() { return pendiente; }
+
+  /* Reserva su número UNA sola vez (un reintento del envío usa el mismo) y monta su nombre normal. */
+  async function reservarPendiente() {
+    if (!pendiente) return null;
+    if (!pendiente.numero) {
+      pendiente.numero = (await Numeros.reservar('documentos', '')).numero;
+      var pl = pendiente.plantilla || {};
+      pendiente.nombre = Nombres.montarDocumento({ fecha: U.hoyIso(), tipo: pl.tipoDocumento || 'DOCUMENTO', curso: pl.texto || '',
+        extension: 'pdf', numeroDoc: pendiente.numero });
+    }
+    return pendiente;
+  }
+
+  /* Tras salir el correo (o no saberse si salió): la copia en la carpeta del asunto, apuntada con su número y su tipo. Una sola vez. */
+  async function guardarPendiente(a) {
+    var pe = pendiente;
+    if (!pe || pe.guardado || !pe.nombre) return false;
+    var yaEsta = [];
+    try { yaEsta = await Carpetas.ficheros(a.handle); } catch (e) { yaEsta = []; }
+    if (!yaEsta.some(function (f) { return f.nombre === pe.nombre; })) {
+      await PlantillasDocumento._interno.guardarBlobEnCarpeta(a.handle, pe.nombre, pe.blob);
+    }
+    pe.guardado = true;
+    if (window.DocumentosDatos) {
+      try {
+        await DocumentosDatos.anotar(a.nombre, pe.numero, { tipo: (pe.plantilla && pe.plantilla.tipoDocumento) || 'DOCUMENTO', fecha: U.hoyIso(), registros: [],
+          campos: [], texto: (pe.plantilla && pe.plantilla.texto) || '', hito: '', plantilla: (pe.plantilla && pe.plantilla.id) || '' });
+      } catch (e) { /* accesorio: la copia ya está guardada */ }
+    }
+    return true;
   }
 
   /* El fichero, en base64 sin el prefijo "data:...;base64,". */
@@ -104,6 +146,8 @@ var CorreoAdjuntos = (function () {
     totalBytesDe: totalBytesDe,
     tamanoLegible: tamanoLegible,
     aBase64: aBase64,
+    ponerPendiente: ponerPendiente, quitarPendiente: quitarPendiente, pendiente: pendienteActual,
+    reservarPendiente: reservarPendiente, guardarPendiente: guardarPendiente,
     MAXIMO_BYTES: MAXIMO_BYTES
   };
 })();

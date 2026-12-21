@@ -36,6 +36,7 @@ var GenerarParaRelacionados = (function () {
   function botonHTML(a, plantilla) {
     var n = relacionadosDe(a).length;
     if (!n) return '';
+    if (window.Plantillas && Plantillas.esPdf(plantilla)) return '';   /* fila 1042: un PDF no se genera para cada relacionado */
     if (window.RelacionGrupo && RelacionGrupo.sabidaDelGrupo(plantilla) && RelacionGrupo.seHaceUnaVez(a)) return '';   /* fila 806 (y 864: el oficio del absentismo) */
     /* Fila 306: en un asunto de actividad los relacionados son el alumnado; la plantilla de los profesores no se ofrece. */
     if (window.Actividades && Actividades.tieneActividad(a) && Actividades.esPlantillaVieja(plantilla)) return '';
@@ -136,6 +137,7 @@ var GenerarParaRelacionados = (function () {
 
   /* `opciones.soloA` (fila 294, «Volver a generar»): solo esa persona. */
   async function generar(a, plantillaDoc, h, opciones) {
+    if (Plantillas.esPdf(plantillaDoc)) { U.aviso('Un formulario en PDF no se genera para cada persona: se abre desde «Generar documento».', 'ambar'); return; }   /* fila 1042 */
     var personas = relacionadosDe(a);
     if (opciones && opciones.soloA) {
       personas = personas.filter(function (r) { return r.categoria === opciones.soloA.categoria && r.nombre === opciones.soloA.nombre; });

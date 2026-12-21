@@ -351,6 +351,8 @@
     'js/plantillas-documento-ajustes.js',
     'js/plantillas-uso.js',
     'js/plantillas-fichero.js',
+    'js/plantilla-pdf.js',   // fila 1042: un formulario en PDF, tal cual
+    'js/plantillas-pdf-varios.js',   // fila 1042: «Traer varios PDF…»
     'js/plantilla-sitio-membrete.js',   // fila 819
     'js/plantillas-descargar.js',   // fila 748
     'js/plantillas-fuera-de-uso.js',

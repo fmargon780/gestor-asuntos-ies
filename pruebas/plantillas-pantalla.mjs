@@ -50,7 +50,7 @@ await comprobar('1. el bloque está debajo de «Control del registro» (fila 310
 await p.click('#plantillas-abrir');
 await p.waitForSelector('.pt-tabla');
 await comprobar('2. la lista de Herramientas desaparece y se ve la vista con «← Volver a Herramientas»', p.evaluate(() => [document.getElementById('herramientas-lista').classList.contains('oculto'), document.getElementById('pt-volver').textContent]), [true, '← Volver a Herramientas']);
-await comprobar('2. dos pestañas con su número', p.locator('.pt-pestana').allTextContents().then((t) => t.map((x) => x.replace(/\d+/, 'N'))), ['Word (N)', 'Correo (N)']);
+await comprobar('2. dos pestañas con su número', p.locator('.pt-pestana').allTextContents().then((t) => t.map((x) => x.replace(/\d+/, 'N'))), ['Documentos (N)', 'Correo (N)']);
 await comprobar('3. columnas de Word', p.locator('.pt-tabla th').allTextContents().then((t) => t.filter(Boolean)), ['Nombre', 'Tipo de documento', 'Tipo de asunto', 'Hitos que la usan', 'Fichero']);
 const word = await filas(p);
 await comprobar('3. al menos cuatro de Word', word.length >= 4, true);
@@ -89,9 +89,9 @@ await p.waitForFunction(() => document.getElementById('word-visor').classList.co
 console.log('--- 9 y 10. Cambiar ---');
 await fila(p, 'Nota de baja médica').locator('[data-accion="cambiar"]').click();
 await p.waitForSelector('#pd-nombre');
-await comprobar('10. etiqueta «Fichero de Word», botón de traer, y ningún fichero de código nombrado', p.evaluate(() => {
+await comprobar('10. etiqueta «Fichero (Word o PDF)», botón de traer, y ningún fichero de código nombrado', p.evaluate(() => {
   const t = document.getElementById('cuadro-cuerpo').textContent;
-  return [t.indexOf('Fichero de Word') !== -1, !!document.getElementById('pd-traer-word'), /\.js|_GESTOR/.test(t)];
+  return [t.indexOf('Fichero (Word o PDF)') !== -1, !!document.getElementById('pd-traer-word'), /\.js|_GESTOR/.test(t)];
 }), [true, true, false]);
 await p.fill('#pd-nombre', 'Nota de baja cambiada');
 await p.click('#cuadro-aceptar');

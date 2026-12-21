@@ -120,14 +120,15 @@ var PlantillasPantalla = (function () {
   function acciones(p) {
     var off = soloConsulta() ? ' disabled' : '';
     var deLaApp = esDeLaApp(p);
-    var menu = (E.pestana === 'word' ? '<button type="button" class="boton" data-accion="descargar" data-solo-lectura>Descargar el Word</button>' +
+    var pdf = E.pestana === 'word' && Plantillas.esPdf(p);   /* fila 1042: un formulario en PDF, tal cual */
+    var menu = (E.pestana === 'word' ? '<button type="button" class="boton" data-accion="descargar" data-solo-lectura>' + (pdf ? 'Descargar el PDF' : 'Descargar el Word') + '</button>' +
       '<button type="button" class="boton" data-accion="sustituir"' + off + '>Sustituir el fichero…</button>' : '') +
       (enUso(p)
         ? '<button type="button" class="boton" data-accion="fuera"' + (deLaApp ? ' disabled data-motivo-clave="plantilla-de-la-app-fuera"' : off) + '>Dejar fuera de uso…</button>'
         : '<button type="button" class="boton" data-accion="activar"' + off + '>Volver a activar</button>') +
       '<button type="button" class="boton boton-peligro" data-accion="borrar"' + (deLaApp ? ' disabled data-motivo-clave="plantilla-de-la-app-borrar"' : off) + '>Borrar</button>';
     return '<td class="pt-acciones"><button type="button" class="boton" data-accion="ver" data-solo-lectura>Ver</button> ' +
-      (E.pestana === 'word' ? '<button type="button" class="boton" data-accion="retocar"' +
+      (E.pestana === 'word' && !pdf ? '<button type="button" class="boton" data-accion="retocar"' +
         (E.falta[p.id] ? ' disabled title="El fichero «' + esc(p.fichero) + '» no está en la carpeta de plantillas."' : off) + '>Retocar</button> ' : '') +
       '<button type="button" class="boton" data-accion="cambiar"' + off + '>Cambiar</button> ' +
       '<details class="pt-mas-menu"><summary data-ayuda-clave="mas" data-solo-lectura>⋮</summary><div class="pt-menu">' + menu + '</div></details></td>';
@@ -145,7 +146,8 @@ var PlantillasPantalla = (function () {
   }
 
   function fila(p) {
-    var nombre = esc(p.nombre) + (esDeLaApp(p) ? ' <span class="pt-etiqueta">De la aplicación</span>' : '') +
+    var nombre = esc(p.nombre) + (E.pestana === 'word' && Plantillas.esPdf(p) ? ' <span class="pt-etiqueta pt-etiqueta-pdf">PDF</span>' : '') +
+      (esDeLaApp(p) ? ' <span class="pt-etiqueta">De la aplicación</span>' : '') +
       (enUso(p) ? '' : ' <span class="pt-etiqueta pt-etiqueta-fuera">' + esc(PlantillasFueraDeUso.etiqueta(p)) + '</span>');
     var clase = enUso(p) ? '' : ' class="pt-fuera"';
     if (E.pestana === 'word') {
@@ -170,7 +172,7 @@ var PlantillasPantalla = (function () {
     var cuerpo = $('pt-cuerpo');
     if (!cuerpo) return;
     var todas = lista(), l = filtradas();
-    var clase = E.pestana === 'word' ? 'Word' : 'correo';
+    var clase = E.pestana === 'word' ? 'documento' : 'correo';
     if (!todas.length) {
       cuerpo.innerHTML = '<div class="vacio">Todavía no hay ninguna plantilla de ' + clase + '.</div>';
     } else if (!l.length) {
@@ -188,7 +190,7 @@ var PlantillasPantalla = (function () {
       '<div class="pt-barra"><button type="button" class="boton" id="pt-volver" data-solo-lectura>← Volver a Herramientas</button>' +
         '<h3 class="pt-titulo">Plantillas</h3></div>' +
       '<div class="pt-pestanas">' +
-        '<button type="button" class="pt-pestana' + (E.pestana === 'word' ? ' activa' : '') + '" data-solo-lectura data-pestana="word">Word (' + cuenta(E.datos.documentos) + ')</button>' +
+        '<button type="button" class="pt-pestana' + (E.pestana === 'word' ? ' activa' : '') + '" data-solo-lectura data-pestana="word">Documentos (' + cuenta(E.datos.documentos) + ')</button>' +
         '<button type="button" class="pt-pestana' + (E.pestana === 'correo' ? ' activa' : '') + '" data-solo-lectura data-pestana="correo">Correo (' + cuenta(E.datos.lista) + ')</button>' +
       '</div>' +
       '<div class="pt-filtros">' +
@@ -197,6 +199,7 @@ var PlantillasPantalla = (function () {
         '<label class="pt-etq"><input type="checkbox" id="pt-sin-hito" data-solo-lectura' + (E.sinHito ? ' checked' : '') + '> Sin ningún hito</label>' +
         '<label class="pt-etq"><input type="checkbox" id="pt-fuera" data-solo-lectura' + (E.fuera ? ' checked' : '') + '> Fuera de uso</label>' +
         '<button type="button" class="boton boton-principal pt-nueva" id="pt-nueva"' + off + '>+ Nueva plantilla</button>' +
+        (E.pestana === 'word' ? '<button type="button" class="boton pt-varios" id="pt-varios"' + off + '>Traer varios PDF…</button>' : '') +
       '</div>' +
       '<div id="pt-cuerpo"></div>';
     $('pt-volver').onclick = cerrar;
@@ -208,6 +211,7 @@ var PlantillasPantalla = (function () {
     $('pt-sin-hito').onchange = function () { E.sinHito = this.checked; pintarCuerpo(); };
     $('pt-fuera').onchange = function () { E.fuera = this.checked; pintarCuerpo(); };
     $('pt-nueva').onclick = function () { nueva(); };
+    if ($('pt-varios')) $('pt-varios').onclick = function () { return PlantillasPdfVarios.abrir(E.tipo, recargar); };   /* fila 1042 */
   }
 
   function pintar() {
@@ -257,6 +261,7 @@ var PlantillasPantalla = (function () {
         var dir = await PlantillasDocumento._interno.carpetaDePlantillas();
         var h = await dir.getFileHandle(p.fichero);
         delete E.falta[p.id];
+        if (Plantillas.esPdf(p)) return PlantillaPdf.ver(p);   /* fila 1042: el PDF tal cual, sin membrete */
         return PlantillaSitioMembrete.ver(h, p);   /* fila 819: con el membrete puesto, o el aviso de que no tiene sitio */
       } catch (e) {
         E.falta[p.id] = true;
