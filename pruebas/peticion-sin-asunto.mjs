@@ -88,7 +88,7 @@ const propios = await pagina.evaluate(() => [...document.querySelectorAll('.ll-a
 await comprobar('5. con una persona elegida, «¿De qué asunto es?» enseña primero sus asuntos abiertos sin escribir nada', propios.length > 0 && /Aguilar Ponce/.test(propios[0]), true);
 await pagina.evaluate(() => { document.getElementById('pa-asunto-lista').hidden = true; });
 await comprobar('5. escribir en «Otra persona» suelta a la persona elegida', (async () => { await pagina.fill('#th-otra', 'Una vecina'); return pagina.evaluate(() => document.querySelectorAll('#pa-personas .ll-per.el').length); })(), 0);
-await pagina.fill('#th-fecha', '2026-12-20T11:30');
+await pagina.fill('#th-fecha', (await pagina.evaluate(() => U.hoyIso())) + 'T09:15');   /* fila 1035: la más reciente de la demostración es de hoy a las 09:10 */
 await pagina.fill('#th-nota', 'Pregunta por las plazas de FP.');
 await pagina.click('#th-ok');
 await ventanaCerrada();

@@ -45,7 +45,7 @@ Esto es solo para lo que se **ve**. Los nombres internos (variables, funciones, 
 | El bloque de asuntos cuyo hito actual espera a otro responsable | **En espera** | Esperamos a otros |
 | Una tarea que existe solo en este asunto, no en la guía | **solo aquí** | propia, propio del asunto |
 | Escribir una nota desde una tarea del hito | **Anotar** | apuntar, comentar |
-| La clase de un campo propio con cifras en euros / con cifras / con día | **Importe en euros**, **Número**, **Fecha** (junto a «Texto libre» y «Lista cerrada») | cantidad, moneda, numérico |
+| La clase de un campo propio con cifras en euros / con cifras / con día / con una cuenta del banco | **Importe en euros**, **Número**, **Fecha**, **Cuenta bancaria (IBAN)** (junto a «Texto libre» y «Lista cerrada»); en el Registro, «Cuenta bancaria cambiada» (fila 1032) | cantidad, moneda, numérico, IBAN suelto |
 | El código único de un asunto (`A26-0137`) o de un documento (`D26-01234`) | **número del asunto**, **número del documento** | código, referencia, expediente |
 | Un asunto terminado de un tipo que hay que liquidar antes de archivar / el paso de entregar lo cobrado | **Por liquidar** (pestaña de Inicio), **Liquidar**, **liquidación** (el PDF) | pendiente de cobro, cierre de caja |
 | Lo que es cada nombre de quien entra (Administración, Dirección, Secretaría o Jefatura de Estudios) / quien entra con uno que no es de Administración | **perfil** / **directivo** | rol, permisos, usuario restringido |

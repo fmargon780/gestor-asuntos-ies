@@ -107,7 +107,7 @@ window.CamposDeHito = (function () {
     var leido = CamposClases.leerControl(el, f.clase);
     if (!leido.ok) {
       el.classList.add('campo-ambar');
-      U.aviso('Revisa «' + f.nombre + '»: ' + CamposClases.avisoDeAmbar(f.clase) + '.', 'ambar');
+      U.aviso('Revisa «' + f.nombre + '»: ' + CamposClases.avisoDeAmbar(f.clase, leido.texto) + '.', 'ambar');
       return;
     }
     el.classList.remove('campo-ambar');

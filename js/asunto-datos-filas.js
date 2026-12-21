@@ -94,7 +94,7 @@ var AsuntoDatosFilas = (function () {
     if (r.sinCambio) return true;
     U.aviso('Guardado en el asunto.', 'bueno');
     if (window.Notas && r.valor) {
-      try { await Notas.anadirAuto(a, nombre + ': ' + r.valor); }
+      try { await Notas.anadirAuto(a, el.dataset.clase === 'iban' ? 'Cuenta bancaria cambiada' : nombre + ': ' + r.valor); }   /* fila 1032: sin las cifras */
       catch (e2) { U.accesorio('Guardado, pero no he podido anotarlo en el registro', e2); }
     }
     if (window.DatosDelAsuntoVista) DatosDelAsuntoVista.alGuardarAlgo(a);

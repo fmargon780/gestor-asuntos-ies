@@ -134,7 +134,7 @@ App.validarCamposObligatorios = function () {
     var item = items[i];
     /* Fila 244: un importe, número o fecha que no se entiende no se guarda hasta corregirlo. */
     if (!CamposClases.leerControl(item.entradaEl, item.clase || 'texto').ok) {
-      U.aviso('Revisa "' + item.nombre + '": ' + CamposClases.avisoDeAmbar(item.clase) + '.', 'malo');
+      U.aviso('Revisa "' + item.nombre + '": ' + CamposClases.avisoDeAmbar(item.clase, CamposClases.leerControl(item.entradaEl, item.clase || 'texto').texto) + '.', 'malo');
       item.entradaEl.focus();
       return false;
     }

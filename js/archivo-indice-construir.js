@@ -79,9 +79,16 @@
      (`_ficha.json`) y no en `asuntos.json`, se guarda aquí, tomada de
      la ficha en el momento de archivar o releída de `_ficha.json` al
      reconstruir el índice. */
+  function esCuenta(clave) {
+    var m = /^propio:(.+)$/.exec(String(clave));
+    var propios = (window.App && App.E && App.E.campos && App.E.campos.propios) || [];
+    var p = m ? propios.filter(function (x) { return x && x.id === m[1]; })[0] : null;
+    return !!p && p.clase === 'iban';
+  }
   function camposDeFicha(ficha) {
     var campos = (ficha && ficha.campos) || {};
-    return Object.keys(campos).map(function (c) { return campos[c] && campos[c].valor; })
+    /* Fila 1032: una cuenta bancaria no entra en lo que se busca. */
+    return Object.keys(campos).filter(function (c) { return !esCuenta(c); }).map(function (c) { return campos[c] && campos[c].valor; })
       .filter(Boolean).join(' ');
   }
 

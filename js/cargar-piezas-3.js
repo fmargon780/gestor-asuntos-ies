@@ -306,6 +306,7 @@
     'js/cambiar-dato.js',   /* fila 837: «Cambiar» un dato de un asunto */
     'js/baja-matricula-guia.js',
     'js/baja-matricula.js',
+    'js/cuenta-bancaria-clase.js',   /* fila 1032: «AITE - Cuenta bancaria» pasa sola a la clase IBAN */
     // Fila 698: la ventana «Recorrido» del tipo de documento y la pasada que pone de acuerdo los tipos. Después de js/ajustes-centro.js y js/plantillas.js.
     'js/recorrido-tipo-ventana.js',
     'js/recorrido-tipo-acuerdo.js',

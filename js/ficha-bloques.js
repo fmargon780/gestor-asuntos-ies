@@ -49,7 +49,7 @@
       var clase = Campos.claseDeCampo(cfg, App.E.campos);
       var visto = (g && g.valor) ? Campos.mostrarValor(clase, g.valor) : '';
       var ambar = !!(g && g.valor && window.CamposClases && CamposClases.noEncaja(clase, g.valor));
-      var ayuda = ambar ? CamposClases.ayudaDeAmbar(clase) : '';
+      var ayuda = ambar ? CamposClases.ayudaDeAmbar(clase) : '';   /* fila 1032: una cuenta mal guardada sale en ámbar como cualquier dato */
       /* Fila 859: un valor de una lista que ya no es una de sus opciones (al cambiar la clase de un campo) sale igual en ámbar. */
       var deLista = (clase === 'lista' && cfg.origen === 'propio' && g && g.valor && window.CamposCambiarPlan) ? Campos.propioDe(cfg.id, App.E.campos) : null;
       if (deLista && CamposCambiarPlan.noEncaja('lista', g.valor, deLista.valores)) { ambar = true; ayuda = 'No es una de las opciones: corrígelo'; }

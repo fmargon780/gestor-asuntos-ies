@@ -12,7 +12,9 @@
    - Número: igual, con decimales y negativos, sin ceros de sobra. Se guarda
      `1234.5` y se ve `1.234,5`.
    - Fecha: se guarda `AAAA-MM-DD` y se ve `01/10/2026`.
-   - Vacío vale en las tres.
+   - Cuenta bancaria (IBAN) (21-dic-2026, fila 1032): largo y dígitos de control comprobados; se guarda
+     sin espacios y en mayúsculas (`ES0000000000000000000000`) y se ve en grupos de cuatro.
+   - Vacío vale en todas.
 
    Un valor que no encaja con su clase (por ejemplo «unos 30 euros» en un
    campo que antes era texto) NO se borra: se queda tal cual y se enseña en
@@ -26,11 +28,12 @@ var CamposClases = (function () {
     { id: 'importe', nombre: 'Importe en euros' },
     { id: 'numero', nombre: 'Número' },
     { id: 'fecha', nombre: 'Fecha' },
+    { id: 'iban', nombre: 'Cuenta bancaria (IBAN)' },   /* fila 1032 */
     { id: 'personaAsunto', nombre: 'Una persona del asunto' }   /* fila 747, js/persona-del-asunto.js */
   ];
 
   function esValida(clase) { return CLASES.some(function (c) { return c.id === clase; }); }
-  function esNueva(clase) { return clase === 'importe' || clase === 'numero' || clase === 'fecha'; }
+  function esNueva(clase) { return clase === 'importe' || clase === 'numero' || clase === 'fecha' || clase === 'iban'; }
   function nombreDe(clase) {
     var c = CLASES.filter(function (x) { return x.id === clase; })[0];
     return c ? c.nombre : 'Texto libre';
@@ -49,6 +52,34 @@ var CamposClases = (function () {
     var v = parseFloat(n);
     return isFinite(v) ? v : null;
   }
+
+  /* ---------- Cuenta bancaria (IBAN), fila 1032 (la usan también las filas 1033 y 1034) ---------- */
+
+  /* Sin espacios ni signos, en mayúsculas. */
+  function ibanLimpio(texto) {
+    return String(texto === null || texto === undefined ? '' : texto).toUpperCase().replace(/[^0-9A-Z]/g, '');
+  }
+  /* El resto de dividir entre 97 las letras pasadas a cifras (A=10 … Z=35), sin números enormes. */
+  function resto97(s) {
+    var r = 0;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      var d = c >= 65 ? String(c - 55) : s.charAt(i);
+      for (var j = 0; j < d.length; j++) r = (r * 10 + (+d.charAt(j))) % 97;
+    }
+    return r;
+  }
+  /* '' si la cuenta está bien; si no, el motivo exacto, ya escrito para la persona. Vacío vale: ''. */
+  function motivoIban(texto) {
+    var s = ibanLimpio(texto);
+    if (!s) return '';
+    if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(s)) return 'No es un IBAN completo';
+    if (s.indexOf('ES') === 0 && s.length !== 24) return 'Un IBAN español tiene 24 caracteres; este tiene ' + s.length;
+    if (resto97(s.slice(4) + s.slice(0, 4)) !== 1) return 'Cuenta mal copiada: no cuadran sus dígitos de control';
+    return '';
+  }
+  /* En grupos de cuatro: «ES00 0000 0000 0000 0000 0000». */
+  function ibanEnGrupos(texto) { return ibanLimpio(texto).replace(/(.{4})(?=.)/g, '$1 '); }
 
   function dos(n) { return (n < 10 ? '0' : '') + n; }
 
@@ -84,6 +115,7 @@ var CamposClases = (function () {
       var iso = fechaDe(t);
       return iso ? { ok: true, valor: iso } : { ok: false, valor: t };
     }
+    if (clase === 'iban') return motivoIban(t) ? { ok: false, valor: t } : { ok: true, valor: ibanLimpio(t) };
     var n = numeroDe(t);
     if (n === null) return { ok: false, valor: t };
     return { ok: true, valor: clase === 'importe' ? n.toFixed(2) : String(+n.toFixed(10)) };
@@ -95,6 +127,7 @@ var CamposClases = (function () {
     var r = leer(clase, t);
     if (!esNueva(clase) || !t || !r.ok) return t;
     if (clase === 'fecha') { var p = r.valor.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+    if (clase === 'iban') return ibanEnGrupos(r.valor);
     return clase === 'importe' ? formatoEs(parseFloat(r.valor), 2) + ' €' : formatoEs(parseFloat(r.valor), null);
   }
 
@@ -105,13 +138,15 @@ var CamposClases = (function () {
   }
 
   /* El aviso en ámbar y su ayuda al pasar el ratón. */
-  function avisoDeAmbar(clase) {
+  function avisoDeAmbar(clase, texto) {
+    if (clase === 'iban') return motivoIban(texto) || 'Escribe una cuenta bancaria completa, por ejemplo ES00 0000 0000 0000 0000 0000';
     if (clase === 'fecha') return 'Escribe una fecha, por ejemplo 01/10/2026';
     return 'Escribe solo la cifra, por ejemplo 125,50';
   }
   function ayudaDeAmbar(clase) {
     if (clase === 'importe') return 'No es un importe: corrígelo';
     if (clase === 'numero') return 'No es un número: corrígelo';
+    if (clase === 'iban') return 'No es una cuenta bancaria válida: corrígela';
     return 'No es una fecha: corrígela';
   }
 
@@ -145,7 +180,7 @@ var CamposClases = (function () {
       return '<input id="' + id + '" type="date" class="campo" value="' + (iso || '') + '">';
     }
     var visto = esNueva(clase) ? mostrar(clase, t) : t;
-    return '<input id="' + id + '" class="campo" autocomplete="off"' + (esNueva(clase) ? ' inputmode="decimal"' : '') +
+    return '<input id="' + id + '" class="campo" autocomplete="off"' + (clase === 'importe' || clase === 'numero' ? ' inputmode="decimal"' : '') + (clase === 'iban' ? ' spellcheck="false" autocapitalize="characters"' : '') +
       ' value="' + U.escapar(visto) + '">';
   }
 
@@ -163,7 +198,7 @@ var CamposClases = (function () {
   /* Importe y número: al salir de la caja se reescribe ya formateada; si no se entiende, la
      caja se pone en ámbar con su aviso. `alCambiar` (opcional) se llama tras cada cambio. */
   function engancharControl(el, clase, alCambiar) {
-    if (!el || (clase !== 'importe' && clase !== 'numero')) return;
+    if (!el || (clase !== 'importe' && clase !== 'numero' && clase !== 'iban')) return;
     function aviso() {
       var a = el.nextElementSibling;
       return (a && a.classList.contains('campo-aviso-ambar')) ? a : null;
@@ -176,10 +211,12 @@ var CamposClases = (function () {
         if (alSalir && r.valor) el.value = mostrar(clase, r.valor);
       } else {
         el.classList.add('campo-ambar'); el.title = ayudaDeAmbar(clase);
-        if (!aviso()) {
+        var av = aviso();
+        if (av) av.textContent = avisoDeAmbar(clase, el.value);   /* el motivo cambia con lo escrito */
+        else {
           var s = document.createElement('div');
           s.className = 'campo-aviso-ambar';
-          s.textContent = avisoDeAmbar(clase);
+          s.textContent = avisoDeAmbar(clase, el.value);
           el.parentNode.insertBefore(s, el.nextSibling);
         }
       }
@@ -196,7 +233,8 @@ var CamposClases = (function () {
     CLASES: CLASES, esValida: esValida, esNueva: esNueva, nombreDe: nombreDe,
     numeroDe: numeroDe, fechaDe: fechaDe, formatoEs: formatoEs,
     leer: leer, mostrar: mostrar, noEncaja: noEncaja,
-    avisoDeAmbar: avisoDeAmbar, ayudaDeAmbar: ayudaDeAmbar, convertir: convertir
+    avisoDeAmbar: avisoDeAmbar, ayudaDeAmbar: ayudaDeAmbar,
+    motivoIban: motivoIban, ibanLimpio: ibanLimpio, ibanEnGrupos: ibanEnGrupos, convertir: convertir
   };
 })();
 window.CamposClases = CamposClases;

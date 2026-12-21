@@ -106,7 +106,7 @@ var BaseFilas = (function () {
 
   function camposDe(ficha) {
     var campos = (ficha && ficha.campos) || {};
-    return Object.keys(campos).map(function (k) {
+    return Object.keys(campos).filter(function (k) { return datosDelCampo(k).clase !== 'iban'; }).map(function (k) {   /* fila 1032: la cuenta no sale en las tablas de base/ */
       var d = datosDelCampo(k);
       var v = campos[k] && campos[k].valor;
       if ((d.clase === 'importe' || d.clase === 'numero') && v !== '' && v !== undefined && v !== null && isFinite(Number(v))) v = Number(v);

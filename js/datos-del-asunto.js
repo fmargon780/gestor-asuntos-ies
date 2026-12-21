@@ -174,7 +174,7 @@ var DatosDelAsunto = (function () {
       return rp;
     }
     var leido = CamposClases.leer(clase, texto);
-    if (!leido.ok) return { ok: false, aviso: 'Revisa «' + nombre + '»: ' + CamposClases.avisoDeAmbar(clase) + '.' };
+    if (!leido.ok) return { ok: false, aviso: 'Revisa «' + nombre + '»: ' + CamposClases.avisoDeAmbar(clase, texto) + '.' };
     var clave = Campos.claveDeCampo(r.entrada);
     if (!leido.valor && !valorGuardado(a, clave)) return { ok: true, valor: '', sinCambio: true };
     await CampoDesdeElAsuntoEscribir.escribirEnAsunto(a, clave, { valor: leido.valor, anadir: r.delAsunto ? undefined : r.entrada });

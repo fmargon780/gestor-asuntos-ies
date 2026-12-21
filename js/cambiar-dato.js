@@ -2,7 +2,7 @@
    cambiar-dato.js — «Cambiar» un dato ya escrito en un asunto (fila 837, 3-dic-2026,
    docs/837-CAMBIAR-UN-DATO-DEL-ASUNTO.md; tema 823).
 
-   En «Campos de este asunto» de un asunto ABIERTO, cada dato con valor de fecha, número, importe o texto
+   En «Campos de este asunto» de un asunto ABIERTO, cada dato con valor de fecha, número, importe, cuenta bancaria o texto
    (de origen «propio»: no los de la ficha de la persona ni los calculados) lleva «Cambiar». Abre una ventana
    pequeña con el dato y su casilla (calendario si es fecha) con el valor de ahora; «Guardar» se apaga si la
    casilla está vacía. Al guardar (`DatosDelAsunto.guardar`, como la fila 738): la ficha se repinta, la lista de
@@ -19,7 +19,7 @@
    ============================================================ */
 var CambiarDato = (function () {
 
-  var CLASES = { fecha: true, numero: true, importe: true, texto: true };
+  var CLASES = { fecha: true, numero: true, importe: true, texto: true, iban: true };   /* fila 1032: la cuenta bancaria también */
 
   function norm(t) { return U.normalizar(String(t === undefined || t === null ? '' : t).trim()); }
   function abierto() { var N = window.FichaNucleo; return !N || N.modoActual === 'abierto'; }
@@ -156,7 +156,7 @@ var CambiarDato = (function () {
     var escrito = await preguntar(nombre, clase, crudo);
     if (escrito === null) return false;
     var leido = CamposClases.leer(clase, escrito);
-    if (!leido.ok) { U.aviso('Revisa «' + nombre + '»: ' + CamposClases.avisoDeAmbar(clase) + '.', 'ambar'); return false; }
+    if (!leido.ok) { U.aviso('Revisa «' + nombre + '»: ' + CamposClases.avisoDeAmbar(clase, escrito) + '.', 'ambar'); return false; }
     if (!leido.valor) return false;
     if (leido.valor === CamposClases.leer(clase, crudo).valor) return false;   /* el mismo valor: nada que guardar */
     var r;
@@ -164,7 +164,9 @@ var CambiarDato = (function () {
     catch (e) { U.fallo('No he podido guardar «' + nombre + '»', e); return false; }
     if (!r.ok) { U.aviso(r.aviso, 'ambar'); return false; }
     if (window.Notas) {
-      try { await Notas.anadirAuto(a, nombre + ': de ' + (CamposClases.mostrar(clase, crudo) || crudo) + ' a ' + CamposClases.mostrar(clase, leido.valor)); }
+      /* Fila 1032: una cuenta bancaria no se copia al Registro, solo que cambió. */
+      var textoRegistro = clase === 'iban' ? 'Cuenta bancaria cambiada' : nombre + ': de ' + (CamposClases.mostrar(clase, crudo) || crudo) + ' a ' + CamposClases.mostrar(clase, leido.valor);
+      try { await Notas.anadirAuto(a, textoRegistro); }
       catch (e2) { U.accesorio('Guardado, pero no he podido anotarlo en el registro', e2); }
     }
     if (window.DatosDelAsuntoVista) DatosDelAsuntoVista.alGuardarAlgo(a);
