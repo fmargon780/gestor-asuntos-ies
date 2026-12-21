@@ -55,7 +55,12 @@ var CambiosAnteriores = (function () {
     if (mismoNombre(antes, p.nombre)) return null;
     /* Fila 1024: un asunto abierto del formato antiguo lleva el grupo o un texto libre DELANTE del tercero («ESO E Pérez García, Juan 1234567»):
        si, quitado eso, es el nombre y el número de hoy, el nombre está bien y no sale. En las carpetas del ARCHIVO sí sale. */
-    if (donde === 'asunto' && terminaEn(texto, App.textoTercero(Object.assign({ categoria: clase }, p)))) return null;
+    var entero = App.textoTercero(Object.assign({ categoria: clase }, p));
+    if (donde === 'asunto' && terminaEn(texto, entero)) return null;
+    /* Fila 1039: la app escribe en las carpetas el nombre acortado cuando el de pila pasa de 40 caracteres (docs/NOMBRES-DE-PILA-LARGOS.md): esa carpeta
+       está bien, no es un cambio de nombre. Se compara por igualdad con el acortado de hoy, no por comienzo: al acortado al que le falta una inicial sí se le avisa. */
+    var corto = window.Nombres ? Nombres.acortarNombrePila(entero) : entero;
+    if (corto !== entero && (sinComa(texto) === sinComa(corto) || (donde === 'asunto' && terminaEn(texto, corto)))) return null;
     /* Personal: el número son solo cuatro caracteres, así que además se pide que compartan algún apellido. */
     if (clase === 'PERSONAL') {
       var a = norm(apellidosDe(antes)).split(' '), b = norm(apellidosDe(p.nombre)).split(' ');
