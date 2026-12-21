@@ -67,7 +67,7 @@
       ['Xifré Mora, Pablo', '2100052', '3º de E.S.O.', '3º A', '20' + anoMatricula, 'Trasladada', '25/09/2012', '600525252', 'tutor.pablo@correo-demo.es'],
       /* un alumno antiguo (ya no está matriculado este curso) */
       ['Moya Santana, Elena', '2099998', '4º de E.S.O.', '4º A', '20' + (parseInt(anoMatricula, 10) - 1), 'Baja', '02/02/2010', '600444888', 'tutor.elena@correo-demo.es']
-    ].map(function (fila, i) { return fila.concat([i === 0 ? 'Correo del alumno' : (ALUMNO_CON_CORREO[fila[1]] || '')]); })
+    ].concat(window.Demo.aula ? window.Demo.aula.alumnadoDelAviso(anoMatricula) : []).map(function (fila, i) { return fila.concat([i === 0 ? 'Correo del alumno' : (ALUMNO_CON_CORREO[fila[1]] || '')]); })
     /* Fila 344 (etiquetas): la dirección de casa y, de los dos hermanos Aguilar, el nombre del tutor; Gallardo Reyes, Vera, sin dirección. */
     .map(function (fila, i) {
       if (i === 0) return fila.concat(['Domicilio', 'Código postal', 'Localidad', 'Provincia', 'Nombre Primer tutor', 'Primer apellido Primer tutor', 'Segundo apellido Primer tutor']);

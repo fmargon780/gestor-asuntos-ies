@@ -1,4 +1,4 @@
-/* Fila 724: «Crear varios desde una lista» (js/aula-aviso-pantalla.js). */
+/* Fila 724 (rehecha en la fila 1036): «Crear varios desde una lista» (js/aula-aviso-pantalla.js), a todo el ancho. */
 .aa-sitio { margin: 0 0 12px; }
 .aa-cuadro { margin-top: 10px; }
 .aa-fila { border: 1px solid var(--linea); border-radius: var(--radio); padding: 8px 10px; margin-top: 8px; }
@@ -12,3 +12,28 @@
 .aa-aviso { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; font-size: 13px; }
 .aa-buscar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .aa-buscar .campo { flex: 1 1 180px; }
+
+.aa-pantalla { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .35); display: flex; align-items: stretch; justify-content: stretch; padding: 12px; }
+.aa-caja { background: var(--fondo, #fff); border-radius: var(--radio); width: 100%; display: flex; flex-direction: column; min-height: 0; padding: 10px 14px; box-sizing: border-box; }
+.aa-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.aa-barra h2 { margin: 0; font-size: 18px; }
+.aa-columnas { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(420px, 1.4fr); gap: 16px; flex: 1; min-height: 0; margin-top: 8px; }
+.aa-izq, .aa-der { overflow: auto; min-height: 0; padding-right: 4px; }
+.aa-izq h3 { margin: 0 0 6px; font-size: 15px; }
+.aa-area { width: 100%; box-sizing: border-box; min-height: 260px; }
+.aa-texto-leido { display: none; white-space: pre-wrap; border: 1px solid var(--linea); border-radius: var(--radio); padding: 8px 10px; line-height: 1.5; max-height: 60vh; overflow: auto; }
+.aa-leido .aa-texto-leido { display: block; }
+.aa-leido .aa-area, .aa-leido .aa-pegar { display: none; }
+.aa-editar { display: none; }
+.aa-leido .aa-editar { display: inline-block; }
+.aa-nombre { background: #d8f0d6; border-radius: 3px; padding: 0 2px; }
+.aa-nombre-dudoso { background: var(--ambar); border-radius: 3px; padding: 0 2px; outline: 1px solid var(--ambar-linea); }
+.aa-contados { font-weight: 600; margin-bottom: 6px; }
+.aa-contados.aa-ambar { background: var(--ambar); border: 1px solid var(--ambar-linea); border-radius: var(--radio); padding: 6px 10px; }
+.aa-frase { margin-top: 6px; font-size: 13px; color: var(--tinta-suave); font-style: italic; }
+.aa-estado { font-weight: 600; font-size: 13px; }
+.aa-fila.aa-hecha { background: #eaf6e8; }
+.aa-error span { color: #a12; font-weight: 600; }
+.aa-buscador { display: inline-flex; flex-wrap: wrap; gap: 8px; flex: 1 1 260px; }
+.aa-buscador.oculto { display: none; }
+@media (max-width: 900px) { .aa-columnas { grid-template-columns: 1fr; } }

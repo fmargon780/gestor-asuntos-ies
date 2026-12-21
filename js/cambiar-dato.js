@@ -182,6 +182,6 @@ var CambiarDato = (function () {
   }
 
   return { aplica: aplica, marcaDeFila: marcaDeFila, botonHtml: botonHtml, alPintar: alPintar, cambiar: cambiar,
-    documentosQueUsan: documentosQueUsan, datosDelHueco: datosDelHueco };
+    documentosQueUsan: documentosQueUsan, datosDelHueco: datosDelHueco, avisarDeDocumentos: avisarDeDocumentos };
 })();
 window.CambiarDato = CambiarDato;

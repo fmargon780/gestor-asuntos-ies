@@ -124,3 +124,8 @@ Hugo Peres de 2º ESO D …           | [ ] Aquí puede faltar un alumno        
 ## Revisión y respuestas durante el trabajo
 
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (21-dic-2026) Revisor aparte, APROBADA a la primera. Coincide: los 12 puntos de la lista (tres filas del correo; apellidos delante, «del 21 al 22», «21/12 y 22/12» y fecha común; los dos avisos de la forma antigua; errata con «Es él»; «Aquí puede faltar un alumno»; «2 de los 3»; días no seguidos con «Entendido»; asunto cercano con «Cambiar sus fechas» / «Crear otro» y gris «Ya existe» también si está cerrado; pantalla a todo el ancho con el texto señalado; fallo en el segundo de tres y repetir; documento suelto que no entra; otro tipo sin botón), consola sin errores, pantallas principales y crear/cerrar un asunto bien, vocabulario bien.
+- No lo he podido ver: el aviso «La nota de este asunto lleva las fechas antiguas» (en la demostración la nota se quedó en «Guardando…»); copiado a `docs/COMPROBAR-A-MANO.md`.
+- Lo que hace de más (el revisor lo da por aceptable): «Cambiar el texto», «+ Añadir un alumno» y «Buscar a otro alumno» (están en la instrucción) y la anotación en el Registro al cambiar fechas (como el resto de cambios de un dato).
+- Detalles que dijo el revisor y no son de esta fila: el hueco «COMENZARÁN» de la ficha y la franja de «Copia de pruebas» sobre el título al hacer scroll.
+- Demostración: las pruebas nuevas usan `&aviso=1` (alumnado y asuntos cercanos) aparte de `aula=1`, para no cambiar las otras 29 pruebas del aula.
