@@ -106,6 +106,7 @@ var CamposCambiarAplicar = (function () {
       await Copias.guardar(App.E.gestor, Campos.FICHERO, nuevo);
       return nuevo;
     });
+    if (window.ListadoPagoProtege) { try { await ListadoPagoProtege.alUnirCampos(queda, va); } catch (e) { U.accesorio('Los campos están unidos, pero no he podido poner al día el listado para el pago', e); } }   /* fila 1033 */
     /* 3. Las plantillas, los textos y los «Solo si» pasan a nombrar el que se queda. */
     var r = await CamposCambiarTextos.aplicar(CamposUnirPlan.planDeMarcas(queda, va));
     return { pendientes: r.pendientes, pasan: resumen.pasan, losDos: resumen.losDos, kq: kq };

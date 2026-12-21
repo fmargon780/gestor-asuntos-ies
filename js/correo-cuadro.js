@@ -195,6 +195,7 @@ var CorreoCuadro = (function () {
       if (n().marcarEnvioRealizado) n().marcarEnvioRealizado();
       if (n().apuntarElRastro) n().apuntarElRastro(a);
       if (interno && interno.avisoActividad && window.ActividadesInforme) { var av = interno.avisoActividad; interno.avisoActividad = null; await ActividadesInforme.alEnviar(a, av); }   /* fila 309 */
+      if (interno && interno.avisoListadoPago && window.ListadoPagoHacer) { var avl = interno.avisoListadoPago; interno.avisoListadoPago = null; try { await ListadoPagoHacer.alEnviar(a, avl); } catch (e) { /* accesorio: el correo ya ha salido */ } }   /* fila 1033 */
       /* Fila 236 (docs/CORREO-ENVIADO-EN-PDF.md): el correo enviado, como PDF en el asunto. */
       if (window.CorreoEnviadoPdf) await CorreoEnviadoPdf.alEnviar(a, datos, respuesta);
       /* Fila 963: todo correo guarda con qué plantilla salió y marca la tarea «Avisar por correo» que toque. */

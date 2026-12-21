@@ -82,7 +82,7 @@ var CamposListaDetalle = (function () {
       : '<p class="suave pequeno" id="cl-usos">Todavía no se usa.</p>') + '</div>';
     if (campo.propioId || campo.calculadoId) {
       h += CamposLista.sePuedeQuitar(campo) ? '<div><button type="button" class="boton boton-peligro" id="cl-quitar">Quitar el campo</button></div>'
-        : '<p class="suave pequeno" id="cl-no-quitar">No se puede quitar mientras se use.</p>';
+        : '<p class="suave pequeno" id="cl-no-quitar">' + (window.ListadoPagoProtege && ListadoPagoProtege.usaListado(campo.propioId) ? ListadoPagoProtege.MOTIVO + '.' : 'No se puede quitar mientras se use.') + '</p>';   /* fila 1033 */
     }
     caja.innerHTML = h;
     var q = caja.querySelector('#cl-quitar');

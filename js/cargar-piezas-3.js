@@ -307,6 +307,14 @@
     'js/baja-matricula-guia.js',
     'js/baja-matricula.js',
     'js/cuenta-bancaria-clase.js',   /* fila 1032: «AITE - Cuenta bancaria» pasa sola a la clase IBAN */
+    // Fila 1033: el listado para el pago de la AITE (docs/1033-LISTADO-PARA-EL-PAGO-AITE.md). Después de js/ayudas-tarea.js, js/papelera.js y js/campos-clases.js.
+    'js/listado-pago-datos.js',
+    'js/listado-pago-pdf.js',
+    'js/listado-pago-hacer.js',
+    'js/listado-pago-tabla.js',
+    'js/listado-pago-tarea.js',
+    'js/listado-pago-protege.js',
+    'js/listado-pago-llegada.js',
     // Fila 698: la ventana «Recorrido» del tipo de documento y la pasada que pone de acuerdo los tipos. Después de js/ajustes-centro.js y js/plantillas.js.
     'js/recorrido-tipo-ventana.js',
     'js/recorrido-tipo-acuerdo.js',

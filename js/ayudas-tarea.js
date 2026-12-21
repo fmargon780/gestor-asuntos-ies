@@ -161,10 +161,18 @@ var AyudasTarea = (function () {
     { id: 'publicar', bloque: 'sin', ventana: 'publicar', nombre: 'Publicar', linea: 'Apunta cuándo se publica y hasta cuándo está expuesto; ese día avisa en Inicio.', preguntas: [], boton: 'Publicado', paso: '' },
     { id: 'cobrar', bloque: 'sin', ventana: 'cobrado', nombre: 'Cobrar', linea: 'Propone el precio del concepto y apunta el cobro; se marca al pulsar «Cobrado».', preguntas: ['concepto'], boton: 'Cobrado', paso: '' },
     { id: 'pagar', bloque: 'sin', ventana: 'pagar', nombre: 'Pagar', linea: 'Apunta el importe pagado y cómo.', preguntas: [], boton: 'Pagado', paso: '' },
+    { id: 'listadoPago', bloque: 'sin', soloTipo: 'listadoPago', nombre: 'Preparar el listado de pago', linea: 'Abre la tabla de los beneficiarios para hacer un listado en PDF; se marca al llegar a todos.', preguntas: [], boton: 'Preparar el listado', paso: '' },   /* fila 1033: solo en un tipo con `listadoPago` (js/listado-pago-datos.js) */
+    { id: 'enviarListado', bloque: 'sin', soloTipo: 'listadoPago', nombre: 'Enviar el listado a Secretaría', linea: 'Abre el correo con el listado sin enviar; se marca al salir.', preguntas: [], boton: 'Enviar', paso: '' },   /* fila 1033 */
     { id: 'archivar', bloque: 'sin', ventana: 'archivar', nombre: 'Archivar', linea: 'Apunta dónde queda el papel original.', preguntas: ['donde'], boton: 'Archivado', paso: '' }
   ];
 
   function de(id) { return AYUDAS.filter(function (a) { return a.id === id; })[0] || null; }
+  /* Fila 1033: las acciones que se ofrecen en «+ Acción» de ese asunto o tipo (las del listado de pago, solo en un tipo que lo lleva). */
+  function disponibles(a) {
+    var tipo = (a && ((a.leido && a.leido.tipo) || (a.ficha && a.ficha.tipo))) || '';
+    var lleva = !!(window.ListadoPagoDatos && tipo && ListadoPagoDatos.configDe(tipo));
+    return AYUDAS.filter(function (d) { return !d.soloTipo || (d.soloTipo === 'listadoPago' && lleva); });
+  }
   function pregunta(campo) { return PREGUNTAS[campo] || null; }
   function tituloDe(campo, tipo) { var p = PREGUNTAS[campo]; return typeof p.titulo === 'function' ? p.titulo(tipo) : p.titulo; }
 
@@ -307,7 +315,7 @@ var AyudasTarea = (function () {
   function tiposDeDocumento() { return ((window.App && App.E && App.E.tiposDocumento) || []).slice().sort(function (x, y) { return x.localeCompare(y, 'es'); }); }
 
   return {
-    CADA: CADA, NINGUNO: NINGUNO, datosDe: datosDe, AYUDAS: AYUDAS, PREGUNTAS: PREGUNTAS, PERSONAS_VENTANA: PERSONAS_VENTANA, ventanaDe: ventanaDe, valorGuardado: valorGuardado, textoDeRespuesta: textoDeRespuesta,
+    CADA: CADA, NINGUNO: NINGUNO, datosDe: datosDe, AYUDAS: AYUDAS, disponibles: disponibles, PREGUNTAS: PREGUNTAS, PERSONAS_VENTANA: PERSONAS_VENTANA, ventanaDe: ventanaDe, valorGuardado: valorGuardado, textoDeRespuesta: textoDeRespuesta,
     viaAvisoDe: viaAvisoDe, lleno: lleno, igualRespuesta: igualRespuesta, de: de, pregunta: pregunta, tituloDe: tituloDe, nueva: nueva, falta: falta, resumen: resumen,
     conDocumento: conDocumento, efectiva: efectiva, porElegir: porElegir, recorridoDe: recorridoDe, documentoDe: documentoDe, papelDocDe: papelDocDe,
     documentosDe: documentosDe, anotarBase: anotarBase, yaEstaba: yaEstaba, sinBase: sinBase, huella: huella, docDeAgrupar: docDeAgrupar, plantillasDe: plantillasDe, tiposDeDocumento: tiposDeDocumento

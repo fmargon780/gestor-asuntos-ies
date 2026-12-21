@@ -48,6 +48,7 @@ var AyudasTareaAsunto = (function () {
     var botonAvisar = ay.tipo === 'avisar' && window.AvisarPorCorreo ? AvisarPorCorreo.textoBoton(ay) : d.boton;   /* fila 971: «Avisar por correo», «Avisar por Séneca» o «Avisar ▾» */
     if (window.TareaGrupo && TareaGrupo.cuenta(a, g)) { var sg = TareaGrupo.situacion(a, g); return sg ? { k: ay.tipo, texto: TareaGrupoAcciones.textoBoton(a, g, botonAvisar) } : null; }   /* fila 966: en un grupo, los botones trabajan con las que faltan */
     if (AyudasTarea.datosDe(ay)) return null;   /* fila 944: Rellenar y Comprobar llevan sus controles bajo la frase (js/acciones-datos.js) */
+    if (ay.tipo === 'listadoPago' || ay.tipo === 'enviarListado') return window.ListadoPagoTarea ? ListadoPagoTarea.oferta(ay, a, d) : null;   /* fila 1033 */
     if (ay.tipo === 'llamar' || ay.tipo === 'avisar' || ay.tipo === 'abrirAsunto' || AyudasTarea.ventanaDe(ay)) return { k: ay.tipo, texto: botonAvisar };   /* fila 963: Avisar */   /* fila 942: Grabado, Entregado, Recogido, Publicado, Pagado, Archivado */
     var doc = AyudasTarea.documentoDe(a, g);
     if (ay.tipo === 'copiar') return doc.numero || doc.varios.length ? { k: 'copiar', texto: d.boton } : { espera: ay.doc };
@@ -114,6 +115,7 @@ var AyudasTareaAsunto = (function () {
     if (window.AccionesSinDocumento) h += AccionesSinDocumento.lineaHTML(g);   /* fila 942: lo apuntado, en verde */
     if (window.AvisarPorCorreo) h += AvisarPorCorreo.lineaHTML(g);   /* fila 963: «Avisado · fecha · quién» */
     if (window.AbrirAsunto) h += AbrirAsunto.lineaHTML(g);   /* fila 964: «Abierto <TIPO> <nº> · fecha · quién» */
+    if (window.ListadoPagoTarea) h += ListadoPagoTarea.lineaHTML(g, a);   /* fila 1033: «N de M alumnos en un listado», «en el listado del…» */
     if (window.AccionesDatos && g.ayuda) h += AccionesDatos.cajaHTML(g, a);   /* fila 944: Rellenar datos del asunto y Comprobar */
     var guiaT = editable ? AyudasTareaEditor.tareaDeGuia(a, gf.id) : null;
     var ay = guiaT ? guiaT.ayuda : g.ayuda;   /* encendida, manda la guía (la copia de una tarea hecha no se pone al día) */
@@ -188,6 +190,7 @@ var AyudasTareaAsunto = (function () {
     if (ay.tipo === 'llamar') { if (window.Llamadas) Llamadas.abrirDeTarea(a, h, g); return; }
     if (ay.tipo === 'avisar') { if (window.AvisarPorCorreo) AvisarPorCorreo.abrir(a, h, g, via); return; }   /* fila 963 */
     if (ay.tipo === 'abrirAsunto') { if (window.AbrirAsunto) AbrirAsunto.abrir(a, h, g); return; }   /* fila 964 */
+    if (ay.tipo === 'listadoPago' || ay.tipo === 'enviarListado') { if (window.ListadoPagoTarea) ListadoPagoTarea.abrir(a, ay.tipo); return; }   /* fila 1033 */
     if (AyudasTarea.ventanaDe(ay)) { AccionesSinDocumento.abrir(a, h, g, boton, guardar); return; }   /* fila 942 */
     await fijarDoc(a, h, gp);
     var doc = gp.papelDoc && gp.papelDoc.numero;

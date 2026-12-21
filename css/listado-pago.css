@@ -1,0 +1,18 @@
+/* Fila 1033 (docs/1033-LISTADO-PARA-EL-PAGO-AITE.md): la tabla del listado para el pago de la AITE (js/listado-pago-tabla.js). */
+.lp-aviso { margin: 8px 0; }
+.lp-rojo { color: var(--rojo-linea); font-weight: 600; }
+.lp-verde { color: var(--verde-linea, #2f7d32); }
+.lp-suave { color: #666; font-size: 0.9em; }
+.lp-tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
+.lp-tabla th { text-align: left; padding: 6px 8px; border-bottom: 2px solid #bbb; position: sticky; top: 0; background: var(--papel, #fff); }
+.lp-tabla td { padding: 5px 8px; border-bottom: 1px solid #e2e2e2; vertical-align: top; }
+.lp-tabla .lp-d { text-align: right; white-space: nowrap; }
+.lp-tabla tr.lp-no { background: #fafafa; }
+.lp-tabla input.lp-cuenta { width: 17em; font-family: monospace; }
+.lp-tabla input.lp-importe { width: 6.5em; text-align: right; }
+.lp-tabla input.lp-vacio { border-color: var(--ambar-linea, #e0b34a); background: var(--ambar, #fff6dc); }
+.lp-tabla input.lp-mal { border-color: var(--rojo-linea); background: #fdeaea; }
+.lp-tabla .lp-unidad { display: block; font-size: 0.85em; color: #666; line-height: 1.2; }
+.lp-pie { margin-top: 10px; font-weight: 600; }
+.lp-tarea-sub { font-size: 0.9em; color: #555; margin-top: 2px; }
+.lp-doc-fila { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }

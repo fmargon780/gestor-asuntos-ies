@@ -196,9 +196,19 @@ var FichaDocumentosFila = (function () {
       enMenu.push(aPrevias);
     }
 
+    /* Fila 1033: el PDF de un listado de pago no se borra: se anula (pregunta antes), y «Borrar» abre esa misma pregunta. */
+    var deListado = !!(window.ListadoPagoHacer && ListadoPagoHacer.esListado(a, f.nombre));
+    if (deListado) {
+      enMenu.push(entrada('Anular el listado', 'ficha-documento-anular-listado', 'Anular este listado de pago', function () {
+        var l = ListadoPagoHacer.listaDelDocumento(a, f.nombre);
+        if (l) ListadoPagoHacer.anular(a, l.id).then(function () { I.pintar(a); });
+      }));
+    }
+
     /* Borrar, con papelera (11-sep-2026): siempre el último del menú. */
     if (window.Papelera) {
       var borrar = window.Papelera.botonBorrar(async function () {
+        if (deListado) { var lis = ListadoPagoHacer.listaDelDocumento(a, f.nombre); if (lis) { await ListadoPagoHacer.anular(a, lis.id); I.pintar(a); } return; }   /* fila 1033 */
         var enTarea = window.TareaDocumentoBorrar ? await TareaDocumentoBorrar.preparar(a, f.nombre) : null;   /* fila 832 */
         var ok = await window.Papelera.preguntarBorrar(f.nombre, enTarea && enTarea.nota);
         if (!ok) return;

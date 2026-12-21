@@ -90,6 +90,7 @@ var CamposCambiarPanel = (function () {
       var nombre = $('ced-nombre').value.trim(), que = $('ced-que').value.trim(), grupo = $('ced-grupo').value;
       var fallo = CamposManualNuevo.validar(nombre, ctx.lista().filter(function (x) { return x.id !== campo.id; }), campo.nombre) || (!que ? CamposManualNuevo.QUE_FALTA : '');
       var clase = campo.propioId ? $('ced-clase').value : '', op = { error: '', valores: [], cambiadas: [], quitadas: [] };
+      if (!fallo && clase && clase !== campo.clase && window.ListadoPagoProtege && ListadoPagoProtege.usaListado(campo.propioId)) fallo = 'No se puede cambiar la clase: lo usa el listado para el pago.';   /* fila 1033 */
       if (!fallo && clase === 'lista') {
         var filas = Array.prototype.map.call($('ced-opciones').querySelectorAll('.ced-opcion'), function (f) {
           return { orig: f.hasAttribute('data-orig') ? f.getAttribute('data-orig') : null, texto: f.querySelector('.ced-op-texto').value };

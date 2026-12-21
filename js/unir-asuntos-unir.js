@@ -90,6 +90,8 @@
   }
 
   async function unirAsuntos(grupo) {
+    var noSePuede = window.ListadoPagoProtege ? ListadoPagoProtege.motivoDeBorrarOUnir(grupo) : '';   /* fila 1033 */
+    if (noSePuede) { await U.preguntar('No se pueden unir', '<p>' + U.escapar(noSePuede) + '</p>', 'Entendido', true); return; }
     var seQueda = await elegirQuienSeQueda(grupo);
     if (!seQueda) return;
     var demas = grupo.filter(function (a) { return a.nombre !== seQueda.nombre; });
