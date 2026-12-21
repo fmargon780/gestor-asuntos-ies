@@ -466,3 +466,5 @@ Después de los pasos de `docs/TE-TOCA.md` (fila 411):
 - Con los datos reales, tras la primera entrada: el asunto «AITE - PAGO Y JUSTIFICACIÓN» del curso tiene la tarea «Apuntar la transferencia» detrás de «Enviar el listado a Secretaría», sin tocar lo hecho.
 - Dos ordenadores a la vez (Francisco y Diego): que uno apunte la fecha de un listado mientras el otro tiene la ventana abierta; el segundo debe leer «ya tiene apuntado qué ha pasado con su pago» y no escribir nada.
 - Cuando Secretaría haga las primeras transferencias: apuntar la fecha y ver que sale en el recibí de un alumno.
+
+- (21-dic-2026, fila 1036) Cambiar sus fechas en «Crear varios desde una lista» cuando la nota del asunto ya está generada: tiene que salir «La nota de este asunto lleva las fechas antiguas» con «Volver a generar» (o el aviso ámbar si ya está firmada, registrada o enviada). El revisor no pudo generar la nota en la demostración.
