@@ -34,18 +34,18 @@ main{padding:18px 24px 50px}
 .solo{border-style:dashed;border-color:#b98a3a;background:#fffdf7}
 .capa{position:fixed;inset:0;background:#0f192873;display:flex;align-items:center;justify-content:center;padding:14px;z-index:5}
 .cuadro{background:#fff;border-radius:12px;padding:18px 20px;width:100%;max-width:560px;max-height:calc(100dvh - 28px);display:flex;flex-direction:column}
-.cuadro.ancho{max-width:1360px}.cuadro.hoja{max-width:1120px}
+.cuadro.ancho{max-width:1180px}.cuadro.hoja{max-width:1120px}
 .cuadro h3{margin:0 0 6px;font-size:18px}.cpo{overflow:auto;min-height:0;flex:1 1 auto}
 .pie{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}.pie .tot{margin-right:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
-#t1{min-width:1080px}
+#t1{min-width:860px}
 th{text-align:left;font-size:12.5px;color:var(--suave);background:#f4f6f9;position:sticky;top:0;padding:7px 8px;z-index:1}
 td{padding:3px 8px;border-top:1px solid var(--linea);vertical-align:middle}
 .d{text-align:right;white-space:nowrap}
 tr.no td{background:#fffaf0}
 input[type=text],input[type=date],select,textarea{font:inherit;font-size:14px;border:1px solid var(--linea);border-radius:6px;padding:5px 7px;width:100%;background:#fff;color:inherit}
 .vacio{background:#fff4d6!important;border-color:#e0b34a!important}.mal{background:#fdecec!important;border-color:#c0392b!important}
-.iban{font-variant-numeric:tabular-nums;min-width:262px}
+.iban{font-variant-numeric:tabular-nums;min-width:262px;max-width:320px}
 input[type=checkbox]{width:16px;height:16px;margin:0;vertical-align:middle}
 .papel{background:#fff;border:1px solid #ccc;padding:30px 34px;color:#000;min-width:960px}
 .papel th{background:#fff;color:#000;border-bottom:1.5px solid #000;position:static}.papel td{border-color:#bbb}
@@ -79,34 +79,31 @@ const ibanMal=t=>{const s=limpia(t);if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(s)
  if(s.startsWith('ES')&&s.length!==24)return 'Un IBAN español tiene 24 caracteres; este tiene '+s.length;
  if(mod97(num(s.slice(4)+s.slice(0,4)))!==1)return 'Cuenta mal copiada: no cuadran sus dígitos de control';return ''};
 const dni=n=>String(n).padStart(8,'0')+'TRWAGMYFPDXBNJZSQVHLCKE'[n%23];
-const dniMal=t=>{const s=limpia(t),m=s.match(/^([XYZ]?)(\d{7,8})([A-Z])$/);return !m||'TRWAGMYFPDXBNJZSQVHLCKE'[+(({X:'0',Y:'1',Z:'2'}[m[1]]||'')+m[2])%23]!==m[3]};
-let A,L,abierta;
+let A,L;
 function empezar(){
- const f=(n,nombre,uni,t1,t2,quien,cta,km,imp,mayor)=>({n,nombre,uni,km,imp,cta,quien,sel:null,lista:null,pagado:'',nopago:'',
-  gente:[{n:nombre.split(', ').reverse().join(' '),r:mayor?'el alumno, mayor de edad':'el alumno',d:dni(100+n)},{n:t1,r:'Tutor legal 1',d:dni(200+n)},...(t2?[{n:t2,r:'Tutor legal 2',d:n===9?'':dni(300+n)}]:[])]});
- A=[f(1,'Aranda Ruiz, Lucía','2º ESO A','Elena Ruiz Mora','Pablo Aranda Gil',1,iban(1),'9,4',214.32),
- f(2,'Benítez Soler, Marcos','1º ESO B','Rosa Soler Peña','Juan Benítez Cano',1,'','12,1',275.88),
- f(3,'Cordero Vega, Irene','3º ESO C','Marta Vega Ortiz','',1,'MAL','7,8',177.84),
- f(4,'Domínguez Paz, Hugo','4º ESO A','Clara Paz Rey','Luis Domínguez Sanz',2,iban(4),'15',342.00),
- f(5,'Escobar Luna, Nora','2º ESO B','Inés Luna Prado','Raúl Escobar Díaz',-1,iban(5),'10,2',232.56),
- f(6,'Ferrer Campos, Adrián','2º BACH A','Teresa Campos Gil','',0,iban(6),'18,6',424.08,1),
- f(7,'Gallardo Nieto, Sofía','1º ESO A','Ana Nieto Roca','Iván Gallardo Pino',1,iban(7),'6,5',null),
- f(8,'Herrera Molina, Diego','3º ESO A','Laura Molina Sáez','',1,iban(8),'11',250.80),
- f(9,'Ibarra Campos, Paula','4º ESO B','Julia Campos Vera','Óscar Ibarra Leal',2,iban(9),'9',205.20),
- f(10,'Jurado Rivas, Mario','1º ESO C','Silvia Rivas Toro','Andrés Jurado Polo',1,iban(10),'13,7',312.36),
- f(11,'León Bravo, Carla','2º ESO A','Nuria Bravo Sol','',1,iban(11),'8,3',189.24),
- f(12,'Montes Aguilar, Álvaro','1º BACH B','Pilar Aguilar Ríos','Tomás Montes Vidal',2,iban(12),'14,2',323.76)];
+ const f=(n,nombre,uni,cta,km,imp,sin)=>({n,nombre,uni,km,imp,cta,dni:sin?'':dni(100+n),sel:null,lista:null,pagado:'',nopago:''});
+ A=[f(1,'Aranda Ruiz, Lucía','2º ESO A',iban(1),'9,4',214.32),
+ f(2,'Benítez Soler, Marcos','1º ESO B','','12,1',275.88),
+ f(3,'Cordero Vega, Irene','3º ESO C','','7,8',177.84),
+ f(4,'Domínguez Paz, Hugo','4º ESO A',iban(4),'15',342.00),
+ f(5,'Escobar Luna, Nora','2º ESO B',iban(5),'10,2',232.56),
+ f(6,'Ferrer Campos, Adrián','2º BACH A',iban(6),'18,6',424.08),
+ f(7,'Gallardo Nieto, Sofía','1º ESO A',iban(7),'6,5',null),
+ f(8,'Herrera Molina, Diego','3º ESO A',iban(8),'11',250.80),
+ f(9,'Ibarra Campos, Paula','1º ESO B',iban(9),'9',205.20,1),
+ f(10,'Jurado Rivas, Mario','1º ESO C',iban(10),'13,7',312.36),
+ f(11,'León Bravo, Carla','2º ESO A',iban(11),'8,3',189.24),
+ f(12,'Montes Aguilar, Álvaro','1º BACH B',iban(12),'14,2',323.76)];
  const m=iban(3);A[2].cta=m.slice(0,-1)+(+m.slice(-1)+1)%10;
- L=[{id:1,fecha:'14-12-2026',doc:'261214 LISTADO DE PAGO D26-01198.pdf',enviado:'14-12-2026',filas:[foto(A[7])]}];A[7].lista=1;abierta=0;
+ L=[{id:1,fecha:'14-12-2026',doc:'261214 LISTADO DE PAGO D26-01198.pdf',enviado:'14-12-2026',filas:[foto(A[7])]}];A[7].lista=1;
  A.forEach(a=>a.sel=!falta(a)&&!a.lista);
  $('#capas').innerHTML='';$('#ver').innerHTML=A.map(a=>`<option value="${a.n}">${esc(a.nombre)}</option>`).join('');$('#ver').value=1;pinta();
 }
-function foto(a){const p=a.gente[a.quien];return{n:a.n,nombre:a.nombre,uni:a.uni,quien:p.n,dni:p.d,cta:a.cta,km:a.km,imp:a.imp}}
-function falta(a){const p=a.gente[a.quien],x=[];
- if(!p)x.push('quién cobra');else if(!p.d)x.push('su DNI');
+function foto(a){return{n:a.n,nombre:a.nombre,uni:a.uni,dni:a.dni,cta:a.cta,km:a.km,imp:a.imp}}
+function falta(a){const x=[];
  if(!a.cta)x.push('la cuenta');if(a.imp==null)x.push('el importe');
  if(x.length)return 'Falta '+x.join(' y ');
- if(dniMal(p.d))return 'DNI mal escrito: no cuadra la letra';return ibanMal(a.cta)}
+ return ibanMal(a.cta)}
 const lis=id=>L.find(l=>l.id===id);
 function situacion(a){const f=falta(a);if(a.lista)return ['Ya está en el listado del '+lis(a.lista).fecha,''];
  if(f)return [f,'rojo'];if(a.nopago)return ['No se pagó en el listado del '+a.nopago+'. Revisa la cuenta',''];return ['Completo','verde']}
@@ -128,28 +125,24 @@ function pinta(){
  suyo();
 }
 const suma=l=>l.filas.reduce((s,f)=>s+f.imp,0);
-function suyo(){const a=A.find(x=>x.n==$('#ver').value),p=a.gente[a.quien],d=(k,v)=>`<div>${k}: ${v?'<b>'+esc(v)+'</b>':'<span class="rojo">sin dato</span>'}</div>`,id=a.lista||a.lp,l=id&&lis(id);
- $('#suasunto').innerHTML='<div style="margin-top:8px">'+d('Persona perceptora',p&&p.n)+d('Cuenta bancaria',a.cta&&grupos(a.cta))+d('Importe',a.imp!=null&&eur(a.imp))+d('Fecha de la transferencia',a.pagado)+
+function suyo(){const a=A.find(x=>x.n==$('#ver').value),d=(k,v)=>`<div>${k}: ${v?'<b>'+esc(v)+'</b>':'<span class="rojo">sin dato</span>'}</div>`,id=a.lista||a.lp,l=id&&lis(id);
+ $('#suasunto').innerHTML='<div style="margin-top:8px">'+d('Cuenta bancaria',a.cta&&grupos(a.cta))+d('Importe',a.imp!=null&&eur(a.imp))+d('Fecha de la transferencia',a.pagado)+
  `<div style="margin-top:6px">${l?'☑':'☐'} Pasar la documentación recibida a Secretaría${l?` <small class="verde">en el listado del ${l.fecha}</small>`:''}</div><div>☐ Avisar a la familia y citarla a firmar el recibí</div><div>☐ Guardar el recibí firmado</div></div>`}
 function cuadro(html,cl){const c=document.createElement('div');c.className='capa';c.innerHTML=`<div class="cuadro ${cl||''}" role="dialog" aria-modal="true">${html}</div>`;$('#capas').append(c);c.addEventListener('click',e=>{if(e.target.closest('[data-cerrar]')){c.remove();pinta()}});return c}
 function tabla(){
  const F=A.filter(a=>!a.pagado),pg=A.length-F.length;
  const c=cuadro(`<h3>Listado para el pago · curso ${CURSO}</h3><div class="suave" style="margin-bottom:8px">Lo que escribes aquí se guarda al momento en el asunto del alumno. En el listado entran los que estén marcados.${pg?` No salen ${pg} ya pagados.`:''}</div>
- <div class="cpo"><table id="t1"><thead><tr><th></th><th>Alumno</th><th>Quién cobra</th><th>DNI</th><th>Cuenta (IBAN)</th><th class="d">Km</th><th class="d">Importe</th><th>Situación</th></tr></thead><tbody>${F.map(a=>{const x=a.lista?'disabled':'';return `<tr data-n="${a.n}"><td><input type="checkbox" class="m" aria-label="Incluir a ${esc(a.nombre)}"></td><td style="white-space:nowrap"><b>${esc(a.nombre)}</b><br><small class="suave" style="line-height:1.2">${a.uni}</small></td><td style="min-width:225px"><select class="q" ${x} aria-label="Quién cobra"><option value="-1">Elige quién cobra…</option>${a.gente.map((p,i)=>`<option value="${i}" ${i===a.quien?'selected':''}>${esc(p.n)} · ${p.r}</option>`).join('')}</select></td><td class="cd" style="width:112px;min-width:112px"></td><td><input type="text" class="iban" ${x} value="${grupos(a.cta)}" aria-label="Cuenta" placeholder="ES00 0000 0000 0000 0000 0000"></td><td class="d">${a.km}</td><td class="d"><input type="text" class="i d" ${x} style="width:92px" value="${a.imp==null?'':a.imp.toFixed(2).replace('.',',')}" aria-label="Importe"> €</td><td class="s" style="min-width:190px"></td></tr>`}).join('')}</tbody></table></div>
+ <div class="cpo"><table id="t1"><thead><tr><th></th><th>Beneficiario</th><th>DNI</th><th>Cuenta (IBAN)</th><th class="d">Km</th><th class="d">Importe</th><th>Situación</th></tr></thead><tbody>${F.map(a=>{const x=a.lista?'disabled':'';return `<tr data-n="${a.n}"><td><input type="checkbox" class="m" aria-label="Incluir a ${esc(a.nombre)}"></td><td style="white-space:nowrap"><b>${esc(a.nombre)}</b><br><small class="suave" style="line-height:1.2">${a.uni}</small></td><td class="${a.dni?'':'suave'}" style="white-space:nowrap">${a.dni||'No consta'}</td><td><input type="text" class="iban" ${x} value="${grupos(a.cta)}" aria-label="Cuenta" placeholder="ES00 0000 0000 0000 0000 0000"></td><td class="d">${a.km}</td><td class="d"><input type="text" class="i d" ${x} style="width:92px" value="${a.imp==null?'':a.imp.toFixed(2).replace('.',',')}" aria-label="Importe"> €</td><td class="s" style="min-width:190px"></td></tr>`}).join('')}</tbody></table></div>
  <div class="pie"><b class="tot"></b><button class="boton" data-cerrar>Cerrar</button><button class="boton pral" id="hacer"></button></div>`,'ancho');
- const fila=tr=>{const a=A.find(x=>x.n==tr.dataset.n),f=falta(a),[s,k]=situacion(a),p=a.gente[a.quien],m=$('.m',tr),i=$('.iban',tr);
+ const fila=tr=>{const a=A.find(x=>x.n==tr.dataset.n),f=falta(a),[s,k]=situacion(a),m=$('.m',tr),i=$('.iban',tr);
   m.disabled=!!f||!!a.lista;if(m.disabled)a.sel=false;m.checked=a.sel;tr.className=f&&!a.lista?'no':'';
-  $('.q',tr).classList.toggle('vacio',!p);i.classList.toggle('vacio',!a.cta);i.classList.toggle('mal',!!a.cta&&!!ibanMal(a.cta));$('.i',tr).classList.toggle('vacio',a.imp==null);
-  const cd=$('.cd',tr),clave=a.quien+'|'+(p?p.r:'');if(cd.dataset.k!==clave){cd.dataset.k=clave;cd.innerHTML=!p?'':p.d?esc(p.d):`<input type="text" class="dn vacio" aria-label="DNI de quien cobra" placeholder="DNI">`}
-  if($('.dn',cd)){$('.dn',cd).classList.toggle('vacio',!p.d);$('.dn',cd).classList.toggle('mal',!!p.d&&dniMal(p.d))}
+  i.classList.toggle('vacio',!a.cta);i.classList.toggle('mal',!!a.cta&&!!ibanMal(a.cta));$('.i',tr).classList.toggle('vacio',a.imp==null);
   $('.s',tr).textContent=s;$('.s',tr).className='s '+k;total()};
  const total=()=>{const s=A.filter(a=>a.sel);$('.tot',c).textContent=`${s.length} ${s.length===1?'marcado':'marcados'} · Total: ${eur(s.reduce((t,a)=>t+a.imp,0))}`;$('#hacer',c).textContent=s.length===1?'Hacer el listado con 1 persona':`Hacer el listado con ${s.length} personas`;$('#hacer',c).disabled=!s.length};
  $$('tbody tr',c).forEach(fila);total();
  c.addEventListener('change',e=>{const tr=e.target.closest('tr');if(!tr)return;const a=A.find(x=>x.n==tr.dataset.n),t=e.target,antes=!!falta(a);
   if(t.matches('.m'))a.sel=t.checked;
-  if(t.matches('.q'))a.quien=+t.value;
   if(t.matches('.iban')){a.cta=limpia(t.value);t.value=grupos(a.cta)}
-  if(t.matches('.dn')){a.gente[a.quien].d=limpia(t.value);t.value=a.gente[a.quien].d}
   if(t.matches('.i')){const v=t.value.trim().replace(/\s|€/g,''),z=/,/.test(v)?v.replace(/\./g,'').replace(',','.'):v;a.imp=/^\d+(\.\d{1,2})?$/.test(z)&&+z>0?+z:null;t.value=a.imp==null?'':a.imp.toFixed(2).replace('.',',')}
   if(antes&&!falta(a)&&!a.nopago)a.sel=true;fila(tr);suyo()});
  $('#hacer',c).onclick=()=>{const s=A.filter(a=>a.sel),id=Math.max(0,...L.map(l=>l.id))+1;
@@ -158,13 +151,13 @@ function tabla(){
 }
 function verDoc(id){const l=lis(id);cuadro(`<h3>${esc(l.doc)}</h3><div class="cpo"><div class="papel"><div class="memb">Aquí va el membrete del centro, como en los demás documentos</div>
  <h4>Ayuda Individualizada para el Transporte Escolar (AITE): listado para el pago</h4><div>Curso de la ayuda: ${CURSO} · Fecha: ${l.fecha} · Asunto A26-0901</div><br>
- <table><thead><tr><th>Nº</th><th>Alumno o alumna</th><th>Unidad</th><th>Quién cobra</th><th>DNI</th><th>Cuenta (IBAN)</th><th class="d">Km</th><th class="d">Importe</th></tr></thead><tbody>${l.filas.map((f,i)=>`<tr><td>${i+1}</td><td>${esc(f.nombre)}</td><td>${f.uni}</td><td>${esc(f.quien)}</td><td>${esc(f.dni)}</td><td style="white-space:nowrap">${grupos(f.cta)}</td><td class="d">${f.km}</td><td class="d">${eur(f.imp)}</td></tr>`).join('')}<tr><td colspan="7" class="d"><b>Total (${l.filas.length} ${l.filas.length===1?'transferencia':'transferencias'})</b></td><td class="d"><b>${eur(suma(l))}</b></td></tr></tbody></table></div></div><div class="pie"><button class="boton" data-cerrar>Cerrar</button></div>`,'hoja')}
+ <table><thead><tr><th>Nº</th><th>Beneficiario</th><th>DNI</th><th>Unidad</th><th>Cuenta (IBAN)</th><th class="d">Km</th><th class="d">Importe</th></tr></thead><tbody>${l.filas.map((f,i)=>`<tr><td>${i+1}</td><td>${esc(f.nombre)}</td><td>${esc(f.dni)}</td><td>${f.uni}</td><td style="white-space:nowrap">${grupos(f.cta)}</td><td class="d">${f.km}</td><td class="d">${eur(f.imp)}</td></tr>`).join('')}<tr><td colspan="6" class="d"><b>Total (${l.filas.length} ${l.filas.length===1?'transferencia':'transferencias'})</b></td><td class="d"><b>${eur(suma(l))}</b></td></tr></tbody></table></div></div><div class="pie"><button class="boton" data-cerrar>Cerrar</button></div>`,'hoja')}
 function enviar(){const l=L.find(x=>!x.enviado);const c=cuadro(`<h3>Enviar el listado a Secretaría</h3><div class="cpo"><span class="lab">Para</span><input type="text" id="para" aria-label="Para" value="Secretaría del centro"><span class="lab">Asunto</span><input type="text" id="asu" aria-label="Asunto" value="Listado para el pago de la ayuda de transporte (AITE) ${CURSO}"><span class="lab">Texto</span><textarea rows="4" id="tex" aria-label="Texto">Adjunto el listado para hacer las transferencias de la ayuda de transporte: ${l.filas.length} ${l.filas.length===1?'persona':'personas'}, ${eur(suma(l))} en total.</textarea><p>📎 ${esc(l.doc)}</p></div><div class="pie"><button class="boton" data-cerrar>Cancelar</button><button class="boton pral" id="env">Enviar</button></div>`);
  $('#env',c).onclick=()=>{l.enviado=HOY;c.remove();pinta();aviso('En la aplicación, aquí saldría el correo a Secretaría.')}}
 function fecha(){const P=L.filter(l=>A.some(a=>a.lista===l.id&&!a.pagado));
  const c=cuadro(`<h3>Apuntar la transferencia</h3><div class="cpo"><span class="lab">Listado</span><select id="cual" aria-label="Listado">${P.map(l=>`<option value="${l.id}">Del ${l.fecha} · ${l.filas.length} ${l.filas.length===1?'persona':'personas'} · ${eur(suma(l))}</option>`).join('')}</select><span class="lab">Fecha de la transferencia</span><input type="date" id="fe" aria-label="Fecha" value="${ISO}" max="${ISO}"><span class="lab">A quién se ha pagado</span><div id="quienes"></div><p class="suave">Si a alguien no se le pagó o el banco devolvió el dinero, desmárcalo: volverá a la tabla para otro listado.</p></div><div class="pie"><button class="boton" data-cerrar>Cancelar</button><button class="boton pral" id="ok"></button></div>`);
  const cuenta=()=>{const k=$$('.p:checked',c).length,t=$$('.p',c).length;$('#ok',c).textContent=k===0?'Ninguno se ha pagado':k===1?'Apuntar la fecha a 1 alumno':`Apuntar la fecha a ${k} alumnos`;$('#ok',c).disabled=!t||(k>0&&!$('#fe',c).value)};
- const lista=()=>{$('#quienes',c).innerHTML=A.filter(a=>a.lista==$('#cual',c).value&&!a.pagado).map(a=>`<label style="display:flex;gap:8px;align-items:center;padding:4px 0"><input type="checkbox" class="p" value="${a.n}" checked><span style="flex:1">${esc(a.nombre)} <small class="suave">cobra ${esc(a.gente[a.quien].n)}</small></span><span>${eur(a.imp)}</span></label>`).join('');cuenta()};
+ const lista=()=>{$('#quienes',c).innerHTML=A.filter(a=>a.lista==$('#cual',c).value&&!a.pagado).map(a=>`<label style="display:flex;gap:8px;align-items:center;padding:4px 0"><input type="checkbox" class="p" value="${a.n}" checked><span style="flex:1">${esc(a.nombre)}</span><span>${eur(a.imp)}</span></label>`).join('');cuenta()};
  $('#cual',c).onchange=lista;c.addEventListener('change',cuenta);lista();
  $('#ok',c).onclick=()=>{const f=$('#fe',c).value.split('-').reverse().join('-');let k=0,z=0;$$('.p',c).forEach(x=>{const a=A.find(y=>y.n==x.value);if(x.checked){a.pagado=f;a.lp=a.lista;a.lista=null;k++}else{a.nopago=lis(a.lista).fecha;a.lista=null;a.sel=false;z++}});c.remove();pinta();
   aviso((k?`Fecha escrita en ${k} ${k===1?'asunto':'asuntos'}.`:'')+(z?` ${z} ${z===1?'vuelve':'vuelven'} a la tabla para otro listado.`:''))}}
