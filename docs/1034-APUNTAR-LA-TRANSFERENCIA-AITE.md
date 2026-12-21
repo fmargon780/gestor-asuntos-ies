@@ -13,7 +13,7 @@ Durante el diseño (21-dic-2026), a la propuesta de Claude: «Prefiero la opció
 - «Apuntar la fecha a N alumnos» escribe esa fecha en «AITE - Fecha Transferencia» del asunto de cada «Pagado»: es la que usa el recibí. Ya no salen en la tabla del listado, que dice cuántos hay pagados.
 - **«Todavía no»:** sigue en ese listado, a la espera, y no puede entrar en otro. Así, si Secretaría paga en dos días, nadie se paga dos veces.
 - **«No se pudo pagar»:** vuelve a la tabla para otro listado, sin marcar, con «No se pudo pagar en el listado del <fecha>. Revisa la cuenta», y su tarea «Pasar la documentación recibida a Secretaría…» vuelve a quedar sin hacer.
-- **«Lo devolvió el banco»:** debajo, «Ya apuntados» enseña a los pagados de ese listado con su fecha y este botón, que pregunta antes. Borra la fecha del asunto del alumno y lo devuelve a la tabla, sin marcar, con «El banco devolvió el pago del listado del <fecha>. Revisa la cuenta».
+- **Pago devuelto después de apuntado:** debajo, una sola línea, «¿El banco ha devuelto algún pago ya apuntado?», con un desplegable de los pagados de ese listado (nunca un botón por alumno) y «Borrar su fecha y devolverlo a la tabla». Borra la fecha del asunto del alumno y lo devuelve a la tabla, sin marcar, con «El banco devolvió el pago del listado del <fecha>. Revisa la cuenta».
 - Si no hay ningún «Pagado», el botón dice «Devolver N a la tabla» o, con todos en «Todavía no», «Nada que apuntar» y no se puede pulsar.
 - La tarea dice «N de M alumnos pagados» y cuántos hay en un listado sin apuntar; queda hecha al llegar a todos.
 - Un listado con algún pago apuntado ya no se puede anular.
@@ -22,7 +22,7 @@ Durante el diseño (21-dic-2026), a la propuesta de Claude: «Prefiero la opció
 ## Pantalla de prueba
 - Aprobada el 21-dic-2026: `docs/pantallas/1029.html` · https://claude.ai/artifact/9yfn6C9uMz33TVas36h5w7
 
-- (Cambio de Claude tras la revisión del diseño, pendiente del «sí» de Francisco: los tres resultados y «Lo devolvió el banco»; antes solo se marcaba o desmarcaba.)
+- (Cambio de Claude tras la revisión del diseño, pendiente del «sí» de Francisco: los tres resultados y el pago devuelto; antes solo se marcaba o desmarcaba.)
 
 ## Qué NO se hace en esta tarea
 - Avisar a todas las familias de una vez: no se pidió.
@@ -37,7 +37,7 @@ Durante el diseño (21-dic-2026), a la propuesta de Claude: «Prefiero la opció
 - Demostración: un listado con parte apuntada y otro sin apuntar. `js/novedades.js`, `docs/VOCABULARIO.md` y `docs/contexto/` al día.
 
 ## Cómo lo comprueba el segundo revisor
-- «Todavía no» deja al alumno en el listado y no se puede meter en otro. «Lo devolvió el banco» borra la fecha de su asunto y lo devuelve a la tabla.
+- «Todavía no» deja al alumno en el listado y no se puede meter en otro. Devolver un pago ya apuntado borra la fecha de su asunto y lo devuelve a la tabla.
 - La tarea está en su sitio, también en un asunto colectivo que ya estaba abierto.
 - La ventana sale con hoy y todos en «Pagado»; no admite una fecha futura.
 - Al apuntar, cada asunto pagado tiene la fecha en «Datos» y el recibí generado la lleva.
