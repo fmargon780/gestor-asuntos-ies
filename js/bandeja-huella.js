@@ -251,6 +251,10 @@
         var e = porId[id];
         return { id: id, visto: e.visto, asunto: e.asunto, matriculas: Object.keys(e.matriculas) };
       });
+      /* Fila 1037: los correos repartidos entre varios asuntos del aula también se siguen (js/bandeja-aula-registro.js). */
+      if (window.BandejaAulaRegistro) BandejaAulaRegistro.paraSeguidos().forEach(function (h) {
+        if (!lista.some(function (x) { return x.id === h.id; })) lista.push(h);
+      });
       await Carpetas.escribirTexto(N.carpeta(), FICHERO_SEGUIDOS,
         JSON.stringify({ hilos: lista }, null, 2));
     } catch (e) { /* el script sigue con su trabajo normal sin quejarse */ }

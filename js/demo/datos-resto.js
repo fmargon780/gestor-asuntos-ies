@@ -199,6 +199,7 @@
     await Carpetas.guardarJson(disco.bandeja, uno.id + '.json', uno);
     await Carpetas.guardarJson(disco.bandeja, dos.id + '.json', dos);
     await Carpetas.guardarJson(disco.bandeja, tres.id + '.json', tres);
+    if (window.Demo.aulaCorreos) await Demo.aulaCorreos.sembrarCorreos(disco, PDF_DE_MENTIRA);   /* fila 1037: los correos del aula (solo con `&aula=1&aviso=1`) */
     /* Fila 336: la señal del recolector. Sin parámetro, de hace un momento (sin aviso); `?latido=viejo`, de hace
        tres días (aviso con fecha); `?latido=ninguno`, sin fichero (aviso sin fecha). */
     var latido = new URLSearchParams(window.location.search).get('latido') || '';

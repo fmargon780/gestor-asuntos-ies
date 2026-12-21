@@ -75,4 +75,6 @@ Jefatura de Estudios · 18 de diciembre
 
 ## Revisión y respuestas durante el trabajo
 
-- (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (21-dic-2026, Claude Code) Hecho: `js/bandeja-aula.js` y `js/bandeja-aula-registro.js` (+ ganchos en `bandeja-pantalla.js`, `bandeja-guardar.js`, `bandeja-huella.js`, `asuntos-archivar.js`), demo en `js/demo/datos-aula-correos.js` (`&aula=1&aviso=1&latido=hoy`), prueba `pruebas/bandeja-aula.mjs`. Revisor: APROBADA (11 puntos BIEN).
+- No he podido ver: lo de Gmail (leído / archivar al cerrar el último / volver a recibidos al reabrir) solo está comprobado con la prueba automática (Gmail no se ve en la copia de pruebas); la respuesta «Gracias» y guardar una respuesta en un asunto, también solo por la prueba. Van a `docs/COMPROBAR-A-MANO.md`.
+- Dudas: durante unos 3 segundos tras abrir, un correo ya repartido por un compañero se ve como tarjeta normal hasta que se lee el registro de `_GESTOR`. `docs/CONTEXTO-CORTO.md` no se ha tocado (sin sitio: 154 líneas / 19.984 bytes).
