@@ -133,7 +133,7 @@ await comprobar('13. «Deshacer» devuelve el fichero de antes', fila(p, 'Justif
 await fila(p, 'Justificante de pago').locator('summary').click();
 const pdfFalso = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF');
 await elegirFichero(p, () => fila(p, 'Justificante de pago').locator('[data-accion="sustituir"]').click(), pdfFalso, 'falso.docx', 'application/pdf');
-await p.waitForFunction(() => [...document.querySelectorAll('#mensajes .mensaje.malo')].some((m) => /no es un documento de documentos/.test(m.textContent)), null, { timeout: 10000 });
+await p.waitForFunction(() => [...document.querySelectorAll('#mensajes .mensaje.malo')].some((m) => /no es un documento de Word/.test(m.textContent)), null, { timeout: 10000 });
 await comprobar('14. un fichero que no es un Word: aviso rojo y nada cambia', p.evaluate((f) => [Plantillas.enMemoria().documentos.filter((d) => d.nombre === 'Justificante de pago')[0].fichero, document.getElementById('capa').classList.contains('oculto')], antes['Justificante de pago']), [antes['Justificante de pago'], true]);
 
 /* ---------- 15, 16, 17: correo ---------- */
