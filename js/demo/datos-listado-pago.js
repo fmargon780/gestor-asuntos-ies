@@ -9,6 +9,9 @@
        14-12-2026; y además uno con la cuenta cambiada DESPUÉS de ese listado (2100020), uno cerrado sin pago (2100013), uno con dos
        asuntos del curso (2100014) y uno abierto sin curso (2100015);
      - al acabar de montar: la pasada de js/listado-pago-llegada.js (el nombre nuevo, la guía con «Pago» y «Justificación»).
+   Con `?demo=1&auto=1&pago=2` (fila 1034, docs/1034-APUNTAR-LA-TRANSFERENCIA-AITE.md), todo lo de arriba y además cinco alumnos más (2100031 a 2100035) en
+   otros dos listados: el del 10-12-2026 (enviado) con dos ya apuntados como pagados el 12-12-2026 (su asunto lleva esa fecha) y uno sin apuntar, y el
+   del 17-12-2026 (sin enviar) con dos sin apuntar. Así hay tres listados y gente en cada estado.
    `Demo.listadoPago.construir({ crearAsunto, hace })` y `Demo.listadoPago.alAcabar()` los llama js/demo/datos.js.
    ============================================================ */
 (function () {
@@ -19,7 +22,8 @@
   var CLASES = { cuenta: 'iban', importe: 'importe', km: 'texto', fecha: 'fecha', curso: 'texto' };
   var o = null, ids = {};
 
-  function pedido() { return /(?:^|[?&])pago=1(?:&|$)/.test(location.search); }
+  function pedido() { return /(?:^|[?&])pago=[12](?:&|$)/.test(location.search); }
+  function conTransferencias() { return /(?:^|[?&])pago=2(?:&|$)/.test(location.search); }   /* fila 1034 */
 
   /* Cuentas inventadas (banco 9999, que no existe) con sus dígitos de control bien calculados. */
   function mod97(s) { return s.split('').reduce(function (r, c) { return (r * 10 + Number(c)) % 97; }, 0); }
@@ -142,6 +146,30 @@
       ] }];
     });
     o.colectivo = col; o.hechos = hechos; o.cambiada = cambiada;
+    if (conTransferencias()) await transferencias(col, alumno);
+  }
+
+  /* Fila 1034: cinco alumnos más, en otros dos listados (con pagos apuntados y sin apuntar). */
+  async function transferencias(col, alumno) {
+    var datos = [['2100031', 'Rivas Mena, Olivia', 31, '8.2', '195.00'], ['2100032', 'Soto Pardo, Jaime', 32, '10', '230.00'], ['2100033', 'Tapia Gil, Alma', 33, '12.5', '285.00'],
+      ['2100034', 'Uribe Cano, Leo', 34, '7', '160.00'], ['2100035', 'Vidal Ruiz, Emma', 35, '9.5', '215.50']], claves = {};
+    for (var i = 0; i < datos.length; i++) {
+      var d = datos[i], v = { curso: CURSO, cuenta: iban(d[2]), km: d[3], importe: d[4] };
+      if (i < 2) v.fecha = '2026-12-12';   /* ya apuntados como pagados: la fecha está en su asunto */
+      claves[d[0]] = await alumno(d[0], d[1], v);
+    }
+    o.extra = claves;
+    var fila = function (id, k, pagado) {
+      var d = datos[k];
+      return { clave: claves[id], asunto: '', nombre: d[1], idEscolar: id, dni: '', unidad: '2º ESO ' + 'ABC'[k % 3], cuenta: iban(d[2]), km: d[3], importe: Number(d[4]), pagadoEl: pagado || '', noPagado: false, marcado: true, escrito: !!pagado };
+    };
+    await App.guardarRegistroFresco(async function (r) {
+      var f = r.asuntos[col]; if (!f) return;
+      f.listadosPago = (f.listadosPago || []).concat([
+        { id: 'l-demo-0', fecha: '2026-12-10', numeroDoc: '', doc: '', enviadoEl: '2026-12-10', por: 'Revisor', filas: [fila('2100031', 0, '2026-12-12'), fila('2100032', 1, '2026-12-12'), fila('2100033', 2, '')] },
+        { id: 'l-demo-2', fecha: '2026-12-17', numeroDoc: '', doc: '', enviadoEl: '', por: 'Revisor', filas: [fila('2100034', 3, ''), fila('2100035', 4, '')] }
+      ]);
+    });
   }
 
   async function tareaHecha(clave, cfg) {
@@ -164,13 +192,17 @@
     if (!cfg) return;
     /* El colectivo cambió de nombre al cambiar el tipo (su carpeta lleva el tipo): se busca por su tipo. */
     var reg = App.E.registro.asuntos, colectivo = Object.keys(reg).filter(function (k) { return reg[k].tipo === ListadoPagoLlegada.NUEVO; })[0];
-    var l = colectivo && (reg[colectivo].listadosPago || [])[0];
-    if (!l) return;
+    var listas = colectivo ? (reg[colectivo].listadosPago || []) : [];
+    if (!listas.length) return;
+    var por = []; listas.forEach(function (l) { (l.filas || []).forEach(function (f) { por.push({ l: l, f: f }); }); });   /* fila 1034: también los de los otros listados */
     for (var k = 0; k < 20; k++) {   /* hasta que la lista de asuntos abiertos ya los tenga: antes, la tarea no se encuentra */
-      var m1 = await ListadoPagoHacer.marcarAlumno(o.hechos['2100008'], cfg, l), m2 = await ListadoPagoHacer.marcarAlumno(o.cambiada, cfg, l);
-      var hecho = await tareaHecha(o.hechos['2100008'], cfg) && await tareaHecha(o.cambiada, cfg);
+      var hecho = true, m1 = '';
+      for (var j = 0; j < por.length; j++) {
+        m1 = await ListadoPagoHacer.marcarAlumno(por[j].f.clave, cfg, por[j].l);
+        if (!await tareaHecha(por[j].f.clave, cfg)) hecho = false;
+      }
       if (hecho) break;
-      if (k === 19) console.warn('demo listado de pago: no he podido marcar la tarea de los del listado de antes', m1, m2);
+      if (k === 19) console.warn('demo listado de pago: no he podido marcar la tarea de los del listado de antes', m1);
       await new Promise(function (ok) { setTimeout(ok, 300); });
     }
   }

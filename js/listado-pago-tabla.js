@@ -69,7 +69,7 @@ var ListadoPagoTabla = (function () {
 
   function marcarInicial() {
     estado.marcas = {};
-    estado.res.filas.forEach(function (r) { estado.marcas[r.clave] = !!r.marcable && !r.dos; });   /* con dos asuntos del curso, no se marca solo */
+    estado.res.filas.forEach(function (r) { estado.marcas[r.clave] = !!r.marcable && !r.dos && !r.fallo; });   /* con dos asuntos del curso, o si el pago no salió (fila 1034), no se marca solo */
     estado.vistos = {};
     estado.res.filas.forEach(function (r) { estado.vistos[r.clave] = { cuenta: r.cuenta, importe: r.importe }; });
   }
@@ -80,7 +80,7 @@ var ListadoPagoTabla = (function () {
     var antes = estado.marcas || {};
     estado.res = res;
     marcarInicial();
-    res.filas.forEach(function (r) { if (r.clave in antes && !antes[r.clave]) estado.marcas[r.clave] = false; });
+    res.filas.forEach(function (r) { if (r.clave in antes) estado.marcas[r.clave] = !!antes[r.clave] && !!r.marcable; });   /* lo que se marcó o desmarcó a mano se queda */
     return res;
   }
 

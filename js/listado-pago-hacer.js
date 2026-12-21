@@ -66,6 +66,8 @@ var ListadoPagoHacer = (function () {
         if (tipo === 'listadoPago') {
           quiere = c.hay && c.n === c.m; texto = D().plural(c.n, 'alumno', 'alumnos') + ' en un listado';
           if (c.hay) texto = c.n + ' de ' + c.m + ' alumnos en un listado';
+        } else if (tipo === 'apuntarTransferencia') {   /* fila 1034 */
+          quiere = c.hay && c.pagados === c.m; texto = c.pagados + ' de ' + c.m + ' alumnos pagados';
         } else if (tipo === 'enviarListado') {
           quiere = c.listados > 0 && !c.sinEnviar.length;
           texto = quiere && c.ultimoEnviado ? 'Enviado el ' + D().fechaCorta(c.ultimoEnviado.enviadoEl) : '';
@@ -136,7 +138,7 @@ var ListadoPagoHacer = (function () {
     var fallos = [], hechos = [];
     for (var i = 0; i < lista.filas.length; i++) {
       var f = lista.filas[i];
-      if (f.marcado) continue;
+      if (f.marcado || f.noPagado) continue;   /* fila 1034: quien volvió a la tabla no se marca */
       var m = await marcarAlumno(f.clave, cfg, lista);
       if (m) fallos.push(f.nombre); else hechos.push(f.clave);
     }
@@ -157,7 +159,7 @@ var ListadoPagoHacer = (function () {
     var fallos = [];
     for (var i = 0; i < res.listas.length; i++) {
       var l = res.listas[i];
-      if ((l.filas || []).some(function (f) { return !f.marcado && !f.pagadoEl; })) fallos = fallos.concat(await marcarAlumnos(res.clave, res.cfg, l));
+      if ((l.filas || []).some(function (f) { return !f.marcado && !f.pagadoEl && !f.noPagado; })) fallos = fallos.concat(await marcarAlumnos(res.clave, res.cfg, l));
     }
     return fallos;
   }
@@ -228,7 +230,7 @@ var ListadoPagoHacer = (function () {
     var res = await D().leer(a.nombre, { sinPersonas: true });
     var conPago = (lista.filas || []).filter(function (x) {
       var r = res && res.todos.filter(function (y) { return y.clave === x.clave; })[0];
-      return x.pagadoEl || x.noPagado || (r && r.pagadoEl);
+      return !x.noPagado && (x.pagadoEl || (r && r.pagadoEl));   /* fila 1034: quien volvió a la tabla no impide anular */
     });
     if (conPago.length) {
       await U.preguntar('No se puede anular este listado', '<p>' + U.escapar(conPago.map(function (x) { return x.nombre; }).join(', ')) + ' ya tiene el pago apuntado. Primero hay que quitar esa fecha.</p>', 'Entendido', true);
@@ -248,7 +250,10 @@ var ListadoPagoHacer = (function () {
         if (fi.documentos && lista.numeroDoc) delete fi.documentos[lista.numeroDoc];
       });
       var fallos = [];
-      for (var i = 0; i < lista.filas.length; i++) { var m = await desmarcarAlumno(lista.filas[i].clave, cfg, lista); if (m) fallos.push(lista.filas[i].nombre); }
+      for (var i = 0; i < lista.filas.length; i++) {
+        if (lista.filas[i].noPagado) continue;   /* fila 1034: a quien ya volvió a la tabla no se le toca */
+        var m = await desmarcarAlumno(lista.filas[i].clave, cfg, lista); if (m) fallos.push(lista.filas[i].nombre);
+      }
       if (window.RegistroAsunto) { try { await RegistroAsunto.auto(a, 'Listado de pago anulado (sin cifras)'); } catch (e1) { /* accesorio */ } }
       await sincronizarTareas(a.nombre);
       if (window.FichaDocumentos) { try { FichaDocumentos.pintar(a); } catch (e2) { /* solo pintar */ } }
@@ -260,6 +265,6 @@ var ListadoPagoHacer = (function () {
   }
 
   return { repasar: repasar, hacer: hacer, enviar: enviar, alEnviar: alEnviar, anular: anular, esListado: esListado, listaDelDocumento: listaDelDocumento,
-    sincronizarTareas: sincronizarTareas, reintentarMarcas: reintentarMarcas, correoDeSecretaria: correoDeSecretaria, marcarAlumno: marcarAlumno };
+    sincronizarTareas: sincronizarTareas, desmarcarAlumno: desmarcarAlumno, abiertoDe: abiertoDe, repintar: repintar, reintentarMarcas: reintentarMarcas, correoDeSecretaria: correoDeSecretaria, marcarAlumno: marcarAlumno };
 })();
 window.ListadoPagoHacer = ListadoPagoHacer;
