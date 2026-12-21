@@ -33,7 +33,7 @@ por su versión corta. Pasado el 3-ene-2027 esta nota no vale.
 | Nuevo asunto, personas y tipos | `docs/reglas-negocio/nuevo-asunto-personas-tipos.md` | Pantalla «Nuevo asunto», altas de personas y solicitantes, custodia, tipos de asunto y clases de tercero, unir tipos |
 | Vista del asunto | `docs/reglas-negocio/vista-del-asunto.md` | Cabecera y bloques, franja «Importante», ver un documento, llamadas de teléfono, peticiones de palabra |
 | Cerrar y carpetas | `docs/reglas-negocio/cerrar-y-carpetas.md` | Cerrar un asunto, plazo de conservación, eliminar, nombres de carpeta, Google Drive |
-| Trámites del centro | `docs/reglas-negocio/tramites.md` | Documentos para un grupo, libros de texto, Consejo Escolar, bajas y anulaciones, aula de convivencia, compras, informes |
+| Trámites del centro | `docs/reglas-negocio/tramites.md` | Documentos para un grupo, libros de texto, Consejo Escolar, bajas y anulaciones, aula de convivencia, compras, ayuda de transporte, informes |
 | Inicio, tablón y etiquetas | `docs/reglas-negocio/inicio-tablon-etiquetas.md` | Tablón, llamadas y peticiones de palabra sin asunto, etiquetas, nombre fijo de cada usuario |
 | La app por dentro | `docs/reglas-negocio/la-app-por-dentro.md` | Dirección de la app, abrir rápido y refrescar, Chromebook, pruebas, tamaño de ficheros, Centro de mando |
 | Historia | `docs/reglas-negocio/HISTORIA.md` | El fichero entero de antes del 4-dic-2026 y lo que se vaya sustituyendo. No se lee al diseñar |

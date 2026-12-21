@@ -20,9 +20,7 @@ Durante el diseño (21-dic-2026), a la propuesta de Claude: «Prefiero la opció
 - La app no avisa a las familias: ese correo se envía desde el asunto de cada alumno, como hoy.
 
 ## Pantalla de prueba
-- Aprobada el 21-dic-2026: `docs/pantallas/1029.html` · https://claude.ai/artifact/9yfn6C9uMz33TVas36h5w7
-
-- (Cambio de Claude tras la revisión del diseño, pendiente del «sí» de Francisco: los tres resultados y el pago devuelto; antes solo se marcaba o desmarcaba.)
+- Aprobada el 21-dic-2026, con los tres resultados y el pago devuelto (Francisco: «1»): `docs/pantallas/1029.html` · https://claude.ai/artifact/9yfn6C9uMz33TVas36h5w7
 
 ## Qué NO se hace en esta tarea
 - Avisar a todas las familias de una vez: no se pidió.

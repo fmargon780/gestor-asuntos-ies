@@ -1,7 +1,7 @@
 # Reglas de negocio · Trámites del centro
 
 Cubre: las reglas de trámites concretos (libros de texto, Consejo Escolar, bajas del alumnado, aula
-de convivencia, compras, informes) y los documentos y correos para un grupo de personas. Índice:
+de convivencia, compras, ayuda de transporte, informes) y los documentos y correos para un grupo de personas. Índice:
 `docs/REGLAS-NEGOCIO.md`. Lo sustituido: `HISTORIA.md`.
 
 ## Documentos y correos para un grupo
@@ -62,6 +62,15 @@ de convivencia, compras, informes) y los documentos y correos para un grupo de p
 - **Precios sin IVA; IVA al 21 %.** Tope del contrato menor de suministros que vigila la app: 15.000 € sin IVA por proveedor y año natural (aviso desde el 80 %) (25-nov-2026, tema 583).
 - La factura se sigue metiendo en Séneca: la app no lo sustituye (25-nov-2026, tema 583).
 - **El catálogo se corrige sin perder historia:** el nombre de una categoría y los datos de un artículo se pueden cambiar (los pedidos hechos conservan su nombre); un artículo que deja de comprarse se marca «ya no se compra» y conserva sus precios y pedidos; borrar solo vale para errores: un artículo sin precios, peticiones ni pedidos, o una categoría vacía (29-nov-2026, tema 792).
+
+## Ayuda de transporte (AITE)
+
+- **Un asunto por alumno y uno colectivo por curso.** En el del alumno, sus correos, su recibí y su registro; en «AITE - PAGO Y JUSTIFICACIÓN», abierto al empezar los pagos, el listado para Secretaría, la fecha de la transferencia y la justificación (21-dic-2026, tema 1029).
+- **Quien cobra es el beneficiario, que es el alumno.** La familia da una cuenta y el centro no sabe quién es su titular: no se pregunta ni se escribe en ningún papel (21-dic-2026, tema 1029; Francisco: «no sabemos quienes son los titulares de las mismas, ni lo vamos a saber»). Quién firma el recibí es otra cosa y se elige al generarlo.
+- **El listado de pago solo está en el asunto colectivo**, porque lleva cuentas de otras familias. Entra quien tiene cuenta bien copiada e importe; el DNI del alumno, si consta. Nadie puede estar en dos listados a la vez (21-dic-2026, tema 1029).
+- **La fecha de la transferencia se apunta una vez para todos**, y en cada alumno se dice «Pagado», «Todavía no» o «No se pudo pagar»; un pago devuelto por el banco borra su fecha y vuelve a la tabla (21-dic-2026, tema 1029).
+- **No se puede quitar un dato que usa el listado** (curso, cuenta, importe, kilómetros, fecha); cambiarle el nombre, sí (21-dic-2026, tema 1029).
+- El anexo y el recibí colectivo de la justificación salen de Séneca, no de la app (21-dic-2026, idea 1025).
 
 ## Informes
 
