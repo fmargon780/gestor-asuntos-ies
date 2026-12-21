@@ -119,12 +119,12 @@ var ListadoPagoTabla = (function () {
   }
 
   async function pulsarHacer() {
-    var ok = document.getElementById('cuadro-aceptar');
+    var ok = document.getElementById('cuadro-aceptar'), a = estado.a;   /* `estado` se vacía al cerrarse el cuadro */
     var marcadas = estado.res.filas.filter(function (r) { return estado.marcas[r.clave] && r.marcable; }).map(function (r) { return r.clave; });
     if (!marcadas.length) return;
     ok.disabled = true;
     try {
-      var r = await ListadoPagoHacer.hacer(estado.a.nombre, marcadas, estado.vistos);
+      var r = await ListadoPagoHacer.hacer(a.nombre, marcadas, estado.vistos);
       if (!r.ok) {
         await volverALeer();
         var cuerpo = document.getElementById('cuadro-cuerpo');
@@ -139,8 +139,9 @@ var ListadoPagoTabla = (function () {
       var cerrar = document.getElementById('cuadro-cancelar');
       if (cerrar) cerrar.click();
       U.aviso('Listado hecho y guardado en este asunto.', 'bueno');
+      if (window.FichaDocumentos) { try { FichaDocumentos.pintar(a); } catch (e1) { /* solo pintar */ } }   /* que la carpeta ya lo enseñe */
       if (r.fallos && r.fallos.length) U.aviso('No he podido marcar la tarea de ' + r.fallos.join(', ') + '. Se vuelve a intentar al abrir la tabla.', 'ambar');
-      try { var h = await estado.a.handle.getFileHandle(r.doc); if (window.Visor) Visor.abrir(h, r.doc, { asunto: estado.a, carpeta: estado.a.handle }); }
+      try { var h = await a.handle.getFileHandle(r.doc); if (window.Visor) Visor.abrir(h, r.doc, { asunto: a, carpeta: a.handle }); }
       catch (e2) { U.accesorio('El listado está guardado, pero no he podido abrirlo', e2); }
     } catch (e) { U.fallo('No he podido hacer el listado', e); ok.disabled = false; }
   }

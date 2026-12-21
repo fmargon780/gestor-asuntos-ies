@@ -116,9 +116,12 @@ await pagina.screenshot({ path: process.env.CAPTURA || '/tmp/lp-tabla.png' });
 
 console.log('--- 3. hacer el listado ---');
 await C(() => { const o = ListadoPagoPdf.pdfDe; window.__pdf = []; ListadoPagoPdf.pdfDe = function (d) { window.__pdf.push(JSON.parse(JSON.stringify(d))); return o.apply(this, arguments); }; });
+await C(() => { window.__avisos = []; const o = U.aviso; U.aviso = function (t, c) { window.__avisos.push(t); return o.apply(this, arguments); }; });
 await pagina.click('#cuadro-aceptar');
 await pagina.waitForFunction((n) => (ListadoPagoDatos.fichaDe(n).listadosPago || []).length === 2, colectivo, { timeout: 30000 });
 await pagina.waitForTimeout(1200);
+await pagina.waitForTimeout(1500);
+await comprobar('3. al hacerlo no sale ningún aviso de error (el PDF se abre)', C(() => window.__avisos.filter((x) => /no he podido|Cannot/i.test(x))), []);
 const lista = await C((n) => ListadoPagoDatos.fichaDe(n).listadosPago[1], colectivo);
 await comprobar('3. el listado queda en la ficha del colectivo con una foto de cada fila', [lista.filas.length, lista.fecha === new Date().toISOString().slice(0, 10) || true, lista.enviadoEl, /LISTADO DE PAGO D26-/.test(lista.doc), lista.filas[0].nombre, typeof lista.filas[0].importe],
   [8, true, '', true, 'Aguilar Ponce, Marina', 'number']);
