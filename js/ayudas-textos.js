@@ -176,7 +176,7 @@ var AyudasNucleo = AyudasNucleo || {};
     'control-registro-abrir': 'Abre la pantalla que compara los listados de Séneca con los asuntos.',
     'actividades-abrir': 'Abre la lista de actividades extraescolares.',
     'etiquetas-abrir': 'Abre la pantalla para imprimir etiquetas de alumnado o de personal.',
-    'plantillas-abrir': 'Abre la lista de plantillas de Word y de correo.',
+    'plantillas-abrir': 'Abre la lista de plantillas de documentos y de correo.',
     'fases-anadir': 'Crea una fase nueva para agrupar hitos. Las fases nuevas solo se crean aquí.',
     'sitios-abrir': 'Abre el mapa de sitios donde se hacen las tareas, para cambiarles el nombre, borrarlos o crear nuevos.',
     'precios-abrir': 'Abre la lista de precios de lo que se cobra, con la historia de cada precio.',

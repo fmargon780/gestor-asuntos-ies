@@ -76,6 +76,7 @@ var DatosDePlantilla = (function () {
   }
 
   async function textoDeWord(p) {
+    if (window.Plantillas && Plantillas.esPdf(p)) return '';   /* fila 1042: un PDF no tiene campos ni texto que leer */
     var k = (p.id || '') + '|' + (p.fichero || '');
     if (cacheWord[k]) return cacheWord[k];
     var carpeta = await Carpetas.crear(App.E.gestor, 'PLANTILLAS');

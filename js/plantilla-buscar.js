@@ -51,7 +51,7 @@ var PlantillaBuscar = (function () {
         b.type = 'button';
         b.className = 'plantilla-buscar-opcion';
         b.dataset.id = p.id;
-        b.innerHTML = '<span>' + U.escapar(p.nombre) + '</span><span class="suave">' +
+        b.innerHTML = '<span>' + U.escapar(Plantillas.conMarca(p)) + '</span><span class="suave">' +
           U.escapar([p.categoria, p.tipo].filter(Boolean).join(' · ')) + '</span>';
         b.onclick = function () { alElegir(p, b); };
         lista.appendChild(b);

@@ -61,4 +61,13 @@
 - Francisco, en el instituto: imprimir en papel un formulario escaneado y ver que sale entero.
 
 ## Revisión y respuestas durante el trabajo
-- (las apunta Claude Code)
+- Revisor, 1.ª y 2.ª vuelta (Claude Code): RECHAZADA. 1.ª: textos que decían solo «Word» (arreglado). 2.ª: la tabla de «Traer varios PDF…» quedaba cortada por la derecha.
+- 21-dic-2026, Claude: resuelto el atasco. El cuadro usa `cuadro-ancho`, la tabla reparte sus columnas y lo que falta sale debajo del nombre del fichero (en una pantalla estrecha, cada fichero en vertical). Se mantiene la tabla que aprobó Francisco, no tarjetas. `pruebas/formularios-pdf.mjs` mide que nada se salga a 1920, 1400, 1000 y 700 px.
+- El recuento viejo del bloque «Plantillas» solo sale al entrar en Herramientas mientras la demostración se está cargando (comprobado): no es un fallo de la app. La marca «PDF» al elegir la plantilla de una tarea no está en lo acordado: no se añade.
+- Revisor, 3.ª vuelta (agente nuevo, solo la pantalla): APROBADA.
+  - 1. Alta de uno y de varios, con línea incompleta: coincide.
+  - 2. Imprimir: coincide (tres pulsaciones, una línea, ningún fichero, contador igual; la ventana del navegador en sí no se ve en las pruebas).
+  - 3. Cerrar sin enviar y enviar: coincide (envío simulado). Envío que falla y se repite: no lo he podido ver, la demostración no lo deja simular; lo cubre `pruebas/formularios-pdf.mjs`.
+  - 4. Tarea de generar: coincide. 5. Sustituir por un Word: coincide. 6. Campos, datos del tipo y grupo: coincide.
+  - 7. Impresión en papel de un escaneado: no lo he podido ver.
+  - Consola, pantallas principales y crear, abrir y archivar un asunto: bien.

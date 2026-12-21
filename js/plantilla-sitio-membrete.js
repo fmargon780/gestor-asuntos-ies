@@ -76,7 +76,7 @@ var PlantillaSitioMembrete = (function () {
     async function pintar() {
       var mio = ++turno, nombre = selFichero.value;
       lugar.innerHTML = '';
-      if (!nombre) return;
+      if (!nombre || /\.pdf$/i.test(nombre)) return;   /* fila 1042: un PDF no lleva membrete */
       var sitio = true;
       try { sitio = await Docx.tieneSitio((await leerFichero(nombre)).buffer); } catch (e) { return; }
       if (mio !== turno || sitio) return;

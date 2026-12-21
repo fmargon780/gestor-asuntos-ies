@@ -25,7 +25,7 @@
   var refrescarSeccionActual = function () {};
 
   /* Pinta, dentro de `contenedor`, solo las plantillas de documento de
-     `tipo`. Se llama desde la sección "Plantilla de documento de Word"
+     `tipo`. Se llama desde la sección "Plantilla de documento"
      de la pantalla de un tipo (js/ajustes-tipo.js). */
   async function pintarDeTipo(contenedor, tipo) {
     if (!contenedor) return;
@@ -43,7 +43,7 @@
 
     contenedor.innerHTML =
       '<p class="nota">También puedes crear una plantilla desde un documento de un asunto: en su menú ⋮, «Convertir en plantilla».</p>' +
-      '<p class="explica">Sube antes el .docx a la nube (Dropbox o Google Drive), dentro de la carpeta de asuntos ' +
+      '<p class="explica">Sube antes el fichero (Word o PDF) a la nube (Dropbox o Google Drive), dentro de la carpeta de asuntos ' +
       'abiertos, en <code>_GESTOR/PLANTILLAS</code>. Aquí se cuelga de este tipo: el botón ' +
       '"Generar documento" de la ficha saca una copia ya rellena, sin preguntar nada.</p>' +
       '<div id="tipo-pd-lista" class="rejilla-tipos"></div>' +
@@ -64,7 +64,7 @@
   function tarjetaDePlantillaDoc(p) {
     var div = document.createElement('div');
     div.className = 'tarjeta-tipo' + (Plantillas.enUso(p) ? '' : ' tarjeta-fuera-de-uso');
-    div.innerHTML = '<div class="nombre-tipo">' + U.escapar(p.nombre) + '</div>' +
+    div.innerHTML = '<div class="nombre-tipo">' + U.escapar(p.nombre) + (Plantillas.esPdf(p) ? ' <span class="pt-etiqueta pt-etiqueta-pdf">PDF</span>' : '') + '</div>' +
       (Plantillas.enUso(p) ? '' : '<div class="suave">' + U.escapar(PlantillasFueraDeUso.etiqueta(p)) + '</div>') +
       '<div class="suave">' + U.escapar(p.tipo) + '  ·  ' + U.escapar(p.categoria) + '</div>' +
       '<div class="suave">' + U.escapar(p.fichero) + '</div>';
@@ -73,12 +73,13 @@
     acciones.className = 'acciones';
     acciones.style.marginTop = '8px';
 
+    var esPdf = Plantillas.esPdf(p);   /* fila 1042: un PDF no se retoca */
     var retocar = document.createElement('button');   /* fila 322: cambiar trozos del texto del Word */
     retocar.type = 'button';
     retocar.className = 'boton';
     retocar.textContent = 'Retocar';
     retocar.onclick = function () { return PlantillaRetocarPantalla.abrir(p, refrescarSeccionActual); };
-    acciones.appendChild(retocar);
+    if (!esPdf) acciones.appendChild(retocar);
 
     var editar = document.createElement('button');
     editar.type = 'button';
@@ -115,7 +116,7 @@
       var carpeta = await I.carpetaDePlantillas();
       var lista = await Carpetas.ficheros(carpeta);
       return lista.map(function (f) { return f.nombre; }).filter(function (n) {
-        return /\.docx$/i.test(n);
+        return /\.(docx|pdf)$/i.test(n);   /* fila 1042: también los PDF (formularios del centro) */
       }).sort();
     } catch (e) { return []; }
   }
@@ -151,7 +152,7 @@
 
     function opcionesFicheros() {
       if (!ficheros.length) {
-        return '<option value="">(no hay ningún .docx en _GESTOR/PLANTILLAS)</option>';
+        return '<option value="">(no hay ningún Word ni PDF en _GESTOR/PLANTILLAS)</option>';
       }
       return ficheros.map(function (n) {
         return '<option value="' + U.escapar(n) + '"' +
@@ -170,9 +171,10 @@
         '<div><label class="etiqueta">Tipo de asunto</label>' +
           '<select id="pd-tipo" class="campo">' + opcionesTipos(categoriaInicial) + '</select></div>' +
       '</div>' +
-      '<label class="etiqueta">Fichero de Word</label>' +
+      '<label class="etiqueta">Fichero (Word o PDF)</label>' +
       '<select id="pd-fichero" class="campo">' + opcionesFicheros() + '</select>' +
-      '<p class="pf-traer"><button type="button" class="boton" id="pd-traer-word">Traer un Word del ordenador…</button></p>' +
+      '<p class="pf-traer"><button type="button" class="boton" id="pd-traer-word">Traer un fichero del ordenador…</button></p>' +
+      '<p class="nota oculto" id="pd-nota-pdf">Un PDF se entrega tal cual, sin rellenar nada: se abre para imprimirlo o enviarlo por correo.</p>' +
       '<label class="etiqueta">Nombre de la plantilla</label>' +
       '<input id="pd-nombre" class="campo" value="' + U.escapar((existente && existente.nombre) || '') + '">' +
       '<div class="dos-columnas">' +
@@ -183,6 +185,7 @@
           '<input id="pd-texto" class="campo" value="' + U.escapar((existente && existente.texto) || '') + '"></div>' +
       '</div>' +
       '<p class="nota">Con esas dos piezas y la fecha de hoy se monta el nombre del documento generado.</p>' +
+      '<div id="pd-solo-word">' +
       '<div class="dos-columnas">' +
         '<div><label class="etiqueta">Quien firma</label>' +
           '<select id="pd-firmante" class="campo">' + opcionesFirmante + '</select></div>' +
@@ -195,12 +198,21 @@
       '<label class="pd-con-logo"><input type="checkbox" id="pd-con-logo"' +
         (existente && existente.conLogoCentro === false ? '' : ' checked') + '> Con el logo del centro</label>' +
       '<p class="nota">En el membrete, a la derecha (Ajustes → El centro → Membrete). Sin marcar, esa parte sale en blanco.</p>' +
-      (existente ? '<div id="pd-sitio-membrete"></div>' : '');
+      (existente ? '<div id="pd-sitio-membrete"></div>' : '') +
+      '</div>';   /* fin de #pd-solo-word (fila 1042: con un PDF no se pregunta quien firma, ni el visto bueno, ni el logo) */
 
     function enganchar() {
     $('pd-categoria').onchange = function () {
       $('pd-tipo').innerHTML = opcionesTipos($('pd-categoria').value);
     };
+    /* Fila 1042: con un PDF elegido se esconden «Quien firma», «Visto bueno» y «Con el logo del centro». */
+    function segunFichero() {
+      var pdf = /\.pdf$/i.test($('pd-fichero').value || '');
+      $('pd-solo-word').classList.toggle('oculto', pdf);
+      $('pd-nota-pdf').classList.toggle('oculto', !pdf);
+    }
+    $('pd-fichero').addEventListener('change', segunFichero);
+    segunFichero();
     /* Fila 819: aviso (y botón) si el Word no tiene sitio para el membrete. */
     if (existente && window.PlantillaSitioMembrete) PlantillaSitioMembrete.enganchar($('pd-sitio-membrete'), $('pd-fichero'));
     /* Fila 320: traer el .docx del ordenador sin copiarlo antes a Dropbox; queda elegido en el desplegable. */
@@ -208,7 +220,7 @@
     if (traer) {
       if (window.SoloConsulta && SoloConsulta.activo()) traer.disabled = true;
       traer.onclick = async function () {
-        var nombreNuevo = await PlantillasFichero.traerWord();
+        var nombreNuevo = await PlantillasFichero.traerWord(null, true);
         if (!nombreNuevo) return;
         var sel = $('pd-fichero');
         if (!sel) return;
@@ -217,6 +229,7 @@
         o.value = nombreNuevo; o.textContent = nombreNuevo;
         sel.appendChild(o);
         sel.value = nombreNuevo;
+        sel.dispatchEvent(new Event('change'));
       };
     }
 
@@ -233,6 +246,12 @@
     var firmante = $('pd-firmante').value;
     var vistoBueno = $('pd-visto-bueno').value;
     var conLogoCentro = !$('pd-con-logo') || $('pd-con-logo').checked;
+    /* Fila 1042: con un PDF no se tocan quien firma, el visto bueno ni el logo que ya hubiera: valdrán si vuelve a ser un Word. */
+    if (/\.pdf$/i.test(fichero)) {
+      firmante = existente ? (existente.firmante || '') : '';
+      vistoBueno = existente ? (existente.vistoBueno || '') : '';
+      conLogoCentro = existente ? existente.conLogoCentro !== false : true;
+    }
 
     if (!nombre || !tipo || !fichero || !tipoDocumento) {
       U.aviso('Hace falta el nombre, el tipo, el fichero y el tipo de documento.', 'malo');

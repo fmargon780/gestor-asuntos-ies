@@ -150,6 +150,11 @@
      `opciones`, exactamente lo de siempre. */
   async function generarDocumento(asunto, plantillaDoc, modo, opciones) {
     var hito = (opciones && opciones.hito) || null;
+    /* Fila 1042: una plantilla en PDF se entrega tal cual: no se rellena ni se guarda nada, se abre para imprimir o enviar. */
+    if (window.Plantillas.esPdf(plantillaDoc)) {
+      if (window.PlantillaPdf) await PlantillaPdf.abrir(asunto, plantillaDoc, { hito: hito, idPasoGuion: opciones && opciones.idPasoGuion });
+      return;
+    }
     var buffer = await leerConMembrete(plantillaDoc);
     if (!buffer) return;
 

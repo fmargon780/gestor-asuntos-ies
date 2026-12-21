@@ -148,7 +148,7 @@ var CamposCambiarTextos = (function () {
     /* 4. Los Word: cada fichero una vez; el que no se puede escribir queda como pendiente, sin dejar nada a medias. */
     var datos = await Plantillas.cargar(gestor), porFichero = {};
     (datos.documentos || []).forEach(function (d) {
-      if (!d.fichero) return;
+      if (!d.fichero || Plantillas.esPdf(d)) return;   /* fila 1042: un PDF no se reescribe */
       (porFichero[d.fichero] = porFichero[d.fichero] || []).push(d.nombre || d.tipo);
     });
     var lista = Object.keys(porFichero).map(function (f) { return { fichero: f, nombres: porFichero[f] }; });

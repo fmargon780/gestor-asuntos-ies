@@ -7,7 +7,7 @@
    de tipo abre su PANTALLA ENTERA, a dos columnas, con sus secciones
    ya desplegadas: Datos del tipo, Campos, Pasos del trámite, Palabras
    clave (17-sep-2026, fila 41), Plantillas de correo y de Séneca,
-   Plantilla de documento de Word, Plazo y Se repite.
+   Plantilla de documento, Plazo y Se repite.
 
    Lo que comprueba:
      1. Las tres pestañas de Ajustes existen y cambian de contenido.
@@ -121,7 +121,7 @@ await comprobar('la pantalla de Ajustes ha quedado oculta detrás',
   pagina.locator('#pantalla-ajustes').isHidden(), true);
 
 const SECCIONES = ['Datos del tipo', 'Datos del asunto', 'Guía', 'Al terminar el asunto', 'Palabras clave',
-  'Plantillas de correo y de Séneca', 'Plantilla de documento de Word', 'Plazo', 'Se repite'];
+  'Plantillas de correo y de Séneca', 'Plantilla de documento', 'Plazo', 'Se repite'];
 await pagina.waitForTimeout(300);
 /* Fila 105 (docs/AJUSTES-PLEGADO.md): las nueve secciones nacen
    plegadas, cada una con su título; para el resto de esta prueba se

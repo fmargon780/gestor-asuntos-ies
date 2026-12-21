@@ -76,7 +76,7 @@ var GenerarEnviarCabecera = (function () {
     try { lista = await PlantillasDocumento.plantillasDelAsunto(a); } catch (e) { lista = []; }
     if (mio !== turno || !b.isConnected) return;
     var opciones = lista.map(function (p) {
-      return { texto: p.nombre, alPulsar: function () { generar(a, p, b); } };
+      return { texto: Plantillas.conMarca(p), alPulsar: function () { generar(a, p, b); } };
     });
     opciones.push({ texto: 'Otra plantilla…', alPulsar: function () { otraPlantilla(a, b); } });
     opciones.push({ texto: '+ Nueva plantilla…', alPulsar: function () { nuevaPlantilla(a, b); } });

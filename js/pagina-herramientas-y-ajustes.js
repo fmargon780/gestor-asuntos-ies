@@ -55,7 +55,7 @@ document.write(`    <section id="pantalla-herramientas" class="pantalla oculto">
       <details class="bloque-ajustes" id="bloque-plantillas">
         <summary>
           <span class="bloque-titulo">Plantillas</span>
-          <span class="bloque-pie">Todas las plantillas de Word y de correo del centro, y qué hitos las usan</span>
+          <span class="bloque-pie">Todas las plantillas de documentos y de correo del centro, y qué hitos las usan</span>
         </summary>
         <div class="bloque-cuerpo">
           <p class="explica" id="plantillas-resumen"></p>

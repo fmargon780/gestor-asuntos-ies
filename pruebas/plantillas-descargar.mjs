@@ -23,7 +23,7 @@ async function abrir(antes) {
   await pagina.waitForSelector('#franja-demo', { timeout: 30000 });
   await pagina.waitForTimeout(2500);
   await pagina.evaluate(() => { App.ir('herramientas'); document.getElementById('bloque-plantillas').open = true; });
-  await pagina.waitForFunction(() => /\d+ de Word · \d+ de correo/.test(document.getElementById('plantillas-resumen').textContent), null, { timeout: 15000 });
+  await pagina.waitForFunction(() => /\d+ de documentos · \d+ de correo/.test(document.getElementById('plantillas-resumen').textContent), null, { timeout: 15000 });
   await pagina.click('#plantillas-abrir');
   await pagina.waitForSelector('.pt-tabla');
   return pagina;

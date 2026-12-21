@@ -36,7 +36,8 @@ var PlantillasDescargar = (function () {
       U.aviso('No he podido descargar «' + p.fichero + '»: ' + U.mensajeDeError(e), 'malo');
       return false;
     }
-    U.aviso('Descargado «' + p.fichero + '». Cámbialo en Word sin tocar lo que va entre llaves y, para devolverlo, usa «Sustituir el fichero…».');
+    if (Plantillas.esPdf(p)) U.aviso('Descargado «' + p.fichero + '».');   /* fila 1042: un PDF no se cambia en Word */
+    else U.aviso('Descargado «' + p.fichero + '». Cámbialo en Word sin tocar lo que va entre llaves y, para devolverlo, usa «Sustituir el fichero…».');
     return true;
   }
 

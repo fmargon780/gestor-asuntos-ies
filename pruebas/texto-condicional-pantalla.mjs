@@ -106,7 +106,7 @@ await p.waitForTimeout(300);
 /* ---------- C ---------- */
 console.log('--- C. «Retocar» una plantilla de Word ---');
 await p.evaluate(() => { App.ir('herramientas'); document.getElementById('bloque-plantillas').open = true; });
-await p.waitForFunction(() => /\d+ de Word · \d+ de correo/.test(document.getElementById('plantillas-resumen').textContent), null, { timeout: 15000 });
+await p.waitForFunction(() => /\d+ de documentos · \d+ de correo/.test(document.getElementById('plantillas-resumen').textContent), null, { timeout: 15000 });
 await p.click('#plantillas-abrir');
 await p.waitForSelector('.pt-tabla');
 const tipoWord = await p.evaluate(() => Plantillas.enMemoria().documentos.filter((d) => d.nombre === 'Aviso de revisión')[0].tipo);

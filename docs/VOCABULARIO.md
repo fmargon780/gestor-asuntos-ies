@@ -35,6 +35,7 @@ Esto es solo para lo que se **ve**. Los nombres internos (variables, funciones, 
 | El profesor tutor de la unidad de un alumno (fila 299; no es la familia) | **tutor/a del grupo** («Tutor/a del grupo», «tutor o tutora del grupo») | «la tutoría» a solas, tutor (a secas) |
 | Los profesores que dan clase a un alumno (fila 572; papel de la plantilla de correo) | **Sus profesores** («Profesor/a de <materia>» en la lista del correo) | «Profesores del grupo» (nombre anterior del papel) |
 | Documento que genera la app (correo, Séneca, Word) | **plantilla** | modelo |
+| Un PDF del centro que se entrega tal cual, sin rellenar (fila 1042) | **formulario** (en la línea del registro: «Impreso el formulario «…»»), marca **PDF**, pestaña **Documentos**, **«Traer un fichero del ordenador…»**, **«Traer varios PDF…»**, **«Descargar el PDF»**, **«Enviar por correo»** | «plantilla de Word» cuando también puede ser un PDF |
 | Documento que rellena otra persona | **impreso** (con etiqueta «de la Junta» o «del centro» cuando se sepa) | formulario, impreso oficial |
 | Meter un documento en un asunto que ya existe | **guardar en el asunto** («Guardar en un asunto», «Guardar aquí», «Guardar en ese asunto») | meter, meter aquí, elegir asunto, apuntar |
 | Editar algo | **cambiar** («Cambiar el nombre», «Cambiar el asunto») | editar, renombrar, poner nombre |

@@ -69,7 +69,7 @@ var TareaPapelPintar = (function () {
 
   async function montarGenerar(el, a, h, g, boton, guardar) {
     var lista = [];
-    try { lista = (await PlantillasDocumento.plantillasDelAsunto(a)).filter(function (p) { return norm(p.tipoDocumento) === norm(g.papel); }); }
+    try { lista = (await PlantillasDocumento.plantillasDelAsunto(a)).filter(function (p) { return norm(p.tipoDocumento) === norm(g.papel) && !Plantillas.esPdf(p); }); }   /* fila 1042: un PDF no se firma ni se registra aquí */
     catch (e) { lista = []; }
     if (!boton.isConnected) return;
     var con = function (p) { generarCon(a, h, g, p, boton, guardar); };

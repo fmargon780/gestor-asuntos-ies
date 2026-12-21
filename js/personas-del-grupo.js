@@ -387,7 +387,7 @@ var PersonasDelGrupo = (function () {
     try { await Plantillas.cargarReciente(App.E.gestor, 60000); } catch (e) { /* con lo que haya */ }
     var h = hitoActual(a);
     var g = (window.HitosGenerar && HitosGenerar.grupos && HitosGenerar.grupos(a, h)) || { delPaso: [], delTipo: [] };
-    var todas = g.delPaso.concat(g.delTipo);
+    var todas = g.delPaso.concat(g.delTipo).filter(function (p) { return !Plantillas.esPdf(p); });   /* fila 1042: un PDF no se genera para cada persona */
     /* Fila 306: en un asunto de actividad, la plantilla de participación del profesorado no se ofrece. */
     if (window.Actividades && Actividades.tieneActividad(a)) todas = todas.filter(function (p) { return !Actividades.esPlantillaVieja(p); });
     if (window.RelacionGrupo) todas = await RelacionGrupo.sinLasDelGrupo(todas, a);   /* fila 806: la relación del grupo se hace una sola vez, desde «Generar documento ▾» de la cabecera */

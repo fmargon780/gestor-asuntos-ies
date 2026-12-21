@@ -313,8 +313,8 @@ App.pintarTipoDeAsunto = async function () {
   var secCorreo = seccionDeTipo('correo', 'Plantillas de correo y de Séneca',
     'Las plantillas pegadas a este tipo, con su editor de campos variables.');
   col2.appendChild(secCorreo.sec);
-  var secWord = seccionDeTipo('word', 'Plantilla de documento de Word',
-    'El .docx colgado de este tipo y su tipo de documento.');
+  var secWord = seccionDeTipo('word', 'Plantilla de documento',
+    'El fichero (Word o PDF) colgado de este tipo y su tipo de documento.');
   col2.appendChild(secWord.sec);
   var secRec = seccionDeTipo('repite', 'Se repite',
     'La recurrencia de este tipo: cada cuánto, qué día y para qué tercero.');

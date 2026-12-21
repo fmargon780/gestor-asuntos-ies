@@ -55,3 +55,8 @@ body.con-word-visor { overflow: hidden; }
 }
 .word-visor.en-trabajo .word-visor-volver { display: inline-block; }
 body.con-word-visor.visor-en-trabajo { overflow: auto; }
+
+/* Fila 1042: un formulario en PDF, tal cual (js/plantilla-pdf.js): la misma capa que el Word, con el PDF en un marco. */
+.pdf-formulario .pdf-formulario-hoja { flex: 1 1 auto; display: flex; padding: 0; min-height: 0; }
+.pdf-formulario .pdf-formulario-marco { flex: 1 1 auto; width: 100%; height: 100%; border: 0; background: #fff; }
+.word-visor.pdf-formulario { top: calc(var(--franja-demo-alto, 0px) + var(--franja-consulta-alto, 0px)); }

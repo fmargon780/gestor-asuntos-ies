@@ -162,7 +162,7 @@ var AyudasTareaAsunto = (function () {
   function generarCon(a, h, g, p, boton, guardar) {
     var gp = comoPapel(g);
     guardar(boton, 'generar el documento', async function () {
-      var r = await PlantillasDocumento.generar(a, p, 'abierto', {});
+      var r = await PlantillasDocumento.generar(a, p, 'abierto', Plantillas.esPdf(p) ? { hito: h, idPasoGuion: g.id } : {});   /* fila 1042: un PDF marca la tarea al imprimir o al salir el correo */
       if (r && r.numero) await TareaPapel.asignar(a, h, gp, { numero: r.numero, nombre: r.nombre, firmas: TareaPapel.firmasDePlantilla(p),
         quienFirma: [p.firmante, p.vistoBueno].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(' y ') });
       await TareaPapel.sincronizar(a, h, g.id);
@@ -174,7 +174,7 @@ var AyudasTareaAsunto = (function () {
     var ay = AyudasTarea.efectiva(g), lista = await plantillasDe(a, ay);
     if (!boton.isConnected || !window.FichaMenus) return;
     boton.textContent = 'Generar ▾';
-    var opciones = lista.map(function (p) { return { texto: p.nombre, alPulsar: function () { generarCon(a, h, g, p, boton, guardar); } }; });
+    var opciones = lista.map(function (p) { return { texto: Plantillas.conMarca(p), alPulsar: function () { generarCon(a, h, g, p, boton, guardar); } }; });
     if (window.GenerarEnviarCabecera) {
       opciones.push({ texto: 'Otra plantilla…', alPulsar: function () { GenerarEnviarCabecera.otraPlantilla(a, boton, function (_a, p) { generarCon(a, h, g, p, boton, guardar); }); } });
       opciones.push({ texto: '+ Nueva plantilla…', alPulsar: function () { GenerarEnviarCabecera.nuevaPlantilla(a, boton, function () { repintar(); }); } });

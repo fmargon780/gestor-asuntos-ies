@@ -21,7 +21,7 @@ await pagina.waitForSelector('#franja-demo', { timeout: 30000 });
 await pagina.waitForTimeout(2500);
 const p = pagina;
 await p.evaluate(() => { App.ir('herramientas'); document.getElementById('bloque-plantillas').open = true; });
-await p.waitForFunction(() => /\d+ de Word · \d+ de correo/.test(document.getElementById('plantillas-resumen').textContent), null, { timeout: 15000 });
+await p.waitForFunction(() => /\d+ de documentos · \d+ de correo/.test(document.getElementById('plantillas-resumen').textContent), null, { timeout: 15000 });
 await p.click('#plantillas-abrir');
 await p.waitForSelector('.pt-tabla');
 const fila = (nombre) => p.locator('.pt-tabla tbody tr').filter({ has: p.locator('.pt-nombre', { hasText: nombre }) });
