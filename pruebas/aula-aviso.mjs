@@ -30,6 +30,7 @@ async function nuevo(tipo) {
   await pagina.waitForTimeout(300);
 }
 async function leer(texto) {
+  if (await pagina.evaluate(() => document.querySelector('.aa-pantalla').classList.contains('aa-leido'))) await pagina.click('#aa-editar');
   await pagina.fill('#aa-texto', texto);
   await pagina.click('#aa-leer');
   await pagina.waitForFunction(() => { const r = document.getElementById('aa-resultado'); return r && r.textContent.trim() && !/Leyendo…/.test(r.textContent); }, null, { timeout: 10000 });
@@ -64,19 +65,17 @@ await pagina.click('.aa-fila[data-i="1"] .aa-opcion >> nth=0');
 f = await filas();
 await comprobar('3. al elegir «jueves 5» (3 días) deja de ser amarilla y queda marcada', [f[1].amarilla, f[1].marcada, f[1].dias], [false, true, '3']);
 
-console.log('--- 4. líneas raras ---');
+console.log('--- 4. líneas raras (fila 1036: ya no hay «año» que pedir, y lo que no habla de nadie se ignora) ---');
 await leer('Sin sentido ninguno\nNoExiste Nadie, Pepe (2º B) 2 días, del 18 al 19 de noviembre.\nEnviado el 14/11/2026 06:31:02 por X');
 f = await filas();
-await comprobar('4. una línea sin sentido sale en amarillo y sin marcar', [f[0].amarilla, f[0].marcada], [true, false]);
-await comprobar('4. un alumno que no existe sale en amarillo y sin marcar', [f[1].amarilla, f[1].marcada, /No encuentro a este alumno/.test(f[1].aviso)], [true, false, true]);
+await comprobar('4. una línea sin sentido no es una fila; un alumno que no existe sale en amarillo, sin marcar, «puede faltar un alumno»', [f.length, f[0].amarilla, f[0].marcada, /puede faltar un alumno/.test(f[0].aviso)], [1, true, false, true]);
+await pagina.click('#aa-cancelar');
+await pagina.evaluate(() => AulaAvisoPantalla.abrir({ fecha: '2026-11-14' }));
 await leer('Navarro Gil, Lucía (2º B) 3 días, del 18 al 20 de noviembre.');
 f = await filas();
-await comprobar('4. sin la línea «Enviado el…», pide el año y no se marca', [f[0].amarilla, f[0].marcada, /año/.test(f[0].aviso)], [true, false, true]);
-await pagina.fill('.aa-anio', '2026');
-await pagina.dispatchEvent('.aa-anio', 'change');
-await pagina.waitForFunction(() => !document.querySelector('.aa-fila.aa-amarilla'), null, { timeout: 5000 });
-f = await filas();
-await comprobar('4. con el año escrito, se lee y queda marcada', [f[0].desde, f[0].marcada], ['2026-11-18', true]);
+await comprobar('4. sin la línea «Enviado el…» no se pide el año: se toma el de la fecha del texto y queda marcada', [f[0].desde, f[0].marcada, f[0].amarilla], ['2026-11-18', true, false]);
+await pagina.click('#aa-cancelar');
+await pagina.evaluate(() => AulaAvisoPantalla.abrir({}));
 
 console.log('--- 5. crear ---');
 await leer(AVISO_2);
