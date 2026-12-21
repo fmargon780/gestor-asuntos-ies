@@ -125,6 +125,9 @@ await caja().fill(' es83 9999 0001 4541 0026 0757 ');
 await caja().blur();
 await pagina.waitForTimeout(1200);
 await comprobar('1b. bien copiada: se guarda sin espacios', await guardado(FERRETERIA), BIEN);
+await comprobar('1b. y el Registro no enseña las cifras', pagina.evaluate((k) => {
+  const a = App.E.listaAbiertos.filter((x) => x.nombre === k)[0]; const notas = ((a && a.ficha && a.ficha.notas) || []).map((n) => n.texto);
+  return [notas.includes('Cuenta bancaria cambiada'), notas.some((t) => /ES83|9999/.test(t))]; }, FERRETERIA), [true, false]);
 
 console.log('--- 2. una cuenta mal guardada de antes ---');
 await abrirFicha(PAPELERIA);
