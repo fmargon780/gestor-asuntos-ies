@@ -11,6 +11,7 @@ Lo sustituido: `HISTORIA.md`.
 - Nombres en toda la app: **campo variable** (antes «hueco»), **texto condicional** y **campo del asunto**. Los botones van en un recuadro **«Insertar»** con «Campo variable» y «Texto condicional» (4-nov-2026, fila 510).
 - **Las plantillas de Word se pueden descargar** desde Herramientas → Plantillas («⋮» › «Descargar el Word»), para cambiarles el formato en Word y devolverlas con «Sustituir el fichero…». Las plantillas de correo no se descargan (25-nov-2026, idea 748).
 - **Un documento hecho por el centro es una plantilla, no un impreso:** «Impresos» queda solo para los de la Junta con casillas; no hay lista de impresos «del centro» (29-nov-2026, tema 395).
+- **Una plantilla de documento puede ser un PDF que se entrega tal cual**, también escaneado, mientras no haya Word; al llegar el Word se sustituye el fichero y la plantilla es la misma. **Imprimirlo solo deja una línea en el registro del asunto, sin copia; enviarlo por correo guarda una copia de lo enviado.** Desde una tarea, imprimir o enviar la marca hecha. No se ofrece para generar uno por persona en un grupo (Francisco, 21-dic-2026: «yo quiero poder disponer de los pdf que ya tenemos (muchos escaneados), para poder imprimir o enviar por correo»; a la anotación sin copia y a la propuesta: «1»; fila 1042).
 - **Al convertir en plantilla un PDF sin su Word, sus tablas y recuadros pasan al Word** a partir de las líneas dibujadas en el PDF; lo que parece tabla sin líneas sale como renglones, con aviso (29-nov-2026, tema 395, fila 812).
 
 ## El Word en la app
