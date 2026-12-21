@@ -27,7 +27,7 @@ async function abrir(parametros, antes) {
 }
 async function abrirPlantillas(p, pestana) {
   await p.evaluate(() => { App.ir('herramientas'); document.getElementById('bloque-plantillas').open = true; });
-  await p.waitForFunction(() => /\d+ de Word/.test(document.getElementById('plantillas-resumen').textContent), null, { timeout: 15000 });
+  await p.waitForFunction(() => /\d+ de documentos/.test(document.getElementById('plantillas-resumen').textContent), null, { timeout: 15000 });
   await p.click('#plantillas-abrir');
   await p.waitForSelector('.pt-tabla');
   if (pestana === 'correo') { await p.click('[data-pestana="correo"]'); await p.waitForTimeout(200); }

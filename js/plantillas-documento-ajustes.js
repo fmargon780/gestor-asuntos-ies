@@ -25,7 +25,7 @@
   var refrescarSeccionActual = function () {};
 
   /* Pinta, dentro de `contenedor`, solo las plantillas de documento de
-     `tipo`. Se llama desde la sección "Plantilla de documento de Word"
+     `tipo`. Se llama desde la sección "Plantilla de documento"
      de la pantalla de un tipo (js/ajustes-tipo.js). */
   async function pintarDeTipo(contenedor, tipo) {
     if (!contenedor) return;
@@ -43,7 +43,7 @@
 
     contenedor.innerHTML =
       '<p class="nota">También puedes crear una plantilla desde un documento de un asunto: en su menú ⋮, «Convertir en plantilla».</p>' +
-      '<p class="explica">Sube antes el .docx a la nube (Dropbox o Google Drive), dentro de la carpeta de asuntos ' +
+      '<p class="explica">Sube antes el fichero (Word o PDF) a la nube (Dropbox o Google Drive), dentro de la carpeta de asuntos ' +
       'abiertos, en <code>_GESTOR/PLANTILLAS</code>. Aquí se cuelga de este tipo: el botón ' +
       '"Generar documento" de la ficha saca una copia ya rellena, sin preguntar nada.</p>' +
       '<div id="tipo-pd-lista" class="rejilla-tipos"></div>' +

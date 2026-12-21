@@ -6,7 +6,7 @@
    4. Guardar: el Word guardado lleva el campo donde se vio (la vista y el .docx coinciden), volver a Retocar los enseña, y generar con la
       plantilla rellena el campo en su sitio.
    5. «Convertir en plantilla»: un clic ofrece «Poner un campo aquí…» y el campo entra.
-   6. Ajustes › Tipo › «Plantilla de documento de Word» ya no tiene «Campos variables que se pueden usar en el Word». */
+   6. Ajustes › Tipo › «Plantilla de documento» ya no tiene «Campos variables que se pueden usar en el Word». */
 import { chromium } from 'playwright';
 
 const BASE = (process.env.DIRECCION || 'http://localhost:8123/index.html');
@@ -87,7 +87,7 @@ async function seleccionarTexto(p, frase) {
 
 let p = await abrir();
 await p.evaluate(() => { App.ir('herramientas'); document.getElementById('bloque-plantillas').open = true; });
-await p.waitForFunction(() => /\d+ de Word · \d+ de correo/.test(document.getElementById('plantillas-resumen').textContent), null, { timeout: 15000 });
+await p.waitForFunction(() => /\d+ de documentos · \d+ de correo/.test(document.getElementById('plantillas-resumen').textContent), null, { timeout: 15000 });
 await p.click('#plantillas-abrir');
 await p.waitForSelector('.pt-tabla');
 await p.locator('.pt-tabla tbody tr').filter({ has: p.locator('.pt-nombre', { hasText: 'Aviso de revisión' }) }).locator('[data-accion="retocar"]').click();
@@ -187,7 +187,7 @@ await comprobar('5. el documento generado lleva la fecha y el nombre en el sitio
 await p.evaluate(() => WordVisor.cerrar());
 await p.waitForSelector('#word-visor.oculto', { state: 'attached' });
 
-console.log('--- 6. Ajustes › Tipo › «Plantilla de documento de Word» ---');
+console.log('--- 6. Ajustes › Tipo › «Plantilla de documento» ---');
 await p.evaluate(async () => {
   const d = document.createElement('div'); d.id = 'prueba-tarjetas'; document.body.appendChild(d);
   await PlantillasDocumento.pintarDeTipo(d, App.E.tipos.filter((t) => t.tipo === 'BAJA MEDICA')[0]);

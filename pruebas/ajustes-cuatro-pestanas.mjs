@@ -118,11 +118,11 @@ await pagina.click('.pestana[data-pantalla="ajustes"]');
 await pagina.waitForTimeout(600);
 await pagina.fill('#ajustes-buscar', 'plantilla');
 await comprobar('5. «plantilla»: hay un resultado «Dentro de cada tipo de asunto»', resultados().then((r) => r.some((x) => /Dentro de cada tipo de asunto$/.test(x))), true);
-await pagina.locator('.ajustes-resultado', { hasText: 'Plantilla de documento de Word' }).first().click();
+await pagina.locator('.ajustes-resultado', { hasText: 'Plantilla de documento' }).first().click();
 await pagina.waitForTimeout(800);
 await comprobar('5. al pulsarlo: «Lo de cada día» con la línea que dice que se pone dentro de cada tipo',
   pagina.evaluate(() => [App.E.pestanaAjustes, (document.getElementById('ajustes-linea-tipo') || {}).textContent]),
-  ['dia', 'Se pone dentro de cada tipo: pulsa un tipo y busca «Plantilla de documento de Word».']);
+  ['dia', 'Se pone dentro de cada tipo: pulsa un tipo y busca «Plantilla de documento».']);
 await pagina.fill('#ajustes-buscar', 'zzzz');
 await comprobar('5. «zzzz»: «Nada con ese nombre»', pagina.locator('#ajustes-resultados').textContent().then((t) => t.trim()), 'Nada con ese nombre. Prueba con otra palabra.');
 await pagina.press('#ajustes-buscar', 'Escape');

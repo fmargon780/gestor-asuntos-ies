@@ -33,7 +33,7 @@ var AjustesBuscador = (function () {
   var DENTRO_DEL_TIPO = [
     { titulo: 'Datos del tipo', otras: 'nombre, categoría, nombre corto, quién encarga' },
     { titulo: 'Plantillas de correo y de Séneca', otras: 'plantilla, correo, mensaje' },
-    { titulo: 'Plantilla de documento de Word', otras: 'plantilla, Word, documento, certificado' },
+    { titulo: 'Plantilla de documento', otras: 'plantilla, Word, documento, certificado' },
     { titulo: 'Guía', otras: 'hitos, tareas, procedimiento' },
     { titulo: 'Campos', otras: 'campos propios, campo calculado, importe' },
     { titulo: 'Plazo', otras: 'días, vencimiento' },

@@ -334,7 +334,7 @@ var PlantillasPantalla = (function () {
     try {
       var d = E.datos && E.abierta ? E.datos : await Plantillas.cargar(App.E.gestor);
       var fuera = cuantasFuera(d.documentos) + cuantasFuera(d.lista);
-      linea.textContent = (d.documentos || []).length + ' de Word · ' + (d.lista || []).length + ' de correo' + (fuera ? ' · ' + fuera + ' fuera de uso' : '');
+      linea.textContent = (d.documentos || []).length + ' de documentos · ' + (d.lista || []).length + ' de correo' + (fuera ? ' · ' + fuera + ' fuera de uso' : '');
     } catch (e) { linea.textContent = ''; }
     var b = $('plantillas-abrir');
     if (b && !b.onclick) b.onclick = function () { return abrir(); };

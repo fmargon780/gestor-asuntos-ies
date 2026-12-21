@@ -156,7 +156,7 @@ var AyudasNucleo = AyudasNucleo || {};
     'abrir para imprimir': 'Abre el documento listo para imprimir.',
     'abrir el control del registro': 'Abre la pantalla que compara los listados de Séneca con los asuntos.',
     'abrir las etiquetas': 'Abre la pantalla para imprimir etiquetas de alumnado o de personal.',
-    'abrir las plantillas': 'Abre la lista de plantillas de Word y de correo.',
+    'abrir las plantillas': 'Abre la lista de plantillas de documentos y de correo.',
     'activarlo': 'Vuelve a activar este tipo de asunto, que estaba apartado.',
     'actualizar el catálogo': 'Vuelve a leer la lista de impresos por si hay alguno nuevo.',
     'adjuntar documento': 'Adjunta un documento de tu ordenador a la nota.',
