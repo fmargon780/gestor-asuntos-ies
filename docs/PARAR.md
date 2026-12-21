@@ -1,1 +1,1 @@
-SEGUIR · filas 1038, 1039 y 1040
+SEGUIR
