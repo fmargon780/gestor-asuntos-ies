@@ -9,6 +9,7 @@ Esto es solo para lo que se **ve**. Los nombres internos (variables, funciones, 
 
 | Cosa | Palabra | No usar |
 |---|---|---|
+| Crear los asuntos del aula de convivencia desde el correo de Jefatura (fila 1037) | «Crear los asuntos del aula (3)», «Ya creados 2 asuntos por…», «Quitar de mi bandeja», «Lo comunicó… el…» | «repartir el correo», «dividir el hilo» |
 | Crear los asuntos del aula de convivencia de un texto de Jefatura (fila 1036) | **Crear varios desde una lista**, «Alumnos encontrados», «Aquí puede faltar un alumno», «Cambiar sus fechas», «Crear otro» | «importar», «parsear», «detectar alumnos» |
 | La historia de cambios de nombre, apellidos, razón social o sexo de una persona (fila 998) | **Cambios de sus datos** | «auditoría», «histórico», «log» |
 | Apuntar a mano un cambio de nombre o sexo que ocurrió antes (fila 999) | **Apuntar un cambio anterior** | «añadir histórico», «registrar cambio viejo» |

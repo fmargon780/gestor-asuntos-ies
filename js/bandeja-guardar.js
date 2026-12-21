@@ -62,7 +62,11 @@
     return !reabierto && !!window.BandejaArchivado && BandejaArchivado.esDelArchivo(elAsunto);
   }
 
+  /* Fila 1037: un correo repartido entre varios asuntos (aula de convivencia) no deja huella en ninguno: el hilo no es de un asunto. */
+  function repartido(d) { return !!window.BandejaAula && BandejaAula.esRepartido(d); }
+
   function apuntarLaHuella(elAsunto, destino, d, reabierto) {
+    if (repartido(d)) return window.BandejaAulaRegistro ? BandejaAulaRegistro.anotar(d, []) : Promise.resolve();   /* solo se apunta qué mensajes se han visto */
     return alArchivo(elAsunto, reabierto) ? BandejaArchivado.apuntarHuella(destino, elAsunto, d) : N.apuntarHuella(elAsunto.nombre, d);
   }
 
@@ -79,8 +83,9 @@
        nada: ni la nota ni los ficheros. Antes salía dos veces la misma
        nota y el PDF entraba otra vez como "CORREO (2).pdf". */
     var yaEstaba = false;
+    var idNota = repartido(d) ? d.id + '#' + BandejaAula.mensajes(d) : d.id;   /* fila 1037: cada mensaje de un hilo repartido es su propio apunte */
     try {
-      yaEstaba = await window.Notas.yaTieneCorreo({ nombre: elAsunto.nombre, ficha: {} }, d.id);
+      yaEstaba = await window.Notas.yaTieneCorreo({ nombre: elAsunto.nombre, ficha: {} }, idNota);
     } catch (e) { /* si no se puede mirar, se sigue y se guarda */ }
     if (yaEstaba) {
       /* La huella sí se refresca: puede que el hilo traiga mensajes
@@ -98,7 +103,7 @@
 
     var resultado = await meterLosFicheros(d, destino, elAsunto.nombre);
     try {
-      var apunte = notaDelCorreo(d, resultado, reabierto ? '\nCon este correo se ha reabierto el asunto.' : '');
+      var apunte = notaDelCorreo(d, resultado, reabierto ? '\nCon este correo se ha reabierto el asunto.' : '', idNota);
       if (alArchivo(elAsunto, reabierto)) await BandejaArchivado.anotarCorreo(destino, apunte);   /* fila 869: su ficha vive en su carpeta */
       else await window.Notas.anadirAuto({ nombre: elAsunto.nombre, ficha: {} },
         apunte.texto, apunte.extra);
@@ -208,7 +213,7 @@
 
      `correo` es el identificador del correo. Es lo que luego permite saber que ese correo ya está en el asunto y no repetirlo.
      `resultado`: lo que devolvió meterLosFicheros (los nombres con que entraron el PDF del correo y el del hilo). */
-  function notaDelCorreo(d, resultado, cola) {
+  function notaDelCorreo(d, resultado, cola, idNota) {
     var quien = (d.de && (d.de.nombre || d.de.correo)) || 'remitente desconocido';
     var abrir = [];
     if (resultado && resultado.correoPdf) abrir.push({ texto: 'Abrir el correo', fichero: resultado.correoPdf });
@@ -216,7 +221,7 @@
     return {
       texto: 'Correo recibido de ' + quien + (d.asunto ? ': «' + d.asunto + '»' : '') + (cola || ''),
       extra: {
-        correo: d.id,
+        correo: idNota || d.id,
         enlace: d.enlace ? N.enlaceAGmail(d) : '',
         enlaceTexto: 'Abrir en Gmail',
         abrir: abrir.length ? abrir : undefined
@@ -277,7 +282,7 @@
       } catch (e) { /* si no está, queda el hilo entero, que lo lleva dentro */ }
     }
 
-    if (d.pdf) {
+    if (d.pdf && !repartido(d)) {   /* fila 1037: de un hilo repartido solo entra el mensaje nuevo, nunca el hilo entero */
       try {
         var comoHilo = dia + ' HILO' + (trozo ? ' ' + trozo : '') + '.pdf';
         await apartarElHiloViejo(destino, nombreAsunto, trozo);

@@ -74,6 +74,7 @@
     if (window.Demo.cambios) await Demo.cambios.sembrar(tipo.tipo, [con, hugo]);   /* fila 824: cambios por repasar en la guía */
     if (window.Demo.ayudas) { try { await Demo.ayudas.construir(o); } catch (e) { /* la demostración sale igual, sin el tipo de las ayudas */ } }   /* fila 923: CERT. MATRICULA con sus ayudas */
     if (conAviso()) { try { await construirAviso(tipo); } catch (e) { /* la demostración sale igual, sin los asuntos cercanos */ } }
+    if (conAviso() && window.Demo.aulaCorreos) { try { await Demo.aulaCorreos.sembrarRegistro(); } catch (e) { /* sin lo que repartió el compañero */ } }   /* fila 1037 */
     U.aviso('El tipo «' + r.tipo + '» ya lleva su guía de tareas, con la nota a la familia.', 'bueno');
   }
 

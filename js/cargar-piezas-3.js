@@ -330,6 +330,8 @@
     'js/aula-aviso-leer.js',
     'js/aula-aviso-filas.js',
     'js/aula-aviso-pantalla.js',
+    'js/bandeja-aula-registro.js',   // fila 1037: los correos del aula repartidos entre varios asuntos
+    'js/bandeja-aula.js',   // fila 1037: «Crear los asuntos del aula» desde la tarjeta del correo
     'js/espera-despues.js',   // fila 785: «Después se espera a» (antes de js/papel-espera-recibir.js)
     'js/papel-espera-recibir.js',
     // Fila 306: las actividades extraescolares. Después de js/encargos.js, js/asunto-de-grupo.js, js/personas-del-grupo.js y js/ficha-tarjetas.js.

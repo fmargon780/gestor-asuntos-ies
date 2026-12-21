@@ -142,6 +142,8 @@ var BandejaPantalla = (function () {
     var yaGuardados = [];
     correos.forEach(function (item) {
       var d = item.datos;
+      var delAula = window.BandejaAula ? BandejaAula.esDeOtro(d) : null;   /* fila 1037: ya repartido por un compañero */
+      if (delAula) { yaGuardados.push({ item: item, aula: delAula }); return; }
       var porHilo = window.Bandeja.asuntoDelHilo(d.id) || window.Bandeja.asuntoDelHilo(d.respuestaDe);
       var porMatricula = porHilo ? null : window.Bandeja.asuntoDeLaMatricula(d.matriculas);
       if (porMatricula) yaGuardados.push({ item: item, encaje: porMatricula });
@@ -167,7 +169,7 @@ var BandejaPantalla = (function () {
     if (yaGuardados.length) {
       var listaGris = document.createElement('div');
       listaGris.className = 'lista lista-ya-guardados';
-      yaGuardados.forEach(function (g) { listaGris.appendChild(lineaYaGuardado(g.item, g.encaje)); });
+      yaGuardados.forEach(function (g) { listaGris.appendChild(g.aula ? BandejaAula.lineaGris(g.item, g.aula) : lineaYaGuardado(g.item, g.encaje)); });
       c.appendChild(listaGris);
     }
   }
@@ -236,7 +238,7 @@ var BandejaPantalla = (function () {
     if (!texto) return;
     if (pie && pie.parentNode === texto) texto.insertBefore(sitio, pie); else texto.appendChild(sitio);
     var crear = div.querySelector('.acciones .boton-principal');
-    if (crear && /^Crear/.test(crear.textContent)) crear.className = 'boton';
+    if (crear && !crear.dataset.aula && /^Crear/.test(crear.textContent)) crear.className = 'boton';
   }
 
   /* `compacta` (opcional, fila 209, docs/INICIO-EN-PESTANAS.md): la fila
@@ -270,7 +272,8 @@ var BandejaPantalla = (function () {
        del correo lleva dentro el nombre de un asunto que ya existe. En
        los dos casos es una respuesta: no hay que crear nada nuevo.
        Nunca se guarda solo: siempre hay que pulsar. */
-    var yaEsta = window.Bandeja.asuntoDeEsteCorreo(d);
+    var delAula = window.BandejaAula ? BandejaAula.registroDe(d) : null;   /* fila 1037: correo repartido entre varios asuntos */
+    var yaEsta = delAula ? null : window.Bandeja.asuntoDeEsteCorreo(d);
     var linea = div.querySelector('.propuesta-correo');
 
     if (yaEsta) {
@@ -279,12 +282,13 @@ var BandejaPantalla = (function () {
         U.escapar(yaEsta.nombre) +
         (window.Bandeja.estaArchivado(yaEsta.ficha) ? '  ·  <strong>asunto cerrado</strong>' : '') +
         (yaEsta.por ? '<span class="suave porque-propuesta">  ·  ' + U.escapar(yaEsta.por) + '</span>' : '');
-    } else {
+    } else if (!delAula) {
       /* La propuesta se calcula al pintar, sin esperar: primero sale la
          tarjeta y un momento después lo que se ha reconocido. */
       window.Bandeja.proponer(d).then(function (p) {
         if (!linea) return;
         if (!p.tercero && !p.tipo) {
+          if (div.querySelector('[data-aula]')) { linea.textContent = ''; return; }   /* fila 1037: el correo del aula no pide tercero ni tipo */
           linea.textContent = 'Sin reconocer: elegirás tú el tercero y el tipo.';
           return;
         }
@@ -344,6 +348,7 @@ var BandejaPantalla = (function () {
     }
 
     var crear = document.createElement('button');
+    crear.dataset.crear = '1';
     crear.className = 'boton' + (yaEsta ? '' : ' boton-principal');
     crear.textContent = yaEsta ? 'Crear uno nuevo' : 'Crear el asunto';
     crear.onclick = function () { window.Bandeja.llevarANuevo(item); };
@@ -384,6 +389,7 @@ var BandejaPantalla = (function () {
     acciones.appendChild(U.menuDeAcciones(enMenu));
 
     div.appendChild(acciones);
+    if (window.BandejaAula) BandejaAula.retocar(div, item, acciones, delAula);   /* fila 1037: «Crear los asuntos del aula (N)» */
     return div;
   }
 

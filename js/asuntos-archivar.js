@@ -263,6 +263,7 @@ App.cerrarAsunto = async function (a) {
        con `ArchivoNombreCorto.deArchivo`. */
     if (window.ArchivoNombreCorto) ArchivoNombreCorto.apuntar(a.nombre, nombreEnArchivo);
     if (window.CorreoGmail && hilosGmail.length) CorreoGmail.asuntoArchivado(hilosGmail);   /* fila 480 */
+    if (window.BandejaAula) BandejaAula.alArchivar(a.nombre).catch(function () {});   /* fila 1037: el correo repartido se archiva al cerrar el último de sus asuntos */
     /* Fila 229: la línea del registro, antes de que la ficha baje a la carpeta. */
     if (window.RegistroAsunto) await RegistroAsunto.auto(a, 'Asunto cerrado');
     if (window.Encargos) await Encargos.alCambiarElAsunto(a.nombre, 'archivar');   /* fila 289: sus encargos pasan a «Terminado» */
@@ -367,6 +368,7 @@ App.reabrirAsunto = async function (a) {
     if (!haciendoFusion) await Carpetas.mover(padreUsar, a.nombre, App.E.abiertos);
     await App.anotar(a.nombre, { estado: 'abierto', reabiertoEl: U.ahora(), reabiertoPor: App.E.usuario });
     if (window.CorreoGmail) CorreoGmail.asuntoReabierto(CorreoGmail.hilosDeFicha(ficha));   /* fila 480: sus correos vuelven a recibidos */
+    if (window.BandejaAula) BandejaAula.alReabrir(a.nombre).catch(function () {});   /* fila 1037 */
     if (window.Encargos) await Encargos.alCambiarElAsunto(a.nombre, 'reabrir', ficha);   /* fila 289: sus encargos vuelven a «En marcha» */
     var mensaje = 'Asunto reabierto.';
     if (haciendoFusion) {

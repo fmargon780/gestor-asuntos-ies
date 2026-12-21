@@ -244,7 +244,9 @@ var AulaAvisoPantalla = (function () {
     return {
       creadas: filas.filter(function (f) { return f.hecha === 'Creado'; }).map(datos),
       cambiadas: filas.filter(function (f) { return f.hecha === 'Fechas cambiadas'; }).map(datos),
-      pendientes: filas.filter(function (f) { return !f.hecha; }).map(datos)
+      pendientes: filas.filter(function (f) { return !f.hecha; }).map(datos),
+      /* Fila 1037: todas atendidas (creadas, con las fechas cambiadas o que ya existían): el correo ya no tiene nada por hacer. */
+      todas: filas.length > 0 && filas.every(function (f) { return f.hecha || f.ya; })
     };
   }
 
@@ -302,6 +304,6 @@ var AulaAvisoPantalla = (function () {
   var refrescar = App.refrescarVista;
   App.refrescarVista = function () { var r = refrescar.apply(this, arguments); try { alRefrescar(); } catch (err) { /* el botón no es esencial */ } return r; };
 
-  return { abrir: abrir, alRefrescar: alRefrescar, _filas: function () { return filas; } };
+  return { abrir: abrir, alRefrescar: alRefrescar, tipoAula: tipoAula, _filas: function () { return filas; } };
 })();
 window.AulaAvisoPantalla = AulaAvisoPantalla;
