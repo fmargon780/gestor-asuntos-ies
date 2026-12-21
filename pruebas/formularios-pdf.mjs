@@ -100,9 +100,23 @@ await comprobar('3. la completa se da de alta y sale de la tabla; la incompleta 
   [...document.querySelectorAll('.pv-tabla tbody tr')].map((t) => t.querySelector('.pv-fichero').firstChild.textContent),
   (document.querySelector('.pv-falta') || {}).textContent]),
   [[['Uno.pdf', 'BAJA MEDICA', 'PERSONAL', 'FORMULARIO']], ['Dos.pdf', 'Roto.pdf'], 'Falta el tipo de asunto, el tipo de documento.']);
+/* Que todo se vea: el revisor encontró la tabla cortada por la derecha dentro del cuadro. */
+const loQueSeSale = () => p.evaluate(() => {
+  const c = document.getElementById('cuadro-cuerpo'), r = c.getBoundingClientRect(), mal = [];
+  if (c.scrollWidth > c.clientWidth + 1) mal.push('el cuadro se desplaza de lado');
+  document.querySelectorAll('.pv-tabla, .pv-tabla input, .pv-tabla button, .pv-tabla .pt-ambar').forEach((e) => { const x = e.getBoundingClientRect(); if (!x.width || x.left < r.left - 1 || x.right > r.right + 1) mal.push(e.className); });
+  return mal;
+});
+for (const ancho of [1920, 1400, 1000, 700]) {
+  await p.setViewportSize({ width: ancho, height: 1000 });
+  await comprobar('3. a ' + ancho + ' px de ancho se ven todas las columnas, «Quitar» y lo que falta', loQueSeSale(), []);
+}
+await p.setViewportSize({ width: 1400, height: 1000 });
+if (process.env.CAPTURA) await p.screenshot({ path: process.env.CAPTURA });
 await p.locator('.pv-tabla tbody tr').nth(0).locator('.pv-quitar').click();
 await comprobar('3. una línea se puede quitar', p.locator('.pv-tabla tbody tr').count(), 1);
 await p.click('#cuadro-aceptar');
+await comprobar('3. al cerrar, el cuadro vuelve a su ancho normal', p.waitForSelector('#capa', { state: 'hidden' }).then(() => p.evaluate(() => document.querySelector('#capa .cuadro').classList.contains('cuadro-ancho'))), false);
 await p.evaluate(() => PlantillasPantalla.cerrar());
 
 console.log('--- 4. en el asunto ---');

@@ -74,11 +74,12 @@ var PlantillasPdfVarios = (function () {
     caja.innerHTML = '<table class="pt-tabla pv-tabla"><thead><tr><th>Fichero</th><th>Tipo de asunto</th><th>Nombre</th><th>Tipo de documento</th><th></th></tr></thead><tbody>' +
       filas.map(function (f) {
         return '<tr data-id="' + esc(f.id) + '"' + (f.error ? ' class="pv-mal"' : '') + '>' +
-          '<td class="pv-fichero">' + esc(f.file.name) + (f.error ? '<div class="pt-ambar">' + esc(f.error) + '</div>' : '') + '</td>' +
-          '<td><input class="campo pv-tipo" list="pv-tipos" value="' + esc(f.tipoTexto) + '" placeholder="Escribe para buscar"></td>' +
-          '<td><input class="campo pv-nombre" value="' + esc(f.nombre) + '"></td>' +
-          '<td><input class="campo pv-doc" list="pv-docs" value="' + esc(f.tipoDoc) + '" placeholder="Escribe para buscar"></td>' +
-          '<td><button type="button" class="boton pv-quitar">Quitar</button>' + (f.falta ? '<div class="pt-ambar pv-falta">' + esc(f.falta) + '</div>' : '') + '</td></tr>';
+          '<td class="pv-fichero">' + esc(f.file.name) + (f.error ? '<div class="pt-ambar">' + esc(f.error) + '</div>' : '') +
+            (f.falta ? '<div class="pt-ambar pv-falta">' + esc(f.falta) + '</div>' : '') + '</td>' +
+          '<td data-rotulo="Tipo de asunto"><input class="campo pv-tipo" aria-label="Tipo de asunto" list="pv-tipos" value="' + esc(f.tipoTexto) + '" placeholder="Escribe para buscar"></td>' +
+          '<td data-rotulo="Nombre"><input class="campo pv-nombre" aria-label="Nombre" value="' + esc(f.nombre) + '"></td>' +
+          '<td data-rotulo="Tipo de documento"><input class="campo pv-doc" aria-label="Tipo de documento" list="pv-docs" value="' + esc(f.tipoDoc) + '" placeholder="Escribe para buscar"></td>' +
+          '<td><button type="button" class="boton pv-quitar">Quitar</button></td></tr>';
       }).join('') + '</tbody></table>';
     Array.prototype.forEach.call(caja.querySelectorAll('tbody tr'), function (tr) {
       var f = filas.filter(function (x) { return x.id === tr.dataset.id; })[0];
@@ -155,9 +156,12 @@ var PlantillasPdfVarios = (function () {
         error: c.ok ? '' : 'No sirve: ' + c.motivo + '.', falta: '' });
     }
     var promesa = U.preguntar('Traer varios PDF', cuerpoHtml(), 'Cerrar', true);
+    var cuadro = document.querySelector('#capa .cuadro');
+    if (cuadro) cuadro.classList.add('cuadro-ancho');   /* cinco columnas: en el cuadro normal no caben */
     pintarTabla();
     $('pv-guardar').onclick = guardar;
     await promesa;
+    if (cuadro) cuadro.classList.remove('cuadro-ancho');
     filas = []; alTerminarActual = null;
   }
 
