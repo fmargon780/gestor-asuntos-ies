@@ -12,6 +12,20 @@ Documento hijo de `docs/CONTEXTO.md` (fila 65, `docs/DOCUMENTOS-QUE-QUEPAN.md`, 
 Registro no copia la cuenta («Cuenta bancaria cambiada»), no entra en el buscador del archivo (`camposTexto`) ni en las tablas de `base/`. «AITE - Cuenta bancaria»
 pasa sola a esta clase una vez por centro (`js/cuenta-bancaria-clase.js`, marca `cuenta-bancaria-iban.json`).
 
+**El listado para el pago de la AITE (fila 1033, `docs/1033-LISTADO-PARA-EL-PAGO-AITE.md`)**: el tipo colectivo lleva en `tipos.json`
+`listadoPago: { tipoBeneficiario, curso, cuenta, importe, km, fecha, tareaPasar }` (los datos, por id de campo propio; nunca por el nombre).
+`ListadoPagoDatos` (`js/listado-pago-datos.js`: `construir` pura → `filas`/`todos`, `situacion`, `contar`, `repetidos`; `leer(clave)`, `contarDe(clave)`)
+decide quién entra; **«ya está en un listado» se decide siempre mirando `listadosPago` de la ficha de los asuntos colectivos del curso** (por nº escolar y curso;
+por nº de asunto si falta), nunca por una marca en la ficha del alumno. `ListadoPagoTabla` (la tabla, `DatosDelAsunto.guardar` al escribir cuenta o importe),
+`ListadoPagoHacer` (hacer: relee el DISCO, PDF → documento apuntado → ficha del colectivo → marca de cada alumno; `enviar`/`alEnviar`; `anular`;
+`sincronizarTareas`), `ListadoPagoPdf` (A4 apaisado, tipo de documento LISTADO DE PAGO, solo en la carpeta del colectivo), `ListadoPagoTarea` (las acciones
+`listadoPago` y `enviarListado` de `js/ayudas-tarea.js`, solo en un tipo con `listadoPago`: `AyudasTarea.disponibles(a)`), `ListadoPagoProtege` (no deja quitar los
+datos que usa —`CamposLista` añade el uso «Listado para el pago»—, ni borrar o unir un colectivo con listados; `Papelera.mandarDocumentoDeAsunto` no deja borrar su PDF)
+y `ListadoPagoLlegada` (la pasada, una vez, marca `listado-pago.json`: renombra el tipo con `App.aplicarNombreDeTipo`, guarda aparte la guía buena y borra las viejas con
+`GuiasDelCentro._guardarTipo(viejo, [])`, añade «Pago» y «Justificación» a la guía y las dos tareas a los asuntos abiertos). Un asunto reservado sale tapado en la tabla
+(`Reservados.tapar`) y con su nombre en el PDF. El correo de «Enviar» usa `extra.avisoListadoPago` (js/correo.js → js/correo-cuadro.js). Demostración: `?pago=1`
+(`js/demo/datos-listado-pago.js`). «Pagado», la fecha de la transferencia y «No se pudo pagar» son de la fila 1034 (`pagadoEl` y `noPagado` de cada fila de un listado).
+
 **Clases de un campo propio (fila 244, `docs/CAMPOS-IMPORTE-NUMERO-FECHA.md`, `js/campos-clases.js`,
 `CamposClases`, funciones puras)**: `texto`, `lista`, `importe`, `numero`, `fecha`, `iban` (fila 1032; `Campos.normalizarPropio` las
 acepta). `leer(clase, texto)` → `{ ok, valor }` (importe `1234.50`, número `1234.5`, fecha `AAAA-MM-DD`; coma o

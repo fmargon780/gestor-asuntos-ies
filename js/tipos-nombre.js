@@ -171,6 +171,12 @@ var TiposNombre = (function () {
       apuntan.forEach(function (t) { t.repartirTipo = nuevo; });
       try { await App.enFila(App.FICHERO_TIPOS, function () { return App.guardarTipos(); }); } catch (e) { /* se guarda con el nombre */ }
     }
+    /* Fila 1033: el listado para el pago de la AITE sigue al tipo de los beneficiarios. */
+    var conListado = (App.E.tipos || []).filter(function (t) { return t.listadoPago && t.listadoPago.tipoBeneficiario === viejo; });
+    if (conListado.length) {
+      conListado.forEach(function (t) { t.listadoPago.tipoBeneficiario = nuevo; });
+      try { await App.enFila(App.FICHERO_TIPOS, function () { return App.guardarTipos(); }); } catch (e) { /* se guarda con el nombre */ }
+    }
     return r;
   }
 

@@ -148,6 +148,7 @@ var Papelera = (function () {
      el apunte y se lanza el error (lo principal). Quitar la ficha y los
      hitos de su sitio es accesorio: si falla, ámbar, y no se lanza. */
   async function mandarAsunto(a) {
+    if (window.ListadoPagoProtege && ListadoPagoProtege.motivoDeBorrarOUnir([a])) throw new Error(ListadoPagoProtege.motivoDeBorrarOUnir([a]));   /* fila 1033: «Tiene listados de pago» */
     var pap = await carpetaPapelera();
     var nombreSub = marcaDeTiempo() + ' ' + a.nombre;
 
@@ -241,7 +242,11 @@ var Papelera = (function () {
 
   /* ---------- borrar un documento (de un asunto o suelto) ---------- */
 
-  async function mandarDocumentoDeAsunto(a, nombreFichero) {
+  async function mandarDocumentoDeAsunto(a, nombreFichero, opciones) {
+    /* Fila 1033: el PDF de un listado de pago solo se manda a la papelera anulándolo (js/listado-pago-hacer.js). */
+    if (!(opciones && opciones.anulacion) && window.ListadoPagoHacer && ListadoPagoHacer.esListado(a, nombreFichero)) {
+      throw new Error('Este documento es un listado de pago: se anula desde «Documentos de la carpeta» (⋯ › Anular el listado).');
+    }
     await mandarFichero(a.handle, nombreFichero, 'documento', { asunto: a.nombre });
     if (window.Notas) {
       try {

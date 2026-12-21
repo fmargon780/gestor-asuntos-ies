@@ -314,6 +314,7 @@ var CamposCatalogo = (function () {
         try {
           if (existente) {
             /* Fila 244: cambiar la clase de un campo ya creado convierte sus valores. */
+            if ((existente.clase || 'texto') !== clase && window.ListadoPagoProtege && ListadoPagoProtege.usaListado(existente.id)) { U.aviso('No se puede cambiar la clase: lo usa el listado para el pago.', 'ambar'); return; }   /* fila 1033 */
             if ((existente.clase || 'texto') !== clase) {
               var seguir = await cambiarClase(existente, clase, valores);
               if (!seguir) return;
@@ -378,6 +379,7 @@ var CamposCatalogo = (function () {
   }
 
   async function borrarPropio(p, tipo, lista, opciones, cuerpo) {
+    if (window.ListadoPagoProtege && ListadoPagoProtege.usaListado(p.id)) { U.aviso(ListadoPagoProtege.MOTIVO + '.', 'ambar'); return; }   /* fila 1033 */
     var otros = Campos.tiposQueUsanPropio(App.E.campos, p.id).filter(function (t) { return t !== tipo.tipo; });
     var texto = otros.length
       ? 'Se usa en ' + otros.length + (otros.length === 1 ? ' tipo más' : ' tipos más') + ' (' + otros.join(', ') +

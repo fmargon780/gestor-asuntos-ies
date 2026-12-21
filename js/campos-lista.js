@@ -225,6 +225,7 @@ var CamposLista = (function () {
       }
       c.enTipos = c.dondeSePide.length;
       c.dondeSePide.forEach(function (t) { c.usos.push('Tipo de asunto «' + t + '»'); });
+      if (c.propioId && window.ListadoPagoProtege && ListadoPagoProtege.usaListado(c.propioId)) c.usos.push(ListadoPagoProtege.USO);   /* fila 1033: lo usa el listado para el pago */
     });
     /* Los calculados que dependen de otro campo cuentan como uso de ese campo. */
     ((config.calculados) || []).forEach(function (c) {

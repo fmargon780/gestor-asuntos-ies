@@ -115,6 +115,7 @@
     if (window.Demo.facturaRepetida) { try { await Demo.facturaRepetida.construir({ crearAsunto: crearAsunto, hace: hace }); } catch (e) { /* sin esta demostración */ } }   /* fila 810: «Factura repetida» */
     if (window.Demo.cambiarCampos) { try { await Demo.cambiarCampos.construir(); } catch (e) { /* sin esta demostración */ } }   /* fila 859: dos campos repetidos, una lista y un texto con valor, y sus plantillas */
     if (window.Demo.cuentaBancaria) { try { await Demo.cuentaBancaria.construir(); } catch (e) { /* sin esta demostración */ } }   /* fila 1032: «AITE - Cuenta bancaria» (IBAN), con una cuenta bien, una mal copiada y una en blanco */
+    if (window.Demo.listadoPago) { try { await Demo.listadoPago.construir({ crearAsunto: crearAsunto, hace: hace }); } catch (e) { console.warn('demo listado de pago', e); } }   /* fila 1033: ?pago=1 */
     if (window.Demo.ordenCampos) { try { await Demo.ordenCampos.construir(); } catch (e) { /* sin esta demostración */ } }   /* fila 860: campos sin grupo ni «Qué es» y una pareja repetida con uno de la app */
     if (window.Demo.grande) Demo.grande.resumen = await Demo.grande.construirAsuntos({ tipos: tipos, crearAsunto: crearAsunto, archivar: I.archivarDeMentira, hace: hace });   /* fila 711 */
     var sinCarpeta = await crearFichaSinCarpeta(tipos);   /* fila 288: «Problemas» tiene algo que enseñar */
@@ -138,6 +139,7 @@
     if (window.Demo.absentismo) await Demo.absentismo.alAcabar();   /* fila 864: la guía del alumnado absentista y su asunto */
     if (window.Demo.bajaPeticion) await Demo.bajaPeticion.alAcabar();
     if (window.Demo.anulacionTraslado) await Demo.anulacionTraslado.alAcabar();   /* fila 808: la anulación a petición y de oficio, el traslado y sus asuntos */   /* fila 807: la baja a petición del alumno y sus asuntos */
+    if (window.Demo.listadoPago) { try { await Demo.listadoPago.alAcabar(); } catch (e) { console.warn('demo listado de pago (al acabar)', e); } }   /* fila 1033: la llegada del listado para el pago */
     if (window.Demo.cambioCentro) await Demo.cambioCentro.alAcabar();   /* fila 809: el expediente de cambio de centro y sus asuntos */
     /* Fila 285: ya recargado, la pasada que coloca el PDF sellado (sale «1 listos para enviar»). */
     if (window.Gestor && Gestor.recargar) await Gestor.recargar();

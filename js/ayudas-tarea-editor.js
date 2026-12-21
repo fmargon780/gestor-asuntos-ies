@@ -58,12 +58,12 @@ var AyudasTareaEditor = (function () {
 
   /* ---------- lo que se ve ---------- */
 
-  function listaHTML() {
+  function listaHTML(a) {
     function boton(d) {
       return '<button type="button" class="ay-eleccion" data-ay-pon="' + esc(d.id) + '"><b>' + esc(d.nombre) + '</b><small>' + esc(d.linea) + '</small></button>';
     }
     function bloque(clave, rotulo) {
-      return '<div class="ay-bloque-rotulo">' + rotulo + '</div>' + AyudasTarea.AYUDAS.filter(function (d) { return d.bloque === clave; }).map(boton).join('');
+      return '<div class="ay-bloque-rotulo">' + rotulo + '</div>' + AyudasTarea.disponibles(a).filter(function (d) { return d.bloque === clave; }).map(boton).join('');
     }
     return '<div class="ay-cabecera"><h4>¿Qué acción lleva esta tarea?</h4><button type="button" class="boton boton-chico" data-ay-cerrar="1">Cerrar</button></div><div class="ay-ayudas">' + bloque('doc', 'Con un documento') + bloque('sin', 'Sin documento') +
       '<button type="button" class="ay-eleccion" data-ay-noesta="1"><b>No encuentro la acción que necesito</b>' +
@@ -107,7 +107,7 @@ var AyudasTareaEditor = (function () {
   function panelHTML(a, t, opciones) {
     opciones = opciones || {};
     var ay = t.ayuda, d = ay && AyudasTarea.de(ay.tipo);
-    if (!d || eligiendo[t.id]) return '<div class="ay-panel" data-ay-guia="' + esc(t.id) + '">' + listaHTML() +
+    if (!d || eligiendo[t.id]) return '<div class="ay-panel" data-ay-guia="' + esc(t.id) + '">' + listaHTML(a) +
       (avisados[t.id] ? '<p class="suave ay-aviso">Lo que has pedido: «Falta una acción para: ' + esc(t.texto) + ' (' + esc(tipoDe(a)) + ')».</p>' : '') + '</div>';
     return '<div class="ay-panel" data-ay-guia="' + esc(t.id) + '"><div class="ay-cabecera"><h4>' + esc(d.nombre) + '</h4><button type="button" class="boton boton-chico" data-ay-cambiar="1">Cambiar de acción</button></div><p class="suave">' + esc(d.linea) + '</p>' +
       d.preguntas.map(function (q) { return preguntaHTML(t.id, q, ay, a); }).join('') +

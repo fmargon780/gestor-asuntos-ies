@@ -284,6 +284,7 @@
     I.papelesPara = (extra && extra.papelesPara) || null;   /* fila 705: a quién va (papeles de js/correo-para.js), manda sobre la plantilla */
     I.avisoTarea = (extra && extra.avisoTarea) || null;   /* fila 963: el botón «Avisar» de una tarea de la guía (solo este envío marca su tarea si es «Se elige en cada asunto») */
     I.avisoActividad = (extra && extra.avisoActividad) || null;   /* fila 309: al enviarse, se apunta el aviso en el asunto */
+    I.avisoListadoPago = (extra && extra.avisoListadoPago) || null;   /* fila 1033: al enviarse, el listado de pago queda «enviado» */
     I.grupoInicial = (extra && extra.grupoInicial) || '';   /* fila 309: el id de un grupo propio, ya en la copia oculta */
     I.personasCopiaOculta = (extra && extra.personasCopiaOculta) || null;   /* fila 352: personas [{nombre, persona}] ya en la copia oculta */
     I.copiaOcultaDocentes = !!(extra && extra.copiaOcultaDocentes);   /* fila 352: la línea de «sin correo» sale en ámbar y habla de docentes */

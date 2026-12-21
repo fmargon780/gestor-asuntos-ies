@@ -90,6 +90,8 @@ var AjustesTipoDatos = (function () {
     }
 
     async function alQuitar(fila) {
+      var motivo = window.ListadoPagoProtege ? ListadoPagoProtege.motivoDeQuitar(tipo.tipo, fila.entrada) : '';   /* fila 1033: lo usa el listado para el pago */
+      if (motivo) { U.aviso(motivo + '.', 'ambar'); return; }
       try {
         await DatosDelTipoGuardar.cambiar(tipo.tipo, function (est) { return DatosDelTipo.quitar(est, fila); });
         U.aviso('Quitado del tipo. Los asuntos que ya lo tienen lo conservan.', 'bueno');
