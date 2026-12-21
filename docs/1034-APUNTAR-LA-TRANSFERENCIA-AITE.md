@@ -50,3 +50,8 @@ Durante el diseño (21-dic-2026), a la propuesta de Claude: «Prefiero la opció
 
 ## Revisión y respuestas durante el trabajo
 - (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (21-dic-2026) Revisor (servidor local, `?demo=1&auto=1&pago=2`), vuelta 1: **APROBADA** (9 puntos BIEN y las 3 fijas BIEN). No lo ha podido ver: el recibí generado con la fecha (la demostración no tiene plantilla de recibí de AITE; la fecha sí está en «Datos» y la usa `Plantillas.valoresDeAsunto`, que cubre `pruebas/listado-transferencia.mjs`).
+- Detalle menor visto por el revisor, sin arreglar: al cerrar la ventana, la casilla de «Apuntar la transferencia» al llegar a «20 de 20» tardaba en verse marcada hasta salir del asunto y volver a entrar (el texto ya decía «20 de 20»).
+- Decidido por la sesión (el texto no lo dice): un pago devuelto por el banco también deja sin hacer la tarea «Pasar la documentación recibida…» del alumno, igual que «No se pudo pagar», para que al entrar en otro listado diga el listado nuevo.
+- Lo que hace la app y el texto no pide, y se deja: ninguna cosa más; la acción «Apuntar la transferencia» solo se ofrece en «+ Acción» de un tipo con listado.
+- No lo he podido ver (`docs/COMPROBAR-A-MANO.md`): la tarea nueva con los datos reales, dos ordenadores a la vez, y la primera transferencia real en un recibí.
