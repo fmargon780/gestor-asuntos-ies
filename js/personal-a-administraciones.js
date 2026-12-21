@@ -54,7 +54,7 @@ var PersonalAAdministraciones = (function () {
       }
     }
     for (var i = 0; i < abiertas.length; i++) {
-      var viejo = abiertas[i], nuevo = cambiarFinal(viejo, antes, despues);
+      var viejo = abiertas[i], nuevo = TerceroRenombrar._nuevoNombre(viejo, antes, despues);   /* fila 1040: entera o acortada */
       var quien = (App.E.ocupados && App.E.ocupados[viejo] && 'otro ordenador') || (window.Presencia && Presencia.ocupantePor(viejo)) || '';
       if (quien) problemas.push('El asunto «' + viejo + '» lo tiene abierto ' + (typeof quien === 'string' ? quien : 'otro ordenador') + '.');
       else if (nuevo !== viejo && await Carpetas.existe(App.E.abiertos, nuevo)) problemas.push('Ya hay un asunto abierto que se llama «' + nuevo + '».');

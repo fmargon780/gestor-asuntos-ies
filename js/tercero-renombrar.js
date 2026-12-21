@@ -33,9 +33,33 @@ var TerceroRenombrar = (function () {
     });
   }
 
-  /* Una carpeta de asunto abierto es de ese tercero si termina en su texto. */
-  function esDelTercero(nombre, texto) {
-    return nombre === texto || nombre.slice(-(texto.length + 1)) === ' ' + texto;
+  /* Fila 1040 (docs/1040-RENOMBRAR-CARPETAS-CON-NOMBRE-ACORTADO.md). Una carpeta de asunto abierto lleva a la persona entera o, si su nombre de pila pasa de
+     40 caracteres, acortada (`Nombres.acortarNombrePila`, fila 247). `formaFinal` dice con cuál de las dos acaba ('' si con ninguna). La forma acortada solo
+     cuenta si el texto lleva cifras (número escolar o documento): sin ellas podría confundir a dos personas. */
+  function formasDe(texto) {
+    var formas = [String(texto || '')];
+    if (window.Nombres && /\d/.test(formas[0])) {
+      var corta = Nombres.acortarNombrePila(formas[0]);
+      if (corta && corta !== formas[0]) formas.push(corta);
+    }
+    return formas;
+  }
+  function formaFinal(nombre, texto) {
+    var formas = formasDe(texto);
+    for (var i = 0; i < formas.length; i++) {
+      var f = formas[i];
+      if (f && (nombre === f || nombre.slice(-(f.length + 1)) === ' ' + f)) return f;
+    }
+    return '';
+  }
+  /* Una carpeta de asunto abierto es de ese tercero si termina en su texto, entero o acortado. */
+  function esDelTercero(nombre, texto) { return !!formaFinal(nombre, texto); }
+  /* Cómo se llamará esa carpeta: con la persona nueva, acortada si su nombre de pila pasa de 40 caracteres y entera si no. El mismo nombre si no es de ese tercero. */
+  function nuevoNombre(nombre, antes, despues) {
+    var f = formaFinal(nombre, antes);
+    if (!f) return nombre;
+    var nueva = window.Nombres ? Nombres.acortarNombrePila(despues) : despues;
+    return nombre.slice(0, nombre.length - f.length) + (nueva || despues);
   }
 
   /* La carpeta del tercero en el ARCHIVO, con el nombre que tiene hoy
@@ -56,12 +80,15 @@ var TerceroRenombrar = (function () {
      Devuelve { afectados: [nombres de carpeta abierta], archivo: {…}|null }. */
   async function preparar(info) {
     var abiertas = await Carpetas.subcarpetas(App.E.abiertos);
-    var afectados = abiertas.map(function (c) { return c.nombre; }).filter(function (n) {
+    var suyos = abiertas.map(function (c) { return c.nombre; }).filter(function (n) {
       return n.charAt(0) !== '_' && esDelTercero(n, info.textoAntes);
     });
+    /* Fila 1040: las que cambian de nombre (`afectados`, las que enseña el cuadro) y las que se quedan igual (el nombre acortado no cambia) pero cuya ficha recibe el nombre nuevo. */
+    var afectados = suyos.filter(function (n) { return nuevoNombre(n, info.textoAntes, info.textoDespues) !== n; });
+    var soloFicha = suyos.filter(function (n) { return afectados.indexOf(n) === -1; });
     var archivo = await carpetasDelArchivo(info.categoria, info.textoAntes, info.textoDespues);
     if (archivo && archivo.viejo === archivo.nuevo) archivo = null;
-    return { afectados: afectados, archivo: archivo };
+    return { afectados: afectados, soloFicha: soloFicha, archivo: archivo };
   }
 
   /* El cuadro de «Adelante». Sin carpetas que cambiar no sale: true. */
@@ -92,19 +119,21 @@ var TerceroRenombrar = (function () {
 
   async function renombrarAbiertos(info, plan, resultado) {
     try { if (window.Presencia && Presencia.refrescarCache) await Presencia.refrescarCache(); } catch (e) { /* se usa la caché */ }
-    for (var i = 0; i < plan.afectados.length; i++) {
-      var viejo = plan.afectados[i];
-      var nuevo = viejo.slice(0, viejo.length - info.textoAntes.length) + info.textoDespues;
-      if ((App.E.ocupados && App.E.ocupados[viejo]) || (window.Presencia && Presencia.ocupantePor(viejo))) {
+    var todos = plan.afectados.concat((plan.soloFicha || []).filter(function (n) { return plan.afectados.indexOf(n) === -1; }));
+    for (var i = 0; i < todos.length; i++) {
+      var viejo = todos[i];
+      var nuevo = nuevoNombre(viejo, info.textoAntes, info.textoDespues);
+      var igual = nuevo === viejo;   /* fila 1040: la carpeta no cambia; solo la ficha recibe el nombre completo nuevo */
+      if (!igual && (App.E.ocupados && App.E.ocupados[viejo]) || (window.Presencia && Presencia.ocupantePor(viejo))) {
         resultado.saltados.push(viejo);
         continue;
       }
       try {
-        if (await Carpetas.existe(App.E.abiertos, nuevo)) { resultado.fallos.push(viejo + ' (ya hay otra con el nombre nuevo)'); continue; }
+        if (!igual && await Carpetas.existe(App.E.abiertos, nuevo)) { resultado.fallos.push(viejo + ' (ya hay otra con el nombre nuevo)'); continue; }
         await App.conOcupado(viejo, async function () {
           /* Antes de tocar la carpeta: la ficha abierta con el nombre viejo sigue al nuevo sin aviso rojo. */
           (App.E.recienRenombrados = App.E.recienRenombrados || {})[viejo] = nuevo;
-          try { await Carpetas.renombrar(App.E.abiertos, viejo, nuevo); }
+          try { if (!igual) await Carpetas.renombrar(App.E.abiertos, viejo, nuevo); }
           catch (eR) { delete App.E.recienRenombrados[viejo]; throw eR; }
           var extra = { tercero: info.textoDespues, editadoEl: U.ahora(), editadoPor: App.E.usuario };
           if (info.personaNueva) extra.contacto = Datos.fotoDeContacto(info.personaNueva, info.categoria);
@@ -112,8 +141,7 @@ var TerceroRenombrar = (function () {
           if (info.departamento !== undefined) extra.departamento = info.departamento;   /* fila 1008: el departamento de la Administración (o null) */
           await AsuntoRenombrar.mover(viejo, nuevo, extra);
         });
-        resultado.renombrados++;
-        resultado.nombres[viejo] = nuevo;
+        if (!igual) { resultado.renombrados++; resultado.nombres[viejo] = nuevo; }
       } catch (e) { resultado.fallos.push(viejo + ': ' + U.mensajeDeError(e)); }
     }
   }
@@ -211,7 +239,7 @@ var TerceroRenombrar = (function () {
 
   return {
     textoDeValores: textoDeValores, preparar: preparar, preguntar: preguntar, aplicar: aplicar,
-    _esDelTercero: esDelTercero
+    _esDelTercero: esDelTercero, _nuevoNombre: nuevoNombre
   };
 })();
 window.TerceroRenombrar = TerceroRenombrar;
