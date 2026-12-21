@@ -176,7 +176,16 @@ var EncargosDeClaude = (function () {
       if (!await TiposDesactivar.desactivarVarios([tipoDe(e.tipo)])) throw new Error('No se ha podido desactivar.');
     } else if (e.que === 'datoEnAsunto') {
       var r = asuntoYDato(e);
-      await CampoDesdeElAsuntoEscribir.escribirEnAsunto(r.a, r.clave, { valor: e.a });
+      /* Fila 1032: un dato con clase (importe, fecha, cuenta bancaria…) se valida y se guarda en su forma; si no encaja, no se escribe. */
+      var valorE = e.a;
+      var mp = /^propio:(.+)$/.exec(String(r.clave || ''));
+      var pp = mp ? ((App.E.campos && App.E.campos.propios) || []).filter(function (x) { return x && x.id === mp[1]; })[0] : null;
+      if (pp && window.CamposClases && CamposClases.esNueva(pp.clase)) {
+        var lei = CamposClases.leer(pp.clase, e.a);
+        if (!lei.ok) throw new Error('«' + e.dato + '»: ' + CamposClases.avisoDeAmbar(pp.clase, e.a));
+        valorE = lei.valor;
+      }
+      await CampoDesdeElAsuntoEscribir.escribirEnAsunto(r.a, r.clave, { valor: valorE });
       if (App.verAbiertos) await App.verAbiertos();
     }
   }

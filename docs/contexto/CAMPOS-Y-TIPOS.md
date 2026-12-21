@@ -6,8 +6,14 @@ Documento hijo de `docs/CONTEXTO.md` (fila 65, `docs/DOCUMENTOS-QUE-QUEPAN.md`, 
 
 ### Los campos de cada tipo de asunto
 
+**`iban` (fila 1032, `docs/1032-DATO-CUENTA-BANCARIA.md`)**: `CamposClases.motivoIban(texto)` (pura; '' si está bien, o «No es un IBAN completo» /
+«Un IBAN español tiene 24 caracteres; este tiene N» / «Cuenta mal copiada: no cuadran sus dígitos de control»; la reutilizan las filas 1033 y 1034),
+`ibanLimpio` (se guarda sin espacios y en mayúsculas) e `ibanEnGrupos` (se ve de cuatro en cuatro). `avisoDeAmbar(clase, texto)` lleva ese motivo. El
+Registro no copia la cuenta («Cuenta bancaria cambiada»), no entra en el buscador del archivo (`camposTexto`) ni en las tablas de `base/`. «AITE - Cuenta bancaria»
+pasa sola a esta clase una vez por centro (`js/cuenta-bancaria-clase.js`, marca `cuenta-bancaria-iban.json`).
+
 **Clases de un campo propio (fila 244, `docs/CAMPOS-IMPORTE-NUMERO-FECHA.md`, `js/campos-clases.js`,
-`CamposClases`, funciones puras)**: `texto`, `lista`, `importe`, `numero`, `fecha` (`Campos.normalizarPropio` las
+`CamposClases`, funciones puras)**: `texto`, `lista`, `importe`, `numero`, `fecha`, `iban` (fila 1032; `Campos.normalizarPropio` las
 acepta). `leer(clase, texto)` → `{ ok, valor }` (importe `1234.50`, número `1234.5`, fecha `AAAA-MM-DD`; coma o
 punto decimal, `1.200` = mil doscientos, negativos); `mostrar` → `1.234,50 €` / `1.234,5` / `01/10/2026` (lo que
 no encaja, tal cual: va en ámbar, `noEncaja`). Todo lo que enseña un valor pasa por ahí: la ficha

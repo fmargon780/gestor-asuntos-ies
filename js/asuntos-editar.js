@@ -378,7 +378,7 @@ async function abrirCuadroDeEdicion(a, p, base) {
   /* Fila 244: un importe, número o fecha que no se entiende no se guarda hasta corregirlo. */
   for (var j = 0; j < itemsCampos.length; j++) {
     if (!CamposClases.leerControl($('ed-campo-' + j), itemsCampos[j].clase).ok) {
-      U.aviso('Revisa "' + itemsCampos[j].nombre + '": ' + CamposClases.avisoDeAmbar(itemsCampos[j].clase) + '.', 'malo');
+      U.aviso('Revisa "' + itemsCampos[j].nombre + '": ' + CamposClases.avisoDeAmbar(itemsCampos[j].clase, CamposClases.leerControl($('ed-campo-' + j), itemsCampos[j].clase).texto) + '.', 'malo');
       return { ok: false };
     }
   }

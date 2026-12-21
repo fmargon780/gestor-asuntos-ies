@@ -39,7 +39,7 @@ var CamposCambiarPlan = (function () {
     return salida;
   }
 
-  var NOMBRE_DE_CLASE = { fecha: 'una fecha', importe: 'un importe', numero: 'un número' };
+  var NOMBRE_DE_CLASE = { fecha: 'una fecha', importe: 'un importe', numero: 'un número', iban: 'una cuenta bancaria válida' };
 
   function textoNoEncaja(clase, valor, op) {
     var t = String(valor === undefined || valor === null ? '' : valor).trim();

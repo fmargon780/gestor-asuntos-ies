@@ -54,7 +54,10 @@ var CamposUnirPlan = (function () {
     return (va.opciones || []).filter(function (o) { return !tiene[norm(o)]; });
   }
 
-  function textoDelRegistro(nombre, valor) { return 'Al unir los campos, «' + nombre + '» tenía: ' + valor; }
+  function textoDelRegistro(nombre, valor, clase) {
+    if (clase === 'iban') return 'Al unir los campos, «' + nombre + '» tenía una cuenta bancaria (no se copia al Registro)';   /* fila 1032 */
+    return 'Al unir los campos, «' + nombre + '» tenía: ' + valor;
+  }
 
   /* Pasa el valor del que desaparece a la ficha. `o`: { quien, cuando }. Cambia la ficha en su sitio. */
   function unirEnFicha(ficha, queda, va, o) {
@@ -78,7 +81,7 @@ var CamposUnirPlan = (function () {
       } else {
         salida.apartado = String(g.valor);
         ficha.notas = (Array.isArray(ficha.notas) ? ficha.notas : []).concat([
-          { texto: textoDelRegistro(va.nombre, salida.apartado), quien: o.quien || '', cuando: o.cuando || '', auto: true }]);
+          { texto: textoDelRegistro(va.nombre, salida.apartado, va.clase), quien: o.quien || '', cuando: o.cuando || '', auto: true }]);
       }
     }
     /* Los datos «solo aquí» del asunto: el que desaparece pasa a ser el que se queda (si ese ya estaba, se quita). */

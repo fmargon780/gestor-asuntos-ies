@@ -185,7 +185,7 @@ window.CampoDesdeElAsunto = (function () {
     var donde = conPregunta && DondeSeGuarda.elegido() === 'guia' ? 'tipo' : 'aqui';
     if (!leido.ok) {
       /* Un importe, número o fecha que no se entiende no se guarda: se vuelve a pedir, con lo escrito. */
-      U.aviso('Revisa «' + nombre + '»: ' + CamposClases.avisoDeAmbar(clase) + '.', 'ambar');
+      U.aviso('Revisa «' + nombre + '»: ' + CamposClases.avisoDeAmbar(clase, leido.texto) + '.', 'ambar');
       return pedirValorYDonde(a, tipo, cfg, categoria, leido.texto, hito, soloValor);
     }
     return { valor: leido.valor, donde: donde };
