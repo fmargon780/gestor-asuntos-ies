@@ -1,1 +1,1 @@
-SEGUIR
+SEGUIR · filas 1032, 1033 y 1034
