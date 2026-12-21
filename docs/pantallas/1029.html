@@ -34,7 +34,8 @@ main{padding:18px 24px 50px}
 .solo{border-style:dashed;border-color:#b98a3a;background:#fffdf7}
 .capa{position:fixed;inset:0;background:#0f192873;display:flex;align-items:center;justify-content:center;padding:14px;z-index:5}
 .cuadro{background:#fff;border-radius:12px;padding:18px 20px;width:100%;max-width:560px;max-height:calc(100dvh - 28px);display:flex;flex-direction:column}
-.cuadro.ancho{max-width:1180px}.cuadro.hoja{max-width:1120px}
+.cuadro.ancho{max-width:1180px}.cuadro.hoja{max-width:1120px}.cuadro.medio{max-width:680px}
+.lin{display:flex;gap:10px;align-items:center;padding:3px 0;border-top:1px solid var(--linea)}.lin>span:first-child{flex:1}.lin select{width:170px}
 .cuadro h3{margin:0 0 6px;font-size:18px}.cpo{overflow:auto;min-height:0;flex:1 1 auto}
 .pie{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}.pie .tot{margin-right:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
@@ -106,14 +107,14 @@ function falta(a){const x=[];
  return ibanMal(a.cta)}
 const lis=id=>L.find(l=>l.id===id);
 function situacion(a){const f=falta(a);if(a.lista)return ['Ya está en el listado del '+lis(a.lista).fecha,''];
- if(f)return [f,'rojo'];if(a.nopago)return ['No se pagó en el listado del '+a.nopago+'. Revisa la cuenta',''];return ['Completo','verde']}
+ if(f)return [f,'rojo'];if(a.nopago)return [(a.devuelto?'El banco devolvió el pago del listado del ':'No se pudo pagar en el listado del ')+a.nopago+'. Revisa la cuenta',''];return ['Completo','verde']}
 const aviso=t=>{$('#aviso').textContent=t;clearTimeout(aviso.t);aviso.t=setTimeout(()=>$('#aviso').textContent='',4500)};
 let otras={};
 function pinta(){
  const enl=A.filter(a=>a.lista||a.pagado).length,pag=A.filter(a=>a.pagado).length,N=A.length,sin=L.filter(l=>!l.enviado),esperan=A.filter(a=>a.lista&&!a.pagado).length;
  const T=[{t:'Preparar el listado para el pago',h:enl===N,s:`${enl} de ${N} alumnos en un listado`,b:'Preparar el listado',f:'tabla',si:pag<N},
  {t:'Enviar el listado a Secretaría',h:L.length&&!sin.length,s:sin.length?`Sin enviar: el listado del ${sin[0].fecha}`:L.length?`Enviado el ${L[L.length-1].enviado}`:'Todavía no hay ningún listado',b:'Enviar',f:'enviar',si:!!sin.length},
- {t:'Apuntar la transferencia',h:pag===N,s:`${pag} de ${N} alumnos pagados`+(esperan?` · ${esperan} en un listado, sin apuntar`:''),b:'Apuntar la fecha',f:'fecha',si:!!esperan}];
+ {t:'Apuntar la transferencia',h:pag===N,s:`${pag} de ${N} alumnos pagados`+(esperan?` · ${esperan} en un listado, sin apuntar`:''),b:'Apuntar la fecha',f:'fecha',si:!!esperan||!!pag}];
  const J=['Unificar todos los Recibís y DNIs de los perceptores','Poner a la firma: 1º) El documento unificado con los Recibís y DNI, 2º) El recibí colectivo firmado por los perceptores; 3º) La justificación de las cantidades recibidas; 4º) El Anexo: Listado de alumnos beneficiarios','Una vez firmados: hacer un zip con los recibís Genéricos','Entregar a Secretaria'];
  const hechas=T.filter(t=>t.h).length+J.filter((_,i)=>otras[i]).length;
  let ahora=sin.length?1:T.findIndex(t=>!t.h);const pj=J.findIndex((_,i)=>!otras[i]);
@@ -146,7 +147,7 @@ function tabla(){
   if(t.matches('.i')){const v=t.value.trim().replace(/\s|€/g,''),z=/,/.test(v)?v.replace(/\./g,'').replace(',','.'):v;a.imp=/^\d+(\.\d{1,2})?$/.test(z)&&+z>0?+z:null;t.value=a.imp==null?'':a.imp.toFixed(2).replace('.',',')}
   if(antes&&!falta(a)&&!a.nopago)a.sel=true;fila(tr);suyo()});
  $('#hacer',c).onclick=()=>{const s=A.filter(a=>a.sel),id=Math.max(0,...L.map(l=>l.id))+1;
-  L.push({id,fecha:HOY,doc:`261221 LISTADO DE PAGO D26-0${1232+id}.pdf`,enviado:'',filas:s.map(foto)});s.forEach(a=>{a.lista=id;a.sel=false;a.nopago=''});
+  L.push({id,fecha:HOY,doc:`261221 LISTADO DE PAGO D26-0${1232+id}.pdf`,enviado:'',filas:s.map(foto)});s.forEach(a=>{a.lista=id;a.sel=false;a.nopago='';a.devuelto=false});
   c.remove();pinta();verDoc(id);aviso('Listado hecho y guardado en este asunto.')}
 }
 function verDoc(id){const l=lis(id);cuadro(`<h3>${esc(l.doc)}</h3><div class="cpo"><div class="papel"><div class="memb">Aquí va el membrete del centro, como en los demás documentos</div>
@@ -154,15 +155,20 @@ function verDoc(id){const l=lis(id);cuadro(`<h3>${esc(l.doc)}</h3><div class="cp
  <table><thead><tr><th>Nº</th><th>Beneficiario</th><th>DNI</th><th>Unidad</th><th>Cuenta (IBAN)</th><th class="d">Km</th><th class="d">Importe</th></tr></thead><tbody>${l.filas.map((f,i)=>`<tr><td>${i+1}</td><td>${esc(f.nombre)}</td><td>${esc(f.dni)}</td><td>${f.uni}</td><td style="white-space:nowrap">${grupos(f.cta)}</td><td class="d">${f.km}</td><td class="d">${eur(f.imp)}</td></tr>`).join('')}<tr><td colspan="6" class="d"><b>Total (${l.filas.length} ${l.filas.length===1?'transferencia':'transferencias'})</b></td><td class="d"><b>${eur(suma(l))}</b></td></tr></tbody></table></div></div><div class="pie"><button class="boton" data-cerrar>Cerrar</button></div>`,'hoja')}
 function enviar(){const l=L.find(x=>!x.enviado);const c=cuadro(`<h3>Enviar el listado a Secretaría</h3><div class="cpo"><span class="lab">Para</span><input type="text" id="para" aria-label="Para" value="Secretaría del centro"><span class="lab">Asunto</span><input type="text" id="asu" aria-label="Asunto" value="Listado para el pago de la ayuda de transporte (AITE) ${CURSO}"><span class="lab">Texto</span><textarea rows="4" id="tex" aria-label="Texto">Adjunto el listado para hacer las transferencias de la ayuda de transporte: ${l.filas.length} ${l.filas.length===1?'persona':'personas'}, ${eur(suma(l))} en total.</textarea><p>📎 ${esc(l.doc)}</p></div><div class="pie"><button class="boton" data-cerrar>Cancelar</button><button class="boton pral" id="env">Enviar</button></div>`);
  $('#env',c).onclick=()=>{l.enviado=HOY;c.remove();pinta();aviso('En la aplicación, aquí saldría el correo a Secretaría.')}}
-function fecha(){const P=L.filter(l=>A.some(a=>a.lista===l.id&&!a.pagado));
- const c=cuadro(`<h3>Apuntar la transferencia</h3><div class="cpo"><span class="lab">Listado</span><select id="cual" aria-label="Listado">${P.map(l=>`<option value="${l.id}">Del ${l.fecha} · ${l.filas.length} ${l.filas.length===1?'persona':'personas'} · ${eur(suma(l))}</option>`).join('')}</select><span class="lab">Fecha de la transferencia</span><input type="date" id="fe" aria-label="Fecha" value="${ISO}" max="${ISO}"><span class="lab">A quién se ha pagado</span><div id="quienes"></div><p class="suave">Si a alguien no se le pagó o el banco devolvió el dinero, desmárcalo: volverá a la tabla para otro listado.</p></div><div class="pie"><button class="boton" data-cerrar>Cancelar</button><button class="boton pral" id="ok"></button></div>`);
- const cuenta=()=>{const k=$$('.p:checked',c).length,t=$$('.p',c).length;$('#ok',c).textContent=k===0?'Ninguno se ha pagado':k===1?'Apuntar la fecha a 1 alumno':`Apuntar la fecha a ${k} alumnos`;$('#ok',c).disabled=!t||(k>0&&!$('#fe',c).value)};
- const lista=()=>{$('#quienes',c).innerHTML=A.filter(a=>a.lista==$('#cual',c).value&&!a.pagado).map(a=>`<label style="display:flex;gap:8px;align-items:center;padding:4px 0"><input type="checkbox" class="p" value="${a.n}" checked><span style="flex:1">${esc(a.nombre)}</span><span>${eur(a.imp)}</span></label>`).join('');cuenta()};
- $('#cual',c).onchange=lista;c.addEventListener('change',cuenta);lista();
- $('#ok',c).onclick=()=>{const f=$('#fe',c).value.split('-').reverse().join('-');let k=0,z=0;$$('.p',c).forEach(x=>{const a=A.find(y=>y.n==x.value);if(x.checked){a.pagado=f;a.lp=a.lista;a.lista=null;k++}else{a.nopago=lis(a.lista).fecha;a.lista=null;a.sel=false;z++}});c.remove();pinta();
+function fecha(){const P=L.filter(l=>A.some(a=>a.lista===l.id||a.lp===l.id));
+ const c=cuadro(`<h3>Apuntar la transferencia</h3><div class="cpo"><span class="lab">Listado</span><select id="cual" aria-label="Listado">${P.map(l=>`<option value="${l.id}">Del ${l.fecha} · ${l.filas.length} ${l.filas.length===1?'persona':'personas'} · ${eur(suma(l))}</option>`).join('')}</select><span class="lab">Fecha de la transferencia</span><input type="date" id="fe" aria-label="Fecha" value="${ISO}" max="${ISO}"><div id="quienes"></div></div><div class="pie"><button class="boton" data-cerrar>Cerrar</button><button class="boton pral" id="ok"></button></div>`,'medio');
+ const cuenta=()=>{const v=$$('.p',c).map(x=>x.value),k=v.filter(x=>x==='si').length,z=v.filter(x=>x==='no').length;$('#ok',c).textContent=k?`Apuntar la fecha a ${k} ${k===1?'alumno':'alumnos'}`:z?`Devolver ${z} a la tabla`:'Nada que apuntar';$('#ok',c).disabled=!(k+z)||(k>0&&(!$('#fe',c).value||$('#fe',c).value>ISO))};
+ const lista=()=>{const id=+$('#cual',c).value,pe=A.filter(a=>a.lista===id),pa=A.filter(a=>a.lp===id&&a.pagado);
+  $('#quienes',c).innerHTML=(pe.length?`<span class="lab">Sin apuntar</span>`+pe.map(a=>`<div class="lin"><span>${esc(a.nombre)}</span><span>${eur(a.imp)}</span><select class="p" data-n="${a.n}" aria-label="Qué ha pasado con ${esc(a.nombre)}"><option value="si">Pagado</option><option value="aun">Todavía no</option><option value="no">No se pudo pagar</option></select></div>`).join('')+`<p class="suave"><b>Todavía no:</b> sigue en este listado, a la espera. <b>No se pudo pagar:</b> vuelve a la tabla para otro listado.</p>`:'')+
+  (pa.length?`<span class="lab">Ya apuntados</span>`+pa.map(a=>`<div class="lin"><span>${esc(a.nombre)} <small class="verde">pagado el ${a.pagado}</small></span><span>${eur(a.imp)}</span><button class="boton chico" data-dev="${a.n}">Lo devolvió el banco</button></div>`).join(''):'');cuenta()};
+ $('#cual',c).onchange=lista;c.addEventListener('change',e=>{if(e.target.id!=='cual')cuenta()});lista();
+ c.addEventListener('click',e=>{const b=e.target.closest('[data-dev]');if(!b)return;const a=A.find(x=>x.n==b.dataset.dev);
+  if(!b.dataset.seguro){b.dataset.seguro=1;b.textContent='¿Seguro? Se borra su fecha';b.classList.add('rojo');return}
+  a.nopago=lis(a.lp).fecha;a.devuelto=true;a.pagado='';a.lp=null;a.sel=false;pinta();lista();aviso(a.nombre+' vuelve a la tabla para otro listado.')});
+ $('#ok',c).onclick=()=>{const f=$('#fe',c).value.split('-').reverse().join('-');let k=0,z=0;$$('.p',c).forEach(x=>{const a=A.find(y=>y.n==x.dataset.n);if(x.value==='si'){a.pagado=f;a.lp=a.lista;a.lista=null;k++}else if(x.value==='no'){a.nopago=lis(a.lista).fecha;a.devuelto=false;a.lista=null;a.sel=false;z++}});c.remove();pinta();
   aviso((k?`Fecha escrita en ${k} ${k===1?'asunto':'asuntos'}.`:'')+(z?` ${z} ${z===1?'vuelve':'vuelven'} a la tabla para otro listado.`:''))}}
 function anular(id){const l=lis(id),c=cuadro(`<h3>¿Anular este listado?</h3><p>${esc(l.doc)}</p><p>El PDF va a la papelera y ${l.filas.length===1?'su alumno vuelve':'sus '+l.filas.length+' alumnos vuelven'} a la tabla para otro listado.${l.enviado?' <b class="rojo">Ya se envió a Secretaría: avísales de que no lo paguen.</b>':''}</p><div class="pie"><button class="boton" data-cerrar>Cancelar</button><button class="boton pral" id="si">Anular el listado</button></div>`);
- $('#si',c).onclick=()=>{A.forEach(a=>{if(a.lista===id){a.lista=null;a.sel=!falta(a)}});L=L.filter(x=>x!==l);c.remove();pinta();aviso('Listado anulado.')}}
+ $('#si',c).onclick=()=>{A.forEach(a=>{if(a.lista===id){a.lista=null;a.sel=!falta(a)&&!a.nopago}});L=L.filter(x=>x!==l);c.remove();pinta();aviso('Listado anulado.')}}
 $('main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f)({tabla,enviar,fecha})[b.dataset.f]();if(b.dataset.doc)verDoc(+b.dataset.doc);if(b.dataset.anular)anular(+b.dataset.anular)});
 $('main').addEventListener('change',e=>{if(e.target.dataset.j){otras[e.target.dataset.j]=e.target.checked;pinta()}if(e.target.id==='ver')suyo()});
 $('#reiniciar').onclick=()=>{otras={};empezar()};
