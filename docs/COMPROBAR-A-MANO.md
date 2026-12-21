@@ -456,3 +456,8 @@ Después de los pasos de `docs/TE-TOCA.md` (fila 411):
       registrada esa persona. El revisor no pudo simular el sello real de Séneca. [SOLO FRANCISCO]
       (15-dic-2026: Claude lo simuló con datos inventados. Con la casilla «Estos documentos se registran en Séneca» marcada
       funciona; sin ella el PDF no se coloca: idea 973 de la cola. Queda sin ver solo un PDF real de la bandeja de firmas.)
+
+## Fila 1033 · listado para el pago de la AITE
+- «Enviar el listado a Secretaría»: que el correo salga a la dirección real de quien ocupa Secretaría (en la demo sale la del tercero del asunto) y con el PDF adjunto.
+- Abrir el PDF del listado en el visor del Chromebook y ver que cabe (apaisado, con membrete).
+- Con los datos reales, tras la primera entrada: el tipo «AITE - PAGO Y JUSTIFICACIÓN» con su guía («Pago» y «Justificación») y sin guías viejas; el asunto del curso con las dos tareas nuevas.

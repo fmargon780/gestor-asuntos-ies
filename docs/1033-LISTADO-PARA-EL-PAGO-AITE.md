@@ -93,4 +93,7 @@ Durante el diseño (21-dic-2026): «Cuando reclamamos el número de cuenta y nos
 - Francisco: abrir el asunto «AITE - PAGO Y JUSTIFICACIÓN» del curso que se está pagando y mirar en la tabla a los 12 alumnos.
 
 ## Revisión y respuestas durante el trabajo
-- (las apunta Claude Code, para Claude: qué ha hecho, qué no ha podido ver y sus dudas)
+- (21-dic-2026) Revisor, vuelta 1: RECHAZADA (un MAL: al hacer el listado salía «no he podido abrirlo», por un fallo mío al cerrar el cuadro; arreglado y con prueba). Vuelta 2, revisor nuevo: **APROBADA** (14 puntos, 13 BIEN, 1 no comprobado: «+ Acción» en un tipo que no es de AITE; lo cubre `pruebas/listado-pago.mjs` sección 7).
+- No lo he podido ver (se queda en `docs/COMPROBAR-A-MANO.md`): el correo de «Enviar» con la dirección real de Secretaría (en la demo sale la del tercero); el PDF en el visor de un Chromium con visor de PDF; la llegada al centro con los datos reales (guías viejas); dos ordenadores a la vez; «unir asuntos» (no hay pantalla en la demo; el aviso lo cubre la prueba).
+- Lo que hace la app y el texto no pide, y se deja: «Enviar» guarda también el correo en «Llegados por correo» (como todo correo); el tipo de documento «LISTADO DE PAGO» sale en la lista de tipos; con dos asuntos del mismo alumno, al hacer uno el otro también queda «Ya está en el listado» (lo manda el texto: se decide por nº escolar). El campo de cuenta de la tabla se corta unos dígitos a 1600 px de ancho y los km salen con punto: detalles para una fila de pulido.
+- «Unir con otro campo…» sobre un dato del listado: el listado pasa a usar el que se queda (`ListadoPagoProtege.alUnirCampos`), no se bloquea.
