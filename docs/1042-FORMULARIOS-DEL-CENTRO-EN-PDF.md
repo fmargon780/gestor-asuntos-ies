@@ -8,7 +8,7 @@
 
 > Tu propuesta es válida, pero mientras configuramos esos formularios del centro como plantillas en word, yo quiero poder disponer de los pdf que ya tenemos (muchos escaneados), para poder imprimir o enviar por correo. ¿Qué haría falta o cómo me sugieres hacerlo?
 
-## Lo que entendió Claude (propuesto a Francisco el 21-dic-2026; de momento solo ha elegido el punto de «Imprimir»)
+## Lo que entendió Claude (acordado con Francisco el 21-dic-2026)
 
 **Las plantillas**
 - Una plantilla de documento puede ser un Word o un PDF. El PDF se entrega tal cual: sin campos, sin membrete, sin preguntar datos. Vale también el escaneado.
