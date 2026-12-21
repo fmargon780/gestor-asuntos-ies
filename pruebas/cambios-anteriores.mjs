@@ -58,6 +58,21 @@ await comprobar('1b2. el asunto abierto con «ESO E» delante del nombre de hoy 
   pagina.evaluate(async (id) => (await CambiosAnteriores.buscar()).filter((f) => f.persona.id === id).length, E.antiguo.id), 0);
 await comprobar('1b3. la carpeta ya apartada de la demostración no sale',
   pagina.evaluate(async (id) => (await CambiosAnteriores.buscar()).filter((f) => f.persona.id === id).length, E.apartada.id), 0);
+/* Fila 1039: el nombre acortado de hoy no es un cambio de nombre (persona inventada, de nombre larguísimo). */
+const LARGO = await pagina.evaluate(() => {
+  const p = { categoria: 'ALUMNADO', id: '7654321', nombre: 'Nombrelargo Dosapellidos, María Concepción Josefa Remedios Dolores Trinidad Soledad' };
+  const entero = App.textoTercero(Object.assign({ categoria: 'ALUMNADO' }, p));
+  const corto = Nombres.acortarNombrePila(entero);
+  const h = (t, d) => !!CambiosAnteriores._huella(t, 'ALUMNADO', [p], d);
+  return { corto, entero, archivoAcortado: h(corto, 'archivo'), archivoEntero: h(entero, 'archivo'), asuntoAcortado: h('261201 A26-9999 PRUEBA Caso ' + corto, 'asunto'),
+    asuntoViejoAcortado: h('ESO E Caso ' + corto, 'asunto'), otroApellido: h(corto.replace('Dosapellidos', 'Otroapellido'), 'archivo'), faltaInicial: h(corto.replace(' J.', ''), 'archivo'),
+    algoDelante: h('ESO E ' + corto, 'archivo') };
+});
+await comprobar('1b4. (fila 1039) la forma acortada de hoy es distinta de la entera', LARGO.corto !== LARGO.entero, true);
+await comprobar('1b4. la carpeta del ARCHIVO con el nombre acortado de hoy no sale', LARGO.archivoAcortado, false);
+await comprobar('1b4. la del nombre entero tampoco', LARGO.archivoEntero, false);
+await comprobar('1b4. un asunto abierto con el nombre acortado, tampoco, también con el grupo delante', [LARGO.asuntoAcortado, LARGO.asuntoViejoAcortado], [false, false]);
+await comprobar('1b4. acortado con otro apellido, o al que le falta una inicial, o con algo delante en el ARCHIVO: sí salen', [LARGO.otroApellido, LARGO.faltaInicial, LARGO.algoDelante], [true, true, true]);
 await pagina.evaluate(() => { document.getElementById('bloque-cambios-anteriores').open = true; });
 await pagina.waitForSelector('#cambios-anteriores-salida [data-juntar]', { state: 'attached' });
 await comprobar('1c. cada fila (Quirino, Quirina, Pilar y la errata) tiene los tres botones en orden; el botón antiguo ya no está',
