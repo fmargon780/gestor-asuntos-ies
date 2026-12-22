@@ -68,13 +68,33 @@ var AbrirPagina = (function () {
       (t === 'seneca' ? 'Séneca' : t === 'web' ? 'Página de internet' : 'Ninguno') + '</button>';
   }
 
+  /* Fila 1052: las tres opciones con su casilla, iguales en el asunto y en la guía a toda la pantalla (js/guia-sin-hitos.js). `n`: el nombre de los botones de opción. */
+  function opcionesHTML(ab, n) {
+    var t = ab ? ab.tipo : '', no = soloLectura() ? ' disabled' : '';
+    function op(valor, texto) { return '<label class="ay-op ap-op"><input type="radio" name="' + n + '" data-ap-tipo="' + valor + '"' + (t === valor ? ' checked' : '') + no + '> ' + texto + '</label>'; }
+    return op('', 'Ninguno') + op('seneca', 'Una pantalla de Séneca') + op('web', 'Una página de internet') +
+      (t === 'seneca' ? ' <label>Ruta <input type="text" class="campo ap-ruta" value="' + esc(textoDeRuta(ab.ruta)) + '" placeholder="Los nombres del menú tal como salen en Séneca, separados por ›" aria-label="Ruta en Séneca"' + no + '></label>' : '') +
+      (t === 'web' ? ' <label>Dirección <input type="text" class="campo ap-url" value="' + esc(ab.url) + '" placeholder="https://…" aria-label="Dirección de la página"' + no + '></label>' : '');
+  }
+
+  /* `alElegir(nuevo, control, porTipo)`: lo que queda puesto (o null), al cambiar la opción o lo escrito. Una dirección mala no se apunta. */
+  function engancharOpciones(donde, alElegir) {
+    Array.prototype.forEach.call(donde.querySelectorAll('[data-ap-tipo]'), function (r) {
+      r.onchange = function () { var t = r.dataset.apTipo; alElegir(t ? limpiar({ tipo: t, ruta: [], url: '' }) : null, r, true); };
+    });
+    var ruta = donde.querySelector('.ap-ruta');
+    if (ruta) ruta.onchange = function () { alElegir(limpiar({ tipo: 'seneca', ruta: rutaDeTexto(ruta.value) }), ruta); };
+    var url = donde.querySelector('.ap-url');
+    if (url) url.onchange = function () {
+      var v = url.value.trim();
+      if (v && !esWeb(v)) { U.aviso('La dirección tiene que empezar por http:// o https://.', 'ambar'); return; }
+      alElegir(limpiar({ tipo: 'web', url: v }), url);
+    };
+  }
+
   function panelDondeHTML(g, a) {
     if (!puedeEditar(g) || !abiertos[claveDe(a, g)]) return '';
-    var id = idGuia(g), ab = deTarea(a, g), n = 'ap-' + esc(g.id), t = ab ? ab.tipo : '';
-    function op(valor, texto) { return '<label class="ay-op ap-op"><input type="radio" name="' + n + '" data-ap-tipo="' + valor + '"' + (t === valor ? ' checked' : '') + '> ' + texto + '</label>'; }
-    return '<div class="agm-panel ap-donde" data-ap-guia="' + esc(id) + '">' + op('', 'Ninguno') + op('seneca', 'Una pantalla de Séneca') + op('web', 'Una página de internet') +
-      (t === 'seneca' ? ' <label>Ruta <input type="text" class="campo ap-ruta" value="' + esc(textoDeRuta(ab.ruta)) + '" placeholder="Los nombres del menú tal como salen en Séneca, separados por ›" aria-label="Ruta en Séneca"></label>' : '') +
-      (t === 'web' ? ' <label>Dirección <input type="text" class="campo ap-url" value="' + esc(ab.url) + '" placeholder="https://…" aria-label="Dirección de la página"></label>' : '') + '</div>';
+    return '<div class="agm-panel ap-donde" data-ap-guia="' + esc(idGuia(g)) + '">' + opcionesHTML(deTarea(a, g), 'ap-' + esc(g.id)) + '</div>';
   }
 
   function debajoHTML(g) {
@@ -150,20 +170,10 @@ var AbrirPagina = (function () {
     var donde = el.querySelector('.ap-donde');
     if (!donde) return;
     var gid = donde.dataset.apGuia;
-    Array.prototype.forEach.call(donde.querySelectorAll('[data-ap-tipo]'), function (r) {
-      r.onchange = function () { var t = r.dataset.apTipo; guardarEnGuia(a, gid, t ? limpiar({ tipo: t, ruta: [], url: '' }) : null, r); };
-    });
-    var ruta = donde.querySelector('.ap-ruta');
-    if (ruta) ruta.onchange = function () { guardarEnGuia(a, gid, limpiar({ tipo: 'seneca', ruta: rutaDeTexto(ruta.value) }), ruta); };
-    var url = donde.querySelector('.ap-url');
-    if (url) url.onchange = function () {
-      var v = url.value.trim();
-      if (v && !esWeb(v)) { U.aviso('La dirección tiene que empezar por http:// o https://.', 'ambar'); return; }
-      guardarEnGuia(a, gid, limpiar({ tipo: 'web', url: v }), url);
-    };
+    engancharOpciones(donde, function (nuevo, control) { guardarEnGuia(a, gid, nuevo, control); });
   }
 
   return { limpiar: limpiar, rutaDeTexto: rutaDeTexto, textoDeRuta: textoDeRuta, completo: completo, esWeb: esWeb, deTarea: deTarea, botonHTML: botonHTML,
-           debajoHTML: debajoHTML, botonDondeHTML: botonDondeHTML, panelDondeHTML: panelDondeHTML, enganchar: enganchar };
+           debajoHTML: debajoHTML, opcionesHTML: opcionesHTML, engancharOpciones: engancharOpciones, botonDondeHTML: botonDondeHTML, panelDondeHTML: panelDondeHTML, enganchar: enganchar };
 })();
 window.AbrirPagina = AbrirPagina;

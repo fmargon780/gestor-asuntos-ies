@@ -47,6 +47,7 @@ var GuiaDeshacer = (function () {
     if (!igual(a.soloSi, d.soloSi)) return 'cambiar cuándo se hace ' + que(d);
     if (!igual(a.comoSeHace, d.comoSeHace)) return 'cambiar cómo se hace ' + que(d);
     if (!igual([a.esperaA, a.esperaAlEnviar, a.naceEsperando], [d.esperaA, d.esperaAlEnviar, d.naceEsperando])) return 'cambiar a quién se espera después de ' + que(d);
+    if (!igual(a.abrir, d.abrir)) return 'cambiar dónde se hace ' + que(d);
     if (!igual(a.papel, d.papel)) return 'cambiar el papel de ' + que(d);
     return 'cambiar ' + que(d);
   }
