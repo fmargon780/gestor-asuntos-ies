@@ -32,8 +32,4 @@
    Una prueba (pruebas/hora-de-la-version.mjs) falla si la hora escrita
    va más de 15 minutos por delante de la real.
    ============================================================ */
-<<<<<<< HEAD
 App.VERSION = '22-dic-2026 · 12:38';
-=======
-App.VERSION = '22-dic-2026 · 11:54';
->>>>>>> c1beea9 (Fila 1048: el envío de absentismo, un PDF y un correo)
