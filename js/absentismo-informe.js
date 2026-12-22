@@ -150,6 +150,16 @@ var AbsentismoInforme = (function () {
       .map(function (r) { return n(r.nombre); });
     var filas = L().cruzar(informe.alumnos, lista, nombres, ListaPegada.claveNombre);
     function esta(f) { return !!f.persona && yaEstan.indexOf(n(App.textoTercero(f.persona))) !== -1; }
+    /* Con varios del mismo nombre, si uno ya está en el asunto (y no es el de otra fila), la fila es la suya. */
+    filas.forEach(function (f) {
+      if (f.persona || f.estado !== 'varios') return;
+      var suya = f.candidatas.filter(function (p) {
+        return esta({ persona: p }) && !filas.some(function (o) { return o.persona === p; });
+      })[0];
+      if (!suya) return;
+      f.persona = suya;
+      f.otraUnidad = suya.unidad && L().claveUnidad(suya.unidad) !== L().claveUnidad(f.informe.unidad) ? suya.unidad : '';
+    });
     filas.forEach(function (f) { f.marcada = !!f.persona && f.faltas && f.informe.cuadra && !esta(f); });
 
     var cab = '<tr><th></th><th>Alumno o alumna</th><th>Unidad</th>' +

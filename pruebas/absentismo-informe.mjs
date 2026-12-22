@@ -83,7 +83,7 @@ await pagina.waitForSelector('#capa', { state: 'hidden' });
 await pagina.evaluate((n) => App.abrirFicha(App.E.listaAbiertos.find((a) => a.nombre === n), 'abierto'), asunto);
 await pagina.click('.abs-abrir');
 await pagina.waitForSelector('.abs-fila');
-await pagina.click('.abs-fila:nth-child(8) .abs-candidata >> nth=0');
+await pagina.click('.abs-fila:nth-child(8) .abs-candidata >> nth=1');
 await pagina.fill('.abs-fila:nth-child(10) .csg-entrada', 'Castillo Pardo');
 await pagina.click('.abs-fila:nth-child(10) .csg-lista li >> nth=0');
 await comprobar('3. al elegir y buscar, sube la cuenta (el buscado es Mario, una vez)', pagina.textContent('.abs-anadir'), 'Añadir al asunto los 7');
@@ -98,7 +98,7 @@ console.log('bien   3. la tarea queda hecha');
 await pagina.waitForSelector('.abs-abrir');
 await pagina.click('.abs-abrir');
 await pagina.waitForSelector('.abs-fila');
-await comprobar('3. al reabrir, los añadidos dicen «Ya está»', filas().then((f) => f.filter((x) => x[3]).length), 6);
+await comprobar('3. al reabrir, los añadidos dicen «Ya está»', filas().then((f) => f.filter((x) => x[3]).length), 7);
 await pagina.click('.abs-cerrar');
 
 console.log('--- 4. otros meses y otro PDF ---');
