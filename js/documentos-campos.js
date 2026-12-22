@@ -91,6 +91,15 @@ window.DocCampos = (function () {
     return falta ? falta.nombre : '';
   }
 
+  /* Fila 1047: un campo de persona «solo de la lista» con algo escrito a mano. Devuelve su nombre, o ''. */
+  function noEsDeLista(lista, valores) {
+    var mal = (lista || []).filter(function (c) {
+      var v = (valores || {})[c.id];
+      return c.soloDeLista && v && typeof v === 'object' && v.manual;
+    })[0];
+    return mal ? mal.nombre : '';
+  }
+
   /* ---------- en el cuadro de poner nombre ---------- */
 
   /* Pinta los campos de `lista` en `caja`, con `valores` de partida.
@@ -342,7 +351,7 @@ window.DocCampos = (function () {
   }
 
   return {
-    textoDe: textoDe, relacionar: relacionar,
+    textoDe: textoDe, noEsDeLista: noEsDeLista, relacionar: relacionar,
     campos: campos, reconocer: reconocer, enOrden: enOrden, faltaObligatorio: faltaObligatorio,
     pintar: pintar, leerDe: leerDe, editar: editar
   };

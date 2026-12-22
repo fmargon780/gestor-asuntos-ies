@@ -45,7 +45,7 @@ en el resultado. Si algo falla a medias no hay marca y la próxima pasada sigue 
   `cambiar` toca `soloSi` (`null` lo quita) y `comoSeHace`: solo si lo que hay es lo de `antes[campo]`, o está vacío si no hay `antes`;
   si alguien lo cambió a mano, se salta y se dice. `quitar` se salta si no está. Las tareas llevan la forma de `docs/787-DATOS.json`.
 - `valores`: añade valores a un dato de lista (propio) que ya existe o que el mismo paquete crea.
-- `tiposDocumento`: crea los que faltan; el `recorrido` solo se pone si el tipo no tiene ya uno.
+- `tiposDocumento`: crea los que faltan; el `recorrido` solo se pone si el tipo no tiene ya uno. `campos` (fila 1047): los campos de ese tipo de documento (`porTipoDocumento` de `campos.json`), solo si no tiene ya ninguno; un campo de persona admite `soloDeLista: true`.
 - `plantillas.indice`: da de alta las de la biblioteca (`plantillas/*.md`) de ese índice, sin duplicar. `pasan`: pasa al tipo la
   plantilla de ese nombre que estaba en `deTipo`.
 - `marcas`: `sinHitos` pone el tipo en «Sin hitos»; `activar` quita «desactivado».

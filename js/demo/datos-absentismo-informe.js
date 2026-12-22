@@ -82,6 +82,32 @@
     return await doc.save();
   }
 
+  /* Fila 1047: un protocolo escaneado inventado. Con `pesado` (megas), lleva una imagen que pesa eso (solo con `&pesado=1`). */
+  async function protocolo(deQuien, pesado) {
+    var PDFLib = await PdfHerramientas.cargarPdfLib();
+    var doc = await PDFLib.PDFDocument.create();
+    var fuente = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+    var pagina = doc.addPage([595, 842]);
+    if (pesado) pagina.drawImage(await doc.embedJpg(await ruido(pesado)), { x: 0, y: 0, width: 595, height: 842 });
+    pagina.drawText('Protocolo de absentismo (inventado) de ' + deQuien, { x: 40, y: 780, size: 13, font: fuente, color: PDFLib.rgb(0, 0, 0) });
+    return await doc.save();
+  }
+
+  /* Un JPEG pequeño de mentira con `megas` de relleno detrás del final de la imagen: pesa como un escaneo enorme y se
+     pinta al momento; al volver a guardarlo, el relleno se va. */
+  async function ruido(megas) {
+    var lienzo = document.createElement('canvas');
+    lienzo.width = 1700; lienzo.height = 2400;
+    var c = lienzo.getContext('2d');
+    c.fillStyle = '#fff'; c.fillRect(0, 0, 1700, 2400);
+    c.fillStyle = '#ddd'; c.fillRect(100, 600, 1500, 1500);
+    var blob = await new Promise(function (ok) { lienzo.toBlob(ok, 'image/jpeg', 0.9); });
+    var foto = new Uint8Array(await blob.arrayBuffer());
+    var todo = new Uint8Array(foto.length + Math.round(megas * 1024 * 1024));
+    todo.set(foto);
+    return todo;
+  }
+
   window.Demo = window.Demo || {};
-  window.Demo.absentismoInforme = { construir: construir, meses: meses };
+  window.Demo.absentismoInforme = { construir: construir, meses: meses, protocolo: protocolo };
 })();

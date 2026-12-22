@@ -113,6 +113,8 @@
        (fila 96), con el mismo aviso que al crear un asunto. */
     var falta = window.DocCampos ? DocCampos.faltaObligatorio(N.camposDelTipo(N.tipoElegido()), N.valoresDeCampos()) : '';
     if (falta) { U.aviso('Hace falta rellenar "' + falta + '".', 'malo'); return; }
+    var aMano = window.DocCampos ? DocCampos.noEsDeLista(N.camposDelTipo(N.tipoElegido()), N.valoresDeCampos()) : '';
+    if (aMano) { U.aviso('Elige «' + aMano + '» de la lista: lo escrito a mano no vale.', 'malo'); return; }
     /* Fila 347: en el asunto de unas elecciones, de quién es la candidatura (o «No es una candidatura»). */
     var faltaCandidatura = window.Candidaturas ? Candidaturas.falta() : '';
     if (faltaCandidatura) { U.aviso(faltaCandidatura, 'malo'); return; }
@@ -296,6 +298,7 @@
     }
     /* Fila 1046: guardado un informe de absentismo, se abre «Alumnos del informe». */
     if (window.AbsentismoInforme) AbsentismoInforme.alGuardar(N.asuntoActual, nombre, tipoDelDocumento);
+    if (window.AbsentismoProtocolos) AbsentismoProtocolos.alGuardar(N.asuntoActual, tipoDelDocumento);   /* fila 1047 */
     N.soltarVisor();
     /* Abierto directo para ponerle nombre (opciones.ponerNombre, fila
        174, punto 3): cierra el cuadro entero al terminar, en vez de

@@ -114,6 +114,7 @@ var CamposNucleo = CamposNucleo || {};
     };
     /* Fila 435: «Persona de las listas» guarda en qué categorías de terceros busca. */
     if (clase === 'persona') {
+      if (c && c.soloDeLista) salida.soloDeLista = true;   /* fila 1047: no vale lo escrito a mano */
       var validas = (window.Nombres && Nombres.CATEGORIAS) || null;
       var vistas = {};
       salida.listas = ((c && Array.isArray(c.listas)) ? c.listas : []).filter(function (k) {

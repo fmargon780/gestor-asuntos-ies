@@ -118,6 +118,16 @@
       var informe = await Demo.absentismoInforme.construir();
       await Carpetas.escribirBytes(await App.E.abiertos.getDirectoryHandle(nombre), 'informe de absentismo de Seneca.pdf', informe, 'application/pdf');
       await Carpetas.escribirBytes(App.E.abiertos, 'informe de absentismo de Jefatura.pdf', informe, 'application/pdf');
+      /* Fila 1047: dos protocolos sin guardar todavía; el segundo, de alguien que no está en el informe. */
+      var carpeta = await App.E.abiertos.getDirectoryHandle(nombre);
+      await Carpetas.escribirBytes(carpeta, 'protocolo escaneado 1.pdf', await Demo.absentismoInforme.protocolo('Castillo Pardo, Mario'), 'application/pdf');
+      await Carpetas.escribirBytes(carpeta, 'protocolo escaneado 2.pdf', await Demo.absentismoInforme.protocolo('Aguilar Ponce, Marina'), 'application/pdf');
+      if (/(?:^|[?&])pesado=1(?:&|$)/.test(location.search)) {
+        /* Un oficio de casi 20 MB ya en la carpeta y un protocolo de 0,8 MB (no se comprime solo al guardarlo):
+           con él, el envío pasa de 20 MB. */
+        await Carpetas.escribirBytes(carpeta, '261101 OFICIO D26-09901.pdf', await Demo.absentismoInforme.protocolo('un oficio anterior', 19.6), 'application/pdf');
+        await Carpetas.escribirBytes(carpeta, 'protocolo escaneado grande.pdf', await Demo.absentismoInforme.protocolo('Vega Lozano, Paula', 0.8), 'application/pdf');
+      }
     }
     U.aviso(AbsentismoTipo.textoAviso(r), 'bueno');
   }

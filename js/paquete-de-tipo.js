@@ -72,7 +72,7 @@ var PaqueteDeTipo = (function () {
   }
 
   /* Los tipos de documento nuevos y su recorrido. */
-  async function escribirTiposDeDocumento(plan) {
+  async function escribirTiposDeDocumento(plan, paquete) {
     if (plan.nuevos.length) {
       for (var i = 0; i < plan.nuevos.length; i++) {
         await Borrados.revivir(App.E.gestor, 'tiposDocumento', plan.nuevos[i]);
@@ -82,6 +82,15 @@ var PaqueteDeTipo = (function () {
       if (App.pintarTiposDeDocumento) App.pintarTiposDeDocumento();
     }
     for (var j = 0; j < plan.recorridos.length; j++) await RecorridoTipo.poner(plan.recorridos[j].nombre, plan.recorridos[j].recorrido);
+    /* Fila 1047: los campos de un tipo de documento, solo si aún no tiene ninguno. */
+    var conCampos = (paquete.tiposDocumento || []).filter(function (t) { return (t.campos || []).length; });
+    for (var k = 0; k < conCampos.length; k++) {
+      await enFila('campos.json', async function () {
+        var t = conCampos[k];
+        if (Campos.camposDeDocumento(await Campos.leer(App.E.gestor), t.nombre).length) return;
+        App.E.campos = await Campos.guardarCamposDeDocumento(App.E.gestor, t.nombre, t.campos);
+      });
+    }
   }
 
   /* Las plantillas: las del índice de la biblioteca se dan de alta (sin duplicar) y las que se dicen pasan a este tipo. */
@@ -207,7 +216,7 @@ var PaqueteDeTipo = (function () {
       await escribirCampos(tipo, campos);
       var docs = C.tiposDeDocumento(App.E.tiposDocumento || [], paquete.tiposDocumento, function (nombre) { return RecorridoTipo.tiene(nombre); });
       sumar(docs);
-      await escribirTiposDeDocumento(docs);
+      await escribirTiposDeDocumento(docs, paquete);
       await escribirPlantillas(paquete, tipo, r);
       await escribirGuia(paquete, tipo, r);
 

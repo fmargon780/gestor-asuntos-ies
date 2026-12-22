@@ -179,6 +179,13 @@ var PdfComprimir = (function () {
       return { bytes: reescrito, antes: antes, despues: reescrito.length, comprimido: true };
     }
 
+    /* Fila 1047: `aTope` va directo a lo más agresivo permitido y vale cualquier bajada. */
+    if (opciones.aTope) {
+      var t = await intentar(bytes, ESCALERA[ESCALERA.length - 1], recodificar);
+      if (t.cambiadas && t.bytes.length < antes) return { bytes: t.bytes, antes: antes, despues: t.bytes.length, comprimido: true };
+      return { bytes: bytes, antes: antes, despues: antes, comprimido: false, motivo: 'no-baja' };
+    }
+
     for (var i = 0; i < ESCALERA.length; i++) {
       if (opciones.alProgreso) opciones.alProgreso(i + 1, ESCALERA.length);
       var r = await intentar(bytes, ESCALERA[i], recodificar);

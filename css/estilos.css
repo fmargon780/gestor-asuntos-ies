@@ -678,3 +678,9 @@ body.solo-consulta #lector { height: calc(100vh - var(--franja-demo-alto, 0px) -
 .abs-motivo { font-size: 13px; margin-top: 2px; }
 .abs-candidatas { margin-top: 4px; }
 .abs-etq { font-size: 12px; border: 1px solid var(--linea); border-radius: 8px; padding: 0 6px; }
+
+/* Fila 1047: los protocolos bajo su tarea. */
+.abs-protocolos { margin: 4px 0 6px 28px; }
+.abs-protocolos:empty { display: none; }
+.abs-lista-prot { list-style: none; margin: 0 0 6px; padding: 0; }
+.abs-protocolos .abs-peso { margin-bottom: 8px; }

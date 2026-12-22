@@ -1,10 +1,16 @@
 {
-  "version": 1,
+  "version": 2,
   "id": "alumnado-absentista-2",
   "fuente": "Tema 919 (filas 1046 a 1048). Lo aplica js/absentismo-tipo.js detrás de alumnado-absentista.json.",
   "tipo": "ALUMNADO ABSENTISTA",
   "necesita": { "marcas": ["paquete-alumnado-absentista.json"] },
+  "tiposDocumento": [
+    { "nombre": "PROTOCOLO ABSENTISMO", "recorrido": { "entra": true, "registro": false },
+      "campos": [ { "nombre": "Alumno o alumna", "clase": "persona", "listas": ["ALUMNADO"], "obligatorio": true, "soloDeLista": true } ] }
+  ],
   "guia": [
+    { "accion": "cambiar", "texto": "Revisar y escanear los protocolos",
+      "comoSeHace": "Cada protocolo escaneado se guarda con «+ Añadir un protocolo», eligiendo de quién es: queda en el asunto y el alumno o la alumna sale en el listado de contacto. Si este mes no hay ninguno, se marca la tarea sin más." },
     { "accion": "cambiar", "texto": "Señalar al alumnado del informe",
       "comoSeHace": "Al guardar el informe como «INFORME ABSENTISMO» se abre «Alumnos del informe» (o con el botón de esta tarea): se revisa lo marcado y se pulsa «Añadir al asunto los N», que deja la tarea hecha. Si no se puede leer el informe: en «Personas y entidades relacionadas», «+ Añadir varios», «Pegar una lista».",
       "antes": { "comoSeHace": "En «Personas y entidades relacionadas», «+ Añadir varios», «Pegar una lista»: se pega la columna del informe (número escolar, DNI o nombre entero), «Reconocer», y se pulsa «Añadir al asunto los N». La app dice a quién no encuentra; quien ya no está en el centro no entra en el listado." } }

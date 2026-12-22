@@ -164,7 +164,7 @@ var AsuntoSinHitos = (function () {
         (gf && gf.id ? AsuntoGuiaEncendida.motivoHTML(gf) + AsuntoGuiaEncendida.mandosHTML(gf) : '') +   /* fila 922 */
       '</div>' + (gf && gf.id && g.papel ? AsuntoGuiaEncendida.fraseAparteHTML(g) : '') +
       (window.AsuntoGuiaCuando ? (gf ? AsuntoGuiaCuando.debajoHTML(g, a, abierto && !soloLectura()) : AsuntoGuiaCuando.apagadaHTML(g)) : '') +   /* fila 924: «Cuándo se hace» */
-      (comoAbierto && !(gf && gf.id) ? '<div class="ash-como">' + esc(como) + '</div>' : '') + debajoHTML(g, a) + (window.AyudasTareaAsunto ? AyudasTareaAsunto.debajoHTML(g, a, abierto) : '') + (window.AbrirPagina ? AbrirPagina.debajoHTML(g) : '') + (window.TareaGrupoPintar ? TareaGrupoPintar.debajoHTML(g, a, abierto) : '') +   /* fila 923; fila 965: «Dónde se hace»; fila 966: «N de M ▾» */
+      (comoAbierto && !(gf && gf.id) ? '<div class="ash-como">' + esc(como) + '</div>' : '') + debajoHTML(g, a) + (window.AbsentismoProtocolos ? AbsentismoProtocolos.debajoHTML(g, a, puede) : '') + (window.AyudasTareaAsunto ? AyudasTareaAsunto.debajoHTML(g, a, abierto) : '') + (window.AbrirPagina ? AbrirPagina.debajoHTML(g) : '') + (window.TareaGrupoPintar ? TareaGrupoPintar.debajoHTML(g, a, abierto) : '') +   /* fila 923; fila 965: «Dónde se hace»; fila 966: «N de M ▾» */
       (window.TareaEspera ? TareaEspera.debajoHTML(g, puede) : '') + '</div>';   /* fila 702: la espera de la tarea */
   }
 
@@ -300,6 +300,7 @@ var AsuntoSinHitos = (function () {
       if (g.papel && window.TareaPapelPintar) TareaPapelPintar.enganchar(el, a, h, g, guardar);   /* fila 703: el botón del paso que toca */
       if (window.AyudasTareaAsunto) AyudasTareaAsunto.enganchar(el, a, h, g, guardar);   /* fila 923: la ayuda de la tarea */
       if (window.AbsentismoInforme) AbsentismoInforme.enganchar(el, a);   /* fila 1046 */
+      if (window.AbsentismoProtocolos) AbsentismoProtocolos.enganchar(el, a);   /* fila 1047 */
       if (window.AbrirPagina) AbrirPagina.enganchar(el, a, h, g);
       if (window.TareaGrupoPintar) TareaGrupoPintar.enganchar(el, a, h, g);   /* fila 966 */   /* fila 965: «Abrir en Séneca» y «Dónde se hace» */
 
