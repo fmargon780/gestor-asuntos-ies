@@ -51,4 +51,10 @@ Los dos textos están en `docs/1046-LEER-EL-INFORME-DE-ABSENTISMO.md`.
 
 ## Revisión y respuestas durante el trabajo
 
-- (las apunta Claude Code)
+- (22-dic-2026) Revisor: APROBADA a la primera.
+- Sin alumno, o con un nombre escrito que no es de la lista, no se guarda: coincide.
+- Aparece bajo la tarea con su alumno y su unidad, y el alumno está en el asunto: coincide (el bloque de relacionados, si está desplegado, no se repinta: fila 1050).
+- El oficio generado después lo lleva en el listado: coincide.
+- Aviso de 20 MB y «Reducir el tamaño»: coincide. El caso «ni así baja»: no lo he podido ver.
+- Un protocolo borrado desaparece de la lista: coincide.
+- En otro tipo de asunto no sale nada: coincide.

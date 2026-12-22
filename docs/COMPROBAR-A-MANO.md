@@ -472,3 +472,5 @@ Después de los pasos de `docs/TE-TOCA.md` (fila 411):
 - (21-dic-2026, fila 1037) Con Gmail de verdad: crear los asuntos de un correo de Jefatura → el correo queda «leído» en recibidos (no archivado); cerrar dos de los tres asuntos → sigue en recibidos; cerrar el último → se archiva; reabrir uno → vuelve a recibidos. Y una respuesta de Jefatura que solo dice «Gracias» no ofrece crear asuntos.
 
 - (21-dic-2026, fila 1042) Imprimir en papel, desde un asunto, un formulario del centro escaneado: tiene que salir entero. Y un envío por correo que falla y se repite: una sola copia y un solo número (lo cubre `pruebas/formularios-pdf.mjs`, no visto en pantalla).
+
+- (fila 1047, 22-dic-2026) Con protocolos de verdad que pesen mucho: que «Reducir el tamaño», si no consigue bajar de 20 MB, lo diga. El revisor no pudo provocarlo. Y «+ Añadir un protocolo» eligiendo un PDF del ordenador (en la copia de pruebas no se abre el selector).
