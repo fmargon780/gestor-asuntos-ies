@@ -195,6 +195,37 @@ await pagina.selectOption('.pg-trabajo-lista', { index: 0 });
 await comprobar('4. y al elegir el primero, la tabla cambia a sus columnas',
   pagina.locator('.pg-cuenta').textContent(), '7 personas · 7 generados · 0 registrados · 0 enviados');
 
+/* Fila 1053: si las plantillas del tipo son todas PDF, se dice eso, y «Generar documento ▾» de arriba las ofrece. */
+await pagina.evaluate(async () => {
+  await Plantillas.guardar(App.E.gestor, (actual) => { actual.documentos.forEach((d) => { d.__era = d.fichero; d.fichero = String(d.fichero).replace(/\.docx$/i, '.pdf'); }); return actual; });
+});
+await pagina.evaluate(() => { window.__avisos = []; const v = U.aviso; U.aviso = (t, c, x) => { window.__avisos.push(t); return v(t, c, x); }; });
+await pagina.click('.pg-generar');
+await pagina.waitForFunction(() => window.__avisos.length, null, { timeout: 15000 });
+await comprobar('4. con solo PDF dice que se abren desde «Generar documento ▾»', pagina.evaluate(() => window.__avisos[0]),
+  'Las plantillas de este tipo son PDF y no se rellenan para cada persona. Ábrelas desde «Generar documento ▾», arriba, para imprimirlas o enviarlas.');
+await comprobar('4. la tarea de generar del grupo dice lo mismo', pagina.evaluate(async () => {
+  const situacion = TareaGrupo.situacion;
+  TareaGrupo.situacion = () => ({ personas: [{ clave: 'x', estado: 'falta' }] });
+  window.__avisos.length = 0;
+  const pdf = async () => [{ nombre: 'F', fichero: 'f.pdf' }];
+  try { await TareaGrupoAcciones.accion({}, {}, { ayuda: { tipo: 'generar' } }, null, null, { plantillasDe: pdf }); }
+  finally { TareaGrupo.situacion = situacion; }
+  return window.__avisos[0] === PlantillaPdf.SOLO_PDF_EN_GRUPO;
+}), true);
+await pagina.evaluate((n) => App.abrirFicha(App.E.listaAbiertos.filter((x) => x.nombre === n)[0], 'abierto'), demo);   /* el menú de la cabecera se monta al abrir el asunto */
+await pagina.waitForTimeout(1500);
+await pagina.locator('#ficha-generar-enviar .ficha-generar-cab').click();
+await pagina.waitForSelector('.ficha-menu:not(.oculto) .ficha-menu-opcion');
+await comprobar('4. y «Generar documento ▾» las ofrece con la marca «PDF»',
+  pagina.locator('.ficha-menu:not(.oculto) .ficha-menu-opcion').allTextContents().then((t) => t.filter((x) => /certificado/i.test(x) && /PDF/.test(x)).length), 2);
+await pagina.keyboard.press('Escape');
+await pagina.evaluate(() => FichaTarjetas.abrir('relacionados'));
+await pagina.waitForSelector('.pg-tabla');
+await pagina.evaluate(async () => {
+  await Plantillas.guardar(App.E.gestor, (actual) => { actual.documentos.forEach((d) => { d.fichero = d.__era; delete d.__era; }); return actual; });
+});
+
 await comprobar('sin errores de consola (parte principal)', Promise.resolve(errores), []);
 
 /* ================= 6. CAMBIAR EL NOMBRE DE UNA PERSONA ================= */

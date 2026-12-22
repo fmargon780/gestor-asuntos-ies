@@ -43,9 +43,9 @@
 
     contenedor.innerHTML =
       '<p class="nota">También puedes crear una plantilla desde un documento de un asunto: en su menú ⋮, «Convertir en plantilla».</p>' +
-      '<p class="explica">Sube antes el fichero (Word o PDF) a la nube (Dropbox o Google Drive), dentro de la carpeta de asuntos ' +
-      'abiertos, en <code>_GESTOR/PLANTILLAS</code>. Aquí se cuelga de este tipo: el botón ' +
-      '"Generar documento" de la ficha saca una copia ya rellena, sin preguntar nada.</p>' +
+      '<p class="explica">Estas plantillas salen en «Generar documento ▾» de los asuntos de este tipo. Un Word sale ya relleno con los datos ' +
+      'del asunto; un PDF se abre tal cual, para imprimirlo o enviarlo. Para añadir una, pulsa «+ Nueva plantilla»: ahí mismo puedes traer ' +
+      'el fichero del ordenador.</p>' +
       '<div id="tipo-pd-lista" class="rejilla-tipos"></div>' +
       '<button type="button" class="boton boton-principal" id="tipo-pd-nueva" ' +
       'style="margin-top:10px">+ Nueva plantilla</button>';

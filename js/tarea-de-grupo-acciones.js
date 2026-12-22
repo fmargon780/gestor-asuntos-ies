@@ -121,8 +121,8 @@ var TareaGrupoAcciones = (function () {
     if (tipo === 'firma') { await TareaGrupoFirma.ponerAFirma(a, h, g, boton, guardar, s); return; }   /* fila 972: una sola vez para el grupo */
     if (!pend.length && tipo !== 'registrar') { aviso('No falta nadie.', 'bueno'); return; }
     if (tipo === 'generar') {
-      var lista = (await ayuda.plantillasDe(a, g.ayuda)).filter(function (p) { return !Plantillas.esPdf(p); }), fija = lista.filter(function (p) { return p.nombre === g.ayuda.plantilla; })[0] || (lista.length === 1 ? lista[0] : null);
-      if (!fija) { aviso('Elige la plantilla en «Generar para todos» de la tarjeta «Personas del grupo».'); return; }
+      var suyas = await ayuda.plantillasDe(a, g.ayuda), lista = suyas.filter(function (p) { return !Plantillas.esPdf(p); }), fija = lista.filter(function (p) { return p.nombre === g.ayuda.plantilla; })[0] || (lista.length === 1 ? lista[0] : null);
+      if (!fija) { aviso(suyas.length && !lista.length ? PlantillaPdf.SOLO_PDF_EN_GRUPO : 'Elige la plantilla en «Generar para todos» de la tarjeta «Personas del grupo».'); return; }
       guardar(boton, 'generar los documentos', async function () { await GenerarParaRelacionados.generar(a, fija, h, { soloClaves: claves }); });
     } else if (tipo === 'enviar') {
       var est = TareaGrupo.estadoDe(a), tr = est ? TareaGrupo.trabajosDe(est, g) : [];

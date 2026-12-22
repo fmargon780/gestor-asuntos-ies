@@ -34,4 +34,8 @@ No lo escribió él. Es la idea 1043, vista por el segundo revisor de la fila 10
 - Francisco: nada.
 
 ## Revisión y respuestas durante el trabajo
-- (las apunta Claude Code)
+- (22-dic-2026, Claude Code; tarea pequeña, comparado por la sesión en la demostración)
+- «Generar para todos ▾» con solo PDF: el texto acordado: coincide. Sin ninguna plantilla: el texto de hoy (no se ha tocado).
+- La tarea de generar de un grupo con solo PDF: mismo texto: coincide (probado llamando a la acción de la tarea, no pulsando en una guía).
+- Ajustes, «Plantilla de documento»: el párrafo nuevo, sin lo de subir a la nube; la línea de «Convertir en plantilla» se queda: coincide (leído en el código, no lo he mirado en pantalla).
+- «Generar documento ▾» de la cabecera ofrece esos PDF, con la marca «PDF», en un asunto de grupo: coincide.

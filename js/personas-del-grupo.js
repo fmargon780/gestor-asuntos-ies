@@ -387,11 +387,11 @@ var PersonasDelGrupo = (function () {
     try { await Plantillas.cargarReciente(App.E.gestor, 60000); } catch (e) { /* con lo que haya */ }
     var h = hitoActual(a);
     var g = (window.HitosGenerar && HitosGenerar.grupos && HitosGenerar.grupos(a, h)) || { delPaso: [], delTipo: [] };
-    var todas = g.delPaso.concat(g.delTipo).filter(function (p) { return !Plantillas.esPdf(p); });   /* fila 1042: un PDF no se genera para cada persona */
+    var crudas = g.delPaso.concat(g.delTipo), todas = crudas.filter(function (p) { return !Plantillas.esPdf(p); });   /* fila 1042: un PDF no se genera para cada persona */
     /* Fila 306: en un asunto de actividad, la plantilla de participación del profesorado no se ofrece. */
     if (window.Actividades && Actividades.tieneActividad(a)) todas = todas.filter(function (p) { return !Actividades.esPlantillaVieja(p); });
     if (window.RelacionGrupo) todas = await RelacionGrupo.sinLasDelGrupo(todas, a);   /* fila 806: la relación del grupo se hace una sola vez, desde «Generar documento ▾» de la cabecera */
-    if (!todas.length) { U.aviso('No hay ninguna plantilla de documento para este tipo de asunto.', 'ambar'); return; }
+    if (!todas.length) { U.aviso(crudas.length && crudas.every(Plantillas.esPdf) ? PlantillaPdf.SOLO_PDF_EN_GRUPO : 'No hay ninguna plantilla de documento para este tipo de asunto.', 'ambar'); return; }   /* fila 1053 */
     ponerMenu(caja, boton, todas.map(function (p) {
       return botonDeMenu(p.nombre, async function () {
         boton.disabled = true;
