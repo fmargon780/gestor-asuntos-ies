@@ -120,6 +120,15 @@ await comprobar('el aviso verde dice que lleva el informe', Promise.resolve(dich
 const pdf1 = word1.replace(/\.docx$/i, '.pdf');
 await comprobar('el PDF: el oficio y el listado, y detrás las 2 páginas del informe', paginas(pdf1), hojas + 2);
 await comprobar('la tarea del oficio no avisa de nada', lineas(), []);
+/* El sello de salida cae sobre el escudo del informe (páginas giradas): el hueco deja las mismas páginas y el sitio libre. */
+await comprobar('hacer hueco para el sello no estropea las páginas unidas', pagina.evaluate(async ([n, f]) => {
+  const a = App.E.listaAbiertos.find((x) => x.nombre === n);
+  const bytes = new Uint8Array(await (await (await a.handle.getFileHandle(f)).getFile()).arrayBuffer());
+  const medidas = await App.margenesPdfLeer();
+  const nuevo = await PdfMargenes.conHueco(bytes, medidas.arribaCm, 0);
+  return [await PdfHerramientas.contarPaginas(nuevo) === await PdfHerramientas.contarPaginas(bytes),
+    await PrepararDocumento.todoLibre(await PrepararDocumento.abrirConPdfJs(nuevo), medidas.arribaCm, 0, ['I'])];
+}, [asunto, pdf1]), [true, true]);
 
 console.log('--- otro protocolo después ---');
 await guardarComo('protocolo escaneado 2.pdf', 'PROTOCOLO ABSENTISMO', 'Aguilar Ponce');

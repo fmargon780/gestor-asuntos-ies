@@ -168,6 +168,9 @@ await pagina.click('.ficha-menu:not(.oculto) .ficha-menu-opcion >> text=Otra pla
 await pagina.waitForSelector('.plantilla-buscar-opcion');
 await pagina.fill('.plantilla-buscar-campo', 'alumnado absentista');
 await pagina.click('.plantilla-buscar-opcion');
+/* Fila 1048: sin informe guardado avisa antes de generar; «Seguir». */
+await pagina.waitForSelector('#cuadro-aceptar', { state: 'visible' });
+await pagina.click('#cuadro-aceptar');
 await hasta(async ([a, antes]) => (await Carpetas.ficheros(await App.E.abiertos.getDirectoryHandle(a))).some((f) => /OFICIO.*\.docx$/i.test(f.nombre) && antes.indexOf(f.nombre) === -1), [asunto, antes]);
 await hasta((n) => window.__avisos.some((x) => /^Documento generado/.test(x)), null);
 const nuevos = (await docx()).filter((n) => antes.indexOf(n) === -1);
