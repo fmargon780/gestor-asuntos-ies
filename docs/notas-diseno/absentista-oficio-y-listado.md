@@ -150,3 +150,23 @@ Francisco adjuntó en el chat el informe original. **No se guarda aquí: el repo
 Por decidir con Francisco al diseñar: si al listado de contacto van todos los del informe o solo los que tienen datos en los meses del oficio.
 
 Sin comprobar: si un nombre muy largo parte en dos renglones, y si una unidad con muchos alumnos sigue en la página siguiente (en la muestra no pasa).
+
+## Tema 919: lo hablado el 22-dic-2026
+
+**Elegido por Francisco («1», 10:31):** los protocolos se guardan **en el asunto mensual, cada uno con su alumno**; no se abre un asunto por protocolo. La alternativa era un asunto propio por alumno.
+
+**Propuesto por Claude en el mismo mensaje, sin objeciones suyas; falta su aprobación del conjunto:**
+- Al guardar el INFORME ABSENTISMO se abre una tabla con alumno, unidad y faltas de los meses del oficio. Salen marcados los reconocidos con faltas en esos meses; los demás, sin marcar; los dudosos, en amarillo. Un botón los añade al asunto. «Pegar una lista» se queda por si el informe no se puede leer.
+- Oficio, listado e informe, un solo PDF, unido antes de la firma: se firma y se registra una vez. Si hay protocolos, el oficio dice cuántos se adjuntan.
+- El correo se abre con el oficio registrado y los protocolos adjuntos; «Enviar» lo pulsa la persona.
+
+**Añadido al repasarlo (se le cuenta a la vez que se le pide la aprobación):**
+- Un alumno con protocolo que no está en el informe entra también en el listado de contacto (el listado sale de los relacionados ALUMNADO).
+- Protocolo guardado después de generar el oficio: aviso de que la cuenta del oficio ya no cuadra y hay que volver a generarlo.
+- Sin informe guardado al generar: se avisa y se puede seguir, con el oficio y el listado solos.
+- Los protocolos no se firman ni se registran: van como adjuntos aparte.
+- Más de 20 MB: `CorreoAdjuntos.MAXIMO_BYTES` ya lo impide; se avisa al guardar los protocolos y se ofrece `PdfComprimir`.
+
+**Partes previstas:** (1) leer el informe y añadir al alumnado; (2) guardar cada protocolo con su alumno; (3) unir el informe al oficio y preparar el correo.
+
+**Piezas que ya existen:** `TablasDatosLeer` (lector por posiciones), `ListaPegada.reconocer`, `AbsentismoMeses`, `PdfHerramientas.unir`, `CorreoAdjuntos` (`extra.adjuntosMarcados`), `PaqueteDeTipo`.
