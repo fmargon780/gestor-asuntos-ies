@@ -41,4 +41,9 @@ Las plantillas de correo las añadió Claude al diseñar el tema 1045, y Francis
 - Francisco: nada.
 
 ## Revisión y respuestas durante el trabajo
-- (las apunta Claude Code)
+- (22-dic-2026, Claude Code; tarea pequeña, comparado por la sesión con Chromium en la demostración, a 1400 px)
+- Las dos ventanas, al crear y al cambiar: coincide.
+- Falta un dato: sigue abierta con lo escrito, dice solo lo que falta y pone el cursor en el primero: coincide.
+- Falla el guardado: sigue abierta, con el aviso rojo y el motivo: coincide (fallo provocado en la prueba).
+- Se cierra solo al guardar o con «Cancelar»; no hay doble guardado: coincide.
+- Los botones «Crear» y «Cancelar» quedan apagados mientras guarda.

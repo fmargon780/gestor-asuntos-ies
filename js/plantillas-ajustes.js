@@ -333,10 +333,7 @@
     var asunto = $('pl-asunto') ? $('pl-asunto').value : '';
     var adjuntar = window.PlantillaAdjuntar ? PlantillaAdjuntar.leer('pl-adjuntar') : '';
     var papeles = window.PlantillaPapeles ? PlantillaPapeles.leer('pl') : null;
-    if (!nombre || (!tipo && !esGeneral(existente)) || !texto.trim()) {
-      U.aviso('Hace falta el nombre, el tipo y el texto.', 'malo');
-      return false;
-    }
+    if (CuadroNoPerder.faltan([[nombre, 'el nombre', 'pl-nombre'], [tipo || esGeneral(existente), 'el tipo', 'pl-tipo'], [texto.trim(), 'el texto', 'pl-texto']])) return false;
     try {
       await Plantillas.guardar(App.E.gestor, function (actual) {
         if (existente) {
@@ -348,7 +345,7 @@
         return actual;
       });
       U.aviso(existente ? 'Plantilla guardada.' : 'Plantilla creada.', 'bueno');
-      await cargar();
+      try { await cargar(); } catch (e) { U.accesorio('No he podido volver a leer las plantillas', e); }   /* ya está guardada */
       if (typeof alGuardar === 'function') alGuardar();
       return true;
     } catch (e) {
@@ -365,11 +362,8 @@
     var cuadro = document.querySelector('#capa .cuadro');
     if (aPantalla && cuadro) cuadro.classList.add('cuadro-pcp');
     engancharCuadro(existente, tipoPreset);
-    promesa.then(function (ok) {
-      if (cuadro) cuadro.classList.remove('cuadro-pcp');
-      if (!ok) return;
-      return guardarCuadro(existente, alGuardar);
-    });
+    CuadroNoPerder.alAceptar(function () { return guardarCuadro(existente); }, alGuardar);   /* fila 1051 */
+    promesa.then(function () { if (cuadro) cuadro.classList.remove('cuadro-pcp'); });
   }
 
   /* ==========================================================
