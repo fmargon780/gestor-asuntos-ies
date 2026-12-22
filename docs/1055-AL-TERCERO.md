@@ -33,4 +33,8 @@ No lo escribió él. De la idea 1044, vista por el segundo revisor de la fila 10
 - Francisco: nada.
 
 ## Revisión y respuestas durante el trabajo
-- (las apunta Claude Code)
+- (22-dic-2026, Claude Code; tarea pequeña, comparado por la sesión)
+- El botón «Dejar el asunto esperando al tercero» y «Hecho: esperando al tercero»: coincide (leído en el código; no lo he pulsado en la demostración).
+- Las tres notas («Comunicado al tercero por…», «Correo enviado al tercero», «Mensaje por Séneca al tercero»): coincide (la primera, comprobada en la prueba).
+- «La familia» y los nombres, igual («El Corte Inglés» no se contrae): coincide.
+- Las notas ya escritas no se tocan: coincide.
