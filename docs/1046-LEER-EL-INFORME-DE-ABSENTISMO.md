@@ -62,4 +62,12 @@
 
 ## Revisión y respuestas durante el trabajo
 
-- (las apunta Claude Code)
+- (22-dic-2026) Primer revisor: RECHAZADA por un punto (al reabrir, quien tenía dos candidatos del mismo nombre y ya estaba añadido no decía «Ya está»). Arreglado.
+- (22-dic-2026) Segundo revisor, desde cero: APROBADA.
+- Guardar el informe abre la ventana con sus filas (también desde «Por clasificar»): coincide.
+- Los meses del oficio mandan en lo marcado y salen los avisos ámbar: coincide.
+- Mismo nombre, no encontrado, ya no matriculado y otra unidad: coincide.
+- «Añadir al asunto los N», tarea hecha y «Ya está»: coincide.
+- Cerrar sin pulsar no añade a nadie: coincide.
+- Un PDF que no es el informe da el aviso con «Pegar una lista»: coincide.
+- El oficio saca en el listado a los añadidos: coincide.
