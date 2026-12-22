@@ -224,8 +224,14 @@
     }
     /* Fila 435: las personas elegidas en campos «Persona de las listas» pasan a las relacionadas del asunto. */
     if (window.DocCampos) {
-      try { await DocCampos.relacionar(N.asuntoActual, N.camposDelTipo(N.tipoElegido()), N.valoresDeCampos()); }
+      var nuevasPersonas = [];
+      try { nuevasPersonas = await DocCampos.relacionar(N.asuntoActual, N.camposDelTipo(N.tipoElegido()), N.valoresDeCampos()); }
       catch (eRel) { U.accesorio('Documento guardado, pero no he podido relacionar a la persona con el asunto', eRel); }
+      /* Fila 1056: la persona sale en la ficha en el momento. */
+      if (nuevasPersonas.length && window.FichaNucleo && FichaNucleo.ponerAlDiaRelacionados) {
+        try { await FichaNucleo.ponerAlDiaRelacionados(N.asuntoActual.nombre); }
+        catch (ePon) { U.accesorio('Documento guardado, pero no he podido poner al día las personas del asunto en la pantalla', ePon); }
+      }
     }
     /* Fila 229: guardado en el asunto, queda su línea en el registro. */
     if (opciones.modo === 'anadir' && window.RegistroAsunto) {
