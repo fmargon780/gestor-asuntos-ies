@@ -34,4 +34,7 @@ No lo escribió él. Es la idea 1050, vista por el segundo revisor de la fila 10
 - Francisco: nada.
 
 ## Revisión y respuestas durante el trabajo
-- (las apunta Claude Code)
+- (22-dic-2026, Claude Code; tarea pequeña, comparado por la sesión en la demostración)
+- Reproducido antes de tocar nada: con el bloque abierto, tras guardar un protocolo la persona no salía. Causa: el documento la guarda en el asunto, pero nadie volvía a pintar el bloque.
+- Sale al guardar, con el número del título al día: coincide. Con el bloque plegado, sigue plegado y queda al día: coincide. Un documento que no añade a nadie no cambia nada: coincide.
+- En un asunto de grupo va por «Personas del grupo»: no lo he podido ver con un documento (es la misma llamada; la prueba de esa tarjeta sigue en verde).

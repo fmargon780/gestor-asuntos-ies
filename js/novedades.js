@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '1056', fecha: '2026-12-22', texto: 'Al guardar un documento que añade una persona al asunto (como un protocolo de absentismo), la persona sale en «Personas y entidades relacionadas» en ese momento, sin plegar ni abrir el bloque.' },
   { id: '1055', fecha: '2026-12-22', texto: 'Tras enviar un correo o un mensaje, el botón y las notas del asunto dicen «al tercero» en vez de «a el tercero».' },
   { id: '1054', fecha: '2026-12-22', texto: 'En «Personas del grupo» los botones se ven siempre enteros: si no caben en un renglón, los que sobran pasan al siguiente.' },
   { id: '1053', fecha: '2026-12-22', texto: 'En un grupo cuyo tipo solo tiene plantillas en PDF, la aplicación ya no dice que no hay ninguna: dice que se abren desde «Generar documento ▾». Y en Ajustes, «Plantilla de documento» del tipo explica bien qué pasa con un Word y con un PDF, sin pedir que subas antes el fichero a la nube.' },

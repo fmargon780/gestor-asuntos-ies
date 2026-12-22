@@ -20,10 +20,24 @@
   function pintarRelacionados(a, abierto) {
     var caja = $('ficha-relacionados');
     if (!caja || !window.Relacionados) return;
-    window.Relacionados.pintarEnFicha(caja, a, abierto, function () {
+    return window.Relacionados.pintarEnFicha(caja, a, abierto, function () {
       pintarRelacionados(a, abierto);
       App.repintarAccionesFicha(a.nombre);
     });
+  }
+
+  /* Fila 1056: un documento recién guardado ha añadido a alguien: el bloque de las personas se pone al día sin plegarlo ni
+     abrirlo. Solo si la ficha a la vista sigue siendo la de ese asunto, y con la ficha ya leída de nuevo. */
+  async function ponerAlDiaRelacionados(clave) {
+    var a = App.asuntoDeLaFicha && App.asuntoDeLaFicha();
+    var caja = $('ficha-relacionados');
+    if (!a || a.nombre !== clave || !caja) return;
+    if (window.GrupoEnviar && GrupoEnviar.enMarcha(a)) return;   /* como PersonasDelGrupo.repintar */
+    a.ficha = (App.E.registro.asuntos || {})[clave] || a.ficha;
+    var listo;
+    U.conservandoLoEscrito(caja, function () { listo = pintarRelacionados(a, N.modoActual === 'abierto'); });
+    await listo;
+    App.repintarAccionesFicha(a.nombre);
   }
 
   /* Los campos configurados en Ajustes para el tipo de este asunto,
@@ -433,6 +447,7 @@
     pintarGuia: pintarGuia,
     pintarNotas: pintarNotas,
     pintarOtrosDelTercero: pintarOtrosDelTercero,
-    pintarRelacionados: pintarRelacionados
+    pintarRelacionados: pintarRelacionados,
+    ponerAlDiaRelacionados: ponerAlDiaRelacionados
   });
 })();
