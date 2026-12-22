@@ -284,6 +284,7 @@
     'js/texto-condicional-cuadro.js',
     'js/correo-formato.js',   // fila 772: limpiar, pasar a texto, rellenar y preparar el correo con formato
     'js/correo-formato-editor.js',   // fila 772: el recuadro con su barra (negrita, listas, tablas)
+    'js/cuadro-no-perder.js',   // fila 1051: las ventanas de plantilla no se cierran sin guardar
     'js/plantillas-ajustes-centro.js',   // fila 560: «Datos del centro y firma», antes que js/plantillas-ajustes.js
     'js/plantillas-ajustes.js',
     'js/plantilla-correo-pantalla.js',   // fila 771: la ventana de la plantilla de correo a toda la pantalla; la usan plantillas-ajustes.js y su editor en línea

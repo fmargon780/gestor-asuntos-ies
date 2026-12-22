@@ -253,10 +253,8 @@
       conLogoCentro = existente ? existente.conLogoCentro !== false : true;
     }
 
-    if (!nombre || !tipo || !fichero || !tipoDocumento) {
-      U.aviso('Hace falta el nombre, el tipo, el fichero y el tipo de documento.', 'malo');
-      return false;
-    }
+    if (CuadroNoPerder.faltan([[nombre, 'el nombre', 'pd-nombre'], [tipo, 'el tipo', 'pd-tipo'], [fichero, 'el fichero', 'pd-fichero'],
+      [tipoDocumento, 'el tipo de documento', 'pd-tipo-doc']])) return false;
 
     try {
       await Plantillas.guardar(App.E.gestor, function (actual) {
@@ -292,9 +290,8 @@
     var promesa = U.preguntar(existente ? 'Cambiar plantilla de documento' : 'Nueva plantilla de documento',
       cuadro.cuerpo, existente ? 'Guardar' : 'Crear');
     cuadro.enganchar();
-    var ok = await promesa;
-    if (!ok) return;
-    await cuadro.guardar(alGuardar);
+    CuadroNoPerder.alAceptar(function () { return cuadro.guardar(); }, alGuardar);   /* fila 1051 */
+    await promesa;
   }
 
   /* «Cargar las plantillas del centro» vive en js/plantillas-centro.js
