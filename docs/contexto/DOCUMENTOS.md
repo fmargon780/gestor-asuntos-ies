@@ -646,3 +646,6 @@ de preguntar «¿De qué documento es el registro?»; coloca el documento con `R
 «Por clasificar», un PDF con el registro de salida de un documento de un asunto abierto dice «Es de» su asunto, «por el registro» (`LectorDeSueltos.asuntoPorRegistro`,
 `PropuestaDeAsunto.ordenar` con `porRegistro`). Límites: «Añadir documento» y soltar sobre la tarea no pasan por aquí; el cambio es un botón de la línea, no una entrada
 del ⋮. Demo: `js/demo/datos-ventanilla-comunicacion.js` (tipo «RECLAMACIÓN VENTANILLA», tres asuntos). Prueba `pruebas/ventanilla-comunicacion.mjs`.
+
+- Las ventanas de plantilla (documento y correo) solo se cierran al guardar: `js/cuadro-no-perder.js` (fila 1051; `faltan` y `alAceptar`, después de `U.preguntar`).
+- Si un documento añade a una persona al asunto, la ficha se pone al día con `FichaNucleo.ponerAlDiaRelacionados` (fila 1056).
