@@ -133,3 +133,20 @@ Hacer a mano el oficio y el listado fuera de la app, y escribir a mano los meses
 ## Decisiones pendientes
 
 Ninguna. Falta que Francisco apruebe el orden A, B, C y D para pasar las filas a PENDIENTE (`METODO.md` 4, paso 5).
+
+## El informe de Séneca, visto el 22-dic-2026 (partes C y D)
+
+Francisco adjuntó en el chat el informe original. **No se guarda aquí: el repositorio es público y lleva nombres de alumnado.** Quien diseñe o programe trabaja con uno inventado que tenga esta forma.
+
+- «Relación del Alumnado Absentista» (`AlumAbs.jrxml`), PDF de Séneca **con texto** (no escaneado), A4 apaisado (página girada 90°), Helvetica. El de muestra: 4 páginas, 18 alumnos, generado el 4-dic-2026.
+- Cada página repite cabecera (centro, título, año académico). En el margen, en vertical, la referencia, el código del centro y la fecha de generación: el lector no debe mezclarlos con la tabla.
+- Va por unidades: «Curso: 1º de E.S.O.», «Unidad: 1º ESO A» y una tabla, con sus títulos repetidos en cada unidad.
+- Columnas: Alumno/a; de septiembre a junio, dos por mes («Días» y «Nº Mod Hor.»); y Total, con las mismas dos.
+- **No trae Nº de identificación escolar ni DNI:** solo «Apellidos, Nombre» y la unidad. Hay que reconocer por nombre y usar la unidad para confirmar o desempatar.
+- Quien tiene un solo apellido sale con un espacio antes de la coma («Apellido , Nombre»).
+- Las celdas vacías no dejan texto: el mes de cada cifra solo se sabe por su posición horizontal. Vacío y «0» son cosas distintas (hay meses con 0 días y decenas de módulos).
+- **Es acumulado del curso, no de un mes:** en el de muestra, los 18 tienen datos en octubre, 7 en septiembre y solo 5 en noviembre.
+
+Por decidir con Francisco al diseñar: si al listado de contacto van todos los del informe o solo los que tienen datos en los meses del oficio.
+
+Sin comprobar: si un nombre muy largo parte en dos renglones, y si una unidad con muchos alumnos sigue en la página siguiente (en la muestra no pasa).
