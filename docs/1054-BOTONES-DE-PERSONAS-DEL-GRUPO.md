@@ -31,4 +31,7 @@ No lo escribió él. De la idea 1044, vista por el segundo revisor de la fila 10
 - Francisco: nada.
 
 ## Revisión y respuestas durante el trabajo
-- (las apunta Claude Code)
+- (22-dic-2026, Claude Code; tarea pequeña, comparado por la sesión en la demostración)
+- Los cinco botones enteros a 1920, 1500, 1400, 1200, 1000 y 700 px: coincide (a 1400, «Enviar…» y «Enviar un aviso…» pasan al segundo renglón).
+- Cuando caben en un renglón, igual que antes; mismos textos y orden: coincide.
+- El menú de «Generar para todos ▾» sigue debajo de su botón a 1500 y 1000 px: coincide.
