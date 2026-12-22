@@ -668,3 +668,13 @@ body.solo-consulta #lector { height: calc(100vh - var(--franja-demo-alto, 0px) -
 .tipo-clases-fila { align-items: flex-start; }
 .tipo-clases-casillas { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .tipo-clases-casilla { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Fila 1046: la ventana «Alumnos del informe» (absentismo). Regla común de cuadros: título y pie fijos, el cuerpo se desplaza. */
+.capa-absentismo .abs-cuadro { max-width: 980px; }
+.capa > .cuadro > .abs-cuerpo { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.abs-tabla { width: 100%; border-collapse: collapse; }
+.abs-tabla th, .abs-tabla td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--linea); }
+.abs-tabla tr.abs-duda { background: var(--ambar); }
+.abs-motivo { font-size: 13px; margin-top: 2px; }
+.abs-candidatas { margin-top: 4px; }
+.abs-etq { font-size: 12px; border: 1px solid var(--linea); border-radius: 8px; padding: 0 6px; }

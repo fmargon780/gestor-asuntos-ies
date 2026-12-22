@@ -231,7 +231,7 @@ Pasado tal cual desde la sección 5 de `docs/CONTEXTO-CORTO.md` el 2-nov-2026 (f
 - Comunicación de la Ventanilla (fila 826, `js/ventanilla-comunicacion.js`): dos PDF con el mismo registro de salida se colocan solos.
 
 - Ficha de entrega de libros de un alumno o un grupo, con duplicado (fila 501).
-- Tablas de personas en un Word (filas 806 y 864, `js/absentismo-*.js`, `docs/contexto/TABLAS-DE-DATOS.md`): `{{TABLA PERSONAS DEL GRUPO: …}}` y `{{TABLA ALUMNADO ABSENTISTA}}` (oficio mensual); un solo Word por asunto.
+- Tablas de personas en un Word (filas 806 y 864, `js/absentismo-*.js`, `docs/contexto/TABLAS-DE-DATOS.md`): `{{TABLA PERSONAS DEL GRUPO: …}}` y `{{TABLA ALUMNADO ABSENTISTA}}` (oficio mensual); un solo Word por asunto. Fila 1046: «Alumnos del informe» añade al asunto a los alumnos del informe de absentismo de Séneca.
 - El tutor y las tutorías vienen solo de las fichas `hecho/tutorias` del Centro de datos, todos los cursos; el Gestor ya no lee el PDF de la función tutorial (fila 376).
 - Recibir una petición de palabra (fila 988, `js/peticion-ventana.js`): acción «Sin documento» de la tarea de la guía; apunta quién vino, día y hora y qué pidió, y deja la línea en el Registro del asunto.
 - Apuntar petición de palabra desde la cabecera (fila 990, `js/peticion-cabecera.js`, `js/peticion-tarea.js`): bocadillo 💬 a la derecha del teléfono en los dos moldes; ventana de la fila 988 con «¿Es de una tarea?» y «Apuntar»; deja una línea en el Registro (con la tarea nombrada si se eligió) o, con una tarea de «Recibir una petición de palabra» sin hacer, la marca como su botón. `PeticionCabecera.apuntar(a, r, {cuando, quien})` lo reutiliza la fila 991.

@@ -156,6 +156,7 @@ var AsuntoSinHitos = (function () {
         (quien ? '<span class="ash-quien">' + esc(quien) + '</span>' : '') +
         ((g.papel && window.TareaPapelPintar) ? TareaPapelPintar.botonHTML(g, a, puede) : '') +
         (g.ayuda && window.AyudasTareaAsunto ? AyudasTareaAsunto.filaHTML(g, a, puede) : '') +   /* fila 923: el botón de la ayuda o «Falta: …» */
+        (window.AbsentismoInforme ? AbsentismoInforme.botonHTML(g, a, puede) : '') +   /* fila 1046 */
         (window.AbrirPagina ? AbrirPagina.botonHTML(g, a) : '') +   /* fila 965: «Abrir en Séneca» o «Abrir la página» */
         (como && !(gf && gf.id) ? '<button type="button" class="ash-como-boton" aria-expanded="' + comoAbierto + '" aria-label="Cómo se hace" title="Cómo se hace">ⓘ</button>' : '') +
         (notas.length ? '<button type="button" class="ash-notas-boton">💬' + (notas.length > 1 ? ' ' + notas.length : '') + '</button>' : '') +
@@ -298,6 +299,7 @@ var AsuntoSinHitos = (function () {
       if (window.TareaEspera && g.espera) TareaEspera.enganchar(el, a, h, g, guardar);   /* fila 702 */
       if (g.papel && window.TareaPapelPintar) TareaPapelPintar.enganchar(el, a, h, g, guardar);   /* fila 703: el botón del paso que toca */
       if (window.AyudasTareaAsunto) AyudasTareaAsunto.enganchar(el, a, h, g, guardar);   /* fila 923: la ayuda de la tarea */
+      if (window.AbsentismoInforme) AbsentismoInforme.enganchar(el, a);   /* fila 1046 */
       if (window.AbrirPagina) AbrirPagina.enganchar(el, a, h, g);
       if (window.TareaGrupoPintar) TareaGrupoPintar.enganchar(el, a, h, g);   /* fila 966 */   /* fila 965: «Abrir en Séneca» y «Dónde se hace» */
 

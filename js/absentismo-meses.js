@@ -109,6 +109,19 @@ var AbsentismoMeses = (function () {
     return salida;
   }
 
+  /* Fila 1046: los meses que cubre este asunto ([{ a, m }], en orden), según sus datos «Primer mes» y «Último mes». */
+  function delAsunto(asunto) {
+    var claves = clavesDeLosDatos(), campos = (asunto && asunto.ficha && asunto.ficha.campos) || {};
+    function de(nombre) { var v = campos[claves[nombre]]; return mesDe(v && typeof v === 'object' ? v.valor : v); }
+    var p = de(PRIMERO), u = de(ULTIMO);
+    if (!p && !u) return [];
+    if (!p) p = u;
+    if (!u) u = p;
+    var salida = [];
+    for (var i = indice(p); i <= indice(u) && salida.length < 24; i++) salida.push(deIndice(i));
+    return salida;
+  }
+
   /* Se engancha en `Recurrentes.alCrearFicha`: al nacer un asunto de este tipo desde un asunto que se repite, le pone los meses. */
   async function alCrear(r, ficha, hoyIso) {
     if (!r || !ficha || !esTipo(r.tipo)) return;
@@ -127,7 +140,7 @@ var AbsentismoMeses = (function () {
 
   return {
     TIPO: TIPO, PRIMERO: PRIMERO, ULTIMO: ULTIMO, datosDe: datosDe,
-    mesDe: mesDe, textoDe: textoDe, frase: frase, proponer: proponer, ultimoCubierto: ultimoCubierto, poner: poner, alCrear: alCrear, esTipo: esTipo
+    mesDe: mesDe, textoDe: textoDe, frase: frase, proponer: proponer, ultimoCubierto: ultimoCubierto, delAsunto: delAsunto, poner: poner, alCrear: alCrear, esTipo: esTipo
   };
 })();
 window.AbsentismoMeses = AbsentismoMeses;

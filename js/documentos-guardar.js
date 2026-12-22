@@ -294,6 +294,8 @@
         if (d2 && !d2.sinTarea) await DocumentoATarea.colgar(N.asuntoActual, d2, nombre, tipoDelDocumento, { nuevo: false });
       } catch (e2d) { U.accesorio('Documento guardado, pero no he podido vincularlo a la tarea', e2d); }
     }
+    /* Fila 1046: guardado un informe de absentismo, se abre «Alumnos del informe». */
+    if (window.AbsentismoInforme) AbsentismoInforme.alGuardar(N.asuntoActual, nombre, tipoDelDocumento);
     N.soltarVisor();
     /* Abierto directo para ponerle nombre (opciones.ponerNombre, fila
        174, punto 3): cierra el cuadro entero al terminar, en vez de

@@ -21,7 +21,16 @@ var AbsentismoTipo = (function () {
   async function pasada(opciones) {
     if (!window.PaqueteDeTipo || !window.App || !App.E || !App.E.gestor) return null;
     if (window.SoloConsulta && SoloConsulta.activo()) return null;
-    return PaqueteDeTipo.aplicarDe(PAQUETE, opciones);
+    var r = await PaqueteDeTipo.aplicarDe(PAQUETE, opciones);
+    /* Fila 1046: el segundo paquete (lo nuevo de las filas 1046 a 1048), después del primero. */
+    if (r && (r.estado === 'hecho' || r.estado === 'ya')) {
+      for (var i = 0; i < 40; i++) {   /* el primero acaba de escribir: se espera a que no haya un guardado en marcha */
+        var r2 = await PaqueteDeTipo.aplicarDe(PAQUETE + '-2', opciones);
+        if (r2.estado !== 'ocupado') break;
+        await new Promise(function (ok) { setTimeout(ok, 250); });
+      }
+    }
+    return r;
   }
 
   /* La frase del aviso verde; vacía si no ha cambiado nada. */

@@ -27,10 +27,18 @@
   var ALUMNOS = [
     ['Ruiz Moreno, Elena', '2100061', '1º de E.S.O.', '1º B', ['Carmen', 'Moreno', 'Gil', '600610001'], ['Luis', 'Ruiz', 'Pardo', '600610002']],
     ['Vega Lozano, Paula', '2100062', '1º de E.S.O.', '1º B', ['Marta', 'Lozano', 'Díaz', '600620001'], null],
-    ['Castillo Pardo, Mario', '2100063', '2º de E.S.O.', '2º A', ['Raquel', 'Pardo', 'León', ''], ['Jorge', 'Castillo', 'Sanz', '']]
+    ['Castillo Pardo, Mario', '2100063', '2º de E.S.O.', '2º A', ['Raquel', 'Pardo', 'León', ''], ['Jorge', 'Castillo', 'Sanz', '']],
+    /* Fila 1046: los del informe inventado (js/demo/datos-absentismo-informe.js). El último número: años atrás (ya no está). */
+    ['Benali, Yasmina', '2100064', '1º de E.S.O.', '1º B', ['Samira', 'Benali', '', '600640001'], null],
+    ['Nieto Salas, Hugo', '2100065', '1º de E.S.O.', '1º A', ['Irene', 'Salas', 'Mora', '600650001'], null],
+    ['Nieto Salas, Hugo', '2100066', '2º de E.S.O.', '2º A', ['Pilar', 'Salas', 'Cruz', '600660001'], null],
+    ['Fernández de Córdoba Villanueva, María de los Ángeles', '2100067', '2º de E.S.O.', '2º A', ['Rosa', 'Villanueva', 'Paz', '600670001'], null],
+    ['Soto Gil, Ana', '2100068', '3º de E.S.O.', '3º A', ['Lola', 'Gil', 'Rey', '600680001'], null],
+    ['Soto Gil, Ana', '2100069', '3º de E.S.O.', '3º B', ['Eva', 'Gil', 'Sol', '600690001'], null],
+    ['Prieto Vidal, Noa', '2100070', '2º de E.S.O.', '2º B', ['Sara', 'Vidal', 'Luna', '600700001'], null, 1]
   ];
 
-  /* Al RegAlum de siempre se le añaden las columnas de teléfono de cada tutor y estas tres filas. */
+  /* Al RegAlum de siempre se le añaden las columnas de teléfono de cada tutor y estas filas. */
   async function escribirAlumnado() {
     var texto = (await Carpetas.leerTexto(App.E.datos, 'RegAlum.csv')).replace(/(\r?\n)+$/, '');
     var filas = texto.split(/\r?\n/).map(function (f) { return f.split(';'); });
@@ -40,7 +48,7 @@
     var ano = '20' + U.cursoActual().slice(3);
     ALUMNOS.forEach(function (a) {
       var v = {
-        'Alumno/a': a[0], 'Nº Id. Escolar': a[1], 'Curso': a[2], 'Unidad': a[3], 'Año de la matrícula': ano, 'Estado Matrícula': 'Matriculado',
+        'Alumno/a': a[0], 'Nº Id. Escolar': a[1], 'Curso': a[2], 'Unidad': a[3], 'Año de la matrícula': String(+ano - (a[6] || 0)), 'Estado Matrícula': 'Matriculado',
         'Nombre Primer tutor': a[4][0], 'Primer apellido Primer tutor': a[4][1], 'Segundo apellido Primer tutor': a[4][2], 'Teléfono Primer tutor': a[4][3]
       };
       if (a[5]) {
@@ -102,9 +110,15 @@
     /* Los meses, como los pondría «Crear» en un asunto que se repite. */
     var ficha = {};
     await AbsentismoMeses.alCrear({ tipo: TIPO }, ficha, U.hoyIso());
-    await o.crearAsunto(tipo, 'ADMINISTRACIONES', Nombres.terceroAdministracion(organismo()), o.hace(0), {
+    var nombre = await o.crearAsunto(tipo, 'ADMINISTRACIONES', Nombres.terceroAdministracion(organismo()), o.hace(0), {
       abiertoEl: new Date().toISOString(), datos: { campos: ficha.campos || {} }
     });
+    /* Fila 1046: el informe inventado, en la carpeta del asunto (para «Poner nombre») y en «Por clasificar». */
+    if (window.Demo.absentismoInforme) {
+      var informe = await Demo.absentismoInforme.construir();
+      await Carpetas.escribirBytes(await App.E.abiertos.getDirectoryHandle(nombre), 'informe de absentismo de Seneca.pdf', informe, 'application/pdf');
+      await Carpetas.escribirBytes(App.E.abiertos, 'informe de absentismo de Jefatura.pdf', informe, 'application/pdf');
+    }
     U.aviso(AbsentismoTipo.textoAviso(r), 'bueno');
   }
 
