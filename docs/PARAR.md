@@ -1,1 +1,1 @@
-SEGUIR
+SEGUIR · filas 1046, 1047 y 1048
