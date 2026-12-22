@@ -474,3 +474,4 @@ Después de los pasos de `docs/TE-TOCA.md` (fila 411):
 - (21-dic-2026, fila 1042) Imprimir en papel, desde un asunto, un formulario del centro escaneado: tiene que salir entero. Y un envío por correo que falla y se repite: una sola copia y un solo número (lo cubre `pruebas/formularios-pdf.mjs`, no visto en pantalla).
 
 - (fila 1047, 22-dic-2026) Con protocolos de verdad que pesen mucho: que «Reducir el tamaño», si no consigue bajar de 20 MB, lo diga. El revisor no pudo provocarlo. Y «+ Añadir un protocolo» eligiendo un PDF del ordenador (en la copia de pruebas no se abre el selector).
+- (fila 1048, 22-dic-2026) Con un envío de absentismo de verdad: firmar y registrar el PDF unido y abrirlo (que sigan el oficio, el listado y el informe, legibles), y «Enviar correo» con ese PDF registrado y los protocolos. En la copia de pruebas no se puede firmar y registrar deja una página en blanco, así que el revisor no lo vio.

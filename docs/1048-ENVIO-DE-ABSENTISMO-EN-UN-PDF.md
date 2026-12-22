@@ -55,4 +55,11 @@ Los dos textos están en `docs/1046-LEER-EL-INFORME-DE-ABSENTISMO.md`.
 
 ## Revisión y respuestas durante el trabajo
 
-- (las apunta Claude Code)
+- (22-dic-2026) Revisor: APROBADA a la primera.
+- «Guardar PDF» da el oficio, el listado y el informe, y el informe se lee derecho: coincide.
+- Sin informe avisa antes; con uno que no se puede unir, guarda sin él y dice por qué: coincide.
+- El oficio dice bien 0, 1 y 2 protocolos: coincide.
+- El aviso al cambiar los protocolos aparece y desaparece al generar de nuevo: coincide.
+- «Enviar correo» marca el oficio y los protocolos y el tope de 20 MB cuenta todos: coincide. El PDF registrado y sellado de verdad: no lo he podido ver.
+- «Guardar PDF» en otro documento sigue igual: coincide.
+- Poner a la firma no estropea ninguna página: coincide. La firma en sí: no lo he podido ver.
