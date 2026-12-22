@@ -13,6 +13,7 @@ Lo sustituido: `HISTORIA.md`.
 - **Un documento hecho por el centro es una plantilla, no un impreso:** «Impresos» queda solo para los de la Junta con casillas; no hay lista de impresos «del centro» (29-nov-2026, tema 395).
 - **Una plantilla de documento puede ser un PDF que se entrega tal cual**, también escaneado, mientras no haya Word; al llegar el Word se sustituye el fichero y la plantilla es la misma. **Imprimirlo solo deja una línea en el registro del asunto, sin copia; enviarlo por correo guarda una copia de lo enviado.** Desde una tarea, imprimir o enviar la marca hecha. No se ofrece para generar uno por persona en un grupo (Francisco, 21-dic-2026: «yo quiero poder disponer de los pdf que ya tenemos (muchos escaneados), para poder imprimir o enviar por correo»; a la anotación sin copia y a la propuesta: «1»; fila 1042).
 - **Al convertir en plantilla un PDF sin su Word, sus tablas y recuadros pasan al Word** a partir de las líneas dibujadas en el PDF; lo que parece tabla sin líneas sale como renglones, con aviso (29-nov-2026, tema 395, fila 812).
+- **La ventana de una plantilla, de documento o de correo, no se cierra hasta que se ha guardado:** si falta un dato o falla el guardado, sigue abierta con lo escrito y dice qué falta (22-dic-2026, tema 1045).
 
 ## El Word en la app
 
