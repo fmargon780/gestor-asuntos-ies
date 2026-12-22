@@ -99,6 +99,27 @@ await comprobar('2. «Solo lo que falta» deja fuera a la que lo tiene todo',
 await pagina.uncheck('.pg-solo-falta');
 await comprobar('2. con ocho personas no sale el buscador por nombre', pagina.locator('.pg-buscar').count(), 0);
 
+/* Fila 1054: ningún botón pasa del borde de la tarjeta, a ningún ancho, y el menú de «Generar para todos ▾» sigue debajo de su botón. */
+for (const ancho of [1920, 1500, 1400, 1200, 1000, 700]) {
+  await pagina.setViewportSize({ width: ancho, height: 1000 });
+  await pagina.waitForTimeout(400);
+  await comprobar('2. a ' + ancho + ' px los botones caben en la tarjeta', pagina.evaluate(() => {
+    const caja = document.getElementById('ficha-relacionados').getBoundingClientRect();
+    return [...document.querySelectorAll('.pg-botones button')].filter((b) => { const r = b.getBoundingClientRect(); return r.width === 0 || r.right > caja.right + 0.5 || r.left < caja.left - 0.5; }).map((b) => b.textContent);
+  }), []);
+}
+for (const ancho of [1500, 1000]) {
+  await pagina.setViewportSize({ width: ancho, height: 1000 });
+  await pagina.click('.pg-generar');
+  await pagina.waitForSelector('.pg-menu:not(.oculto) button');
+  await comprobar('2. a ' + ancho + ' px el menú sale debajo de su botón', pagina.evaluate(() => {
+    const b = document.querySelector('.pg-generar').getBoundingClientRect(), m = document.querySelector('.pg-menu').getBoundingClientRect();
+    return Math.abs(m.top - b.bottom) < 6 && m.left < b.right && m.right > b.left;
+  }), true);
+  await pagina.keyboard.press('Escape');
+}
+await pagina.setViewportSize({ width: 1500, height: 1000 });
+
 /* El menú de una fila. */
 await pagina.locator('.pg-tabla tbody tr').nth(1).locator('.pg-mas').click();
 await comprobar('2. con algo generado, «Quitar del grupo» está apagado',

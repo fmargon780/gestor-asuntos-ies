@@ -91,7 +91,7 @@
 .pg-cabeza .pg-buscar { width: 200px; flex: 0 0 auto; }
 .pg-solo { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 .pg-trabajo { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
-.pg-botones { margin-left: auto; display: inline-flex; gap: 8px; }
+.pg-botones { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; min-width: 0; max-width: 100%; }   /* fila 1054: si no caben, pasan de renglón */
 .pg-tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
 .pg-tabla th, .pg-tabla td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
 .pg-tabla th { font-weight: 600; color: var(--suave, #5b6b7d); }
