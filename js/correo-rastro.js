@@ -22,8 +22,11 @@
      misma línea sirve para la nota del asunto y para el historial del
      hito (ver apuntarElRastro, más abajo). Pura, para poder probarla
      sin abrir ningún cuadro (`CorreoNucleo.textoDeComunicarHito`). */
+  /* Fila 1055: «al tercero», no «a el tercero». Solo para esa frase propia: un nombre que empiece por «El» no se contrae. */
+  function conA(quien) { return quien === 'el tercero' ? 'al tercero' : 'a ' + quien; }
+
   function textoDeComunicarHito(nombreDestinatario, esSeneca) {
-    return 'Comunicado a ' + (nombreDestinatario || 'el tercero') + ' por ' +
+    return 'Comunicado ' + conA(nombreDestinatario || 'el tercero') + ' por ' +
       (esSeneca ? 'Séneca' : 'correo') + ' · ' + U.fechaLegible(U.aAaMmDd(U.hoyIso()));
   }
 
@@ -71,7 +74,7 @@
          Correo (fila 115), la nota dice "enviado", igual que fuera de
          un hito. */
       if (!I.porSeneca && I.envioRealizado) {
-        return 'Correo enviado a ' + (nombreDelDestinatario() || 'el tercero') +
+        return 'Correo enviado ' + conA(nombreDelDestinatario() || 'el tercero') +
           sufijoDocumentos(documentosDelHito);
       }
       return textoDeComunicarHito(nombreDelDestinatario(), I.porSeneca) + sufijoDocumentos(documentosDelHito);
@@ -80,7 +83,7 @@
     /* Un envío real (fila 115): "Correo enviado a X · con N documentos: …". */
     if (!I.porSeneca && I.envioRealizado) {
       var cc2 = window.CorreoCuadro;
-      return 'Correo enviado a ' + quienHaRecibidoElEnvio() +
+      return 'Correo enviado ' + conA(quienHaRecibidoElEnvio()) +
         sufijoDocumentos(cc2 ? cc2.documentosAdjuntados() : []);
     }
 
@@ -93,7 +96,7 @@
       /* Fila 971: la nota la escribe el tercer botón, «3. Ya lo he enviado en Séneca»: el mensaje con su asunto, su texto y sus destinatarios. */
       var campoTexto = $('seneca-cuerpo-texto'), textoMensaje = campoTexto ? campoTexto.value.trim() : '';
       var usuarios = window.SenecaDestinatarios ? SenecaDestinatarios.estado().destinatarios : [];
-      return 'Mensaje por Séneca a ' + (aQuien(I.viendo) || 'el tercero') + cola +
+      return 'Mensaje por Séneca ' + conA(aQuien(I.viendo) || 'el tercero') + cola +
         (usuarios.length ? ' · destinatarios: ' + usuarios.map(function (u) { return '@' + u; }).join(', ') : '') +
         (textoMensaje ? ' · texto: "' + textoMensaje + '"' : '');
     }
@@ -210,13 +213,13 @@
     b.type = 'button';
     b.className = 'boton';
     b.style.marginTop = '8px';
-    b.textContent = 'Dejar el asunto esperando a ' + espera.nombre;
+    b.textContent = 'Dejar el asunto esperando ' + conA(espera.nombre);
     b.onclick = async function () {
       b.disabled = true;
       try {
         await EstadoHito.ponerEsperando(a, espera.id, 'Correo enviado');
         I.algoCambiado = true;
-        b.textContent = 'Hecho: esperando a ' + espera.nombre;
+        b.textContent = 'Hecho: esperando ' + conA(espera.nombre);
       } catch (e) {
         b.disabled = false;
         U.aviso('No he podido dejarlo en espera: ' + U.mensajeDeError(e), 'malo');

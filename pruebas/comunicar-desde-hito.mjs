@@ -186,9 +186,12 @@ comprobar('nombra a quien se ha escrito y el canal, por correo',
 comprobar('y por Séneca',
   CorreoNucleoReal.textoDeComunicarHito('Pérez García, Ana', true),
   'Comunicado a Pérez García, Ana por Séneca · ' + hoy);
-comprobar('sin destinatario, se cae en "el tercero"',
+comprobar('sin destinatario, «al tercero» (fila 1055)',
   CorreoNucleoReal.textoDeComunicarHito('', false),
-  'Comunicado a el tercero por correo · ' + hoy);
+  'Comunicado al tercero por correo · ' + hoy);
+comprobar('un nombre que empieza por «El» no se contrae',
+  CorreoNucleoReal.textoDeComunicarHito('El Corte Inglés', false),
+  'Comunicado a El Corte Inglés por correo · ' + hoy);
 
 /* Esa misma línea, apuntada de verdad en el historial del hito (el
    modelo: Hitos.anadirNota, ya probado en pruebas/requisitos-de-hito.mjs
