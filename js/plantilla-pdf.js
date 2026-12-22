@@ -24,6 +24,9 @@
    ============================================================ */
 var PlantillaPdf = (function () {
 
+  /* Fila 1053: lo que se dice en un grupo cuando las plantillas que habría son PDF (js/personas-del-grupo.js y js/tarea-de-grupo-acciones.js). */
+  var SOLO_PDF_EN_GRUPO = 'Las plantillas de este tipo son PDF y no se rellenan para cada persona. Ábrelas desde «Generar documento ▾», arriba, para imprimirlas o enviarlas.';
+
   var capa = null;
   var actual = null;   /* { asunto, p, blob, url, hito, idPasoGuion, apuntado } */
 
@@ -154,6 +157,6 @@ var PlantillaPdf = (function () {
   /* «Ver» una plantilla en PDF desde Herramientas › Plantillas: se mira, sin asunto. */
   function ver(p) { return abrir(null, p, {}); }
 
-  return { ver: ver, abrir: abrir, cerrar: cerrar, abierto: abierto, imprimir: imprimir, enviar: enviar, leer: leer };
+  return { SOLO_PDF_EN_GRUPO: SOLO_PDF_EN_GRUPO, ver: ver, abrir: abrir, cerrar: cerrar, abierto: abierto, imprimir: imprimir, enviar: enviar, leer: leer };
 })();
 window.PlantillaPdf = PlantillaPdf;

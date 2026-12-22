@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '1053', fecha: '2026-12-22', texto: 'En un grupo cuyo tipo solo tiene plantillas en PDF, la aplicación ya no dice que no hay ninguna: dice que se abren desde «Generar documento ▾». Y en Ajustes, «Plantilla de documento» del tipo explica bien qué pasa con un Word y con un PDF, sin pedir que subas antes el fichero a la nube.' },
   { id: '1052', fecha: '2026-12-22', texto: '«Dónde se hace» (una pantalla de Séneca o una página de internet) se puede poner también en la guía a toda la pantalla, desde Ajustes o con «Cambiar la guía…»: está a la derecha, en la tarea elegida, y la lista de la izquierda lo marca.' },
   { id: '1051', fecha: '2026-12-22', texto: 'En «Nueva plantilla» y «Cambiar plantilla», de documento o de correo, si falta un dato o falla el guardado la ventana sigue abierta con todo lo escrito y dice qué falta.' },
   { id: '1048', fecha: '2026-12-22', texto: 'En un asunto de alumnado absentista, «Guardar PDF» del oficio lleva detrás el informe de Séneca, así se firma y se registra una sola vez; el oficio dice cuántos protocolos se adjuntan, «Enviar correo» los marca también, y la tarea del oficio avisa en ámbar si después cambian.' },
