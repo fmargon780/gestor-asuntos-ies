@@ -118,7 +118,8 @@ var PapelEnviado = (function () {
     var nombre = await ficheroDe(a, numeroDe(g));
     if (!nombre) { U.aviso('No encuentro el documento en la carpeta del asunto.', 'ambar'); return; }
     var env = TareaPapel.estado(a, g).envio;
-    var extra = { adjuntosMarcados: [nombre], papelesPara: env && PAPEL[env.aquien] ? [PAPEL[env.aquien]] : [] };
+    var mas = window.AbsentismoEnvio ? await AbsentismoEnvio.adjuntosDe(a, nombre) : [];   /* fila 1048: los protocolos */
+    var extra = { adjuntosMarcados: [nombre].concat(mas), papelesPara: env && PAPEL[env.aquien] ? [PAPEL[env.aquien]] : [] };
     if (p) extra.plantilla = p.id; else extra.sinPlantilla = true;
     await CorreoNucleo.abrirCuadro(a, false, extra);
     await TareaPapel.sincronizar(a, h, g.id);

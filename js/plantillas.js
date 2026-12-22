@@ -185,6 +185,8 @@ var Plantillas = (function () {
     { clave: '{TABLA ACTIVIDADES EXTRAESCOLARES}', etiqueta: 'Tabla de las actividades extraescolares realizadas: fecha, actividad, lugar y participación (y horas)' },
     /* Fila 864 (js/absentismo-meses.js): la frase de los meses del oficio del alumnado absentista, de «Primer mes» y «Último mes». */
     { clave: 'meses', etiqueta: 'Meses' },
+    /* Fila 1048 (js/absentismo-envio.js): vacío sin protocolos, y su párrafo desaparece. */
+    { clave: 'protocolos absentismo', etiqueta: 'Cuántos protocolos de absentismo se adjuntan' },
     { clave: 'actividades periodo', etiqueta: 'El periodo de «Actividades desde» y «Actividades hasta»: «, entre el … y el …»' },
     { clave: '{TABLA PERSONAS DEL GRUPO: Apellidos y nombre | Nº escolar | Unidad}', etiqueta: 'Tabla de las personas del grupo' },
     { clave: '{TABLA ALUMNADO ABSENTISTA}', etiqueta: 'Listado de contacto del alumnado absentista: alumno, unidad, tutores y teléfonos' },   /* fila 864 */
@@ -387,7 +389,7 @@ var Plantillas = (function () {
   /* Resuelve un hueco ya reconocido (o "{campo:...}"), y apunta en
      `faltan` si no hay dato. Común a la llave sencilla y a la doble
      (`resolverHuecosDobles`, más abajo). */
-  var SIN_FALTA = ['comenzarán', 'tipo de documento', 'fecha del documento', 'numero del documento', 'telefono del centro', 'correo del centro', 'hito', 'plazo del hito', 'hiton', 'hitosm', 'actividad salida', 'actividad regreso', 'actividades periodo'];
+  var SIN_FALTA = ['protocolos absentismo', 'comenzarán', 'tipo de documento', 'fecha del documento', 'numero del documento', 'telefono del centro', 'correo del centro', 'hito', 'plazo del hito', 'hiton', 'hitosm', 'actividad salida', 'actividad regreso', 'actividades periodo'];
 
   /* Fila 155 (docs/WORD-DENTRO-DE-LA-APP.md, A): lo escrito a mano en
      «Faltan datos para este documento», por el mismo nombre con el que

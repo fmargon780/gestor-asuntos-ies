@@ -155,6 +155,7 @@
       if (window.PlantillaPdf) await PlantillaPdf.abrir(asunto, plantillaDoc, { hito: hito, idPasoGuion: opciones && opciones.idPasoGuion });
       return;
     }
+    if (window.AbsentismoEnvio && !(await AbsentismoEnvio.antesDeGenerar(asunto, plantillaDoc))) return;   /* fila 1048 */
     var buffer = await leerConMembrete(plantillaDoc);
     if (!buffer) return;
 
@@ -235,6 +236,9 @@
           plantilla: plantillaDoc.id || ''   /* fila 837: con qué plantilla se hizo, para volver a generarlo si cambia un dato */
         });
       } catch (eDatos) { /* accesorio: el documento ya está guardado */ }
+    }
+    if (window.AbsentismoEnvio) {   /* fila 1048: cuántos protocolos dice este oficio */
+      try { await AbsentismoEnvio.alGenerar(asunto, plantillaDoc, numeroDoc); } catch (eAbs) { U.accesorio('Documento generado, pero no he podido apuntar sus protocolos', eAbs); }
     }
     /* Fila 229: la línea del registro va al hito si lo hay (su historia), y
        si no, a la libreta del asunto: nunca las dos. */

@@ -22,6 +22,8 @@ Código del centro: {{CODIGO CENTRO}}
 
 Por la presente le remito listado alumnado absentista correspondiente {{MESES}}.
 
+{{PROTOCOLOS ABSENTISMO}}
+
 Un saludo.
 
 | V.º B.º | ^^{{TRATAMIENTO FIRMANTE}}^^ |

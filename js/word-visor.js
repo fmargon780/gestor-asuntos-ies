@@ -121,6 +121,8 @@ var WordVisor = (function () {
     }
   }
 
+  var antesDeGuardarPdf = [];
+
   function abierto() { return !!(capa && !capa.classList.contains('oculto')); }
 
   function cerrar() {
@@ -213,9 +215,17 @@ var WordVisor = (function () {
         '<p>En la carpeta ya está «' + U.escapar(nombre) + '». ¿Lo sustituyo por este?</p>', 'Sustituirlo');
       if (!ok) return false;
     }
+    var extras = [];
     try {
       await U.mientrasGuarda(boton, async function () {
         var blob = await hacerPdf();
+        /* Fila 1048: quien quiera añadir algo al PDF (`(actual, blob)` → null o { blob, nota, motivo, despues }). */
+        for (var i = 0; i < antesDeGuardarPdf.length; i++) {
+          var extra = await antesDeGuardarPdf[i](mismo, blob);
+          if (!extra) continue;
+          blob = extra.blob;
+          extras.push(extra);
+        }
         var h = await mismo.carpeta.getFileHandle(nombre, { create: true });
         var w = await h.createWritable();
         await w.write(blob);
@@ -223,7 +233,13 @@ var WordVisor = (function () {
         if (window.RutaCopia) await RutaCopia.alEscribir(mismo.carpeta, nombre);   /* fila 478 */
       });
     } catch (e) { U.fallo('No he podido guardar el PDF', e); return false; }
-    U.aviso('PDF guardado en la carpeta del asunto: ' + nombre, 'bueno');
+    U.aviso('PDF guardado en la carpeta del asunto: ' + nombre + (extras.map(function (x) { return x.nota || ''; }).join('') ? '.' : '') +
+      extras.map(function (x) { return x.nota || ''; }).join(''), 'bueno');
+    for (var j = 0; j < extras.length; j++) {
+      if (extras[j].motivo) U.aviso('El PDF va sin el informe de absentismo: ' + extras[j].motivo + '.', 'ambar', { fijo: true });
+      try { if (extras[j].despues) await extras[j].despues(); }
+      catch (e3) { U.accesorio('PDF guardado, pero no he podido apuntar lo que lleva', e3); }
+    }
     /* Fila 160: con su PDF, el Word pasa a «Versiones previas». */
     if (window.VersionesPrevias) await VersionesPrevias.ordenarTrasCambio(mismo.carpeta);
     if (mismo.asunto && window.FichaDocumentos && App.fichaAbierta && App.fichaAbierta() === mismo.asunto.nombre) {
@@ -260,6 +276,7 @@ var WordVisor = (function () {
   return { abrir: abrir, cerrar: cerrar, cerrarSiAbierto: cerrarSiAbierto, abierto: abierto,
            nombre: function () { return actual ? actual.nombre : ''; },   /* fila 804: la fila marcada de la carpeta */
            nombrePdf: nombrePdf, hacerPdf: hacerPdf, pdfDe: pdfDe, pintarEn: pintarEn,
-           guardarPdfAhora: function (opciones) { return guardarPdf(null, opciones); }, franja: franja };
+           guardarPdfAhora: function (opciones) { return guardarPdf(null, opciones); }, franja: franja,
+           antesDeGuardarPdf: antesDeGuardarPdf };
 })();
 window.WordVisor = WordVisor;

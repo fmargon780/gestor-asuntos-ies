@@ -371,6 +371,7 @@
     'js/absentismo-informe-leer.js',   // fila 1046: leer el informe de absentismo de Séneca y cruzarlo con el alumnado (puro)
     'js/absentismo-informe.js',   // fila 1046: la ventana «Alumnos del informe»
     'js/absentismo-protocolos.js',   // fila 1047: los protocolos de absentismo, cada uno con su alumno
+    'js/absentismo-envio.js',   // fila 1048: el informe detrás del oficio, sus protocolos en el correo. Después de js/word-visor.js
     'js/absentismo-tipo.js',   // fila 864: la pasada que pone al día el tipo ALUMNADO ABSENTISTA (guía, datos, plantilla). Después de js/paquete-de-tipo.js
     'js/baja-a-peticion.js',   // fila 807: la pasada que pasa «Baja de matrícula» a lista de tareas y cubre la baja a petición del alumno. Después de js/paquete-de-tipo.js y js/baja-matricula.js
     'js/anulacion-traslado.js',   // fila 808: la pasada que da a la anulación de matrícula sus dos caminos y al traslado de Bachillerato su autorización. Después de js/paquete-de-tipo.js y js/solicitud-resolucion.js

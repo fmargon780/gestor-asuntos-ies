@@ -1,9 +1,13 @@
 {
-  "version": 2,
+  "version": 3,
   "id": "alumnado-absentista-2",
   "fuente": "Tema 919 (filas 1046 a 1048). Lo aplica js/absentismo-tipo.js detrás de alumnado-absentista.json.",
   "tipo": "ALUMNADO ABSENTISTA",
   "necesita": { "marcas": ["paquete-alumnado-absentista.json"] },
+  "plantillas": { "alDia": [
+    { "nombre": "Oficio de remisión de alumnado absentista", "fichero": "oficio-remision-absentismo.docx", "huellas": ["4312:a87ac9d0"],
+      "alLado": { "nombre": "Oficio de remisión de alumnado absentista (nuevo)", "fichero": "oficio-remision-absentismo-2.docx" } }
+  ] },
   "tiposDocumento": [
     { "nombre": "PROTOCOLO ABSENTISMO", "recorrido": { "entra": true, "registro": false },
       "campos": [ { "nombre": "Alumno o alumna", "clase": "persona", "listas": ["ALUMNADO"], "obligatorio": true, "soloDeLista": true } ] }
