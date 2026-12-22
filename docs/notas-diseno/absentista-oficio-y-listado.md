@@ -170,3 +170,5 @@ Sin comprobar: si un nombre muy largo parte en dos renglones, y si una unidad co
 **Partes previstas:** (1) leer el informe y añadir al alumnado; (2) guardar cada protocolo con su alumno; (3) unir el informe al oficio y preparar el correo.
 
 **Piezas que ya existen:** `TablasDatosLeer` (lector por posiciones), `ListaPegada.reconocer`, `AbsentismoMeses`, `PdfHerramientas.unir`, `CorreoAdjuntos` (`extra.adjuntosMarcados`), `PaqueteDeTipo`.
+
+**Aprobado por Francisco el 22-dic-2026 («1»), sin pantalla de prueba.** Diseñado en las filas 1046 a 1048 (`docs/1046-…`, `docs/1047-…`, `docs/1048-…`): si algo choca con esta nota, mandan ellas. La nota se queda porque es también la instrucción de la fila 864.

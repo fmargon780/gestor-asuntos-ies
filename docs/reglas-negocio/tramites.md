@@ -1,7 +1,7 @@
 # Reglas de negocio · Trámites del centro
 
 Cubre: las reglas de trámites concretos (libros de texto, Consejo Escolar, bajas del alumnado, aula
-de convivencia, compras, ayuda de transporte, informes) y los documentos y correos para un grupo de personas. Índice:
+de convivencia, compras, ayuda de transporte, envío de absentismo, informes) y los documentos y correos para un grupo de personas. Índice:
 `docs/REGLAS-NEGOCIO.md`. Lo sustituido: `HISTORIA.md`.
 
 ## Documentos y correos para un grupo
@@ -74,6 +74,14 @@ de convivencia, compras, ayuda de transporte, informes) y los documentos y corre
 - **La fecha de la transferencia se apunta una vez para todos**, y en cada alumno se dice «Pagado», «Todavía no» o «No se pudo pagar»; un pago devuelto por el banco borra su fecha y vuelve a la tabla (21-dic-2026, tema 1029).
 - **No se puede quitar un dato que usa el listado** (curso, cuenta, importe, kilómetros, fecha); cambiarle el nombre, sí (21-dic-2026, tema 1029).
 - El anexo y el recibí colectivo de la justificación salen de Séneca, no de la app (21-dic-2026, idea 1025).
+
+## Envío mensual de absentismo a Servicios Sociales
+
+- **Un solo asunto al mes**, con el oficio, el listado de contacto, el informe de Séneca y los protocolos. Los protocolos se guardan en ese asunto, cada uno con su alumno; no se abre un asunto por protocolo (22-dic-2026, tema 919; Francisco eligió «1»).
+- **En el listado de contacto entran** los alumnos con faltas en los meses del oficio y los que tienen protocolo, aunque no vengan en el informe. A los demás del informe se les puede marcar a mano (22-dic-2026, tema 919).
+- **Oficio, listado e informe son un solo PDF**, que se firma y se registra una vez. Los protocolos van como adjuntos aparte, sin firma ni registro; el oficio dice cuántos son, sin nombres (22-dic-2026, tema 919).
+- **Las faltas del informe no se guardan** en la ficha: solo se enseñan al leerlo (22-dic-2026, tema 919).
+- El oficio lo firma Secretaría con el visto bueno de Dirección (4-dic-2026).
 
 ## Informes
 
