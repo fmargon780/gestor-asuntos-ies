@@ -140,3 +140,6 @@ textarea.gsh-como { min-height: 40vh; resize: vertical; line-height: 1.45; displ
 #gsh-deshacer { display: inline-block; flex: 0 0 auto; width: 250px; align-self: center; text-align: right; }   /* sitio fijo: que salga o se quite el botón no mueve nada (un clic en «+ Añadir una tarea» tras escribir cambia la lista y no puede caer en otro sitio) */
 .gsh-cab-herr .gd-boton { display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .agi-nota .gd-boton { margin-left: 8px; max-width: 100%; vertical-align: baseline; }
+.gsh-donde { margin-top: 12px; }
+.gsh-donde .etiqueta { display: block; }
+.gsh-donde label:not(.ap-op) { display: block; margin-top: 6px; }

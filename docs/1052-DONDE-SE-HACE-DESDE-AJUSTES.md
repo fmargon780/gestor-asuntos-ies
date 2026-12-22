@@ -44,4 +44,10 @@ No lo escribió él. Es la idea 1041, vista por Claude al diseñar el tema 1031 
 - Francisco: nada.
 
 ## Revisión y respuestas durante el trabajo
-- (las apunta Claude Code)
+- (22-dic-2026, Claude Code; tarea pequeña, comparado por la sesión con Chromium en la demostración, a 1500 y 1100 px)
+- «Dónde se hace» a la derecha, debajo de «Después se espera a», con las tres opciones, «Ruta» y «Dirección» con los textos del asunto, sin botón que las abra: coincide.
+- Dirección mala: mismo aviso y no se apunta: coincide.
+- Marca «Séneca» o «Página de internet» en la lista: coincide. Un rótulo no lleva «Dónde se hace»: coincide.
+- «Guardar», «Cancelar» y «Deshacer: cambiar dónde se hace …»; no se pierde lo escrito al guardar con el cursor en la casilla: coincide.
+- El botón «Abrir en Séneca» sale en el asunto ya abierto: coincide.
+- Con solo consultar, se ve y no se cambia: las casillas salen apagadas; no lo he podido ver en pantalla (no he abierto la guía en solo consulta).

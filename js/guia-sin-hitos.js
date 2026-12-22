@@ -113,6 +113,7 @@ var GuiaSinHitos = (function () {
       }
       if (c) m.push('<span class="gsh-marca gsh-marca-solo-si">' + esc(SoloSi.etiqueta(c)) + '</span>');
       if (window.GuiaEsperaA && GuiaEsperaA.etiqueta(g)) m.push('<span class="gsh-marca gsh-marca-espera">' + esc(GuiaEsperaA.etiqueta(g)) + '</span>');   /* fila 785 */
+      if (g.abrir) m.push('<span class="gsh-marca gsh-marca-donde">' + (g.abrir.tipo === 'seneca' ? 'Séneca' : 'Página de internet') + '</span>');   /* fila 1052 */
       if (String(g.comoSeHace || '').trim()) m.push('<span class="gsh-marca">Cómo se hace</span>');
       return m.length ? '<div class="gsh-marcas">' + m.join('') + '</div>' : '';
     }
@@ -226,7 +227,9 @@ var GuiaSinHitos = (function () {
         (rot ? '' : '<div class="gsh-dos-grupos">' + (antigua ? '<div class="gsh-grupo"><label class="etiqueta">Papel</label>' +
           (window.TareaPapelPintar ? TareaPapelPintar.selectorHTML('gsh-papel', g.papel, 'Papel de la tarea ' + numeroDe(elegida)) : '') +
           '<div id="gsh-recorrido"></div></div>' : A.bloqueHTML(g, asunto)) + '<div class="gsh-grupo"><div id="gsh-cuando-sitio"></div>' +
-          (window.GuiaEsperaA ? '<div class="gsh-espera">' + GuiaEsperaA.selectorHTML(g) + '</div>' : '') + '</div></div>' +   /* fila 785: «Después se espera a» */
+          (window.GuiaEsperaA ? '<div class="gsh-espera">' + GuiaEsperaA.selectorHTML(g) + '</div>' : '') +   /* fila 785: «Después se espera a» */
+          (window.AbrirPagina ? '<div class="gsh-donde ap-donde"><span class="etiqueta">Dónde se hace</span>' + AbrirPagina.opcionesHTML(AbrirPagina.limpiar(g.abrir), 'gsh-ap') + '</div>' : '') +   /* fila 1052 */
+          '</div></div>' +
           '<div class="gsh-grupo"><label class="etiqueta" for="gsh-d-como">Cómo se hace <span class="gsh-opcional">(opcional)</span></label>' +   /* fila 707 */
           '<textarea class="campo gsh-como" id="gsh-d-como" placeholder="Explicación, pasos, ruta de Séneca o normativa">' + esc(g.comoSeHace) + '</textarea></div>' +
           (antigua && window.TareaCopiarEditor ? '<div class="gsh-grupo"><label class="rt-opcion"><input type="checkbox" id="gsh-d-copiar"' + (g.accion === 'copiar' ? ' checked' : '') + '> Copia a otra carpeta el papel de la tarea de encima</label>' +
@@ -260,6 +263,14 @@ var GuiaSinHitos = (function () {
           bloque.addEventListener('change', alCambiarCuando);
         }
         if (window.GuiaEsperaA) GuiaEsperaA.enganchar($('gsh-d-espera'), g, pintarLista);
+        var donde = caja.querySelector('.gsh-donde');
+        if (donde) AbrirPagina.engancharOpciones(donde, function (nuevo, control, porTipo) {
+          if (nuevo) g.abrir = nuevo; else delete g.abrir;
+          if (!porTipo) { cambio(); return; }   /* lo escrito no repinta: no se pierde el foco ni la pulsación de «Guardar» */
+          pintarTodo();
+          var marcado = document.querySelector('#gsh-der [data-ap-tipo="' + (nuevo ? nuevo.tipo : '') + '"]');
+          if (marcado) marcado.focus();
+        });
         var cop = $('gsh-d-copiar');
         if (cop) {
           var ponerForm = function () {
@@ -289,7 +300,7 @@ var GuiaSinHitos = (function () {
       tareas.forEach(function (g) {
         g.texto = String(g.texto || '').trim();
         if (window.GuiaEsperaA) GuiaEsperaA.limpiar(g);
-        if (g.rotulo) { delete g.papel; delete g.comoSeHace; delete g.soloSi; delete g.ayuda; return; }
+        if (g.rotulo) { delete g.papel; delete g.comoSeHace; delete g.soloSi; delete g.ayuda; delete g.abrir; return; }
         var como = String(g.comoSeHace || '').trim();
         if (como) g.comoSeHace = como; else delete g.comoSeHace;
         var si = window.SoloSi ? SoloSi.normalizar(g.soloSi) : null;

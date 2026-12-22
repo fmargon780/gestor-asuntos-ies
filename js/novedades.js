@@ -9,6 +9,7 @@
    internet (file://), donde fetch de un JSON no funciona.
    ============================================================ */
 window.NOVEDADES = [
+  { id: '1052', fecha: '2026-12-22', texto: '«Dónde se hace» (una pantalla de Séneca o una página de internet) se puede poner también en la guía a toda la pantalla, desde Ajustes o con «Cambiar la guía…»: está a la derecha, en la tarea elegida, y la lista de la izquierda lo marca.' },
   { id: '1051', fecha: '2026-12-22', texto: 'En «Nueva plantilla» y «Cambiar plantilla», de documento o de correo, si falta un dato o falla el guardado la ventana sigue abierta con todo lo escrito y dice qué falta.' },
   { id: '1048', fecha: '2026-12-22', texto: 'En un asunto de alumnado absentista, «Guardar PDF» del oficio lleva detrás el informe de Séneca, así se firma y se registra una sola vez; el oficio dice cuántos protocolos se adjuntan, «Enviar correo» los marca también, y la tarea del oficio avisa en ámbar si después cambian.' },
   { id: '1047', fecha: '2026-12-22', texto: 'En un asunto de alumnado absentista, la tarea «Revisar y escanear los protocolos» tiene «+ Añadir un protocolo»: se guarda eligiendo de quién es, esa persona queda en el asunto y en el listado de contacto, y debajo de la tarea sale la lista. Si el envío pasa de 20 MB lo avisa, con «Reducir el tamaño».' },
