@@ -12,8 +12,8 @@ import { chromium } from 'playwright';
 
 const DIRECCION = (process.env.DIRECCION || 'http://localhost:8123/index.html') + '?demo=1&auto=1';
 const BIEN = 'ES8399990001454100260757', MAL = 'ES8399990001454100260758';
-const DOBLA = '261022 FACTURA Suministros Escolares Dobla, S.L. B12345678';
-const PAPELERIA = '261129 A26-0052 FACTURA Papelería La Esquina, S.L. B87654321';
+/* Las fechas de los nombres de la copia de pruebas cambian con el día: se buscan al cargar. */
+let DOBLA = '', PAPELERIA = '';
 const TITULO = 'AITE - Cuenta bancaria';
 
 let fallos = 0;
@@ -34,6 +34,8 @@ await pagina.goto(DIRECCION);
 await pagina.waitForSelector('#aplicacion:not(.oculto)', { timeout: 30000 });
 await pagina.waitForFunction(() => Object.values(App.E.registro.asuntos).some((a) => a.campos && a.campos['propio:p-aite-cuenta']), null, { timeout: 40000 });
 await pagina.waitForTimeout(1500);
+[DOBLA, PAPELERIA] = await pagina.evaluate(() => [/^\d{6} FACTURA Suministros Escolares Dobla/, /^\d{6} A\d{2}-\d{4} FACTURA Papelería La Esquina/]
+  .map((re) => Object.keys(App.E.registro.asuntos).filter((k) => re.test(k))[0] || ''));
 
 console.log('--- 0. las funciones puras ---');
 const C = (f) => pagina.evaluate(f);
@@ -113,7 +115,7 @@ await cambiarCon('es83 9999 0001 4541 0026 0757');
 await comprobar('1. se puede volver a la cuenta de antes escrita con espacios y en minúsculas', await guardado(DOBLA), BIEN);
 
 console.log('--- 1b. escribirla la primera vez, en un asunto sin ella ---');
-const FERRETERIA = '261221 A26-0021 FACTURA Copistería Central 99887766X';
+const FERRETERIA = await pagina.evaluate(() => Object.keys(App.E.registro.asuntos).filter((k) => /FACTURA Copistería Central/.test(k))[0] || '');
 await abrirFicha(FERRETERIA);
 const caja = () => pagina.locator('#ficha-datos-tramite .adf-control[data-nombre="' + TITULO + '"]').first();
 await comprobar('1b. sin cuenta, la fila pide escribirla', await caja().count(), 1);
